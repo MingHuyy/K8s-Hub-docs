@@ -1,0 +1,161 @@
+% FILE: chuong-2-thiet-ke.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261202.002
+% CREATED: 20261202
+% AUTHOR: K8s-Hub project team; edited with Codex
+% PURPOSE: Thesis content and verified system diagrams.
+% REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
+% KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
+\section{Thiết kế hệ thống}
+\label{sec:thietke}
+\subsection{Kiến trúc tổng thể và phân lớp xử lý}
+Kiến trúc thành phần ở Hình \ref{fig:03-component} được triển khai dưới dạng backend nguyên khối phân mô-đun. Các miền Chat, Approval và RCA gọi hàm nội bộ, dùng chung PostgreSQL; chúng chưa phải các microservice triển khai độc lập.
+Kiến trúc K8s-Hub được tổ chức theo các lớp giao diện, API, dịch vụ nghiệp vụ, tích hợp và lưu trữ. Giao diện Next.js quản lý trạng thái tương tác và hiển thị tiến độ. FastAPI tiếp nhận yêu cầu, kiểm tra danh tính và chuyển tới dịch vụ tương ứng. Các mô-đun nghiệp vụ thực hiện vòng hội thoại, quản lý đề xuất và phân tích RCA. Tầng tích hợp đóng gói giao tiếp với Kubernetes, nhà cung cấp LLM và các hệ thống quan sát.
+
+Thiết kế tập trung backend trong một đơn vị triển khai, đồng thời phân tách trách nhiệm theo mô-đun. Chẳng hạn, router phê duyệt chuyển yêu cầu đến dịch vụ quản lý vòng đời. Dịch vụ nạp kế hoạch và gọi executor, còn chi tiết truy cập Kubernetes được thực hiện qua tầng tích hợp. Việc tách này giúp thay đổi giao thức truy cập mà vẫn giữ quy tắc nghiệp vụ tại một điểm kiểm soát.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Trách nhiệm của các lớp kiến trúc}
+\begin{mapping}
+Giao diện & Thu thập đầu vào, hiển thị kết quả, cập nhật trạng thái và cung cấp thao tác theo vai trò.\\
+API & Xác thực, kiểm schema, mã HTTP và định dạng phản hồi.\\
+Dịch vụ nghiệp vụ & Kiểm tra điều kiện, điều phối các bước, quản lý phiên dữ liệu và vòng đời đối tượng.\\
+Mô-đun chuyên biệt & Điều phối agent, lập kế hoạch thay đổi, dựng đồ thị và xếp hạng RCA.\\
+Tích hợp & Chuyển yêu cầu sang API Kubernetes, Prometheus, Loki, Tempo, LLM hoặc sandbox.\\
+Lưu trữ & Ánh xạ mô hình, ràng buộc khóa và giao dịch PostgreSQL.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Ranh giới tiến trình}
+Agent, bộ quét và tác vụ RCA hiện dùng tài nguyên của backend. Điều này làm đơn giản việc truyền ngữ cảnh và cập nhật tiến độ nhưng gắn vòng đời tác vụ với tiến trình. Cấu hình một worker được sử dụng để phù hợp trạng thái đang giữ trong bộ nhớ. Trong thiết kế mở rộng, việc đưa tác vụ ra worker cần bổ sung cơ chế giao việc, phục hồi và lưu tiến độ dùng chung.
+
+Một request HTTP có thể kết thúc trước tác vụ RCA. API tạo định danh run để frontend theo dõi bằng các yêu cầu tiếp theo. Đối với thay đổi tài nguyên, thời điểm tạo đề xuất và quyết định cũng được tách thành các request khác nhau, kết nối bằng định danh Approval.
+
+\subsection{Thiết kế giao tiếp HTTP và hợp đồng sự kiện}
+\label{sec:api}
+Hợp đồng giao tiếp được xây dựng từ các schema đầu vào, đầu ra và sự kiện. HTTP phù hợp cho thao tác đọc trạng thái, tạo đối tượng hoặc quyết định phê duyệt. SSE dùng cho nội dung được sinh dần và tiến độ của quá trình có nhiều bước. Frontend gọi backend qua route proxy, qua đó duy trì cùng điểm truy cập cho trình duyệt.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các kiểu giao tiếp của hệ thống}
+\begin{mapping}
+Hội thoại & Tạo hoặc đọc hội thoại, gửi câu hỏi tới endpoint stream và tải lại lịch sử tin nhắn.\\
+Phê duyệt & Đọc danh sách, chi tiết và gọi các thao tác approve, reject, reverify hoặc revert theo quyền.\\
+RCA & Tạo run bằng HTTP 202, đọc chi tiết, theo dõi stream, tạo lại báo cáo và gửi phản hồi.\\
+Danh mục & Đọc kỹ năng, công cụ, trạng thái kết nối và lịch sử chạy. Các thao tác quản lý được kiểm quyền riêng.
+\end{mapping}
+\end{minipage}\par\medskip
+Mỗi sự kiện SSE có kiểu xác định và số thứ tự trong luồng. Sự kiện token mang nội dung câu trả lời, tool\_call\_start đánh dấu lời gọi và tool\_call\_end mang trạng thái cùng thời lượng. Trường id cho phép ghép hai đầu của một lần gọi. Sự kiện step cập nhật tiến độ theo khóa ổn định. Frontend cần cập nhật bước có cùng khóa thay vì tạo một bước mới mỗi lần nhận trạng thái.
+
+Sự kiện approval\_required biểu diễn đề xuất đang chờ xử lý. Quyết định về sau được đọc từ API trạng thái của đề xuất. Một số kiểu sự kiện đã được khai báo để mở rộng nhưng chưa phát sinh trong luồng hiện tại, như approval\_resolved và verify\_result. Vì vậy, cơ chế giao diện phải dựa trên những sự kiện đang phát và dữ liệu trả từ endpoint phê duyệt.
+\topic{Xử lý lỗi qua hai kênh}
+Lỗi trước khi mở stream có thể được biểu diễn bằng mã HTTP. Khi stream đã bắt đầu, backend cần phát sự kiện lỗi và hoàn tất việc lưu trạng thái. Client phải xử lý cả hai dạng để không để giao diện ở trạng thái chờ vô hạn. SSE truyền tiến độ theo thời gian thực, còn dữ liệu lưu trong PostgreSQL cung cấp cơ sở tái tạo giao diện sau khi tải lại.
+
+\subsection{Thiết kế mô-đun hội thoại và điều phối agent}
+ChatThread xác định chủ sở hữu, tiêu đề và ngữ cảnh. Message lưu nội dung theo vai trò và vị trí. ToolCall lưu các lời gọi phát sinh trong quá trình tạo một tin nhắn. Ba mức đối tượng này cho phép giao diện dựng lại lịch sử mà vẫn giữ chi tiết hoạt động của từng lượt.
+
+Trước khi mở SSE, Chat API ghi câu hỏi và bản ghi trợ lý ban đầu. Commit ở thời điểm này giúp request giải phóng kết nối cơ sở dữ liệu và giúp các request đọc lịch sử nhìn thấy lượt đang xử lý. Trong khi chạy, bộ thu thập kết quả nhận nội dung, lần gọi công cụ và metadata. Khi kết thúc hoặc bị hủy, một phiên lưu riêng cố gắng hoàn tất dữ liệu.
+\topic{Tổ chức vòng lặp}
+Trạng thái agent giữ tập thông điệp của lượt xử lý. Mô hình được gắn tập tool theo cấu hình và mức quyền. Phản hồi có tool call chuyển tới ToolNode. Guard kiểm tra trước và sau khi gọi, đánh dấu dữ liệu ngoài là không đáng tin cậy và tổng hợp cờ rủi ro. Kết quả được đưa trở lại lịch sử của lượt hiện tại để mô hình tiếp tục.
+
+Giới hạn số bước ngăn một lượt tiêu thụ tài nguyên không kiểm soát. Khi mô hình không trả văn bản lẫn tool call, agent có cơ chế nhắc lại có giới hạn. Khi mô hình mô tả hành động ghi mà chưa gọi công cụ đề xuất, hệ thống cũng có thể yêu cầu mô hình tạo lời gọi phù hợp. Các bước xử lý này hỗ trợ tính nhất quán giữa nội dung trả lời và hoạt động thực tế.
+\topic{Lịch sử và dữ liệu đã cũ}
+Hàm dựng thông điệp cho lượt sau sử dụng lịch sử đã lưu theo chính sách của ứng dụng. Kết quả tool ở lượt cũ có thể đã lỗi thời hoặc không còn đủ cặp thông điệp mà provider yêu cầu. Vì vậy, việc tra lại trạng thái cụm là một phần cần thiết khi câu hỏi liên quan hiện trạng. Ghi chú hệ thống về quyết định phê duyệt vẫn cung cấp ngữ cảnh về các thay đổi đã chạy.
+
+Thiết kế lưu cuối lượt là cơ chế nỗ lực giữ dữ liệu khi client mất kết nối. Một lỗi lưu cơ sở dữ liệu có thể làm lịch sử chưa đầy đủ, nên log ứng dụng là kênh điều tra bổ sung. Khả năng khôi phục cần được đánh giá bằng kiểm thử ngắt luồng và khởi động lại.
+
+\subsection{Thiết kế mô-đun phê duyệt và quản lý trạng thái}
+
+Approval là điểm kết nối giữa ý định thay đổi và tác động thực tế. Bản ghi giữ kế hoạch đã kiểm tra cùng thông tin người yêu cầu. Dữ liệu kế hoạch được tuần tự hóa vào JSONB để giữ danh sách thao tác, tham số và quy tắc xác minh.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Trạng thái của đề xuất thay đổi}
+\begin{mapping}
+pending & Đề xuất đã lưu, còn chờ quyết định và có thời hạn.\\
+expired & Đề xuất quá thời hạn được xác định khi đọc hoặc xử lý theo đường tương ứng.\\
+rejected & Người có quyền từ chối và lưu lý do.\\
+executing & Quyết định đã ghi, executor đang xử lý kế hoạch.\\
+executed & Executor báo thành công. Kết quả xác minh được đọc ở thuộc tính riêng.\\
+failed & Executor báo lỗi hoặc phát sinh ngoại lệ được dịch vụ xử lý.
+\end{mapping}
+\end{minipage}\par\medskip
+Hình \ref{fig:15-state-approval} mô tả vòng đời đề xuất. Reverify chỉ cập nhật thuộc tính xác minh, còn Revert tạo đối tượng mới. Các trạng thái kết thúc giữ được lịch sử quyết định và kết quả thực thi.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/15-state-approval.pdf}
+\caption{Vòng đời của một đề xuất thay đổi}\label{fig:15-state-approval}
+\end{figure}
+
+\topic{Phạm vi của dry-run}
+Với các K8sOp, dry-run gọi API server với tham số dryRun=All và đối chiếu đối tượng trước với phản hồi mô phỏng. Lệnh CLI chỉ nhận cờ mô phỏng khi chương trình và lệnh con hỗ trợ. Khi CLI không hỗ trợ, đầu ra nêu rõ rằng người duyệt phải đánh giá lệnh. MCP không cung cấp một giao thức dry-run chung, nên phần xem trước thể hiện server, tool và tham số dự kiến.
+
+Ngay cả khi dry-run thành công, môi trường vẫn có thể thay đổi trước lúc duyệt. Thời hạn giảm khoảng cách giữa kiểm tra và thực thi, trong khi cơ chế resourceVersion ở thao tác hỗ trợ giúp phát hiện một số xung đột cập nhật.
+\topic{Giao dịch và tác động bên ngoài}
+Dịch vụ khóa bản ghi khi quyết định, ghi executing rồi commit để các request khác thấy tiến độ. Sau đó mới thực thi tác động bên ngoài. PostgreSQL và Kubernetes có hai vòng đời giao dịch độc lập. Vì thế, thiết kế hiện tại chưa cung cấp bảo đảm exactly-once xuyên suốt hai hệ thống khi tiến trình bị dừng đúng giữa các bước. Một trạng thái executing kéo dài cần được điều tra trước khi thử lại.
+
+Kế hoạch gồm nhiều thao tác cũng có thể thành công một phần. Kết quả và before-state hỗ trợ đánh giá hậu quả và xây dựng hoàn tác cho loại thao tác được hỗ trợ. Hoàn tác là đề xuất mới có liên kết lịch sử, được quyết định theo luồng riêng.
+
+\subsection{Thiết kế mô-đun chẩn đoán RCA}
+Mô-đun RCA có ba nhóm đối tượng. Nhóm thu thập biểu diễn snapshot, topology và phụ thuộc. Nhóm suy luận biểu diễn sự kiện, cạnh và giả thuyết. Nhóm lưu trữ giữ RcaRun, RcaHypothesis và trọng số. Phân tách này cho phép thay đổi cách thu thập mà vẫn giữ giao diện phân tích ổn định.
+
+API kiểm tra rằng target\_kind và target\_name cùng có hoặc cùng vắng. Chẩn đoán toàn cụm được biểu diễn với namespace đặc biệt trong dữ liệu lưu. Nếu chọn một đối tượng, phạm vi cần phù hợp namespace đã cho. Các lời gọi đọc và thao tác tiếp tục từ run đều sử dụng quy tắc khả kiến chung.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Trách nhiệm các thành phần RCA}
+\begin{mapping}
+Pipeline & Điều phối các bước, cập nhật tiến độ, xử lý lỗi và lưu kết quả.\\
+Topology & Biểu diễn quan hệ tài nguyên và dịch vụ phụ thuộc để xác định phạm vi.\\
+Detectors & Chuyển dấu hiệu trạng thái, thay đổi và telemetry thành sự kiện.\\
+Causality & Áp luật, kiểm tra quan hệ và tạo cạnh nhân quả có trọng số.\\
+Ranking & Tính điểm, sắp xếp và trích chuỗi giải thích cho các ứng viên.\\
+Report & Xây ngữ cảnh, gọi LLM kiểm chứng và xác thực nội dung báo cáo.\\
+Learning & Ghi phản hồi và cung cấp hệ số điều chỉnh cho các lần phân tích sau.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Tiến độ và độ bền}
+Các bước phân tích cập nhật trạng thái run. Stream RCA có thể đọc tiến độ từ dữ liệu đã lưu để cung cấp cho UI. Hàm spawn giữ tham chiếu mạnh tới tác vụ để tránh tác vụ bị thu hồi ngoài dự kiến. Khi backend khởi động, run đang phân tích và báo cáo đang tạo được cập nhật thành trạng thái gián đoạn theo pipeline, tránh tiếp tục hiển thị một tác vụ không còn tồn tại.
+
+Webhook Alertmanager dùng bearer token cấu hình riêng, kiểm tra bằng so sánh an toàn. Nếu chưa cấu hình token, endpoint báo chưa sẵn sàng. Những cảnh báo bị bỏ qua được trả về trong danh sách skipped, tránh buộc Alertmanager lặp lại nguyên lô khi mọi cảnh báo đều không cần tạo run mới.
+
+\subsection{Thiết kế Skills, công cụ mở rộng và sandbox}
+Skill được lưu và đọc theo cấu trúc hướng dẫn cùng tập tệp. Khi nhập kỹ năng, backend xác thực tên, đường dẫn, số lượng tệp và kích thước. Đường dẫn hợp lệ phải nằm trong không gian tương đối của skill, tránh ghi hoặc đọc ra ngoài vùng nội dung dự kiến.
+
+Danh mục ToolSpec gắn một tool với tiêu đề, nhóm chức năng, mức tác động và nguồn. Tool tích hợp sẵn có thể phục vụ cả agent và biểu mẫu chạy trên giao diện. Custom tool khai báo chương trình CLI, hướng dẫn sử dụng và các tiền tố được đánh giá là chỉ đọc. MCP server cung cấp tập tool từ dịch vụ ngoài, có cấu hình bật và yêu cầu phê duyệt theo từng tool.
+\topic{Ranh giới thực thi}
+Sandbox local thực thi trong môi trường của backend với các giới hạn được lập trình. Sandbox Kubernetes chuyển script hoặc lệnh tới các container được cấu hình trong pod sandbox. Container runner nhận nội dung kỹ năng và thực thi script trong vùng tạm. Container CLI có môi trường phục vụ các chương trình vận hành.
+
+Hai phương án có mức cô lập và quyền hệ điều hành khác nhau. Quyền tạo/sửa skill hoặc custom tool có thể dẫn tới quyền chạy mã trong môi trường thực thi tương ứng. Vì vậy, API quản lý và chạy script thủ công dành cho engineer/admin, đi kèm giới hạn thời gian và dữ liệu đầu ra.
+\topic{Lưu vết và giới hạn ngữ nghĩa}
+SkillRun giữ tên skill, script, đầu vào, mã thoát, đầu ra và thời lượng. ToolRun ghi lịch sử chạy công cụ theo đường thủ công. ToolCall phản ánh hoạt động công cụ trong hội thoại. Ba tập dữ liệu phục vụ ba điểm phát sinh và cần được giải thích đúng khi tổng hợp lịch sử.
+
+Một tiền tố CLI do người quản lý khai báo có thể bị phân loại sai về tác động. Do đó, chính sách custom tool cần được kiểm tra với hành vi thực tế của chương trình. Đối với MCP, thông tin chỉ đọc do server gợi ý là đầu vào cho cấu hình chính sách của ứng dụng. Engineer chịu trách nhiệm lựa chọn tool được phép và điều kiện duyệt.
+
+\subsection{Thiết kế xác thực, phân quyền và dữ liệu cấu hình}
+Thiết kế xác thực sử dụng cặp access token và refresh token. Access token mang định danh, vai trò và loại token. API xác minh token đồng thời đọc tài khoản để biết trạng thái hoạt động và dữ liệu người dùng hiện hành. Refresh token có thời hạn dài hơn và được lưu dưới dạng băm để kiểm tra thu hồi.
+
+Khi làm mới phiên, refresh token cũ bị thu hồi và cặp mới được phát hành. Nếu phát hiện token đã thu hồi bị sử dụng lại, dịch vụ thu hồi các phiên của người dùng theo cơ chế hiện tại. Mật khẩu được băm bằng bcrypt. Giới hạn byte mà bcrypt xử lý cần được xem xét cùng chính sách đầu vào, nhất là mật khẩu Unicode.
+\topic{Hai lớp quyền}
+Quyền ứng dụng xác định ai có thể gọi chức năng như approve hay chỉnh Settings. Quyền Kubernetes của backend hoặc sandbox xác định lời gọi cụm được API server chấp nhận. Hai lớp này cần cùng phù hợp với tác động mong muốn. Việc có vai trò engineer trong ứng dụng không tự tạo một danh tính Kubernetes riêng cho người đó.
+
+Danh sách namespace cho phép giới hạn phạm vi thao tác. Các namespace hệ thống và sandbox được bảo vệ ở đường ghi tương ứng. Các trường Secret được xử lý theo chính sách riêng, nội dung dữ liệu nhạy cảm không được đưa vào ngữ cảnh như một nguồn tra cứu thông thường.
+\topic{Cấu hình và truy vết}
+SettingOverride lưu giá trị ghi đè của từng trường. Giá trị bí mật được mã hóa khi lưu, còn SettingChange giữ lịch sử ai đổi trường nào và khi nào. Với trường bí mật, lịch sử ghi nhận hành động thay đổi mà không lưu giá trị cũ/mới ở dạng có thể hiển thị.
+
+Khóa mã hóa và khả năng nạp lại cấu hình là phụ thuộc của triển khai. Lịch sử thay đổi chế độ thực thi đặc biệt quan trọng vì nó ảnh hưởng đến điều kiện tự chạy. Các khả năng như giới hạn thử đăng nhập, xác minh email và luồng khôi phục mật khẩu cần được đánh giá riêng theo phạm vi đã hiện thực, tránh coi cơ chế JWT là đủ cho mọi yêu cầu bảo mật vận hành.
+
+\subsection{Thiết kế triển khai, cấu hình và khả năng quan sát}
+Frontend và backend được đóng gói thành hai image, chạy bằng tài khoản không phải root trong các Dockerfile tương ứng. Backend chứa mã ứng dụng, migration và kỹ năng tích hợp sẵn. Đóng gói kỹ năng cùng image là điều kiện để thư viện kỹ năng ban đầu có nội dung sau triển khai.
+
+Jenkins kiểm tra mã rồi build và đẩy image. Bước cập nhật tag tác động tới kho GitOps riêng. Argo CD đọc chart và values để đối chiếu trạng thái mong muốn với cụm. Migration Alembic được tổ chức thành job trước khi ứng dụng dùng schema mới. Một phiên bản image cần được liên hệ với trạng thái migration để kiểm tra tính tương thích.
+\topic{Phụ thuộc khởi động}
+Backend nạp cấu hình, kiểm tra cơ sở dữ liệu và khởi tạo các tích hợp theo vòng đời ứng dụng. Endpoint health cung cấp thông tin tiến trình, còn readiness phản ánh khả năng phục vụ theo các kiểm tra được thực hiện. Một dịch vụ chỉ khởi động được tiến trình chưa đủ để xác nhận toàn bộ luồng chat, đọc cụm hoặc RCA đã hoạt động.
+
+Các giá trị bí mật cần được nạp bằng cơ chế cấu hình triển khai phù hợp. Địa chỉ dịch vụ trong cụm khác địa chỉ máy phát triển. Webhook Alertmanager phải trỏ tới điểm nhận sẵn sàng trong môi trường đích. Sai chứng chỉ hoặc thiếu quyền kéo image cần được xử lý trước khi đánh giá chức năng ứng dụng.
+\topic{Đường dữ liệu quan sát}
+Metrics và log của chính K8s-Hub hỗ trợ đánh giá thời gian, lỗi và khả năng sẵn sàng. Langfuse cung cấp trace cho hoạt động LLM và tool khi được bật. Trong khi đó, Prometheus, Loki và Tempo của cụm đích cung cấp bằng chứng cho RCA. Khi đánh giá sự cố cần phân biệt dữ liệu quan sát ứng dụng quản lý với dữ liệu mà ứng dụng đang đọc.
+
+Phần thiết kế xác định tài nguyên và phụ thuộc cần có. Kết luận về triển khai thành công phải dựa trên build, migration, trạng thái workload và kiểm thử đầu-cuối tại môi trường thử nghiệm.
+
+Hình \ref{fig:14-deployment} mô tả các nút chạy và kết nối của phương án triển khai. Sandbox Kubernetes là lựa chọn cấu hình; khi dùng sandbox local, tác vụ chạy trong môi trường backend. PostgreSQL và các hệ thống quan sát được biểu diễn theo vai trò kết nối vì vị trí cài đặt phụ thuộc môi trường. Các thành phần CI/CD nằm ngoài đường phục vụ yêu cầu và không được nhầm với thành phần runtime.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/14-deployment.pdf}
+\caption{Mô hình triển khai và kết nối các thành phần}\label{fig:14-deployment}
+\end{figure}
+

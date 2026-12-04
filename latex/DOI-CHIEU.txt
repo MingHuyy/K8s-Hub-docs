@@ -1,0 +1,78 @@
+PHẠM VI ĐỐI CHIẾU VỚI CODE — K8S-HUB d4919eb
+
+Quyển mẫu dùng để tham khảo cấu trúc phân tích/thiết kế và cách trình bày
+UML. Nội dung nghiệp vụ nha khoa, kiến trúc microservice và huấn luyện
+PhoBERT trong mẫu không được áp vào dự án K8s-Hub.
+
+Chat, sở hữu hội thoại, commit trước stream và lưu cuối:
+backend/app/api/v1/chat.py
+backend/app/services/thread_service.py
+
+Trạng thái LangGraph, số vòng công cụ và các bước ép hoàn tất:
+backend/app/modules/nl_command/state.py
+backend/app/modules/nl_command/agent.py
+
+Schema SSE và các sự kiện dự phòng:
+backend/app/schemas/events.py
+backend/app/integrations/llm/streaming.py
+frontend/src/lib/sse.ts
+
+ActionPlan, K8sOp, kiểm tra namespace/tài nguyên:
+backend/app/modules/nl_command/planner.py
+backend/app/modules/nl_command/guardrails.py
+
+Dry-run, quyết định, khóa hàng, executing và kết quả:
+backend/app/modules/nl_command/dry_run.py
+backend/app/services/approval_service.py
+backend/app/api/v1/approvals.py
+
+Thực thi, snapshot, kiểm chứng và hoàn tác:
+backend/app/modules/nl_command/executor.py
+backend/app/modules/nl_command/verifier.py
+backend/app/modules/nl_command/revert.py
+
+Các nguồn kích hoạt, khả kiến, chống trùng và pipeline RCA:
+backend/app/api/v1/rca.py
+backend/app/modules/rca/access.py
+backend/app/modules/rca/triggers.py
+backend/app/modules/rca/scanner.py
+backend/app/modules/rca/pipeline.py
+
+Entity, sự kiện, luật, khoảng trễ, topology, xếp hạng:
+backend/app/modules/rca/model.py
+backend/app/modules/rca/causality.py
+backend/app/modules/rca/rules.py
+backend/app/modules/rca/ranking.py
+backend/app/modules/rca/topology.py
+backend/app/modules/rca/detectors/
+
+Báo cáo LLM và học từ phản hồi kỹ sư:
+backend/app/modules/rca/report.py
+backend/app/modules/rca/learning.py
+
+19 bảng, các kiểu dữ liệu, khóa và nullability:
+backend/app/db/models/
+backend/migrations/
+Schema dùng cho bản thảo được lưu ở schema-reference.json.
+
+Quyền, cấu hình và sandbox:
+backend/app/api/deps.py
+backend/app/services/auth_service.py
+backend/app/services/settings_service.py
+backend/app/api/v1/skills.py
+backend/app/modules/sandbox/
+
+Đóng gói và đường đi CI/CD:
+backend/Dockerfile
+frontend/Dockerfile
+Jenkinsfile
+deploy/README.md
+Cấu hình GitOps sản phẩm ở kho riêng; báo cáo không coi các manifest
+rca-lab hoặc dev-workspace là triển khai sản phẩm.
+
+GIỚI HẠN
+Các mô tả được đối chiếu tĩnh với phiên bản mã nêu trên. Mục kiểm thử và
+thực nghiệm cần bổ sung bằng các lượt chạy đã được nhóm xác nhận.
+Các ví dụ trọng số ở Chương 3 là minh họa công thức, không phải số đo cụm.
+
+

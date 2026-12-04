@@ -1,0 +1,32 @@
+# Local secrets and OS/editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+
+# LaTeX build intermediates; keep deliverable PDFs and SVGs
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.nav
+*.snm
+
+# Visual Paradigm autosaves and old backups
+*.vpp.bak_*
+*.vpp.bak
+*.vpp~
+*.lck
+*.tmp
+*.bak

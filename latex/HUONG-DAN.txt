@@ -1,0 +1,58 @@
+BÁO CÁO K8S-HUB — BẢN RÀ SOÁT 02/12/2026
+
+Mở main.pdf để review. Bản hiện tại có 68 trang, bao gồm 23 hình minh họa
+và 1 trang tài liệu tham khảo. Không thêm bìa. Bố cục chạy theo nội dung,
+không ngắt trang theo từng đề mục để đạt số trang cố định.
+
+- Chương 1: trang 1–7.
+- Chương 2: trang 8–59.
+- Phần đầu Chương 3 (phương pháp): trang 60–67.
+- Tài liệu tham khảo: trang 68.
+
+Mã nguồn chính: main.tex và các tệp chuong-*.tex.
+Biên dịch: tectonic --keep-logs main.tex, hoặc XeLaTeX hai lần.
+Cần font Times New Roman, Arial, Consolas.
+Hình trong figures/ là PDF vector, được tham chiếu tương đối trong LaTeX.
+Nguồn sơ đồ PlantUML nằm trong ../uml/BaoCao/PlantUML/.
+
+PROJECT VISUAL PARADIGM
+../uml/K8s-Hub.vpp giữ hai sơ đồ có trước và bổ sung 24 sơ đồ BC 01–BC 24.
+Tất cả là phần tử UML/ERD chỉnh sửa được; không đặt ảnh vào canvas VP.
+Mỗi nhóm mô hình báo cáo nằm trong package riêng để không đổi tên hoặc sửa
+các mô hình cũ. BC 16 giữ ERD lõi tổng thể; BC 23–24 là hai góc nhìn chi tiết.
+Các góc nhìn ERD BC ưu tiên PK/FK; thuộc tính đầy đủ vẫn ở mô hình vật lý
+đã có và các bảng mô tả cơ sở dữ liệu trong báo cáo.
+Các bản sao lưu cũ được giữ ở thư mục UML gốc trên máy, không đưa vào repo này.
+
+VP trên máy đang ở chế độ Evaluation, nên ảnh xuất từ VP có watermark.
+Báo cáo dùng bản render PlantUML độc lập từ cùng nội dung đã đối chiếu,
+không xóa hay sửa watermark từ ảnh xuất VP. Ảnh native có watermark được
+giữ riêng trong ../uml/BaoCao/NativeExports/ để kiểm tra bản VP.
+Project soa chỉ được đọc làm tham khảo, không chỉnh sửa.
+
+CÁC SỬA NỘI DUNG CHÍNH
+1. Tách backend phân mô-đun khỏi cách diễn giải kiến trúc microservice.
+2. Phân biệt công cụ đọc, đề xuất ghi và request phê duyệt về sau.
+3. Phân biệt dry-run Kubernetes với khả năng mô phỏng của CLI/MCP.
+4. Nêu commit executing trước tác động ngoài; không giả định exactly-once.
+5. Tách executed khỏi verify_ok và đề xuất hoàn tác khỏi thay đổi gốc.
+6. Phân biệt RCA thủ công/cảnh báo với bộ quét: quét phân tích trước khi
+   tạo run, chỉ tạo khi có triệu chứng critical mới đủ điều kiện.
+7. Giữ trạng thái phân tích và báo cáo riêng: report dùng none/running/done/failed.
+8. ChatState chỉ giữ messages; ngân sách agent mặc định là 10 vòng công cụ.
+9. Bổ sung prior_factor, công thức độ gần thời gian, giới hạn đồ thị và ví dụ luật.
+10. Điểm RCA là điểm tương đối, không phải xác suất chẩn đoán đúng đã hiệu chỉnh.
+11. Sửa các caption bảng, đánh số đặc tả ca sử dụng và dẫn chiếu hình.
+12. Chia sơ đồ lớn thành các góc nhìn vừa trang A4, dùng màu theo quyển mẫu.
+
+ĐÃ KIỂM TRA
+- Biên dịch đầy đủ: không có cảnh báo Overfull/Underfull, tham chiếu không
+  xác định hoặc thiếu ký tự trong log LaTeX cuối.
+- Kiểm tra trực quan các trang PDF và bộ sơ đồ native.
+- Kiểm tra tính toàn vẹn file VPP, liên kết mô hình và chiều thông điệp.
+- Không chạy lại thực nghiệm RCA, không tạo số liệu kết quả mới.
+- Không thay đổi mã nguồn ứng dụng.
+
+Các bản nháp trước đây được giữ ở thư mục báo cáo gốc trên máy, không đưa vào repo này.
+
+

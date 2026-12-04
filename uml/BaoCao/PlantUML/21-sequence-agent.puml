@@ -1,0 +1,215 @@
+@startuml
+<style>
+root {
+  FontName Arial
+  FontSize 12
+  FontColor #000000
+  BackGroundColor #FFFFFF
+  LineColor #000000
+  LineThickness 0.75
+  RoundCorner 0
+  Shadowing 0
+}
+
+title { FontSize 14; FontStyle bold; FontColor #000000; BackGroundColor transparent; LineColor transparent; LineThickness 0 }
+note { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+
+sequenceDiagram {
+  actor       { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  participant { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  lifeLine    { BackGroundColor #FFFFFF; LineColor #000000; LineStyle 5-5; LineThickness 0.75 }
+  group       { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow       { LineColor #000000; LineThickness 0.75; FontColor #000000 }
+}
+
+classDiagram {
+  class { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow { LineColor #000000; LineThickness 0.75 }
+}
+
+activityDiagram {
+  activity { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000; RoundCorner 10 }
+  diamond  { BackGroundColor #FFFFFF; LineColor #000000 }
+  arrow    { LineColor #000000; LineThickness 0.75 }
+}
+
+useCaseDiagram {
+  actor     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  usecase   { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  rectangle { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow     { LineColor #000000; LineThickness 0.75 }
+}
+
+componentDiagram {
+  actor     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  component { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  package   { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  node      { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  database  { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  cloud     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow     { LineColor #000000; LineThickness 0.75 }
+}
+
+stateDiagram {
+  state { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow { LineColor #000000; LineThickness 0.75 }
+}
+</style>
+<style>
+actor {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+usecase {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+component {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+artifact {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+cloud {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+database {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+entity {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+node {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+package {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+rectangle {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+diamond {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+note {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+arrow {
+ BackGroundColor #FFFFFF
+ LineColor #000000
+ FontColor #000000
+ LineThickness 0.75
+ Shadowing 0
+}
+</style>
+<style>
+class {
+ BackGroundColor #7ACFF5
+}
+entity {
+ BackGroundColor #FFCC99
+}
+usecase {
+ BackGroundColor #7ACFF5
+}
+sequenceDiagram {
+ participant {
+ BackGroundColor #7ACFF5
+ }
+}
+</style>
+<style>
+activityDiagram {
+ circle {
+  start {
+   BackGroundColor #000000
+   LineColor #000000
+  }
+  stop {
+   BackGroundColor #000000
+   LineColor #000000
+  }
+  end {
+   BackGroundColor #000000
+   LineColor #000000
+  }
+ }
+ activityBar {
+  BackGroundColor #000000
+ }
+}
+</style>
+hide footbox
+participant "Agent" as G
+participant "LLM" as L
+participant "Tool Guard" as T
+participant "Tích hợp /\nApproval" as I
+loop Còn vòng công cụ (tối đa 10)
+ G -> L : Thông điệp + schema
+ activate L
+ L --> G : Nội dung / tool call
+ deactivate L
+ opt Có tool call
+  G -> T : Tên và tham số
+  activate T
+  T -> T : Kiểm tra guard
+  alt Tool đọc
+   T -> I : Đọc bằng chứng
+  else Tool đề xuất
+   T -> I : Lập kế hoạch;\npropose thay đổi
+  end
+  I --> T : Kết quả / lỗi
+  T -> T : Che dữ liệu nhạy cảm;\nđánh dấu untrusted
+  T --> G : ToolMessage
+  deactivate T
+ end
+end
+G -> L : Hết ngân sách: tổng hợp
+L --> G : Câu trả lời cuối
+@enduml

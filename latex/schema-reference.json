@@ -1,0 +1,1615 @@
+{
+  "approvals": {
+    "class": "Approval",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "kind",
+        "type": "VARCHAR(32)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "title",
+        "type": "VARCHAR(300)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "namespace",
+        "type": "VARCHAR(63)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "target",
+        "type": "VARCHAR(300)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "danger",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "source",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "plan",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "diff",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "dry_run_output",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "reason",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "result",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "verify_ok",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "verify_message",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "requested_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "requested_by_email",
+        "type": "VARCHAR(320)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "decided_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "decided_by_email",
+        "type": "VARCHAR(320)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "decided_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "executed_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "thread_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "chat_threads.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "tool_call_id",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "request_text",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "risk_flags",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "before_state",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "reverts_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "approvals.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "expires_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "messages": {
+    "class": "Message",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "thread_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": false,
+        "fk": [
+          {
+            "to": "chat_threads.id",
+            "delete": "CASCADE"
+          }
+        ]
+      },
+      {
+        "name": "role",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "content",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "reasoning",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "reasoning_steps",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "position",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "trace_id",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "provider",
+        "type": "VARCHAR(40)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "model",
+        "type": "VARCHAR(120)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "prompt_tokens",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "completion_tokens",
+
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "latency_ms",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "tool_calls": {
+    "class": "ToolCall",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "message_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": false,
+        "fk": [
+          {
+            "to": "messages.id",
+            "delete": "CASCADE"
+          }
+        ]
+      },
+      {
+        "name": "call_id",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(120)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "args",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "result",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "duration_ms",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "approval_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "approvals.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "rca_runs": {
+    "class": "RcaRun",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "trig",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "requested_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "requested_by_email",
+        "type": "VARCHAR(320)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "namespace",
+        "type": "VARCHAR(63)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "target_kind",
+        "type": "VARCHAR(32)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "target_name",
+        "type": "VARCHAR(253)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "window_start",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "window_end",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "status",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "error",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "steps",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "graph",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "warnings",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "report_status",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "report",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "llm_trace_id",
+        "type": "VARCHAR(32)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "approval_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "approvals.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "alert_fingerprint",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "started_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "finished_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      }
+    ]
+  },
+  "rca_hypotheses": {
+    "class": "RcaHypothesis",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "run_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": false,
+        "fk": [
+          {
+            "to": "rca_runs.id",
+            "delete": "CASCADE"
+          }
+        ]
+      },
+      {
+        "name": "rank",
+
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "event_id",
+        "type": "VARCHAR(400)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "score",
+        "type": "FLOAT",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "chain",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "rules",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "verdict",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "feedback",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "feedback_by_email",
+        "type": "VARCHAR(320)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "feedback_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      }
+    ]
+  },
+  "rca_weights": {
+    "class": "RcaWeight",
+    "cols": [
+      {
+        "name": "key",
+        "type": "VARCHAR(120)",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "positive",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "negative",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "settings_overrides": {
+    "class": "SettingOverride",
+    "cols": [
+      {
+        "name": "name",
+        "type": "VARCHAR(64)",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "value",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "secret",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      }
+    ]
+  },
+  "settings_changes": {
+    "class": "SettingChange",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "changed_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "actor_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "actor_email",
+        "type": "VARCHAR(320)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "action",
+        "type": "VARCHAR(20)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "field",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "old_value",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "new_value",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "secret",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "skills": {
+    "class": "SkillRecord",
+    "cols": [
+      {
+        "name": "name",
+        "type": "VARCHAR(64)",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "source",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "enabled",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "created_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "updated_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "skill_files": {
+    "class": "SkillFile",
+    "cols": [
+      {
+        "name": "skill_name",
+        "type": "VARCHAR(64)",
+        "pk": true,
+        "nullable": false,
+        "fk": [
+          {
+            "to": "skills.name",
+            "delete": "CASCADE"
+          }
+        ]
+      },
+      {
+        "name": "path",
+        "type": "VARCHAR(200)",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "content",
+        "type": "BYTEA",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "skill_runs": {
+    "class": "SkillRun",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "skill",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "script",
+
+        "type": "VARCHAR(200)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "args",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "trigger",
+        "type": "VARCHAR(16)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "actor_email",
+        "type": "VARCHAR(320)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "ok",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "exit_code",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "output",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "duration_ms",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "chat_threads": {
+    "class": "ChatThread",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "user_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": false,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "CASCADE"
+          }
+        ]
+      },
+      {
+        "name": "title",
+        "type": "VARCHAR(120)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "cluster",
+        "type": "VARCHAR(120)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "archived",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "rca_run_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "rca_runs.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "last_message_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "tool_settings": {
+    "class": "ToolSetting",
+    "cols": [
+      {
+        "name": "name",
+        "type": "VARCHAR(64)",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "enabled",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      }
+    ]
+  },
+  "custom_tools": {
+    "class": "CustomTool",
+    "cols": [
+      {
+        "name": "name",
+        "type": "VARCHAR(64)",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "title",
+        "type": "VARCHAR(120)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "command",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "usage",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "read_only_prefixes",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "timeout_seconds",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "enabled",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "created_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "mcp_servers": {
+    "class": "McpServer",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(32)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "url",
+        "type": "VARCHAR(500)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "enabled",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "token_enc",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "last_error",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "refreshed_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "created_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "mcp_tools": {
+    "class": "McpTool",
+    "cols": [
+      {
+        "name": "server_id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": [
+          {
+            "to": "mcp_servers.id",
+            "delete": "CASCADE"
+          }
+        ]
+      },
+      {
+        "name": "name",
+        "type": "VARCHAR(128)",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "description",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "input_schema",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "read_only_hint",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "enabled",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "requires_approval",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "policy_updated_by",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "policy_updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      }
+    ]
+  },
+  "tool_runs": {
+    "class": "ToolRun",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "tool",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "actor_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": true,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "SET NULL"
+          }
+        ]
+      },
+      {
+        "name": "actor_email",
+        "type": "VARCHAR(320)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "args",
+        "type": "JSONB",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "ok",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "output",
+        "type": "TEXT",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "duration_ms",
+        "type": "INTEGER",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "users": {
+    "class": "User",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "email",
+        "type": "VARCHAR(255)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "display_name",
+        "type": "VARCHAR(120)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "role",
+        "type": "VARCHAR(32)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "is_active",
+        "type": "BOOLEAN",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "password_hash",
+        "type": "VARCHAR(255)",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "last_login_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  },
+  "refresh_tokens": {
+    "class": "RefreshToken",
+    "cols": [
+      {
+        "name": "id",
+        "type": "UUID",
+        "pk": true,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "user_id",
+        "type": "UUID",
+        "pk": false,
+        "nullable": false,
+        "fk": [
+          {
+            "to": "users.id",
+            "delete": "CASCADE"
+          }
+        ]
+      },
+      {
+        "name": "token_hash",
+        "type": "VARCHAR(64)",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "expires_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "revoked_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": true,
+        "fk": []
+      },
+      {
+        "name": "created_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      },
+      {
+        "name": "updated_at",
+        "type": "TIMESTAMP WITH TIME ZONE",
+        "pk": false,
+        "nullable": false,
+        "fk": []
+      }
+    ]
+  }
+}
+

@@ -1,0 +1,181 @@
+% FILE: chuong-3.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261202.002
+% CREATED: 20261202
+% AUTHOR: K8s-Hub project team; edited with Codex
+% PURPOSE: Thesis content and verified system diagrams.
+% REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
+% KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
+\chapter{Kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc}
+\label{chap:kythuat}
+\section{Tổng quan phương pháp xử lý}
+K8s-Hub kết hợp hai cơ chế xử lý có phạm vi khác nhau. Agent hội thoại chọn công cụ linh hoạt theo câu hỏi và dữ liệu thu được. Pipeline RCA tổ chức sự kiện, áp luật và tính điểm theo thuật toán đã xác định. Sau khi RCA tạo kết quả, LLM có thể kiểm chứng và diễn giải bằng chứng thành báo cáo.
+
+Cách tổ chức RCA dựa trên hướng tiếp cận đồ thị sự kiện của Groot. Công trình này trình bày việc dùng phụ thuộc dịch vụ, sự kiện và quan hệ nhân quả để hỗ trợ điều tra trong môi trường công nghiệp \cite{groot}. K8s-Hub vận dụng ý tưởng đó vào dữ liệu Kubernetes và xây dựng tập luật, hàm xếp hạng cùng cơ chế học trọng số của riêng hệ thống.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Vai trò đầu ra của các giai đoạn suy luận}
+\begin{mapping}
+Đầu vào & Câu hỏi hoặc cảnh báo, phạm vi tài nguyên, cửa sổ thời gian và nguồn telemetry khả dụng.\\
+Biểu diễn trung gian & Thực thể, sự kiện có bằng chứng, quan hệ phụ thuộc và cạnh nhân quả.\\
+Đầu ra tất định & Tập giả thuyết xếp hạng, chuỗi giải thích và cảnh báo về dữ liệu.\\
+Đầu ra LLM & Nội dung kiểm chứng, tóm tắt, bước tiếp theo và lựa chọn bản sửa từ tập cho phép.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Giới hạn suy luận}
+Quan hệ trong đồ thị biểu diễn giả thuyết nhân quả phù hợp với luật và bằng chứng thu được. Hệ thống có thể thiếu nguyên nhân thật nếu detector chưa nhận diện hoặc dữ liệu nguồn không còn trong khoảng lưu trữ. Việc áp luật theo thời gian và topology làm tăng căn cứ cho liên hệ, nhưng độ đúng vẫn cần được đánh giá bằng các kịch bản có nhãn.
+
+Đánh giá phần tất định và phần báo cáo phải được tách theo đầu ra. Thời gian dựng đồ thị, tỷ lệ nguyên nhân nằm trong top-k, độ đúng tham chiếu bằng chứng và mức sử dụng token là các phép đo phục vụ những khía cạnh khác nhau. Chương 3 tập trung mô tả phương pháp và giới hạn, tạo cơ sở cho thiết kế thực nghiệm tiếp theo.
+
+
+
+\section{Điều phối agent và quản lý ngân sách công cụ}
+Đồ thị agent có trạng thái thông điệp dùng chung giữa nút assistant và nút tools. Nút assistant gọi provider theo cấu hình và tập tool được gắn. Điều kiện chuyển cạnh dựa trên việc phản hồi có chứa tool call hay đã là nội dung cuối. LangGraph cung cấp cơ chế biểu diễn node, edge và state cho kiểu điều phối này \cite{langgraph}.
+
+Trước mỗi lượt, backend tạo ngữ cảnh từ lịch sử hợp lệ, thông tin RCA nếu có và cấu hình người dùng. Các tham số chuẩn như model, temperature, giới hạn token và timeout được ánh xạ sang từng provider. Điều này giúp phần nghiệp vụ sử dụng một giao diện cấu hình thống nhất.
+\topic{Giới hạn và kết thúc lượt}
+Agent cần một điều kiện dừng ngoài điều kiện mô hình tự trả lời. Giới hạn mặc định là 10 vòng công cụ; một vòng có thể chứa nhiều tool call. Agent tính số vòng từ lịch sử thông điệp, còn giới hạn đệ quy LangGraph được đặt bằng $2\times10+5=25$ để còn bước tổng hợp. Khi không còn ngân sách tool, hệ thống yêu cầu hoàn tất câu trả lời từ bằng chứng đã có. Các lần thử lại provider cũng chịu cấu hình giới hạn và timeout.
+
+Một câu trả lời thiếu nội dung có thể do provider, mô hình hoặc cách dùng công cụ. Cơ chế nhắc lại có giới hạn cho phép xử lý một số trường hợp này. Kết quả tool được giữ để giải thích vì sao một thao tác thất bại. Khi thiếu bằng chứng, phản hồi cần chỉ rõ dữ liệu đã đọc và thông tin còn thiếu.
+\topic{Tập công cụ phụ thuộc cấu hình}
+Công cụ có thể chưa khả dụng do thiếu địa chỉ Loki, Tempo hoặc cấu hình khác. Read-only ảnh hưởng tập tool ghi mà agent nhìn thấy. Điều kiện thực thi vẫn được kiểm tra ở dịch vụ, giúp bao phủ lời gọi xuất phát từ nguồn ngoài vòng agent.
+
+Đối với OpenRouter, danh mục mô hình và cấu hình ngân sách được sử dụng theo lớp tích hợp hiện có. Đổi provider có thể thay đổi dạng phản hồi, thông tin reasoning và giới hạn token. Vì vậy, kiểm thử cần giữ cùng tác vụ và tập tool để đánh giá tác động của lựa chọn mô hình.
+
+
+
+\section{Biểu diễn sự kiện và chuẩn hóa bằng chứng}
+\subsection{Thực thể và sự kiện}
+Entity nhận diện một đối tượng bằng loại, namespace và tên. Thuộc tính sub dùng để hiển thị loại workload cụ thể. Hai tham chiếu đến cùng workload có thể dùng chung khóa kể cả khi một nguồn không cung cấp đủ loại hiển thị.
+
+Sự kiện gắn loại biến cố với thực thể và mốc thời gian. Các nhóm như change, resource, state, symptom và dependency cung cấp vai trò khái quát. Rollout là thay đổi, OOMKilled thuộc nhóm state liên quan bộ nhớ; ReplicasUnavailable là triệu chứng ở workload. Cùng một sự cố có thể tạo ra nhiều sự kiện thuộc các nhóm này.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Thuộc tính của sự kiện}
+\begin{mapping}
+Định danh & Dùng để nối sự kiện với giả thuyết, cạnh và tham chiếu trong báo cáo.\\
+Thực thể & Xác định đối tượng chịu tác động và hỗ trợ đối chiếu topology.\\
+Loại và mức độ & Mô tả ý nghĩa vận hành, cách chọn triệu chứng và mức ưu tiên.\\
+Thời gian & Hỗ trợ kiểm tra thứ tự, cửa sổ liên quan và khoảng trễ.\\
+Bằng chứng & Tóm tắt dữ liệu nguồn đủ để kiểm tra điều kiện phát hiện.
+\end{mapping}
+\end{minipage}\par\medskip
+\subsection{Giảm và bảo vệ dữ liệu}
+Evidence được giới hạn độ dài ở mô hình dữ liệu, giúp giữ ngữ cảnh nhỏ và có thể kiểm soát. Một sự kiện nên giữ thông tin cốt lõi như thông báo lỗi, giá trị quan sát hoặc loại thay đổi, cùng nguồn để giải thích. Dump log dài làm tăng chi phí và có thể lấn át những tín hiệu cần thiết.
+
+Chuẩn hóa cũng cần giữ khác biệt giữa thiếu dữ liệu và không phát hiện bất thường. Ví dụ, truy vấn log không thành công tạo cảnh báo về nguồn. Một truy vấn thành công không có lỗi chỉ phản ánh cửa sổ và điều kiện lọc đã dùng. Kết luận ở cấp sự cố cần tổng hợp các bằng chứng có được.
+
+Các nội dung từ log và cấu hình tiếp tục đi qua cơ chế che giá trị nhạy cảm và đánh dấu không đáng tin cậy trước khi chuyển tới mô hình. Giới hạn độ dài hỗ trợ kiểm soát ngân sách, còn tính an toàn ngữ nghĩa phụ thuộc các quy tắc guard và điều kiện phê duyệt.
+
+
+
+\section{Topology và phạm vi thu thập}
+Topology biểu diễn các quan hệ sở hữu và phụ thuộc giữa tài nguyên. Pod thuộc workload, Service chọn Pod và một workload có thể gọi workload khác. Quan hệ phụ thuộc được phát hiện từ cấu hình và dữ liệu quan sát như metrics, logs, traces. Mỗi nguồn có độ bao phủ riêng nên cần giữ thông tin nguồn cạnh khi có thể.
+
+
+Khi người dùng chọn namespace trọng tâm, pipeline xác định các namespace liên quan qua quan hệ gọi. Những thực thể phụ thuộc có thể cung cấp ứng viên nguyên nhân, trong khi triệu chứng ở phạm vi trọng tâm được ưu tiên làm điểm bắt đầu. Khi phân tích toàn cụm, phạm vi được mở theo các nguồn dữ liệu khả dụng.
+\topic{Mở rộng theo bằng chứng}
+Snapshot được thu thập trước để tạo nền tài nguyên nhất quán tương đối. Dữ liệu log hoặc trace có thể chỉ ra dịch vụ phụ thuộc mà cấu hình chưa nêu. Pipeline sau đó đọc thêm sự kiện và chạy detector cho phần namespace mới phát hiện. Bước mở rộng giúp bao phủ nguyên nhân ở bên ngoài nơi biểu hiện lỗi đầu tiên.
+
+Ví dụ, frontend có tỷ lệ lỗi tăng trong khi nguyên nhân là database không sẵn sàng. Nếu chỉ đọc namespace frontend, hệ thống có thể thấy lỗi kết nối nhưng thiếu sự kiện tài nguyên database. Quan hệ phụ thuộc giúp đưa sự kiện phía database vào tập ứng viên. Việc đưa ứng viên vào phạm vi vẫn cần các detector và luật phù hợp để tạo chuỗi giải thích.
+\topic{Chọn điểm bắt đầu}
+Khi chỉ định target, các thực thể liên quan như Pod, Service và owner được xét để tìm triệu chứng. Nếu không tìm thấy triệu chứng ngay trên target, pipeline có đường mở rộng tìm triệu chứng khác và ghi cảnh báo. Khi không có triệu chứng nhưng có các sự kiện gần đây, kết quả cần nói rõ tập ứng viên phản ánh thay đổi hoặc trạng thái tài nguyên.
+
+Độ bao phủ topology chịu ảnh hưởng của tracing chưa đầy đủ, cấu hình thiếu và cách đặt tên dịch vụ. Một quan hệ suy ra từ bằng chứng cần được xem xét cùng loại nguồn và cửa sổ thời gian, tránh diễn giải mọi quan hệ gọi như một cạnh nhân quả đã xác nhận.
+
+
+
+\section{Phát hiện bất thường và thu thập thay đổi}
+Các detector chuyển dữ liệu ở mức đối tượng và telemetry thành những sự kiện có chung cấu trúc. Nhờ đó, bước dựng đồ thị có thể kết hợp dấu hiệu từ nhiều nguồn mà không phụ thuộc toàn bộ định dạng đầu ra của mỗi hệ thống.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các nhóm detector}
+\begin{mapping}
+Pod và workload & Nhận diện lỗi khởi tạo, image, probe, restart, khả năng lập lịch và tình trạng sẵn sàng của bản sao.\\
+Node và tài nguyên & Phát hiện tình trạng node, áp lực tài nguyên và các dấu hiệu thiếu dung lượng phục vụ.\\
+Thay đổi & Khai thác rollout, thay đổi cấu hình, hoạt động GitOps/Helm khi có bằng chứng và thay đổi qua Approval.\\
+Metrics & Dùng chuỗi thời gian để nhận diện biến động phù hợp quy tắc phát hiện.\\
+Logs & Tìm mẫu lỗi và thông tin phụ thuộc, rút thành thông điệp có thể đối chiếu.\\
+Traces & Tìm dấu hiệu liên quan đến thời gian phản hồi và lỗi trên đường gọi.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Bằng chứng về hoạt động vận hành}
+Một thay đổi đã được K8s-Hub thực thi có thời điểm, đối tượng và kết quả trong Approval. Pipeline đọc các bản ghi thuộc cửa sổ điều tra để bổ sung bằng chứng. Cách dùng này giúp liên hệ triệu chứng với hoạt động vận hành mà công cụ đọc trạng thái hiện tại có thể không giữ.
+
+Ví dụ, scale về không bản sao có thể làm Service không có endpoint. Trạng thái hiện tại giải thích rằng không có Pod phục vụ, còn nhật ký thay đổi giúp xác định hành động đưa hệ thống tới trạng thái đó. Chuỗi giải thích cần đối chiếu cùng tài nguyên và thời gian.
+\topic{Giới hạn của detector}
+Detector thường dựa trên điều kiện và ngưỡng đã định nghĩa. Cấu hình hợp lệ về cú pháp vẫn có thể làm ứng dụng lỗi theo nghiệp vụ riêng. Logs và traces có thể bổ sung dấu hiệu, nhưng hiệu quả phụ thuộc dữ liệu được thu thập. Chính sách lưu trữ sự kiện cũng quyết định khả năng điều tra các sự cố đã xảy ra lâu.
+
+Khi bổ sung detector, cần giữ quy ước định danh, bằng chứng ngắn và mức độ để những sự kiện mới có thể tham gia xếp hạng. Tăng số lượng detector cần đi cùng luật phù hợp và kịch bản kiểm chứng để tránh tạo thêm ứng viên ít liên quan.
+
+
+
+\section{Xây dựng đồ thị nhân quả theo luật}
+Gọi $V$ là tập sự kiện và $E$ là tập cạnh có hướng từ nguyên nhân sang hệ quả. Mỗi cạnh mang một định danh luật và trọng số dương. Để tạo cạnh giữa $u$ và $v$, hệ thống kiểm tra loại sự kiện, quan hệ topology, điều kiện bổ sung và tính tương thích thời gian.
+
+Với sự kiện có thời điểm bắt đầu $t_u$ và $t_v$, khoảng trễ là $\Delta t=t_v-t_u$. Luật có giới hạn khoảng trễ và độ dung sai cho thời điểm. Nếu nguyên nhân nằm sau hệ quả quá dung sai hoặc quá xa cửa sổ liên quan, cạnh bị loại theo điều kiện tương ứng. Những triệu chứng đã tồn tại từ trước cửa sổ được xử lý như tình huống ongoing.
+\topic{Trọng số cạnh}
+Trong triển khai, trọng số kết hợp trọng số gốc của luật, hệ số học từ phản hồi và độ gần thời gian. Với $x=\max(\Delta t,0)$ và $L>0$, hàm độ gần được hiện thực bằng $P(x,L)=\max(0{,}3,\exp(-x/L))$. Hệ số ongoing bằng 0,6 nếu thời điểm bắt đầu của hệ quả không sau đầu cửa sổ, bằng 1 trong trường hợp còn lại. Có thể biểu diễn khái quát:
+\[
+ w(u,v)=w_{\mathrm{rule}}\,
+ F_{\mathrm{rule}}\,
+ P(\max(\Delta t,0),L)\,
+ O(u,v),
+\]
+trong đó $L$ là khoảng trễ tối đa của luật, $P$ là hàm độ gần thời gian trong mã nguồn, còn $O$ là hệ số cho trường hợp ongoing. Hàm này thể hiện giả định mô hình hóa của hệ thống và cần được xem xét trong thiết kế thực nghiệm.
+\topic{Duyệt từ triệu chứng}
+Pipeline chọn triệu chứng làm seed rồi mở rộng về các nguyên nhân phù hợp. Tập cạnh được giới hạn và loại trùng theo cặp sự kiện ở đường dựng đồ thị. Giới hạn duyệt là 5 bước và giới hạn kiểm tra số nút là 200 khi thêm nguyên nhân mới. Tập seed được đưa vào trước kiểm tra này, vì vậy 200 không phải giới hạn tuyệt đối nếu đầu vào đã có quá nhiều seed. Cờ truncated ghi nhận việc bỏ bớt nguyên nhân do chạm giới hạn.
+
+Một chuỗi như Rollout, ImagePullError và ReplicasUnavailable chỉ hợp lệ khi các điều kiện quan hệ và thời gian tương ứng được thỏa. Trùng thời điểm tự nó chưa đủ để kết luận hai sự kiện có quan hệ. Một đồ thị nhỏ với chuỗi luật rõ ràng giúp kỹ sư kiểm tra kết luận và phát hiện phần thiếu bằng chứng.
+
+Việc sửa luật ảnh hưởng cấu trúc đồ thị và kết quả xếp hạng. Khi đánh giá một thay đổi thuật toán, cần giữ cố định tập kịch bản và ghi nhận luật đã sử dụng để so sánh.
+
+
+
+\topic{Ví dụ áp luật khi rollout sai image}
+Xét một Deployment vừa đổi image, Pod của ReplicaSet mới báo ImagePullError và Deployment thiếu bản sao sẵn sàng. Detector tạo các sự kiện Rollout, ImagePullError và ReplicasUnavailable khi dữ liệu đáp ứng điều kiện. Luật rollout-image-pull nối Rollout tới ImagePullError theo quan hệ owner, có trọng số gốc 0,95 và điều kiện image đã thay đổi. Luật imagepullerror-replicas nối lỗi Pod tới triệu chứng workload theo quan hệ pods, có trọng số gốc 0,8.
+
+Nếu dùng trọng số học trung tính, sự kiện chưa ongoing và khoảng trễ bằng một nửa giới hạn của luật, cạnh đầu có trọng số $0{,}95\exp(-0{,}5)\approx0{,}5762$. Đây là phép minh họa cách tính, không phải kết quả đo trên cụm. Khi không có bằng chứng đổi image, điều kiện của luật đầu không thỏa và cạnh đó không được tạo, dù hai sự kiện xuất hiện gần nhau. Chuỗi còn lại vì thế có thể kết thúc ở lỗi kéo image thay vì quy nguyên nhân cho rollout.
+
+\section{Xếp hạng ứng viên bằng Personalized PageRank}
+\label{sec:ppr}
+Thuật toán đi ngược chiều cạnh nhân quả để phân phối điểm từ triệu chứng về nguyên nhân. Gọi $q(v)$ là phân phối khởi động lại trên seed, $\alpha$ là hệ số damping và $p_t(v)$ là điểm ở vòng lặp $t$. Với $C(u)$ là tập nguyên nhân trực tiếp của $u$, bước cập nhật được mô tả như sau:
+\[
+p_{t+1}(v)=(1-\alpha)q(v)
++\alpha\sum_{\substack{u:\,v\in C(u)}}p_t(u)
+ \frac{w(v,u)}{\sum_{c\in C(u)}w(c,u)}
++\alpha\,\mathbf{1}_{C(v)=\varnothing}p_t(v).
+\]
+
+Số hạng cuối giữ điểm tại nút không có nguyên nhân đã biết. Quy tắc này làm điểm có xu hướng tích tụ tại nơi chuỗi giải thích kết thúc trong đồ thị hiện có.
+
+Trong mã nguồn, $\alpha=0{,}85$, số vòng tối đa là 100 và ngưỡng hội tụ theo sai khác tổng là $10^{-9}$. Sau PageRank, điểm được tính theo
+\[
+ S(v)=p(v)\,a_{\tau(v)}\,f_v\,F_{\tau(v)}\,B(v).
+\]
+Trong đó $a_{\tau(v)}$ là prior của loại sự kiện, $f_v$ lấy từ thuộc tính prior\_factor với mặc định bằng 1, $F_{\tau(v)}$ là hệ số học cho loại và $B(v)=1{,}3$ khi ứng viên không có nguyên nhân trực tiếp trong đồ thị, bằng 1 ở trường hợp còn lại. Hệ số $f_v$ cho phép detector giảm mức ưu tiên của bằng chứng yếu, ví dụ ConfigMap mới được tạo có mức nghi ngờ thấp hơn ConfigMap đã được sửa trong cửa sổ.
+\topic{Chuẩn hóa và chọn top-k}
+Gọi $S(v)$ là điểm sau điều chỉnh. Điểm hiển thị của một ứng viên được chuẩn hóa theo tổng điểm của toàn bộ tập đã chấm:
+\[
+ \widehat{S}(v)=\frac{S(v)}{\sum_{u\in V}S(u)}.
+\]
+Hệ thống mặc định lấy ba ứng viên cao nhất. Tổng điểm của ba ứng viên có thể nhỏ hơn một vì mẫu số gồm các ứng viên ngoài top-k. Khi điểm gần bằng nhau theo quy tắc làm tròn của triển khai, sự kiện xảy ra sớm được ưu tiên.
+
+Điểm chuẩn hóa chưa được hiệu chỉnh thành xác suất dự đoán đúng. Chất lượng thứ hạng cần đo bằng vị trí nguyên nhân thật trong tập kịch bản có nhãn. Chuỗi giải thích được trích theo đường trọng số lớn từ ứng viên tới triệu chứng, có giới hạn chiều dài để tránh lặp trên đồ thị có chu trình.
+
+
+
+\section{Phản hồi kỹ sư và kiểm chứng bằng LLM}
+Phản hồi đúng/sai cho một giả thuyết được lưu cùng email người đánh giá và thời điểm. Trường này lưu nhận định hiện hành trên giả thuyết, chưa phải lịch sử nhiều lần đánh giá độc lập. Dữ liệu được tổng hợp theo loại sự kiện và các luật trong chuỗi. Khi người đánh giá đổi phản hồi, bộ đếm cũ được điều chỉnh trước khi thêm nhận định mới theo logic hiện tại.
+
+Với $p$ và $n$ là số phản hồi tích cực và tiêu cực, hệ số triển khai là
+\[
+ F(p,n)=\operatorname{clip}_{[0{,}5;\,1{,}5]}
+ \left(\frac{2(p+2)}{p+n+4}\right).
+\]
+Khi chưa có phản hồi, hệ số bằng một. Làm trơn giúp tránh thay đổi quá mạnh khi dữ liệu còn ít, còn chặn miền giá trị giới hạn mức ảnh hưởng. Đây là cơ chế điều chỉnh trọng số từ phản hồi trong ứng dụng. Hiệu quả cải thiện cần được đo trên dữ liệu tách biệt với các lần phản hồi đã dùng.
+\topic{Báo cáo và kiểm tra tham chiếu}
+Report Service tổ chức giả thuyết, bằng chứng và các bản sửa đủ điều kiện thành ngữ cảnh. Mô hình có thể đưa ra nhận định confirmed, refuted hoặc unclear theo cấu trúc yêu cầu. Validator loại tham chiếu thứ hạng không tồn tại, bỏ bằng chứng không khớp và kiểm tra bản sửa được chọn có thuộc tập ứng viên.
+
+Nếu mô hình chọn một root rank không tồn tại hoặc đã bị bác bỏ trong kết quả tương ứng, trường lựa chọn bị xóa theo quy tắc xác thực. Các bước tiếp theo được giới hạn và chuẩn hóa. Cơ chế này tạo ràng buộc cấu trúc cho đầu ra, còn tính đúng của diễn giải vẫn cần người dùng kiểm tra qua bằng chứng.
+\topic{Cơ sở cho phần thực nghiệm tiếp theo}
+Bộ kịch bản hiện có gồm tám lỗi đơn đã lưu kết quả trong kho. Chúng cung cấp dữ liệu ban đầu về vị trí nguyên nhân thật và thời gian xử lý. Phần thực nghiệm hoàn chỉnh cần chốt phiên bản mã, provider, tập luật, trạng thái trọng số và cách xử lý lượt chạy thất bại. Các ca thiếu telemetry, nguyên nhân chéo namespace và nhiều lỗi đồng thời cần được lựa chọn để đánh giá độ bao phủ.
+
+Các thành phần phương pháp trên xác định dữ liệu đầu vào, quy tắc suy luận và đầu ra cần đánh giá. Việc lựa chọn kịch bản và phép đo ở giai đoạn thực nghiệm phải phản ánh đầy đủ các điều kiện đó, đặc biệt là độ bao phủ bằng chứng và trạng thái trọng số.

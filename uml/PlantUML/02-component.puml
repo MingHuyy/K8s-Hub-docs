@@ -1,0 +1,113 @@
+@startuml
+<style>
+root {
+  FontName Helvetica
+  FontSize 12
+  FontColor #000000
+  BackGroundColor #FFFFFF
+  LineColor #000000
+  LineThickness 0.75
+  RoundCorner 0
+  Shadowing 0
+}
+
+title { FontSize 14; FontStyle bold; FontColor #000000; BackGroundColor transparent; LineColor transparent; LineThickness 0 }
+note { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+
+sequenceDiagram {
+  actor       { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  participant { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  lifeLine    { BackGroundColor #FFFFFF; LineColor #000000; LineStyle 5-5; LineThickness 0.75 }
+  group       { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow       { LineColor #000000; LineThickness 0.75; FontColor #000000 }
+}
+
+classDiagram {
+  class { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow { LineColor #000000; LineThickness 0.75 }
+}
+
+activityDiagram {
+  activity { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000; RoundCorner 10 }
+  diamond  { BackGroundColor #FFFFFF; LineColor #000000 }
+  arrow    { LineColor #000000; LineThickness 0.75 }
+}
+
+useCaseDiagram {
+  actor     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  usecase   { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  rectangle { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow     { LineColor #000000; LineThickness 0.75 }
+}
+
+componentDiagram {
+  actor     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  component { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  package   { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  node      { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  database  { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  cloud     { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow     { LineColor #000000; LineThickness 0.75 }
+}
+
+stateDiagram {
+  state { BackGroundColor #FFFFFF; LineColor #000000; FontColor #000000 }
+  arrow { LineColor #000000; LineThickness 0.75 }
+}
+</style>
+
+title K8s Hub — Component Architecture
+top to bottom direction
+actor "Operator" as U
+
+package "Frontend · Next.js" {
+  component "Web UI\nChat · Approvals · RCA · Skills" as UI
+  component "Backend proxy\n/api/backend/[...path]" as PX
+}
+
+package "Backend · FastAPI" {
+  component "HTTP API\nJWT and role dependencies" as API
+  component "Chat and SSE" as CHAT
+  component "LangGraph agent\nassistant / tools" as AG
+  component "Tool registry and guard" as TOOLS
+  component "Approval service\nplan · dry-run · verify" as AP
+  component "RCA pipeline\nsnapshot · graph · ranking" as RCA
+  component "Skills and sandbox" as SK
+  component "RCA triggers\nwebhook / periodic scan" as TR
+  component "Telemetry\n/metrics · tracing" as OBS
+}
+
+database PostgreSQL as DB
+component "Kubernetes API" as K8S
+component "Prometheus · Loki · Tempo" as DATA
+component "Groq / Gemini" as LLM
+component "MCP servers" as MCP
+component Langfuse as LF
+component Alertmanager as AM
+
+U --> UI
+UI --> PX : JSON / SSE
+PX --> API : HTTP / SSE
+API --> CHAT
+API --> AP
+API --> RCA
+API --> SK
+CHAT --> AG
+CHAT --> DB : history and messages
+AG --> TOOLS : guarded tool calls
+AG --> LLM : streaming model calls
+TOOLS --> SK
+TOOLS --> AP : write proposals
+TOOLS --> MCP : registered tools
+TOOLS --> K8S : resource reads
+AP --> DB : proposals and results
+AP --> K8S : dry-run / execute / verify
+AM --> TR : webhook
+TR --> RCA : start run
+RCA --> K8S : cluster snapshot
+RCA --> DATA : evidence
+RCA --> DB : runs and hypotheses
+RCA ..> LLM : optional report
+AG ..> OBS
+OBS --> LF : traces
+@enduml

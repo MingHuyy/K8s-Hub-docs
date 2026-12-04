@@ -1,0 +1,62 @@
+% FILE: main.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261202.002
+% CREATED: 20261202
+% AUTHOR: K8s-Hub project team; edited with Codex
+% PURPOSE: Thesis content and verified system diagrams.
+% REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
+% KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
+\documentclass[12pt,a4paper,oneside]{extreport}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.85]
+\usepackage[left=30mm,right=22mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{setspace}\setstretch{1.25}
+\usepackage{microtype,booktabs,array,tabularx,longtable,enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{fancyhdr,titlesec} % Running headers and section hierarchy.
+\usepackage{graphicx,rotating} % Vector diagrams; landscape views for wide ERDs.
+\usepackage{placeins,caption,needspace} % Keep diagrams with their sections and number tables.
+\captionsetup{font=small,labelfont=bf}\captionsetup[table]{skip=5pt,hypcap=false}
+
+\AddToHook{cmd/section/before}{\FloatBarrier}
+\renewcommand{\floatpagefraction}{0.65}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\usepackage[unicode,hidelinks]{hyperref}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.4em,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small K8s-Hub}
+\fancyhead[R]{\small Phân tích và thiết kế hệ thống}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{17pt}
+\titleformat{\chapter}[display]{\normalfont\bfseries\centering\Large}{\MakeUppercase{\chaptername} \thechapter}{8pt}{\Large}
+\titlespacing*{\chapter}{0pt}{0pt}{15pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\newcommand{\topic}[1]{\par\Needspace{5\baselineskip}\medskip\noindent\textbf{#1}\par}
+\newcommand{\src}[1]{}
+
+\newcommand{\nextpage}{\par}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newenvironment{mapping}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.29\textwidth}Y@{}}\toprule\textbf{Thành phần}&\textbf{Trách nhiệm và ràng buộc}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
+\newenvironment{spec}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.22\textwidth}Y@{}}\toprule\textbf{Thuộc tính}&\textbf{Nội dung đặc tả}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
+\begin{document}
+\input{chuong-1}
+\input{chuong-2}
+\input{chuong-2-thiet-ke}
+\input{chuong-2-du-lieu}
+\input{chuong-2-ket-thuc}
+\input{chuong-3}
+\input{tai-lieu-tham-khao}
+\end{document}

@@ -1,0 +1,414 @@
+% FILE: chuong-2.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261202.002
+% CREATED: 20261202
+% AUTHOR: K8s-Hub project team; edited with Codex
+% PURPOSE: Thesis content and verified system diagrams.
+% REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
+% KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
+\chapter{Phân tích và thiết kế hệ thống K8s-Hub}
+\label{chap:phantich}
+\section{Phân tích hệ thống}
+\subsection{Xác định các tác nhân và chức năng}
+\label{sec:tacnhan}
+Hệ thống được phân tích từ mục tiêu nghiệp vụ của người vận hành và các sự kiện đến từ hạ tầng. Người dùng gửi yêu cầu qua web, backend xác thực và quyết định đường xử lý theo chức năng. Các tác nhân bên ngoài cung cấp thông tin, phát cảnh báo hoặc xử lý lời gọi mô hình. Bảng \ref{tab:actors} mô tả các tác nhân chính.
+\begin{table}[htbp]\centering\caption{Tác nhân và trách nhiệm}\label{tab:actors}
+\begin{mapping}
+Người dùng (\texttt{user}) & Đăng nhập, quản lý tài khoản, tạo hội thoại, tra cứu cụm, gửi đề xuất, xem phê duyệt, khởi tạo và theo dõi RCA theo quyền truy cập.\\
+Kỹ sư (\texttt{engineer}) & Có chức năng tra cứu, phê duyệt hoặc từ chối thay đổi, quản lý Skills/Tools và MCP, chạy script thủ công, phản hồi kết quả RCA.\\
+Quản trị viên (\texttt{admin}) & Có quyền kỹ sư, quản lý người dùng, thay đổi cấu hình và kiểm tra kết nối tích hợp.\\
+Alertmanager & Gửi cảnh báo tới webhook để khởi tạo chẩn đoán theo quy tắc tiếp nhận và chống trùng.\\
+Nhà cung cấp LLM & Nhận ngữ cảnh hợp lệ và trả nội dung, yêu cầu công cụ hoặc báo cáo theo giao thức tích hợp.\\
+Hạ tầng quan sát và cụm & Cung cấp trạng thái, bằng chứng và kết quả thao tác thông qua Kubernetes API, Prometheus, Loki và Tempo.
+\end{mapping}
+\end{table}
+\topic{Quyền quyết định và phạm vi truy cập}
+Quản trị viên được chấp nhận tại các điểm kiểm tra yêu cầu engineer. Người dùng thường xem RCA do mình yêu cầu và RCA do hệ thống tạo từ cảnh báo hoặc quét định kỳ. Engineer và admin có thể xem toàn bộ phiên RCA. API danh sách phê duyệt hiện yêu cầu tài khoản đã xác thực và cho phép xem bản ghi phê duyệt. Quyền quyết định phê duyệt được kiểm tra riêng.
+
+Phân quyền trên giao diện hỗ trợ điều hướng và ẩn chức năng không phù hợp. Backend là nơi thực hiện kiểm tra bắt buộc cho từng yêu cầu. Việc gọi API trực tiếp phải chịu cùng điều kiện như thao tác qua giao diện.
+
+\topic{Yêu cầu chức năng và yêu cầu chất lượng}
+Các chức năng được gom theo đầu ra người sử dụng cần nhận. Tách yêu cầu theo đầu ra giúp xác định hậu điều kiện và lựa chọn bằng chứng kiểm thử phù hợp.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Yêu cầu chức năng và đầu ra}
+\begin{mapping}
+QL-01: tài khoản & Xác thực bằng access token, xử lý refresh token, kiểm tra trạng thái hoạt động và cho phép thay đổi mật khẩu theo luồng tương ứng.\\
+HT-01: hội thoại & Lưu câu hỏi, câu trả lời và lần gọi công cụ. Hiển thị tiến độ qua SSE, thể hiện trạng thái lỗi hoặc ngắt kết nối.\\
+TD-01: thay đổi & Kiểm tra kế hoạch, dry-run khi áp dụng, lưu đề xuất cùng diff và thời hạn, thực thi theo quyết định hợp lệ.\\
+CD-01: chẩn đoán & Khởi tạo phân tích thủ công hoặc từ hệ thống, lưu đồ thị và giả thuyết, cung cấp bằng chứng cùng trạng thái báo cáo.\\
+KN-01: kỹ năng & Đọc hướng dẫn, quản lý tệp và thực thi theo quyền. Lưu kết quả chạy thủ công để tra cứu.\\
+CH-01: cấu hình & Quản trị cấu hình, trạng thái kết nối và lịch sử thay đổi.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Nhất quán trạng thái}
+Một tin nhắn đã bắt đầu xử lý cần có trạng thái kết thúc hoặc thông tin gián đoạn để người dùng biết cách tiếp tục. Với phê duyệt, chỉ bản ghi còn chờ và còn hạn mới đủ điều kiện quyết định. Thực thi đồng thời cùng một đề xuất cần được kiểm soát bằng thao tác khóa và đọc lại trạng thái. Với RCA, phiên phân tích và báo cáo LLM có vòng đời riêng.
+
+\topic{Khả năng kiểm tra và truy vết}
+Mỗi kết quả cần gắn được với đối tượng và thời điểm xử lý. Mã sự kiện trong SSE được dùng để duy trì thứ tự trong luồng. Khả năng phát lại sau mất kết nối phải được phân biệt với việc đọc lại tin nhắn và trạng thái đã lưu. Đối với luồng chat hiện tại, client có thể tải lại lịch sử để phục hồi giao diện. Dấu vết hội thoại liên hệ câu trả lời, lời gọi mô hình và công cụ. Đề xuất giữ kế hoạch, người đề xuất, người quyết định và kết quả. RCA giữ bằng chứng, cạnh nhân quả, giả thuyết và cảnh báo dữ liệu thiếu.
+
+\topic{Đánh giá phạm vi yêu cầu}
+Các yêu cầu về tính sẵn sàng và hiệu năng cần được kiểm chứng trên môi trường thử cụ thể. Cơ chế chạy trong tiến trình và phụ thuộc dịch vụ bên ngoài là điều kiện cần ghi nhận khi xây dựng kiểm thử. Những yêu cầu này định hướng cách tổ chức luồng xử lý và thông báo lỗi trong các ca sử dụng tiếp theo.
+
+\subsection{Biểu đồ Use Case tổng quát}
+\label{sec:usecase}
+Mục tiêu của mô hình ca sử dụng là thể hiện dịch vụ mà K8s-Hub cung cấp cho các tác nhân. Danh mục ở Bảng \ref{tab:usecases} được dùng thống nhất khi đặc tả kịch bản và mô tả các tương tác ở mục \ref{sec:sequence}.
+\begin{table}[htbp]\centering\caption{Danh mục ca sử dụng chính}\label{tab:usecases}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.12\textwidth}p{0.30\textwidth}Y@{}}
+\toprule Mã & Tên ca sử dụng & Tác nhân và kết quả\\\midrule
+UC-01 & Đăng nhập và quản lý tài khoản & Người dùng nhận phiên truy cập hợp lệ và quản lý thông tin cá nhân.\\
+UC-02 & Tra cứu cụm bằng hội thoại & Người dùng nhận câu trả lời có kết quả tra cứu và lịch sử xử lý.\\
+UC-03 & Đề xuất thay đổi tài nguyên & Người dùng nhận bản đề xuất hợp lệ hoặc lý do từ chối.\\
+UC-04 & Quyết định và thực thi thay đổi & Engineer/admin quyết định, hệ thống ghi kết quả và xác minh.\\
+UC-05 & Khởi tạo và xem chẩn đoán & Người dùng hoặc hệ thống nhận RCA với bằng chứng và giả thuyết.\\
+UC-06 & Tiếp tục xử lý từ RCA & Người dùng mở chat có ngữ cảnh hoặc gửi đề xuất sửa từ kết quả.\\
+UC-07 & Đề xuất hoàn tác & Người dùng nhận đề xuất ngược liên kết thay đổi gốc.\\
+UC-08 & Sử dụng và quản lý kỹ năng & Người dùng đọc skill, engineer/admin quản lý hoặc chạy script thủ công.\\
+UC-09 & Quản lý công cụ và MCP & Engineer/admin cấu hình danh mục cùng chính sách thực thi.\\
+UC-10 & Quản trị hệ thống & Admin quản lý tài khoản và cấu hình, xem lịch sử thay đổi.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Hình \ref{fig:01-use-case} phân biệt quyền thao tác của ba vai trò. Theo quy tắc phân quyền, kỹ sư có các chức năng của người dùng, còn quản trị viên có thêm quyền quản trị hệ thống. Alertmanager khởi tạo RCA qua webhook có token riêng. Bộ quét định kỳ thuộc cơ chế nội bộ nên không được đặt làm tác nhân bên ngoài.
+
+Ca sử dụng tiếp tục xử lý từ chẩn đoán mở rộng luồng xem kết quả khi người dùng chọn điều tra thêm hoặc đề xuất sửa. Hoàn tác sử dụng lại chức năng tạo đề xuất; điều kiện mở luồng là loại thao tác được hỗ trợ và dữ liệu trạng thái trước còn đủ. Xác thực là tiền điều kiện dùng chung của các chức năng tương tác, tránh lặp quan hệ include với mọi ca sử dụng.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/01-use-case.pdf}
+\caption{Biểu đồ ca sử dụng tổng quát của K8s-Hub}\label{fig:01-use-case}
+\end{figure}
+\subsection{Kịch bản các chức năng chính của hệ thống}
+\label{sec:scenarios}
+\topic{a. UC-02 -- Tra cứu cụm bằng hội thoại}
+Người dùng đã đăng nhập muốn xác định tình trạng của một workload. Thông tin đầu vào có thể chứa tên đối tượng và namespace. Hệ thống cần giữ ngữ cảnh hội thoại và biểu diễn rõ những công cụ đã được gọi.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Đặc tả UC-02: Tra cứu bằng hội thoại}
+\begin{spec}
+Tác nhân & User, engineer hoặc admin.\\
+Tiền điều kiện & Tài khoản đang hoạt động. Backend truy cập được cơ sở dữ liệu. Nhà cung cấp mô hình được cấu hình cho yêu cầu.\\
+Kích hoạt & Người dùng gửi câu hỏi trong một hội thoại mới hoặc đã có.\\
+Luồng chính & 1. Giao diện gửi yêu cầu cùng access token. 2. Backend kiểm tra quyền trên hội thoại và đầu vào. 3. Backend đọc lịch sử, lưu câu hỏi và tin nhắn trợ lý ban đầu. 4. Backend commit trước khi mở SSE. 5. Agent gửi ngữ cảnh tới LLM. 6. Guard kiểm tra lời gọi công cụ và thực thi tra cứu. 7. Kết quả được trả về agent để tiếp tục xử lý. 8. Giao diện nhận tiến độ và nội dung. 9. Hệ thống lưu câu trả lời, tool calls và thông tin truy vết.\\
+Hậu điều kiện & Lượt chat có nội dung hoặc lỗi xác định, gắn với hội thoại và người dùng.\\
+Dữ liệu liên quan & ChatThread, Message, ToolCall và thông tin trace.
+\end{spec}
+\end{minipage}\par\medskip
+\topic{Luồng thay thế và ngoại lệ}
+Nếu câu hỏi thiếu đối tượng, trợ lý có thể hỏi bổ sung hoặc sử dụng công cụ để tìm dữ liệu trong phạm vi được phép. Nếu không có quyền trên hội thoại, yêu cầu kết thúc tại bước kiểm tra. Khi công cụ lỗi, lỗi trở thành dữ liệu phản hồi để agent có thể giải thích hoặc thử công cụ phù hợp khác trong giới hạn.
+
+Nếu client ngắt kết nối, backend cố gắng lưu nội dung đã thu thập qua phiên lưu riêng. Người dùng tải lại sẽ nhận trạng thái đã lưu. Việc lưu thất bại do cơ sở dữ liệu cần được ghi log để điều tra. Trợ lý đạt giới hạn gọi công cụ phải kết thúc bằng kết quả có thể hiểu được.
+\topic{Điều kiện kiểm tra}
+Đối chiếu lịch sử sau khi tải lại với nội dung đã hiển thị, kiểm tra quyền hội thoại của tài khoản khác và kiểm tra cách hiển thị khi một nguồn dữ liệu không sẵn sàng.
+
+\topic{b. UC-03 -- Đề xuất thay đổi tài nguyên}
+Ví dụ nghiệp vụ là tăng số bản sao của Deployment trong một namespace. Hệ thống chuyển yêu cầu thành kế hoạch có thể kiểm tra, làm cơ sở cho quyết định và truy vết về sau.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Đặc tả UC-03: Đề xuất thay đổi}
+\begin{spec}
+Tác nhân & Người dùng đã xác thực thông qua hội thoại hoặc chức năng đề xuất được hỗ trợ.\\
+Tiền điều kiện & Chế độ thực thi cho phép tạo đề xuất. Namespace và loại tài nguyên nằm trong phạm vi cho phép.\\
+Kích hoạt & Người dùng yêu cầu thay đổi đối tượng cụ thể.\\
+Luồng chính & 1. Trợ lý gọi công cụ đề xuất phù hợp. 2. Planner tạo ActionPlan với đích, loại thao tác và tham số. 3. Kiểm tra namespace, đối tượng, mức tác động và ràng buộc bảo vệ. 4. Thực hiện dry-run và tạo diff theo loại thao tác. 5. Lưu kế hoạch, kết quả kiểm tra, người đề xuất, câu hỏi gốc và thời hạn. 6. Trả định danh và trạng thái đề xuất. 7. Giao diện hiển thị thẻ đề xuất.\\
+Hậu điều kiện & Có bản ghi đề xuất hợp lệ hoặc có lý do từ chối cụ thể.\\
+Liên kết & Lưu thread và tool call nếu đề xuất phát sinh từ chat.
+\end{spec}
+\end{minipage}\par\medskip
+\topic{Quy tắc theo chế độ}
+Trong \texttt{require\_approval}, trạng thái sau đề xuất là chờ quyết định. Với \texttt{auto}, hệ thống có thể đi tiếp vào thực thi nếu người yêu cầu là engineer/admin và không có cờ rủi ro. Với \texttt{read\_only}, luồng bị từ chối trước khi lưu đề xuất.
+
+\topic{Các trường hợp từ chối}
+Dry-run thất bại dẫn tới trả lỗi cho bên gọi và không tạo bản ghi chờ duyệt. Namespace bảo vệ hoặc thao tác bị hạn chế được từ chối theo các ràng buộc an toàn. Nếu dữ liệu công cụ có dấu hiệu chỉ dẫn chèn vào, hệ thống gắn cờ để người duyệt xem. Cờ rủi ro làm mất điều kiện tự thực thi.
+
+Đề xuất chỉ cần chờ quyết định ở kho dữ liệu. Lượt chat có thể kết thúc để người dùng tiếp tục công việc khác. Kết quả quyết định được nối lại với hội thoại bằng ghi chú hệ thống.
+
+\topic{c. UC-04 -- Quyết định và thực thi thay đổi}
+Engineer xem câu hỏi gốc, đích tác động, kế hoạch và diff trước khi quyết định. Quyết định phải áp dụng lên đúng phiên bản kế hoạch đã lưu và có trạng thái xử lý rõ ràng.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Đặc tả UC-04: Quyết định thay đổi}
+\begin{spec}
+Tác nhân & Engineer hoặc admin.\\
+Tiền điều kiện & Đề xuất tồn tại, đang pending và chưa hết hạn. Người quyết định đủ quyền.\\
+Kích hoạt & Người dùng chọn Approve hoặc Reject trên thẻ chat hoặc trang Approvals.\\
+Luồng duyệt & 1. Backend xác thực quyền. 2. Khóa bản ghi và đọc lại trạng thái. 3. Kiểm tra thời hạn. 4. Ghi executing và danh tính người quyết định. 5. Nạp kế hoạch đã lưu. 6. Chụp trạng thái trước cho thao tác hỗ trợ. 7. Thực thi. 8. Ghi kết quả, trạng thái sau và thời điểm. 9. Nếu thực thi thành công, chạy xác minh khi áp dụng. 10. Lưu trạng thái kết thúc và ghi chú hội thoại.\\
+Luồng từ chối & Khóa bản ghi, kiểm tra pending và thời hạn, ghi rejected cùng người quyết định và lý do.\\
+Hậu điều kiện & Quyết định và kết quả được lưu. Người dùng tra cứu được lịch sử xử lý.
+\end{spec}
+\end{minipage}\par\medskip
+\topic{Ngoại lệ và trạng thái kết thúc}
+Đề xuất đã hết hạn chuyển sang expired. Đề xuất đã được người khác quyết định phải trả trạng thái hiện tại hoặc lỗi phù hợp. Khóa và kiểm tra lại trạng thái giúp tránh xử lý trùng.
+
+Nếu chụp before-state thất bại, triển khai hiện tại có thể tiếp tục chạy thay đổi đã được duyệt. Hệ quả là dữ liệu hoàn tác có thể không đủ. Nếu executor phát sinh lỗi, kết quả được ghi failed để tránh để bản ghi ở executing. Khi lệnh thành công nhưng rollout chưa ổn định, kết quả xác minh thể hiện riêng và có thể kiểm tra lại qua chức năng reverify.
+
+\topic{Điều kiện kiểm tra}
+Kiểm tra người dùng thường không gọi được API duyệt, hai yêu cầu duyệt cùng bản ghi, đề xuất quá hạn, lỗi executor và trường hợp xác minh chưa đạt sau khi lệnh đã hoàn tất.
+
+\topic{d. UC-05 -- Khởi tạo và theo dõi RCA}
+Người dùng chọn phạm vi và khoảng thời gian để điều tra sự cố. RCA tạo kết quả phân tích có cấu trúc, cùng tiến độ và cảnh báo dữ liệu.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Đặc tả UC-05: Khởi tạo RCA}
+\begin{spec}
+Tác nhân & User, engineer hoặc admin. Alertmanager là tác nhân kích hoạt tự động riêng.\\
+Tiền điều kiện & Yêu cầu hợp lệ. Backend có cấu hình truy cập Kubernetes. Phạm vi truy vấn thỏa chính sách hệ thống.\\
+Kích hoạt & Người dùng gửi yêu cầu chẩn đoán từ trang RCA hoặc công cụ hội thoại.\\
+Luồng chính & 1. Kiểm tra namespace, đích và cửa sổ thời gian. 2. Tạo RcaRun. 3. Khởi chạy tác vụ phân tích trong tiến trình. 4. Đọc snapshot, topology và phụ thuộc. 5. Thu thập sự kiện và các thay đổi đã ghi nhận. 6. Detector tạo sự kiện bất thường. 7. Mở rộng phạm vi phụ thuộc khi cần. 8. Dựng đồ thị nhân quả và xếp hạng giả thuyết. 9. Lưu đồ thị, giả thuyết và cảnh báo. 10. Tạo báo cáo LLM nếu được yêu cầu. 11. Hiển thị kết quả cho người có quyền.\\
+Hậu điều kiện & RcaRun có trạng thái phân tích xác định. Báo cáo có trạng thái riêng.
+\end{spec}
+\end{minipage}\par\medskip
+\topic{Luồng thay thế}
+Cảnh báo Alertmanager được tiếp nhận qua webhook và xử lý chống trùng trước khi tạo phiên phù hợp. Bộ quét định kỳ có đường chạy khác, phân tích trước rồi tạo bản ghi khi phát hiện vấn đề mới đủ điều kiện. Vì vậy thứ tự tạo RcaRun phụ thuộc nguồn kích hoạt.
+
+\topic{Ngoại lệ}
+Prometheus, Loki hoặc Tempo không trả dữ liệu có thể tạo cảnh báo và giảm độ bao phủ của phân tích. Lỗi ở giai đoạn phân tích được ghi vào run. Lỗi LLM được thể hiện ở trạng thái báo cáo và giữ phần phân tích đã lưu. Nếu backend khởi động lại giữa tác vụ, hệ thống nhận diện run bị gián đoạn khi khởi động.
+
+Người dùng thường chỉ được mở run của mình và các run do hệ thống tạo. Cùng quy tắc này được áp dụng khi truy cập từ API, mở chat có liên kết hoặc gọi công cụ đọc chẩn đoán.
+
+\topic{e. UC-06 và UC-07 -- Tiếp tục xử lý và hoàn tác}
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Đặc tả UC-06: Tiếp tục từ RCA}
+\begin{spec}
+Mục tiêu UC-06 & Sử dụng kết quả RCA để tiếp tục điều tra hoặc đề xuất một bản sửa phù hợp.\\
+Tác nhân & Người dùng có quyền xem run.\\
+Tiền điều kiện & Run tồn tại. Với đề xuất sửa, bản sửa được hệ thống hỗ trợ và đủ điều kiện lập kế hoạch.\\
+Luồng chính & 1. Mở chi tiết chẩn đoán. 2. Xem giả thuyết, bằng chứng và cảnh báo. 3. Chọn Ask in chat hoặc một bản sửa. 4a. Khi mở chat, backend kiểm quyền và gắn rca\_run\_id vào hội thoại. 4b. Khi chọn sửa, backend dựng kế hoạch hợp lệ rồi chuyển sang dịch vụ đề xuất. 5. Giao diện hiển thị hội thoại có ngữ cảnh hoặc đề xuất chờ duyệt.\\
+Hậu điều kiện & Có liên hệ truy vết giữa RCA và bước xử lý tiếp theo.
+\end{spec}
+\end{minipage}\par\medskip
+Việc mở chat giữ định danh run để trợ lý đọc ngữ cảnh có kiểm soát. Kết quả chẩn đoán cung cấp căn cứ cho hành động. Engineer hoặc admin vẫn cần xem diff khi bản sửa đi vào quy trình phê duyệt.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Đặc tả UC-07: Đề xuất hoàn tác}
+\begin{spec}
+Mục tiêu UC-07 & Tạo đề xuất khôi phục trạng thái trước một thay đổi đã chạy.\\
+Tiền điều kiện & Thay đổi gốc đã thực thi và thuộc loại có thể hoàn tác. Có before-state đủ dùng.\\
+Luồng chính & 1. Người dùng yêu cầu Revert. 2. Backend kiểm tra giới hạn và đề xuất ngược đang hoạt động. 3. Đọc trạng thái hiện tại và before-state. 4. Dựng kế hoạch ngược. 5. Dry-run và tạo đề xuất mới. 6. Ghi reverts\_id trỏ về đề xuất gốc.\\
+Hậu điều kiện & Có đề xuất hoàn tác chờ duyệt và liên kết lịch sử.
+\end{spec}
+\end{minipage}\par\medskip
+Restart, một số lệnh tùy chỉnh, MCP và các trường hợp thiếu dữ liệu phục hồi có thể không đủ điều kiện hoàn tác. Khôi phục đối tượng dùng phiên bản tài nguyên hiện tại để phát hiện xung đột nếu có thay đổi xen giữa. Kế hoạch hoàn tác phải được con người quyết định kể cả khi chế độ chung là auto.
+
+\topic{f. UC-08 đến UC-10 -- Kỹ năng, công cụ và quản trị}
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Đặc tả UC-08 đến UC-10: Kỹ năng, công cụ và quản trị}
+\begin{spec}
+Mục tiêu & Duy trì tài nguyên hướng dẫn và công cụ để hỗ trợ quy trình vận hành có thể lặp lại.\\
+Tác nhân & User đọc nội dung. Engineer/admin quản lý nội dung và chạy script thủ công.\\
+Luồng kỹ năng & 1. Mở danh sách skill. 2. Xem mô tả, hướng dẫn và tệp. 3. Người có quyền tạo, nhập hoặc cập nhật skill. 4. Backend kiểm tên, đường dẫn, kích thước và nội dung hợp lệ. 5. Khi chạy thủ công, backend kiểm quyền và tham số rồi gọi sandbox. 6. Lưu đầu ra, mã thoát, thời gian và danh tính người chạy.\\
+Luồng công cụ & 1. Mở danh mục tool. 2. Xem nguồn và tình trạng khả dụng. 3. Người có quyền cấu hình custom tool hoặc MCP server. 4. Xác định chính sách tool. 5. Lời gọi được chuyển qua kiểm tra tương ứng.\\
+Hậu điều kiện & Danh mục và kết quả chạy có thể tra cứu. Thay đổi nội dung được lưu theo cơ chế của dịch vụ.
+\end{spec}
+\end{minipage}\par\medskip
+\topic{Quản trị tài khoản và cấu hình}
+Admin xem tài khoản, tạo tài khoản và cập nhật vai trò hoặc trạng thái theo các điều kiện bảo vệ tài khoản quản trị. Người dùng tự quản lý mật khẩu theo quy trình có xác thực. Những thao tác làm thay đổi quyền phải có hiệu lực ở các lần kiểm tra backend tiếp theo.
+
+Cấu hình hệ thống bao gồm nhà cung cấp LLM, tham số hoạt động và các kết nối tích hợp. Những cấu hình cho phép cập nhật qua giao diện được lưu vào PostgreSQL cùng lịch sử thay đổi. Giao diện trả trạng thái kết nối để người vận hành xác định nguyên nhân một tool chưa khả dụng.
+
+\topic{Ngoại lệ và điều kiện kiểm tra}
+Từ chối đường dẫn vượt phạm vi skill, tệp quá kích thước, script không tồn tại hoặc yêu cầu chạy thiếu quyền. Với MCP, lỗi kết nối cần thể hiện trên trạng thái server. Với cấu hình, kiểm tra trường hợp thay đổi hợp lệ, giá trị không hợp lệ và tải lại sau khi khởi động backend. Quyền chạy script cần được kiểm tra trực tiếp ở API.
+
+\subsection{Biểu đồ lớp toàn hệ thống ở mức phân tích}
+\label{sec:domain}
+Các lớp phân tích được xác định từ những đối tượng cần giữ trạng thái trong các kịch bản nghiệp vụ. Câu hỏi của người dùng thuộc một hội thoại. Một lượt xử lý tạo tin nhắn và có thể có các lần gọi công cụ. Một thay đổi có đề xuất, quyết định và kết quả. Một lần chẩn đoán giữ tập giả thuyết cùng bằng chứng.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các đối tượng phân tích}
+\begin{mapping}
+Người dùng & Đại diện danh tính, vai trò và trạng thái hoạt động. Có các hội thoại và phiên xác thực.\\
+Hội thoại & Giữ tiêu đề, ngữ cảnh và chuỗi tin nhắn. Có thể liên kết một lần chẩn đoán.\\
+Tin nhắn & Ghi vai trò, nội dung, trạng thái xử lý và metadata LLM. Có các lần gọi công cụ.\\
+Lần gọi công cụ & Ghi tên tool, đầu vào, đầu ra, thời lượng và lỗi. Có thể liên kết một đề xuất.\\
+Đề xuất thay đổi & Ghi kế hoạch, diff, hạn quyết định, người đề xuất, người quyết định và kết quả.\\
+Lần chẩn đoán & Ghi phạm vi, cửa sổ thời gian, tiến độ, đồ thị, cảnh báo và báo cáo.\\
+Giả thuyết & Ghi ứng viên nguyên nhân, thứ hạng, điểm và chuỗi giải thích.\\
+Kỹ năng và tệp & Tổ chức hướng dẫn, script, tài liệu và tài nguyên dùng trong nhiệm vụ.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Quan hệ và quy tắc nghiệp vụ}
+Một người dùng có nhiều hội thoại và một hội thoại có nhiều tin nhắn. Mỗi tin nhắn có thể có nhiều lần gọi công cụ. Đề xuất phát sinh từ chat giữ liên kết tùy chọn với hội thoại. Một đề xuất hoàn tác trỏ về thay đổi gốc. Một run RCA có nhiều giả thuyết được sắp theo thứ hạng.
+
+Các dữ liệu phục vụ lưu lịch sử có thể giữ ảnh chụp thông tin người thực hiện, chẳng hạn email ở thời điểm đề xuất. Điều này hỗ trợ truy vết khi bản ghi tài khoản liên quan thay đổi. Liên kết tùy chọn được hiểu theo mục đích nghiệp vụ và vòng đời dữ liệu tương ứng.
+Hình \ref{fig:02-domain} tập trung vào chuỗi nghiệp vụ từ hội thoại đến chẩn đoán và thay đổi. Quan hệ hợp thành thể hiện tin nhắn thuộc hội thoại và giả thuyết thuộc một lần chẩn đoán. Các liên kết tùy chọn giữ được trường hợp đề xuất tạo ngoài chat hoặc run do hệ thống khởi tạo.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/02-domain.pdf}
+\caption{Mô hình lớp phân tích của các nghiệp vụ lõi}\label{fig:02-domain}
+\end{figure}
+
+\subsection{Phân rã hệ thống theo miền chức năng}
+\label{sec:domains}
+Việc phân rã dựa trên nhiệm vụ, dữ liệu sở hữu và quy tắc thay đổi trạng thái. Các miền được tổ chức trong backend FastAPI và frontend Next.js. Ranh giới miền giúp xác định trách nhiệm và đường giao tiếp nội bộ.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Phân rã miền chức năng}
+\begin{mapping}
+Danh tính và quyền & Xác thực, refresh token, mật khẩu, vai trò và trạng thái người dùng.\\
+Hội thoại và agent & Lịch sử chat, điều phối LLM, sự kiện SSE và thu thập kết quả tool.\\
+Thay đổi và phê duyệt & Lập kế hoạch, dry-run, quyết định, thực thi, xác minh và hoàn tác.\\
+Chẩn đoán RCA & Snapshot, phát hiện sự kiện, topology, quan hệ nhân quả, xếp hạng, báo cáo và phản hồi.\\
+Skills và Tools & Lưu nội dung kỹ năng, danh mục công cụ, CLI tùy chỉnh và MCP server.\\
+Tích hợp và thực thi & Kết nối Kubernetes, dữ liệu quan sát, mô hình và môi trường sandbox.\\
+Cấu hình và quan sát & Giá trị cấu hình, lịch sử thay đổi, health, metrics và trace.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Các điểm phối hợp}
+Hội thoại gọi tool để thu thập bằng chứng. Tool ghi chuyển kế hoạch tới miền phê duyệt. RCA đọc lịch sử thay đổi đã thực thi để bổ sung bằng chứng về hoạt động vận hành. Bản sửa từ RCA cũng chuyển sang miền phê duyệt. Skills cung cấp hướng dẫn để agent sử dụng danh mục công cụ theo quy trình.
+
+Dịch vụ phê duyệt là điểm thực hiện quyết định chung của các nguồn đề xuất. Nhờ đó, yêu cầu từ chat, RCA hoặc hoàn tác đều có thể sử dụng các quy tắc về trạng thái, thời hạn và truy vết tương ứng. Tầng tích hợp cung cấp thao tác đọc/ghi dữ liệu, còn điều kiện nghiệp vụ được tổ chức ở planner, guard và dịch vụ.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/03-component.pdf}
+\caption{Phân rã thành phần và các đường phối hợp nghiệp vụ}\label{fig:03-component}
+\end{figure}
+\topic{Ranh giới hiện thực}
+Trong cấu trúc đang có, API, dịch vụ và mô-đun dùng chung tiến trình backend. Việc chia miền diễn tả cấu trúc logic, phục vụ phát triển và kiểm tra. Phân rã thành các dịch vụ triển khai độc lập trong tương lai cần xem xét dữ liệu, giao tiếp và cơ chế lưu tiến độ. Hiện tại, kiến trúc phải phản ánh đúng đặc điểm RCA chạy trong tiến trình và PostgreSQL lưu các nhóm dữ liệu nghiệp vụ.
+
+\subsection{Biểu đồ lớp chi tiết theo miền chức năng}
+\label{sec:detailclass}
+Các đối tượng dưới đây cụ thể hóa mô hình phân tích bằng tên lớp đang có trong chương trình. Chúng làm cơ sở đối chiếu giữa kịch bản nghiệp vụ và dữ liệu mà hệ thống giữ.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các lớp hiện thực theo miền}
+\begin{mapping}
+Danh tính & \texttt{User} lưu vai trò và trạng thái. \texttt{RefreshToken} quản lý token được băm, thời hạn và thu hồi.\\
+Hội thoại & \texttt{ChatThread}, \texttt{Message}, \texttt{ToolCall} giữ lịch sử. \texttt{ChatState} cung cấp trạng thái điều phối agent.\\
+Phê duyệt & \texttt{ActionPlan} biểu diễn kế hoạch. \texttt{K8sOp} biểu diễn thao tác. \texttt{Approval} lưu vòng đời đề xuất và kết quả.\\
+RCA & \texttt{Entity}, \texttt{Event}, \texttt{CausalEdge}, \texttt{Hypothesis} biểu diễn phân tích. \texttt{RcaRun} và \texttt{RcaHypothesis} lưu kết quả.\\
+Kỹ năng & \texttt{Skill} biểu diễn nội dung đã phân tích. \texttt{SkillRecord}, \texttt{SkillFile} và \texttt{SkillRun} phục vụ lưu trữ.\\
+Công cụ & \texttt{ToolSpec} gắn metadata với tool. \texttt{CustomTool}, \texttt{McpServer}, \texttt{McpTool} lưu cấu hình mở rộng.
+\end{mapping}
+\end{minipage}\par\medskip
+\topic{Phân biệt vòng đời đối tượng}
+ActionPlan và K8sOp được xây dựng khi lập kế hoạch, có thể tuần tự hóa thành dữ liệu lưu trong Approval. Chúng không đòi hỏi mỗi kiểu đều có bảng riêng. Tương tự, Event và CausalEdge tồn tại trong quá trình phân tích rồi được biểu diễn trong đồ thị JSON của run. Cách lưu này cho phép giữ cấu trúc bằng chứng cùng một lần chẩn đoán.
+
+RcaHypothesis lưu liên kết run, thứ hạng, định danh sự kiện, điểm, chuỗi và luật. Phản hồi của engineer được lưu bổ sung để cập nhật trọng số. Phần phản hồi người dùng và kết luận từ bước LLM có ý nghĩa khác nhau nên cần thể hiện bằng thuộc tính riêng.
+
+\topic{Trách nhiệm xử lý}
+Các thao tác như propose, approve hoặc execute nằm trong dịch vụ và mô-đun tương ứng. Trong mô hình thiết kế, quan hệ phụ thuộc thể hiện lời gọi giữa các thành phần theo vị trí xử lý trong mã nguồn. Các mô hình lưu trữ chủ yếu giữ dữ liệu và quan hệ.
+Hình \ref{fig:04-class-chat} thể hiện phần dữ liệu bền vững và trạng thái tạm của một lượt chat. ChatState chỉ giữ danh sách thông điệp với reducer add\_messages. Giới hạn vòng công cụ được tính trong agent từ thông điệp đã có, không phải một thuộc tính riêng của ChatState. Các hàm điều phối được ký hiệu là mô-đun vì mã nguồn hiện sử dụng hàm Python thay cho lớp dịch vụ.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/04-class-chat.pdf}
+\caption{Các lớp dữ liệu và mô-đun điều phối hội thoại}\label{fig:04-class-chat}
+\end{figure}
+
+Hình \ref{fig:05-class-approval} phân biệt kế hoạch trong bộ nhớ với bản ghi phê duyệt. ActionPlan được dựng một lần rồi lưu vào Approval.plan; lúc duyệt, dịch vụ nạp lại dữ liệu này để thực thi. Danh sách K8sOp có thể rỗng khi kế hoạch là CLI hoặc MCP. Việc dùng chung vòng đời Approval cho các loại kế hoạch tạo một điểm quản lý quyết định thống nhất.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/05-class-approval.pdf}
+\caption{Các lớp và mô-đun của quy trình thay đổi}\label{fig:05-class-approval}
+\end{figure}
+
+Hình \ref{fig:06-class-rca} tách các đối tượng suy luận khỏi mô hình ORM. CausalGraph giữ các sự kiện đã đạt tới và cạnh có trọng số; Hypothesis giữ đường giải thích. Khi lưu, đồ thị được tuần tự hóa vào RcaRun.graph, trong khi các giả thuyết có hàng riêng để truy vấn và ghi phản hồi.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/06-class-rca.pdf}
+\caption{Mô hình đối tượng phân tích và lưu kết quả RCA}\label{fig:06-class-rca}
+\end{figure}
+
+\subsection{Biểu đồ hoạt động}
+\label{sec:activity}
+\topic{a. Hoạt động tra cứu và đề xuất trong hội thoại}
+Luồng bắt đầu khi người dùng gửi câu hỏi trong hội thoại. Backend kiểm tra xác thực, quyền truy cập hội thoại và điều kiện nhà cung cấp. Dữ liệu không hợp lệ dẫn tới thông báo lỗi ở bước chuẩn bị. Một số lỗi khởi tạo client mô hình vẫn có thể xuất hiện sau khi luồng SSE bắt đầu và được truyền thành sự kiện lỗi. Phân biệt hai thời điểm giúp client chọn đúng cách xử lý giữa phản hồi HTTP và thông báo trong luồng. Với yêu cầu hợp lệ, backend ghi câu hỏi và bản ghi trợ lý ban đầu cho câu trả lời, sau đó mở luồng sự kiện.
+
+Agent gọi mô hình với lịch sử và công cụ được phép. Nếu mô hình yêu cầu công cụ đọc, guard kiểm tra đầu vào và chuyển tới nguồn dữ liệu phù hợp. Kết quả quay về agent để quyết định bước tiếp theo. Các trạng thái bắt đầu, kết thúc và lỗi công cụ được gửi tới giao diện. Nếu mô hình đủ dữ liệu để trả lời, agent tạo nội dung cuối và kết thúc lượt.
+
+Khi lời gọi là một công cụ đề xuất thay đổi, planner tạo kế hoạch và kiểm tra ràng buộc. Nhánh read-only kết thúc bằng lý do từ chối. Kế hoạch qua kiểm tra được dry-run, tạo diff và lưu đề xuất. Sau đó chế độ thực thi cùng vai trò và cờ rủi ro quyết định đề xuất chờ duyệt hay đi vào thực thi tự động.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/07-activity-chat.pdf}
+\caption{Hoạt động tra cứu và đề xuất trong hội thoại}\label{fig:07-activity-chat}
+\end{figure}
+\topic{b. Hoạt động quyết định thay đổi}
+Người duyệt mở đề xuất và kiểm tra mục tiêu cùng bản diff. Backend kiểm tra quyền trước khi khóa bản ghi. Bản ghi hết hạn hoặc đã quyết định sẽ kết thúc theo trạng thái hiện có. Chọn Reject ghi lý do từ chối. Chọn Approve chuyển sang executing và sử dụng kế hoạch đã lưu.
+
+Executor chụp trạng thái khi hỗ trợ, thực thi và trả kết quả. Nếu thực thi thành công, verifier kiểm tra điều kiện hậu thao tác. Backend lưu kết quả thực thi, kết quả xác minh và ghi chú liên kết hội thoại. Người dùng xem lại đề xuất để xác định cần kiểm tra thêm hay có thể tiếp tục.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/08-activity-approval.pdf}
+\caption{Hoạt động quyết định và thực thi thay đổi}\label{fig:08-activity-approval}
+\end{figure}
+\topic{c. Hoạt động phân tích nguyên nhân gốc}
+Hoạt động RCA có ba nguồn khởi tạo chính. Yêu cầu thủ công chỉ rõ phạm vi, đích và cửa sổ thời gian. Webhook nhận cảnh báo và áp dụng chống trùng. Bộ quét định kỳ phân tích để nhận biết vấn đề mới đủ điều kiện lưu thành run. Đường quét thực hiện phân tích trước khi tạo bản ghi kết quả.
+
+Pipeline đọc snapshot và dựng topology, sau đó tìm phụ thuộc để xác định phạm vi. Nếu có namespace trọng tâm, các phụ thuộc có thể mở rộng vùng đọc. Hệ thống thu thập Kubernetes Events và lịch sử thay đổi đã ghi nhận. Các detector Pod, workload, Node và thay đổi cấu hình được gọi theo trình tự. Những truy vấn độc lập tới metrics, logs và traces được thực hiện đồng thời trong giai đoạn phát hiện.
+
+Nếu log hoặc trace cho thấy namespace phụ thuộc bổ sung, hệ thống đọc thêm bằng chứng và chạy phát hiện cho phần mới. Tập sự kiện được đưa vào bước dựng đồ thị. Luật nhân quả đánh giá quan hệ sự kiện và gán cạnh với trọng số. Trọng số học từ phản hồi được nạp theo điều kiện truy cập dữ liệu. Các giả thuyết được xếp hạng và gắn chuỗi giải thích.
+\topic{Lưu kết quả và tạo báo cáo}
+Sau khi phân tích thành công, run giữ đồ thị, giả thuyết và cảnh báo. Nếu người dùng yêu cầu báo cáo, hệ thống tiếp tục tạo ngữ cảnh LLM, cung cấp các công cụ kiểm chứng đọc phù hợp và xác thực kết quả trả về. Trạng thái báo cáo độc lập giúp giao diện biểu diễn trường hợp phân tích đã hoàn tất trong khi báo cáo đang tạo hoặc gặp lỗi.
+
+Người dùng xem kết quả và lựa chọn mở hội thoại, đề xuất sửa hoặc gửi phản hồi. Đề xuất sửa chuyển sang luồng phê duyệt. Phản hồi giả thuyết dành cho engineer/admin và được sử dụng để cập nhật dữ liệu học trọng số.
+\topic{Nhánh ngoại lệ}
+Nguồn quan sát thiếu dữ liệu tạo cảnh báo cụ thể. Lỗi phân tích phải kết thúc run với thông tin lỗi. Khi backend khởi động lại, các run bị bỏ dở được đánh dấu gián đoạn. Kết quả không có bất thường cần được trình bày theo tập bằng chứng thu được.
+Hình \ref{fig:09-activity-rca} phân biệt thời điểm tạo run theo nguồn kích hoạt. Các bước thu thập và suy luận dùng chung được tách ở Hình \ref{fig:20-activity-evidence}. Với nguồn quét, chỉ các triệu chứng critical chưa được ghi nhận trong khoảng chống trùng mới tạo run; báo cáo được khởi chạy sau khi lưu phân tích. Với nguồn thủ công, việc tạo báo cáo phụ thuộc lựa chọn của yêu cầu.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/09-activity-rca.pdf}
+\caption{Hoạt động phân tích RCA theo nguồn kích hoạt}\label{fig:09-activity-rca}
+\end{figure}
+Hình \ref{fig:20-activity-evidence} chi tiết hóa bước phân tích dùng chung. Ba nguồn telemetry chạy song song, còn việc mở rộng phạm vi theo namespace mới diễn ra sau khi các detector hoàn tất. Việc thiếu một nguồn được giữ thành cảnh báo khi đường xử lý cho phép phân tích tiếp.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/20-activity-evidence.pdf}
+\caption{Thu thập bằng chứng, dựng đồ thị và xếp hạng RCA}\label{fig:20-activity-evidence}
+\end{figure}
+
+\subsection{Biểu đồ tuần tự}
+\label{sec:sequence}
+\topic{a. Tra cứu cụm qua Chat}
+Hình \ref{fig:10-sequence-chat} biểu diễn một lượt hội thoại. API kiểm tra quyền và lưu đầu vào trước khi mở SSE. Sau thời điểm này, lỗi xử lý được chuyển thành sự kiện trong luồng vì mã HTTP đã được gửi. Vòng agent có thể đọc nhiều nguồn trước khi tổng hợp câu trả lời; kết quả mỗi tool được đưa trở lại mô hình.
+
+Phiên cơ sở dữ liệu của request không được giữ xuyên suốt thời gian LLM phản hồi. Backend thu thập nội dung và dùng phiên riêng để lưu kết quả cuối hoặc phần nội dung đã nhận khi lượt bị ngắt. Cách tổ chức này giảm thời gian chiếm kết nối và hỗ trợ đọc lại lịch sử. Khối lưu có cơ chế xử lý hủy nhưng vẫn có thể thất bại khi cơ sở dữ liệu không sẵn sàng.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/10-sequence-chat.pdf}
+\caption{Tuần tự một lượt tra cứu qua Chat}\label{fig:10-sequence-chat}
+\end{figure}
+Hình \ref{fig:21-sequence-agent} mô tả vòng tương tác bên trong Agent. Guard kiểm tra lời gọi và chuẩn hóa đầu ra, trong khi lời gọi ghi đi qua dịch vụ đề xuất. Giới hạn là số vòng công cụ, không phải tổng số tool call. Sau khi hết ngân sách, mô hình được yêu cầu tổng hợp từ bằng chứng đã thu được.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/21-sequence-agent.pdf}
+\caption{Tuần tự điều phối LLM và gọi công cụ}\label{fig:21-sequence-agent}
+\end{figure}
+
+\topic{b. Tạo đề xuất thay đổi}
+Hình \ref{fig:11-sequence-proposal} kết thúc ở thời điểm có kết quả đề xuất. Planner kiểm tra đầu vào và tạo kế hoạch, còn Approval Service áp dụng chế độ thực thi, gọi dry-run và lưu pending. Các công cụ CLI/MCP có thể chỉ cung cấp bản xem trước; kết quả này không được diễn giải thành việc API Kubernetes đã mô phỏng thành công.
+
+Trong chế độ auto, dịch vụ chỉ thực thi khi người yêu cầu có quyền quyết định và đề xuất không có cờ rủi ro. Trường hợp còn lại trả định danh để giao diện theo dõi. Chat không giữ kết nối để chờ một lần duyệt có thể diễn ra nhiều phút sau đó.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/11-sequence-proposal.pdf}
+\caption{Tuần tự chuẩn bị và lưu đề xuất}\label{fig:11-sequence-proposal}
+\end{figure}
+
+\topic{c. Quyết định và thực thi}
+Hình \ref{fig:12-sequence-decision} mô tả request độc lập của engineer/admin. Khóa hàng kết hợp đọc lại trạng thái ngăn hai request cùng quyết định một pending. Dịch vụ commit executing trước khi gọi executor; các request đọc nhờ đó nhận biết thay đổi đang chạy.
+
+Before-state được chụp ngay trước tác động để phục vụ hoàn tác. Chụp thất bại được ghi log và không nhất thiết dừng một thay đổi đã được duyệt. Khi executor thành công, verifier đọc hậu điều kiện rồi lưu kết quả riêng. Trạng thái executed biểu thị thành công của executor; rollout chưa đạt có thể dẫn đến verify\_ok=false và cần xác minh lại. Hoàn tác tạo một đề xuất mới liên kết qua reverts\_id, không sửa lịch sử của đề xuất gốc.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/12-sequence-decision.pdf}
+\caption{Tuần tự quyết định, thực thi và xác minh thay đổi}\label{fig:12-sequence-decision}
+\end{figure}
+
+\topic{d. Chẩn đoán và tiếp tục điều tra}
+Hình \ref{fig:13-sequence-rca} mô tả đường khởi tạo thủ công. API trả 202 cùng định danh sau khi lưu run và khởi chạy tác vụ nền. Trong khi pipeline xử lý, người dùng theo dõi tiến độ bằng yêu cầu stream hoặc đọc chi tiết có kiểm tra quyền.
+
+Phân tích tất định hoàn tất và lưu giả thuyết trước giai đoạn báo cáo. Report Service đọc kết quả đã lưu, có thể kiểm chứng thêm bằng công cụ đọc và xác thực các tham chiếu trong đầu ra mô hình. Khi LLM lỗi, người dùng vẫn xem được đồ thị và giả thuyết. Chọn Ask in chat tạo ChatThread có rca\_run\_id sau bước kiểm tra khả kiến; các lượt trao đổi tiếp theo đọc kết quả bằng công cụ được bảo vệ.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/13-sequence-rca.pdf}
+\caption{Tuần tự khởi tạo và theo dõi RCA thủ công}\label{fig:13-sequence-rca}
+\end{figure}
+
+Hình \ref{fig:22-sequence-report} tách giai đoạn báo cáo khỏi vòng đời phân tích. Các trạng thái báo cáo trong code là none, running, done và failed. Bộ xác thực giới hạn tham chiếu của mô hình theo run đã lưu; nhận định của LLM được giữ riêng với phản hồi của engineer dùng để học trọng số.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/22-sequence-report.pdf}
+\caption{Tuần tự sinh và xác thực báo cáo RCA}\label{fig:22-sequence-report}
+\end{figure}
