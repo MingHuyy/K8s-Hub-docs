@@ -1,4 +1,4 @@
-BÁO CÁO K8S-HUB — BẢN RÀ SOÁT 02/12/2026
+BÁO CÁO K8S-HUB — RÀ SOÁT NỘI DUNG 02/12, HƯỚNG TRANG 06/12/2026
 
 Mở main.pdf để review. Bản hiện tại có 68 trang, bao gồm 23 hình minh họa
 và 1 trang tài liệu tham khảo. Không thêm bìa. Bố cục chạy theo nội dung,
@@ -12,6 +12,11 @@ không ngắt trang theo từng đề mục để đạt số trang cố định
 Mã nguồn chính: main.tex và các tệp chuong-*.tex.
 Biên dịch: tectonic --keep-logs main.tex, hoặc XeLaTeX hai lần.
 Cần font Times New Roman, Arial, Consolas.
+Trang 57 (Hình 2.21, danh mục công cụ/MCP) hiển thị ngang đúng chiều trong
+PDF viewer. Macro landscapefloatpage trong main.tex đặt hướng của đúng trang
+chứa sidewaysfigure khi biên dịch XeLaTeX/Tectonic; giữ nguyên vị trí float
+và phân trang. Không chỉ xoay thủ công bản PDF, nên build lại vẫn giữ hướng.
+Đã rà cả 68 trang: không thấy bảng/sơ đồ khác có phần chữ bị xoay tương tự.
 Hình trong figures/ là PDF vector, được tham chiếu tương đối trong LaTeX.
 Nguồn sơ đồ PlantUML nằm trong ../uml/BaoCao/PlantUML/.
 

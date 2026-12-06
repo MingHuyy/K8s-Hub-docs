@@ -5,7 +5,7 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): bản đã rà soát ngày 02/12/2026, 68 trang gồm 23 hình.
+- [Báo cáo PDF](latex/main.pdf): 68 trang gồm 23 hình; đã rà soát hướng trang ngày 06/12/2026.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
 - [Project Visual Paradigm](uml/K8s-Hub.vpp): 26 sơ đồ, gồm 2 sơ đồ cũ và 24 sơ đồ báo cáo BC 01–BC 24.
 - [Nguồn PlantUML của báo cáo](uml/BaoCao/PlantUML/): 24 tệp `.puml`.

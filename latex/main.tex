@@ -17,6 +17,9 @@
 \usepackage{amsmath,amssymb}
 \usepackage{fancyhdr,titlesec} % Running headers and section hierarchy.
 \usepackage{graphicx,rotating} % Vector diagrams; landscape views for wide ERDs.
+% XeLaTeX/Tectonic: turn the actual wide-float page in the PDF viewer.
+% Keep the float placement unchanged so later pages do not move.
+\newcommand{\landscapefloatpage}{\special{pdf:put @thispage << /Rotate 90 >>}}
 \usepackage{placeins,caption,needspace} % Keep diagrams with their sections and number tables.
 \captionsetup{font=small,labelfont=bf}\captionsetup[table]{skip=5pt,hypcap=false}
 
