@@ -1,8 +1,8 @@
 % FILE: main.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261202.002
+% VERSION: 20261207.001
 % CREATED: 20261202
-% AUTHOR: K8s-Hub project team; edited with Codex
+% AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
 % REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
 % KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
@@ -21,6 +21,9 @@
 % Keep the float placement unchanged so later pages do not move.
 \newcommand{\landscapefloatpage}{\special{pdf:put @thispage << /Rotate 90 >>}}
 \usepackage{placeins,caption,needspace} % Keep diagrams with their sections and number tables.
+\usepackage{listings} % Configuration and command excerpts (ASCII only) in Chapter 4.
+\lstdefinestyle{k8shub}{basicstyle=\linespread{1.0}\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,tabsize=2,upquote=true,frame=single,framerule=0.4pt,framesep=4pt,xleftmargin=4pt,xrightmargin=4pt,aboveskip=8pt,belowskip=6pt}
+\lstset{style=k8shub}
 \captionsetup{font=small,labelfont=bf}\captionsetup[table]{skip=5pt,hypcap=false}
 
 \AddToHook{cmd/section/before}{\FloatBarrier}
@@ -32,6 +35,7 @@
 \renewcommand{\tablename}{Bảng}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\bibname}{Tài liệu tham khảo}
+\renewcommand{\lstlistingname}{Đoạn mã}
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
 \setlength{\parindent}{1.0cm}
@@ -54,6 +58,10 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newenvironment{mapping}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.29\textwidth}Y@{}}\toprule\textbf{Thành phần}&\textbf{Trách nhiệm và ràng buộc}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
 \newenvironment{spec}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.22\textwidth}Y@{}}\toprule\textbf{Thuộc tính}&\textbf{Nội dung đặc tả}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
+% Two-column table with custom headers: \begin{bang}{left header}{right header} ... \end{bang}.
+\newenvironment{bang}[2]{\par\noindent\small\tabularx{\textwidth}{@{}p{0.29\textwidth}Y@{}}\toprule\textbf{#1}&\textbf{#2}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
+% Image that may not exist yet (screenshots to be added): draws a placeholder box instead.
+\newcommand{\chenhinh}[2][width=\linewidth,height=0.8\textheight,keepaspectratio]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][4.5cm][c]{0.9\linewidth}{\centering\small Hình đang được bổ sung\\\texttt{\detokenize{#2}}}}}}
 \begin{document}
 \input{chuong-1}
 \input{chuong-2}
@@ -61,5 +69,7 @@
 \input{chuong-2-du-lieu}
 \input{chuong-2-ket-thuc}
 \input{chuong-3}
+\input{chuong-4}
+\input{chuong-4-cicd}
 \input{tai-lieu-tham-khao}
 \end{document}

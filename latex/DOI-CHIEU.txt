@@ -76,3 +76,26 @@ thực nghiệm cần bổ sung bằng các lượt chạy đã được nhóm x
 Các ví dụ trọng số ở Chương 3 là minh họa công thức, không phải số đo cụm.
 
 
+
+CHƯƠNG 4 — MÔI TRƯỜNG VÀ CI/CD (đối chiếu ngày 07/12/2026)
+Bản ứng dụng mô tả: commit b9d406d (build Jenkins #6), GitOps 0fd28bf.
+Đọc trên lab1 bằng lệnh chỉ đọc (kubectl get, helm list/history, đọc tệp):
+  /etc/modules-load.d/k8s.conf, /etc/sysctl.d/k8s.conf, /etc/fstab,
+  /etc/containerd/config.toml, nguồn apt kubernetes, apt-mark showhold;
+  ConfigMap kube-system/kubeadm-config; helm get values cilium;
+  ~/argocd-values.yaml, ~/jenkins-values.yaml; Cluster CNPG database/pg;
+  ConfigMap monitoring/alloy (Alloy, Beyla); PrometheusRule rca-lab-fast,
+  AlertmanagerConfig k8s-hub-rca; Application argocd/k8s-hub (history,
+  operationState); kubectl get nodes/pods/applications; log build #6 trên
+  volume Jenkins (jobs/k8shub/branches/main/builds/6/log).
+Truy vấn API chỉ đọc qua NodePort: Prometheus (up, metrics Beyla),
+  Loki (nhãn, sự kiện namespace k8s-hub 06/12 14:17–14:20Z), Tempo (TraceQL).
+Ảnh chụp thật (figures/screens/): Alloy pipeline, Hubble namespace k8s-hub,
+  Prometheus (Beyla, Target health), trang đăng nhập K8s-Hub. Chụp bằng
+  Edge headless ngày 07/12/2026; không chứa token, mật khẩu, địa chỉ VPN.
+Kho mã (chỉ đọc): Jenkinsfile, backend/Dockerfile, frontend/Dockerfile,
+  deploy/rca-lab/base.yaml, backend/rca_eval/.
+Kho GitOps (bản clone cục bộ tới 2e3f420): charts/k8s-hub (0.2.0),
+  environments/lab1/values.yaml (chỉ phần không bí mật), argocd/project.yaml,
+  argocd/k8s-hub.yaml, secrets.example.env (chỉ tên khóa), git log.
+Chỉ trình bày luồng CI/CD thành công (quyết định của người dùng 07/12/2026).

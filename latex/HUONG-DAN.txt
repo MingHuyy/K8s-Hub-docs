@@ -61,3 +61,16 @@ CÁC SỬA NỘI DUNG CHÍNH
 Các bản nháp trước đây được giữ ở thư mục báo cáo gốc trên máy, không đưa vào repo này.
 
 
+
+CHƯƠNG 4 (07/12/2026) — CHƯA BIÊN DỊCH LẠI
+Đã thêm chuong-4.tex (môi trường, dịch vụ nền, hệ thống quan sát cho RCA) và
+chuong-4-cicd.tex (image, GitOps, Jenkins, Argo CD, kết quả, hạn chế).
+main.pdf trong repo vẫn là bản 68 trang cũ: máy soạn không có tectonic/xelatex.
+Cần chạy lại: tectonic --keep-logs main.tex, rồi rà log (Overfull, tham chiếu).
+main.tex bổ sung gói listings (tên "Đoạn mã"), môi trường bang và macro
+chenhinh (khung giữ chỗ khi ảnh chưa có).
+Hình 25–29 xuất từ Visual Paradigm (SVG -> Edge -> PDF), còn watermark bản
+dùng thử. Ảnh chụp thật nằm trong figures/screens/. Hai ảnh còn thiếu, đang
+hiện khung giữ chỗ: figures/screens/jenkins-build-6.png (stage view build #6)
+và figures/screens/argocd-k8s-hub.png (cây Application k8s-hub); cần đăng nhập
+Jenkins/Argo CD để chụp, che token và địa chỉ VPN.

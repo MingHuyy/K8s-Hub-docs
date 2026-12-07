@@ -1,0 +1,349 @@
+# K8s-Hub-docs — ghi nhớ cho Claude
+
+Repo báo cáo đồ án **K8s-Hub** (trợ lý AI hỗ trợ vận hành Kubernetes). Nguồn LaTeX nằm trong `latex/`,
+sơ đồ nằm trong `uml/`. Repo không chứa mã ứng dụng.
+
+Đầu mỗi phiên: đọc file này, xem mục **Kế hoạch đang làm** rồi làm tiếp.
+Cuối mỗi phiên: ghi vào **Nhật ký thay đổi** và cập nhật cột trạng thái của kế hoạch.
+
+## Các thư mục liên quan (`d:/do-an/`)
+
+| Đường dẫn | Nội dung | Quyền |
+|---|---|---|
+| `K8s-Hub-docs/latex/` | `main.tex`, `chuong-*.tex`, `tai-lieu-tham-khao.tex`, `figures/` (PDF vector + SVG) | sửa |
+| `K8s-Hub-docs/uml/K8s-Hub.vpp` | dự án Visual Paradigm, **nguồn gốc của mọi sơ đồ** (BC 01–29), định dạng VP 18.1 | sửa bằng VP hoặc `tools/` |
+| `K8s-Hub-docs/uml/BaoCao/tools/` | `build_vp_ch4.py` (sinh XML cho BC 25–29), `vp_ch4.py` (nhập vào VP, xuất hình) | sửa |
+| `K8s-Hub-docs/uml/BaoCao/PlantUML/` | nguồn PlantUML cũ của BC 01–24; **không thêm sơ đồ PlantUML mới** | chỉ đọc |
+| `K8s-Hub-docs/uml/_backup/` | bản sao `K8s-Hub.vpp` trước khi thêm BC 25–28 và BC 29, các tệp sao lưu VP tự tạo; **không commit** (đã có trong `.gitignore`) | giữ nguyên |
+| `K8s-Hub-docs/Đồ án final KHÔNG CHỈNH SỬA !/` | quyển của khóa trước (đề tài tuyển dụng, lớp `IPLeiriaThesis`), chỉ để tham khảo bố cục | **chỉ đọc** |
+| `K8s-Hub/` | mã app: `backend/`, `frontend/`, `Jenkinsfile`, hai `Dockerfile`, `deploy/`, `docs/` | chỉ đọc |
+| `K8s-Hub-Gitops/` | Helm chart `charts/k8s-hub`, `environments/lab1/values.yaml`, `argocd/`, `sandbox/` | chỉ đọc |
+| máy chủ `lab1` | cụm Kubernetes thật; vào bằng `ssh lab1@lab1` (dùng khoá, không cần mật khẩu, không có sudo) | **chỉ chạy lệnh đọc** |
+
+Nguồn để viết phần hạ tầng và CI/CD:
+- `K8s-Hub/docs/hien-trang-codebase.md` mục 5
+- `K8s-Hub/docs/ke-hoach/ci-cd.md`
+- `K8s-Hub/deploy/README.md`
+- `K8s-Hub-Gitops/README.md`
+- trạng thái thật đọc qua SSH (mục **Dữ kiện lab1** bên dưới)
+
+**Hai bản clone cục bộ đã cũ.** `K8s-Hub` có HEAD `49410f6`, `K8s-Hub-Gitops` có HEAD `2e3f420`. Bản đang chạy
+trên lab1 là app `b9d406d`, do GitOps commit `0fd28bf` triển khai. Đừng tự `git pull`; nếu cần nội dung mới thì
+hỏi người dùng.
+
+Bố cục quyển mẫu gồm: Mở đầu · tổng quan và công nghệ · phân tích thiết kế · kỹ thuật · hệ thống (cài đặt,
+demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự nêu hạn chế "chưa triển khai CI/CD tự động". Đây là
+điểm K8s-Hub làm được và nên nhấn mạnh.
+
+## Quyết định của người dùng
+
+- **07/12/2026**: lab1 được dựng bằng **kubeadm**. Được phép SSH vào lab1 để tự thu thập dữ kiện.
+- **07/12/2026**: phần CI/CD **chỉ trình bày luồng thành công**, không viết các trường hợp lỗi (build hỏng,
+  rollback, migration lỗi, selfHeal…). Mục tiêu là cho thấy luồng CI/CD đã được tích hợp và chạy thật.
+- **07/12/2026**: **mọi sơ đồ phải làm bằng Visual Paradigm** (đã cài 18.1 trên máy). Không dùng PlantUML cho sơ
+  đồ mới. Được tự cài plugin hay công cụ cần thiết để vẽ.
+
+## Quy tắc thường trực
+
+1. **Không sửa, đổi tên hay xoá** bất cứ gì trong `Đồ án final KHÔNG CHỈNH SỬA !/`. Không chép văn bản của
+   quyển đó.
+2. **Không sửa hai repo mã** `K8s-Hub` và `K8s-Hub-Gitops`. Chỉ đọc.
+3. **Trên lab1 chỉ chạy lệnh đọc** (`kubectl get/describe`, `helm list/get values`, đọc tệp). Không `apply`,
+   `delete`, `exec`, `rollout` hay sửa tệp.
+   - `~/secret.yaml` chứa Secret thật: không in nội dung.
+   - `~/.bash_history` có token import Rancher: che trước khi in.
+   - `helm get values kps` có `adminPassword`: che trước khi in.
+4. **Chỉ viết điều có bằng chứng.** Mỗi khẳng định phải truy được về một tệp hoặc commit, hoặc về một lần chạy
+   thật có ảnh, log hay commit. Không tự đặt ra số liệu. Ghi nguồn đối chiếu vào `latex/DOI-CHIEU.txt`.
+5. **Không đưa bí mật hay địa chỉ riêng vào báo cáo.** Không đưa:
+   - khoá trong `backend.secretEnv`;
+   - token `k8shub-cicd`;
+   - giá trị Secret;
+   - mật khẩu admin;
+   - tên miền hoặc IP Tailscale (`*.ts.net`, `100.x`);
+   - IP LAN.
+
+   Gọi máy chủ là `lab1`. Ảnh chụp màn hình phải che token, mật khẩu và địa chỉ VPN.
+6. **Mốc mã nguồn.** Chương 1–3 đối chiếu với app `d4919eb`. Chương 4 mô tả bản đang chạy `b9d406d` (build
+   Jenkins #6, ngày 06/12/2026).
+7. **Văn phong.** Viết tiếng Việt học thuật, câu ngắn, không dùng ngôi thứ nhất, không phóng đại. Tên đối tượng
+   kỹ thuật giữ nguyên tiếng Anh trong `\texttt{}`. Phân biệt rõ ba mức: "thiết kế", "đã kiểm cục bộ" và
+   "đã chạy trên lab1".
+
+## Quy ước LaTeX (theo `main.tex`)
+
+- Dùng XeLaTeX hoặc Tectonic, lớp `extreport` 12pt A4, font Times New Roman / Arial / Consolas.
+- Mỗi tệp `.tex` mở đầu bằng khối comment `FILE / PROJECT / VERSION (yyyymmdd.nnn) / CREATED / AUTHOR /
+  PURPOSE / REQUIRES / KNOWN WARNINGS`, và được nạp vào `main.tex` bằng `\input`.
+- Bảng hai cột dùng môi trường `mapping` hoặc `spec`, bọc trong
+  `\par\medskip\noindent\begin{minipage}{\linewidth}\captionof{table}{…}…\end{minipage}\par\medskip`.
+- Đề mục nhỏ không đánh số viết bằng `\topic{…}`.
+- Hình: tệp `figures/NN-ten.pdf`, `\label{fig:NN-ten}`, dẫn bằng `Hình \ref{fig:NN-ten}`. Hình rộng dùng
+  `sidewaysfigure` kèm `\landscapefloatpage`.
+- Hình chưa có tệp (sơ đồ chưa render, ảnh chụp chưa có) chèn bằng macro `\chenhinh` trong `main.tex`. Macro
+  này hiện khung giữ chỗ để bản thảo vẫn biên dịch được.
+- Trích mã dùng `lstlisting` (style chung khai báo trong `main.tex`, tên "Đoạn mã"). Trong đoạn mã chỉ dùng
+  ký tự ASCII; mỗi đoạn khoảng 25 dòng trở xuống.
+- Tài liệu tham khảo nằm trong `thebibliography` của `tai-lieu-tham-khao.tex`. Tài liệu web ghi
+  "truy cập ngày dd/mm/yyyy" kèm `\url{}`.
+
+## Quy ước sơ đồ (Visual Paradigm)
+
+- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **30**.
+- Cách làm hiện tại (đã chạy cho BC 25–29):
+  1. Khai báo hình, toạ độ, đường nối và vị trí nhãn trong `uml/BaoCao/tools/build_vp_ch4.py` (Arial 12, nền
+     trắng, lifeline xanh như BC 10–13). Chạy script để sinh `uml/BaoCao/bao-cao-ch4-native.xml`.
+  2. Đóng dự án trong VP rồi chạy `python uml/BaoCao/tools/vp_ch4.py`. Script gọi `ImportXML.bat` của VP để
+     nạp vào `K8s-Hub.vpp` (id cố định nên chạy lại chỉ cập nhật), rồi gọi `ExportDiagramImage.bat -type svg`.
+     Sau đó Edge headless in SVG ra PDF vector font Arial vào `latex/figures/NN-ten.pdf`, chép SVG vào
+     `latex/figures/` và `uml/BaoCao/NativeExports/`.
+  3. Xem trước bằng `--preview <thư mục>` (cần PyMuPDF).
+- **Không dùng PDF do VP xuất trực tiếp.** iText trong VP dùng WinAnsi nên làm mất các chữ như "ạ", "ề",
+  "ữ", "đ".
+- Tên sơ đồ không chứa `/`. Lệnh `cmd` của VP không nhận tên tiếng Việt nên script xuất `"*"` rồi lọc theo tên.
+- Lệnh gọi `.bat` phải có `.\` ở đầu, vì `cmd` ở môi trường này không tìm trong thư mục hiện hành.
+- **VP đang chạy bản dùng thử** (`state=Evaluating`): mọi ảnh xuất đều có chữ chìm "Visual Paradigm Enterprise
+  [evaluation copy]". Không được gỡ chữ chìm. Khi người dùng kích hoạt bản quyền, chạy
+  `vp_ch4.py --no-import` để xuất lại.
+- Hình 01–24 trong `latex/figures/` vẫn là bản render từ PlantUML (font lẫn Helvetica và Noto Serif). Bản
+  VP tương ứng đã có trong `K8s-Hub.vpp`. Chờ người dùng quyết định có xuất lại từ VP không.
+- Ảnh chụp màn hình (PNG) để trong `latex/figures/screens/`. Giao diện không cần đăng nhập (Prometheus 30090,
+  Hubble 31235, Alloy 31245, trang /login của K8s-Hub) chụp được bằng Edge headless:
+  `msedge --headless=new --window-size=1600,1000 --virtual-time-budget=20000 --screenshot=<png> <url>`.
+  Jenkins, Argo CD, Grafana cần đăng nhập: không tự đọc mật khẩu trong Secret; người dùng tự chụp.
+
+## Biên dịch
+
+Chạy `cd latex && tectonic --keep-logs main.tex`, hoặc chạy `xelatex` hai lần.
+
+Sau mỗi lần build:
+- kiểm log (Overfull, undefined reference);
+- cập nhật số trang và số hình trong `README.md` và `latex/HUONG-DAN.txt`.
+
+Máy dev (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML. Các công cụ đang có:
+- Java và `javac` trong `C:\Program Files\Visual Paradigm 18.1\jre\bin\`.
+- Bộ lệnh VP trong `...\Visual Paradigm 18.1\scripts\`.
+- Microsoft Edge.
+- PyMuPDF 1.28.6, cài bằng `pip --user` ngày 07/12/2026.
+
+Bộ lệnh VP luôn in lỗi `Cannot run program "wmic"`. Lỗi này vô hại.
+
+## Hiện trạng báo cáo
+
+Đến 07/12/2026, trước khi thêm Chương 4, báo cáo có 68 trang và 23 hình:
+- Chương 1, tổng quan: trang 1–7.
+- Chương 2, phân tích và thiết kế: trang 8–59.
+- Chương 3, kỹ thuật agent và RCA: trang 60–67.
+- Tài liệu tham khảo: trang 68.
+
+Còn thiếu: kết quả thực nghiệm RCA, kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt.
+
+## Kế hoạch đang làm: Chương 4 — Xây dựng môi trường và triển khai theo quy trình DevOps
+
+Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex/chuong-4-cicd.tex` (4.6–4.12, CI/CD và kết quả). Chưa biên dịch: máy không có TeX (cài Tectonic bị chặn bởi quyền).
+
+| # | Mục | Nguồn chính | Trạng thái |
+|---|---|---|---|
+| 4.1 | Mục tiêu và mô hình triển khai tổng thể (hình 25, 26) | ci-cd.md, SSH | xong |
+| 4.2 | Dựng cụm Kubernetes bằng kubeadm: máy chủ, chuẩn bị nút, control plane, Cilium, lưu trữ, truy cập | SSH | xong |
+| 4.3 | Dịch vụ nền: PostgreSQL (CNPG), Argo CD, Jenkins | SSH, `helm get values` | xong |
+| 4.4 | Hệ thống quan sát cho agent và RCA: Alloy, Beyla, Loki, Tempo, Prometheus, cảnh báo rca-lab (hình 29, ảnh thật) | ConfigMap alloy, API Prometheus/Loki/Tempo | xong |
+| 4.5 | Tài nguyên nút, các quyết định kỹ thuật | SSH | xong |
+| 4.6 | Đóng gói image | Dockerfile | xong |
+| 4.7 | Cấu hình triển khai theo GitOps: hai repo, Helm chart | repo GitOps | xong |
+| 4.8 | Pipeline CI trên Jenkins (hình 27) | Jenkinsfile | xong |
+| 4.9 | Triển khai liên tục với Argo CD (hình 28) | argocd/, SSH | xong |
+| 4.10 | Kết quả luồng CI/CD: build #6, lịch sử triển khai, sự kiện từ Loki, Hubble | Jenkins PV, Argo CD history, Loki | xong, thiếu 2 ảnh Jenkins/Argo CD |
+| 4.11 | Hạn chế và hướng phát triển | — | xong |
+| 4.12 | Kết luận chương | — | xong |
+
+Sơ đồ của chương: BC 25 hạ tầng lab1 (deployment), BC 26 luồng CI/CD (component), BC 27 pipeline Jenkins
+(activity), BC 28 tuần tự triển khai (sequence), BC 29 luồng dữ liệu quan sát cho RCA (component). Cả năm đã vẽ
+trong VP và xuất ra `latex/figures/25..29-*.pdf`; hiện các tệp này vẫn mang chữ chìm bản dùng thử.
+
+Việc sau Chương 4:
+- Thêm ảnh chụp màn hình; xuất lại BC 25–28 sau khi người dùng kích hoạt VP.
+- Chương 1: thêm mục lý thuyết DevOps/CI-CD/GitOps; sửa câu dẫn ở Chương 1 và 2 để trỏ sang Chương 4.
+- Thêm chương "Kết luận và hướng phát triển".
+- Cập nhật `DOI-CHIEU.txt`, `HUONG-DAN.txt`, `README.md`.
+
+## Dữ kiện lab1 (đọc qua SSH ngày 07/12/2026)
+
+**Máy chủ**
+- HP ProDesk 400 G4 SFF, máy vật lý (không phải VM).
+- Intel Core i5-7500, 4 nhân, 4 luồng.
+- RAM khoảng 15,6 GiB.
+- Ổ 931,5 GB dùng LVM.
+- Ubuntu 26.04.1 LTS, kernel 7.0.0-42. Đã chạy khoảng 4 tuần không khởi động lại.
+
+**Chuẩn bị nút**
+- Tắt swap: `swapoff -a` và comment dòng swap trong `/etc/fstab`.
+- `/etc/modules-load.d/k8s.conf` nạp `overlay` và `br_netfilter`.
+- `/etc/sysctl.d/k8s.conf` đặt `bridge-nf-call-iptables`, `bridge-nf-call-ip6tables` và `ip_forward` bằng 1.
+- containerd 2.2.2 (config version 3, `SystemdCgroup = true`, pause 3.10.1), runc 1.4.0, crictl v1.37.0.
+- Kubelet dùng `cgroupDriver: systemd`.
+- Repo apt `pkgs.k8s.io/core:/stable:/v1.37`; `apt-mark hold` cho kubeadm, kubelet, kubectl.
+
+**kubeadm v1.37.0**
+- Cụm tạo ngày 22/09/2026, một node `lab1` mang vai trò control-plane, đã gỡ taint để chạy workload.
+- ClusterConfiguration v1beta4: podSubnet `10.244.0.0/16`, serviceSubnet `10.96.0.0/12`, etcd local
+  (static pod).
+- CA có hạn 10 năm, chứng chỉ có hạn 1 năm.
+- `certSANs` có thêm tên `lab1` và tên/IP Tailscale. Không ghi tên/IP Tailscale vào báo cáo.
+
+**Mạng (Cilium 1.20.1, cài bằng Helm, cilium-cli v0.20.0)**
+- `kubeProxyReplacement=true`, không có DaemonSet kube-proxy.
+- Định tuyến tunnel VXLAN, IPAM `kubernetes`.
+- Bật Hubble relay và UI (NodePort 31235), `l2announcements`, `externalIPs`.
+- CoreDNS v1.14.6. metrics-server 0.9.0 (chart 3.14.0, `--kubelet-insecure-tls`).
+
+**Lưu trữ**
+- local-path-provisioner v0.0.37, StorageClass `local-path` là mặc định, `WaitForFirstConsumer`.
+- Dữ liệu nằm ở `/opt/local-path-provisioner`.
+- PVC: Prometheus 100Gi, Loki 20Gi, Jenkins 20Gi, Tempo 10Gi, PostgreSQL 8Gi, Grafana 5Gi. Còn sót 2 PVC
+  ClickHouse của Langfuse cũ.
+
+**Truy cập**
+- Dùng NodePort, không có Ingress hay LoadBalancer.
+- Truy cập từ xa qua Tailscale (VPN WireGuard, có Tailscale SSH). Vì vậy Argo CD chạy HTTP (`server.insecure`).
+- Cụm được import vào Rancher v2.15.2 (namespace `cattle-system`) từ ngày 21/10/2026. Hỏi người dùng có muốn
+  đưa Rancher vào báo cáo không.
+
+**Thứ tự dựng** (suy ra từ thời điểm tạo namespace và helm release, giờ UTC)
+
+| Ngày | Thành phần |
+|---|---|
+| 22/09 | kubeadm (03:30) → Cilium (03:36) → local-path và metrics-server (03:40) → kube-prometheus-stack (03:52) → Loki (03:58) → Argo CD (10:28) → Jenkins (10:31) |
+| 23/09 | CNPG và PostgreSQL |
+| 24/09 | cert-manager, Langfuse |
+| 25/09 | Tempo |
+| 30/09 | sandbox |
+| 07/10 | rca-lab |
+| 21/10 | Rancher; chỉnh tài nguyên Argo CD và Jenkins |
+| 01/12 | `k8s-hub` |
+
+**Helm release** (tên: chart → phiên bản ứng dụng)
+
+| Release | Chart | Ứng dụng |
+|---|---|---|
+| cilium | cilium-1.20.1 | 1.20.1 |
+| metrics-server | metrics-server-3.14.0 | 0.9.0 |
+| loki | loki-18.13.4 | 3.7.8 (Monolithic, filesystem TSDB, giữ 168h) |
+| kps | kube-prometheus-stack-91.4.1 | operator v0.94.0 |
+| argocd | argo-cd-10.9.2 | v3.5.3 |
+| jenkins | jenkins-5.9.63 | 2.568.3-jdk21 |
+| alloy | alloy-1.12.1 | v1.19.2 |
+
+**Application Argo CD**
+- Hạ tầng, tất cả `prune` + `selfHeal` + `ServerSideApply`: cert-manager v1.21.2, cnpg (chart cloudnative-pg,
+  operator 1.30.2), tempo (chart 3.0.0, Tempo 3.0.3), clickhouse-operator 0.0.5.
+- Ứng dụng: `k8s-hub` và `k8s-hub-sandbox` (project `k8s-hub`).
+
+**Giám sát**
+- Prometheus v3.14.0: scrape 60s, giữ 30 ngày hoặc 90GB, bật remote-write receiver, nhận mọi
+  ServiceMonitor/PodMonitor/Rule.
+- Grafana 13.2.2 có datasource Loki. Alertmanager v0.34.0. node-exporter v1.12.1. kube-state-metrics v2.20.0.
+- Alloy DaemonSet: log của pod → Loki, Kubernetes events → Loki (`job=kubernetes-events`), Beyla eBPF.
+
+**PostgreSQL**
+- CNPG `Cluster pg` (namespace `database`): 1 instance, image `postgresql:18.4-system-trixie`, 8Gi local-path,
+  initdb tạo DB `mydb` với owner `k8shub` từ Secret `pg-user-secret`.
+- Service NodePort `pg-nodeport` 30432 chỉ để máy dev kết nối.
+
+**Argo CD** (`~/argocd-values.yaml`)
+- `server.insecure`, tắt dex, NodePort 30080.
+- requests thấp cho cụm một node (server 10m, controller 25m, repo-server 25m, redis 20m).
+- Nới liveness probe của repo-server (`timeoutSeconds` 10, `failureThreshold` 5).
+
+**Jenkins** (`~/jenkins-values.yaml`)
+- NodePort 30081, `numExecutors: 0` (chỉ build trên agent pod), JVM `-Xms512m -Xmx1536m`.
+- Plugin thêm: `github`, `pipeline-stage-view`.
+- PVC 20Gi local-path. Agent: requests 500m/512Mi, limits 2 CPU/2Gi.
+
+**NodePort**
+
+| Dịch vụ | Cổng |
+|---|---|
+| Argo CD | 30080 (30443) |
+| Jenkins | 30081 |
+| Prometheus | 30090 |
+| Alertmanager | 30093 |
+| Tempo | 30200 (OTLP 30317/30318) |
+| Grafana | 30300 |
+| PostgreSQL | 30432 |
+| **K8s-Hub** | **30800** |
+| Loki | 31100 |
+| Hubble UI | 31235 |
+| Alloy | 31245 |
+
+Langfuse không còn chạy trên cụm; ứng dụng dùng Langfuse Cloud.
+
+**Tải node**
+- requests: CPU 2360m (59%), RAM 7606Mi (50%).
+- Sử dụng thật: CPU 920m (23%), RAM 8126Mi (53%).
+
+**Lịch sử CI/CD thành công** (giờ UTC; báo cáo chỉ nêu các lần thành công)
+
+| Build `k8shub/main` | Commit app | Tổng thời gian | Test | GitOps commit | Argo CD sync |
+|---|---|---|---|---|---|
+| #3 | `8d08305` | 1108 s | 460 | `44d5a6c` | 01/12, 05:01:56 → 05:14:52 |
+| #4 | `d4919eb` | 1647 s | 478 | `2e3f420` | 02/12, 08:16:32 → 08:18:32 |
+| #6 | `b9d406d` | 1890 s | 489 | `0fd28bf` | 06/12, 14:18:03 → 14:19:16 (73 s) |
+
+Thêm một lần đổi cấu hình qua Git: GitOps `0af317f` (02/12, đồng bộ trong 37 s, pod khởi động lại với cùng image).
+
+**Build #6** (bắt đầu 06/12, 13:46:17Z)
+
+| Giai đoạn | Mốc thời gian / thời lượng |
+|---|---|
+| Tạo agent pod | đến +55 s |
+| Checkout | +55 → +96 s |
+| Prepare | +96 → +102 s |
+| Test song song | +102 → +386 s (khoảng 4,7 phút); ruff đạt, 489 test đạt trong 11,9 s |
+| Build và push image (kaniko) | +386 → +1859 s (khoảng 24,5 phút) |
+| Cập nhật tag GitOps | +1859 → +1876 s |
+| Post (JUnit) | đến +1890 s |
+
+Push image: frontend tại giây 941 của kaniko, backend tại giây 1460. Log có dòng
+`Pushed b9d406d to the GitOps repo`.
+
+**Argo CD sync `0fd28bf`**: PreSync Job `k8s-hub-migrate` Succeeded, sau đó 11 tài nguyên Synced (SA, Secret,
+ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMonitor). Phase Succeeded,
+"successfully synced (all tasks run)".
+
+**Sau triển khai**
+- Pod backend và frontend Running với image `:b9d406d`, 0 restart. Backend chạy `Recreate`, revision 4.
+- ReplicaSet giữ lịch sử image: `8d08305` → `d4919eb` → `b9d406d`.
+- `/login` trả 200, `/api/backend/health` trả `{"status":"ok"}`.
+- Prometheus `up{namespace="k8s-hub"}=1`, khoảng 931 request trong 24 giờ.
+- Sandbox 2/2 Running.
+
+## Dữ kiện còn thiếu (người dùng cung cấp)
+
+- Ảnh chụp:
+  - Jenkins: stage view của build #6;
+  - Argo CD: cây ứng dụng `k8s-hub` và tab History;
+  - GHCR: hai package;
+  - repo GitOps: danh sách commit `ci: deploy…`;
+  - Grafana hoặc Prometheus;
+  - giao diện K8s-Hub trên `lab1:30800`.
+- Có đưa Rancher vào báo cáo không.
+
+## Nhật ký thay đổi
+
+- **07/12/2026 (phiên 1)**: Tạo `CLAUDE.md`. Rà báo cáo, quyển mẫu và hai repo mã. Lập kế hoạch Chương 4.
+- **07/12/2026 (phiên 2)**: Người dùng xác nhận kubeadm, cho SSH và giới hạn CI/CD ở luồng thành công. Đọc
+  lab1 qua SSH, chỉ dùng lệnh đọc. Ghi toàn bộ dữ kiện vào mục **Dữ kiện lab1**. Bắt đầu viết Chương 4.
+- **07/12/2026 (phiên 3)**: Người dùng yêu cầu mọi sơ đồ làm bằng Visual Paradigm.
+  - Xoá 4 tệp PlantUML 25–28 vừa tạo.
+  - Viết `tools/build_vp_ch4.py` và `tools/vp_ch4.py`, rồi nạp BC 25–28 vào `uml/K8s-Hub.vpp`. Trước khi nạp
+    đã sao lưu sang `uml/_backup/`. Dự án được nâng lên định dạng VP 18.1 và hiện có 30 sơ đồ.
+  - Xuất `latex/figures/25..28-*.pdf` qua SVG và Edge. Các hình còn chữ chìm bản dùng thử.
+  - Cài PyMuPDF bằng `pip --user`.
+- **07/12/2026 (phiên 4)**: Người dùng yêu cầu chương đầy đủ hạ tầng, CI/CD và các thành phần RCA (Alloy, Beyla, Loki...),
+  có luồng và ảnh chụp thật.
+  - Viết `latex/chuong-4.tex` và `latex/chuong-4-cicd.tex`; sửa `main.tex` (listings, `bang`, `\chenhinh`, `\input`);
+    thêm 19 tài liệu tham khảo (URL kiểm tra 200).
+  - Vẽ BC 29 (luồng dữ liệu quan sát) trong VP; sao lưu `uml/_backup/K8s-Hub.20261207-truoc-BC29.vpp`; dự án có 31 sơ đồ.
+  - Chụp 5 ảnh thật vào `latex/figures/screens/`; lấy sự kiện triển khai từ Loki, traces từ Tempo, log build #6.
+  - Còn thiếu: biên dịch lại `main.pdf`; ảnh Jenkins stage view và Argo CD (khung giữ chỗ).

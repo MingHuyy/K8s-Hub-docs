@@ -1,0 +1,444 @@
+% FILE: chuong-4-cicd.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261207.001
+% CREATED: 20261207
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Chapter 4, part 2: images, GitOps repository, Jenkins CI, Argo CD CD,
+%   results of the real CI/CD runs on lab1, limitations, chapter conclusion.
+% REQUIRES: main.tex (listings style, \chenhinh, bang); figures 27, 28; screenshots in figures/screens/.
+% KNOWN WARNINGS: Only the successful path of CI/CD is described (user decision 07/12/2026).
+%   Jenkins stage view and Argo CD tree are placeholders until the screenshots are added.
+%   Repository owner, VPN names and digests are masked as <...> in listings.
+\section{Đóng gói ứng dụng thành container image}
+\label{sec:image}
+Backend và frontend được đóng gói thành hai image riêng, mỗi image có một Dockerfile đặt trong thư mục của thành phần. Cả hai dùng build nhiều giai đoạn: giai đoạn đầu cài phụ thuộc và build, giai đoạn cuối chỉ chép phần cần để chạy. Image chạy bằng người dùng không phải root với uid cố định, để chính sách \texttt{runAsNonRoot} của Pod kiểm tra được. Bảng \ref{tab:images} so sánh hai image.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Hai container image của K8s-Hub}\label{tab:images}
+\small
+\begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}YY@{}}
+\toprule
+\textbf{Thuộc tính} & \textbf{Backend} & \textbf{Frontend}\\
+\midrule
+Image nền & \texttt{python:3.14-slim} & \texttt{node:22-alpine}\\
+Giai đoạn build & 2: cài phụ thuộc vào venv, chạy & 3: cài phụ thuộc, \texttt{next build}, chạy\\
+Nội dung chạy & venv, mã \texttt{app}, migration Alembic, thư mục kỹ năng & Bản Next.js \texttt{standalone}, \texttt{static}, \texttt{public}\\
+Người dùng & uid 10001 & uid 1000\\
+Cổng, lệnh chạy & 8000, \texttt{uvicorn} một worker & 3000, \texttt{node server.js}\\
+Kích thước khi kéo & 137,7 MB & 80,5 MB\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{minipage}\par\medskip
+
+Đoạn mã \ref{lst:dockerfile-be} là Dockerfile của backend. Backend chạy một worker vì RCA chạy trong tiến trình, còn kho kỹ năng và luồng SSE giữ trạng thái trong bộ nhớ. Thư mục \texttt{migrations} và tệp \texttt{alembic.ini} được đóng gói cùng image, nhờ đó Job migration ở Mục \ref{sec:argocd} dùng lại đúng image của backend. Frontend đọc địa chỉ backend từ biến \texttt{BACKEND\_URL} lúc chạy thay vì nhúng lúc build, nên một image dùng được cho mọi môi trường.
+\begin{lstlisting}[language={},caption={Dockerfile của backend (bỏ phần chú thích)},label={lst:dockerfile-be}]
+FROM python:3.14-slim AS deps
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /build
+COPY requirements.txt requirements.lock ./
+RUN python -m venv /opt/venv \
+ && /opt/venv/bin/pip install -r requirements.txt -c requirements.lock
+
+FROM python:3.14-slim
+ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1
+RUN useradd --system --uid 10001 --no-create-home \
+    --shell /usr/sbin/nologin app
+WORKDIR /app
+COPY --from=deps /opt/venv /opt/venv
+COPY alembic.ini ./
+COPY migrations ./migrations
+COPY skills ./skills
+COPY app ./app
+USER 10001
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
+     "--proxy-headers", "--forwarded-allow-ips", "*"]
+\end{lstlisting}
+
+Image được đặt tên \nolinkurl{ghcr.io/<owner>/k8s-hub-backend} và \nolinkurl{ghcr.io/<owner>/k8s-hub-frontend}. Hai image của cùng một commit mang chung một tag là 7 ký tự đầu của mã commit, ví dụ \texttt{b9d406d}. Tag không bao giờ được ghi đè, nên một giá trị \texttt{image.tag} trong kho GitOps luôn xác định đúng một phiên bản mã nguồn.
+
+\section{Cấu hình triển khai theo mô hình GitOps}
+\label{sec:gitops}
+Mã nguồn và cấu hình triển khai được tách thành hai kho, mô tả trong Bảng \ref{tab:two-repos}. Kho mã không chứa manifest triển khai, và Jenkins không commit ngược vào kho mã. Nhờ vậy, mỗi commit của CI chỉ nằm trong kho GitOps, và lịch sử của kho này chính là lịch sử triển khai.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Hai kho Git của hệ thống}\label{tab:two-repos}
+\begin{bang}{Kho}{Nội dung và người ghi}
+\texttt{K8s-Hub} & Mã backend, frontend, hai Dockerfile, \texttt{Jenkinsfile}, tài liệu. Lập trình viên ghi qua pull request vào nhánh \texttt{main}.\\
+\texttt{K8s-Hub-Gitops} & Helm chart \nolinkurl{charts/k8s-hub}, tệp giá trị \nolinkurl{environments/lab1/values.yaml}, manifest Argo CD trong \nolinkurl{argocd/}, sandbox trong \nolinkurl{sandbox/}. Jenkins ghi \texttt{image.tag}; người vận hành ghi các thay đổi cấu hình khác. Argo CD chỉ đọc.
+\end{bang}
+\end{minipage}\par\medskip
+\subsection{Helm chart k8s-hub}
+Chart \texttt{k8s-hub} phiên bản 0.2.0 gồm bốn template, liệt kê trong Bảng \ref{tab:chart}. Phiên bản chart chỉ tăng khi template thay đổi; phiên bản ứng dụng là giá trị \texttt{image.tag} do Jenkins ghi.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các template của chart k8s-hub 0.2.0}\label{tab:chart}
+\begin{mapping}
+\texttt{backend.yaml} & ServiceAccount, ConfigMap cấu hình, Secret của chart, Deployment một bản sao chiến lược \texttt{Recreate}, Service và ServiceMonitor cho \texttt{/metrics}. Pod chạy \texttt{runAsNonRoot}, \texttt{readOnlyRootFilesystem}, có startup, liveness và readiness probe trên \texttt{/api/v1/health} và \texttt{/api/v1/health/ready}.\\
+\texttt{frontend.yaml} & Deployment và Service NodePort 30800; readiness probe trên \texttt{/login}.\\
+\texttt{migrate-job.yaml} & Job chạy \texttt{alembic upgrade head} bằng image backend, đánh dấu hook \texttt{pre-install,pre-upgrade}.\\
+\texttt{rbac.yaml} & Gắn ServiceAccount của backend với ClusterRole \texttt{view} và một ClusterRole bổ sung quyền đọc mở rộng và quyền ghi có giới hạn cho các thay đổi đã được phê duyệt.
+\end{mapping}
+\end{minipage}\par\medskip
+
+Backend dùng chiến lược \texttt{Recreate} thay vì \texttt{RollingUpdate}. Khi khởi động, một Pod backend đánh dấu các lượt chẩn đoán đang chạy dở là thất bại; nếu hai Pod chạy song song, chúng sẽ hủy chẩn đoán của nhau. Template Pod của backend mang annotation \texttt{checksum/settings} là mã băm của toàn bộ giá trị \texttt{backend}. Khi cấu hình đổi, mã băm đổi, nên Deployment tạo Pod mới để nạp cấu hình mới mà không cần đổi image.
+\subsection{Giá trị của môi trường lab1}
+Đoạn mã \ref{lst:values-lab1} là phần không bí mật của tệp \nolinkurl{environments/lab1/values.yaml}, tệp duy nhất cần sửa khi thay đổi triển khai. Các địa chỉ Prometheus, Loki và Tempo trùng với Bảng \ref{tab:obs-backend}. Chế độ \texttt{K8S\_EXECUTION\_MODE=require\_approval} buộc mọi thao tác ghi lên cụm đi qua luồng phê duyệt đã thiết kế ở Chương \ref{chap:phantich}.
+\begin{lstlisting}[language={},caption={Tệp giá trị của môi trường lab1 (phần không bí mật)},label={lst:values-lab1}]
+image:
+  repository: ghcr.io/<owner>
+  tag: "b9d406d"           # written by Jenkins on every build of main
+frontend:
+  nodePort: 30800
+backend:
+  existingSecret: k8s-hub-secrets   # created by hand, never in Git
+  env:
+    APP_ENV: prod
+    DEBUG: false
+    LOG_FORMAT: json
+    CORS_ORIGINS: '["http://lab1:30800"]'
+    K8S_EXECUTION_MODE: require_approval
+    SANDBOX_BACKEND: kubernetes
+    PROMETHEUS_URL: http://kps-kube-prometheus-stack-prometheus.monitoring.svc:9090
+    LOKI_URL: http://loki-gateway.loki.svc
+    TEMPO_URL: http://tempo.tempo.svc:3200
+    LANGFUSE_ENABLED: true
+    LANGFUSE_HOST: https://cloud.langfuse.com
+serviceMonitor:
+  enabled: true
+  release: kps
+\end{lstlisting}
+
+Các giá trị bí mật như chuỗi kết nối cơ sở dữ liệu, khóa ký phiên, khóa API của nhà cung cấp mô hình và token webhook nằm trong Secret \texttt{k8s-hub-secrets}. Secret này được tạo thủ công một lần trong namespace \texttt{k8s-hub} theo danh sách khóa của tệp mẫu \texttt{secrets.example.env}, và không bao giờ được đưa vào Git. AppProject của Argo CD loại trừ Secret này khỏi danh sách cảnh báo tài nguyên mồ côi, vì nó được tạo ngoài Git một cách có chủ đích.
+
+\section{Tích hợp liên tục với Jenkins}
+\label{sec:jenkins}
+Pipeline CI được viết dạng khai báo trong tệp \texttt{Jenkinsfile} ở gốc kho mã \cite{jenkinspipeline}. Job Multibranch Pipeline \texttt{k8shub} tạo một job con cho mỗi nhánh. Chỉ nhánh \texttt{main} được build image và triển khai; các nhánh khác và pull request chỉ chạy kiểm thử. Bảng \ref{tab:pipeline-options} tóm tắt các tùy chọn chung của pipeline.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Tùy chọn của pipeline}\label{tab:pipeline-options}
+\begin{bang}{Tùy chọn}{Ý nghĩa}
+\texttt{disableConcurrentBuilds()} & Các build của một nhánh chạy theo thứ tự commit, nên build cũ không ghi đè tag mà build mới hơn đã ghi.\\
+\texttt{timeout(45 phút)} & Giới hạn thời gian một build.\\
+\texttt{logRotator(30)} & Giữ 30 build gần nhất.\\
+Credential \texttt{k8shub-cicd} & Gắn vào hai biến \texttt{REGISTRY\_CREDS} và \texttt{GITOPS\_CREDS}; tách hai tên để có thể đổi sang token riêng cho kho GitOps mà không sửa các stage.
+\end{bang}
+\end{minipage}\par\medskip
+\subsection{Agent Pod theo từng build}
+Mỗi build chạy trong một Pod do plugin Kubernetes tạo từ manifest khai báo ngay trong \texttt{Jenkinsfile} \cite{jenkinsk8s}. Pod gồm sáu container dùng chung thư mục làm việc, liệt kê trong Bảng \ref{tab:agent-pod}. Mỗi container chạy lệnh \texttt{cat} để chờ, và một stage chọn container phù hợp để chạy lệnh của mình. Pod đặt \texttt{automountServiceAccountToken: false}, nên các bước build không có token truy cập Kubernetes API.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các container của agent Pod}\label{tab:agent-pod}
+\small
+\begin{tabularx}{\textwidth}{@{}lp{0.37\textwidth}Y@{}}
+\toprule
+\textbf{Container} & \textbf{Image} & \textbf{Vai trò}\\
+\midrule
+\texttt{python} & \texttt{python:3.14-slim} & ruff và pytest cho backend.\\
+\texttt{node} & \texttt{node:22-alpine} & \texttt{npm ci}, kiểm tra kiểu và eslint cho frontend.\\
+\texttt{kaniko-backend} & \nolinkurl{gcr.io/kaniko-project/executor:v1.23.2-debug} & Build và đẩy image backend.\\
+\texttt{kaniko-frontend} & \nolinkurl{gcr.io/kaniko-project/executor:v1.23.2-debug} & Build và đẩy image frontend; giới hạn 2 CPU, 3 GiB.\\
+\texttt{yq} & \texttt{mikefarah/yq:4.44.3} & Ghi \texttt{image.tag} vào tệp giá trị.\\
+\texttt{git} & \texttt{alpine/git:v2.47.2} & Clone, commit và push kho GitOps.\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{minipage}\par\medskip
+
+Kaniko build image từ Dockerfile ngay trong một container thường, không cần Docker daemon hay chế độ privileged \cite{kaniko}. Mỗi image dùng một container kaniko riêng để hai bản build chạy song song, vì kaniko giải nén image nền vào chính filesystem của container.
+\subsection{Các stage của pipeline}
+Hình \ref{fig:27-activity-pipeline} mô tả hoạt động của pipeline trên nhánh \texttt{main}. Sau bước \texttt{Prepare}, hai cặp nhánh song song lần lượt kiểm thử và build hai thành phần. Bước \texttt{Deploy} chỉ chạy khi cả hai image đã được đẩy lên registry.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/27-activity-pipeline.pdf}
+\caption{Hoạt động của pipeline Jenkins trên nhánh main}\label{fig:27-activity-pipeline}
+\end{figure}
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các stage của pipeline}\label{tab:stages}
+\begin{bang}{Stage}{Công việc}
+\texttt{Prepare} & Đặt \texttt{IMAGE\_TAG} bằng 7 ký tự đầu của \texttt{GIT\_COMMIT} và ghi mô tả build.\\
+\texttt{Test / Backend} & Cài phụ thuộc theo \texttt{requirements.lock}, chạy \texttt{ruff check app/}, chạy \texttt{pytest} và xuất báo cáo JUnit.\\
+\texttt{Test / Frontend} & \texttt{npm ci}, \texttt{npm run typecheck}, \texttt{npx eslint src}.\\
+\texttt{Build \& push images} & Hai nhánh kaniko song song, đẩy \texttt{k8s-hub-backend:<tag>} và \texttt{k8s-hub-frontend:<tag>}; dùng kho cache \texttt{k8s-hub-cache} và gắn nhãn OCI \texttt{source}, \texttt{revision}.\\
+\texttt{Deploy} & Clone nông kho GitOps, \texttt{yq} ghi tag mới, commit và push lên \texttt{main}.\\
+\texttt{post} & Công bố kết quả JUnit lên Jenkins.
+\end{bang}
+\end{minipage}\par\medskip
+
+Đoạn mã \ref{lst:jenkinsfile} là khung của \texttt{Jenkinsfile} với các stage chính; manifest Pod và lệnh chi tiết được lược bớt.
+\begin{lstlisting}[language={},caption={Khung Jenkinsfile của K8s-Hub (lược bớt)},label={lst:jenkinsfile}]
+pipeline {
+  agent { kubernetes { yaml '''...6 containers...''' } }
+  options {
+    disableConcurrentBuilds()
+    timeout(time: 45, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '30'))
+  }
+  stages {
+    stage('Prepare') { steps { script {
+      env.IMAGE_TAG = env.GIT_COMMIT.take(7) } } }
+    stage('Test') { parallel {
+      stage('Backend')  { steps { container('python') { sh '''
+        ruff check app/
+        python -m pytest -q --junitxml=../reports/backend-junit.xml''' } } }
+      stage('Frontend') { steps { container('node') { sh '''
+        npm ci && npm run typecheck && npx eslint src''' } } }
+    } }
+    stage('Build & push images') {
+      when { expression { isDeployBranch() } }
+      steps { script { parallel(
+        backend:  { kaniko('kaniko-backend', 'backend') },
+        frontend: { kaniko('kaniko-frontend', 'frontend') }) } }
+    }
+    stage('Deploy: update image tag in GitOps repo') {
+      when { expression { isDeployBranch() } }
+      steps { /* git clone -> yq -> git commit -> git push */ }
+    }
+  }
+  post { always { junit 'reports/*.xml' } }
+}
+\end{lstlisting}
+
+Đoạn mã \ref{lst:kaniko} là lệnh kaniko trong hàm \texttt{kaniko()}. Thông tin đăng nhập registry được ghi vào \nolinkurl{/kaniko/.docker/config.json} ngay trong container từ credential đã gắn. Script đặt trong chuỗi nháy đơn của Groovy nên token không bị nội suy vào mã pipeline và không xuất hiện trong log.
+\begin{lstlisting}[language={},caption={Lệnh build và đẩy image bằng kaniko},label={lst:kaniko}]
+/kaniko/executor \
+  --context "dir://$WORKSPACE/$COMPONENT" \
+  --dockerfile "$WORKSPACE/$COMPONENT/Dockerfile" \
+  --destination "$IMAGE_PREFIX/k8s-hub-$COMPONENT:$IMAGE_TAG" \
+  --cache=true \
+  --cache-repo "$IMAGE_PREFIX/k8s-hub-cache" \
+  --label "org.opencontainers.image.source=$SOURCE_URL" \
+  --label "org.opencontainers.image.revision=$GIT_COMMIT" \
+  --snapshot-mode=redo \
+  --use-new-run
+\end{lstlisting}
+
+Stage \texttt{Deploy} là điểm nối giữa CI và CD. Commit do Jenkins tạo có người viết \texttt{k8s-hub-ci}, tiêu đề \texttt{ci: deploy k8s-hub <tag> to lab1}, phần thân ghi đường dẫn tới commit mã nguồn và build Jenkins. Commit chỉ đổi đúng một dòng \texttt{image.tag}, như minh họa ở Đoạn mã \ref{lst:gitops-log}.
+
+\section{Triển khai liên tục với Argo CD}
+\label{sec:argocd}
+\subsection{AppProject và Application}
+Ứng dụng được đặt trong AppProject \texttt{k8s-hub}, hẹp hơn project \texttt{default} vốn cho phép mọi kho và mọi namespace. Bảng \ref{tab:appproject} tóm tắt các giới hạn của project.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Giới hạn của AppProject k8s-hub}\label{tab:appproject}
+\begin{bang}{Thuộc tính}{Giá trị}
+\texttt{sourceRepos} & Chỉ kho \texttt{K8s-Hub-Gitops}.\\
+\texttt{destinations} & Namespace \texttt{k8s-hub} và \texttt{k8s-hub-sandbox} của cụm hiện tại.\\
+Tài nguyên cấp cụm & Namespace, ClusterRole, ClusterRoleBinding.\\
+Tài nguyên trong namespace & ConfigMap, Secret, Service, ServiceAccount, Deployment, Job, Role, RoleBinding, ServiceMonitor.\\
+\texttt{orphanedResources} & Cảnh báo tài nguyên tạo ngoài Git, trừ Secret \texttt{k8s-hub-secrets}.
+\end{bang}
+\end{minipage}\par\medskip
+
+Đoạn mã \ref{lst:application} là Application \texttt{k8s-hub}. Application trỏ tới chart trong kho GitOps, nhánh \texttt{main}, và dùng tệp giá trị của \texttt{lab1}. Chế độ đồng bộ tự động có \texttt{prune} và \texttt{selfHeal}. Tùy chọn \texttt{PruneLast} xóa các đối tượng bị bỏ khỏi chart sau khi đối tượng mới đã khỏe.
+\begin{lstlisting}[language={},caption={Application k8s-hub của Argo CD (lược phần retry)},label={lst:application}]
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: k8s-hub
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: k8s-hub
+  source:
+    repoURL: https://github.com/<owner>/K8s-Hub-Gitops.git
+    targetRevision: main
+    path: charts/k8s-hub
+    helm:
+      releaseName: k8s-hub
+      valueFiles:
+        - ../../environments/lab1/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: k8s-hub
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, PruneLast=true]
+  revisionHistoryLimit: 10
+\end{lstlisting}
+\subsection{Migration cơ sở dữ liệu bằng hook PreSync}
+Lược đồ cơ sở dữ liệu phải được nâng cấp trước khi Pod backend mới khởi động. Job \texttt{k8s-hub-migrate} mang annotation Helm \texttt{pre-install,pre-upgrade}; Argo CD ánh xạ hook này thành pha \texttt{PreSync} \cite{argocdhooks}. Job dùng image backend cùng tag, chạy \texttt{alembic upgrade head} với biến môi trường lấy từ Secret của ứng dụng. Job đặt \texttt{automountServiceAccountToken: false} vì không cần gọi Kubernetes API. Chính sách \texttt{before-hook-creation,hook-succeeded} xóa Job cũ trước khi tạo Job mới và xóa Job sau khi chạy xong.
+\subsection{Trình tự một lần triển khai}
+Hình \ref{fig:28-sequence-deploy} mô tả tuần tự từ khi lập trình viên merge đến khi Argo CD báo ứng dụng \texttt{Synced} và \texttt{Healthy}. Argo CD phát hiện revision mới của kho GitOps, render chart với tag mới và thấy sai khác so với cụm. Argo CD chạy Job migration trước, chờ Job thành công, rồi mới áp các tài nguyên còn lại. Kubelet kéo image mới từ GHCR và Pod mới chuyển sang trạng thái \texttt{Ready}.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/28-sequence-deploy.pdf}
+\caption{Tuần tự triển khai một commit lên lab1}\label{fig:28-sequence-deploy}
+\end{figure}
+
+\section{Kết quả vận hành luồng CI/CD}
+\label{sec:ketqua}
+Luồng CI/CD đã chạy thật trên \texttt{lab1} từ ngày 01/12/2026. Mục này trình bày các lần triển khai thành công, phân tích chi tiết build số 6, rồi kiểm chứng trạng thái ứng dụng sau triển khai bằng dữ liệu của chính hệ thống quan sát ở Mục \ref{sec:quansat}.
+\subsection{Lịch sử triển khai}
+Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng qua pipeline. Mỗi dòng nối một build Jenkins với một commit mã nguồn, một commit GitOps và một lần đồng bộ của Argo CD. Số test đạt tăng dần theo các commit, phản ánh việc bổ sung kiểm thử cùng tính năng.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các lần triển khai qua pipeline (năm 2026)}\label{tab:deploy-history}
+\small
+\begin{tabularx}{\textwidth}{@{}lllrrY@{}}
+\toprule
+\textbf{Build} & \textbf{Commit mã} & \textbf{Commit GitOps} & \textbf{Thời gian build} & \textbf{Test đạt} & \textbf{Đồng bộ xong}\\
+\midrule
+\#3 & \texttt{8d08305} & \texttt{44d5a6c} & 1108 s & 460 & 12:14:52, 01/12\\
+\#4 & \texttt{d4919eb} & \texttt{2e3f420} & 1647 s & 478 & 15:18:32, 02/12\\
+\#6 & \texttt{b9d406d} & \texttt{0fd28bf} & 1890 s & 489 & 21:19:16, 06/12\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{minipage}\par\medskip
+
+Ngoài ba lần triển khai image mới, ngày 02/12/2026 có một thay đổi chỉ về cấu hình qua Git (commit \texttt{0af317f}). Argo CD đồng bộ trong 37 giây. Mã băm \texttt{checksum/settings} đổi, nên Deployment tạo Pod backend mới với cùng image. Đây là ví dụ cho thấy cấu hình cũng đi qua Git và được áp tự động như mã nguồn. Đoạn mã \ref{lst:argocd-history} là lịch sử đồng bộ do Argo CD lưu, đọc bằng \texttt{kubectl}.
+\begin{lstlisting}[language={},caption={Lịch sử đồng bộ của Application k8s-hub (giờ UTC)},label={lst:argocd-history}]
+$ kubectl -n argocd get application k8s-hub \
+    -o jsonpath='{range .status.history[*]}...{end}'
+ID  REVISION  DEPLOY STARTED          DEPLOYED
+0   44d5a6c   2026-12-01T05:01:56Z    2026-12-01T05:14:52Z
+1   0af317f   2026-12-02T07:50:13Z    2026-12-02T07:50:50Z
+2   2e3f420   2026-12-02T08:16:32Z    2026-12-02T08:18:32Z
+3   0fd28bf   2026-12-06T14:18:03Z    2026-12-06T14:19:16Z
+
+$ kubectl -n argocd get application k8s-hub \
+    -o jsonpath='{.status.operationState.phase} | {.status.operationState.message}'
+Succeeded | successfully synced (all tasks run)
+\end{lstlisting}
+\subsection{Diễn biến build số 6}
+Build số 6 triển khai commit \texttt{b9d406d}, là bản đang chạy khi viết báo cáo. Bảng \ref{tab:build6} ghi mốc thời gian của từng giai đoạn, lấy từ dữ liệu build lưu trên volume của Jenkins.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Các giai đoạn của build số 6 (06/12/2026)}\label{tab:build6}
+\small
+\begin{tabularx}{\textwidth}{@{}lrrY@{}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Bắt đầu} & \textbf{Thời lượng} & \textbf{Ghi chú}\\
+\midrule
+Tạo agent Pod & 20:46:17 & 55 s & Kéo image các container.\\
+Checkout & 20:47:12 & 41 s & Commit \texttt{b9d406d}, nhánh \texttt{main}.\\
+Prepare & 20:47:53 & 6 s & \texttt{IMAGE\_TAG=b9d406d}.\\
+Test song song & 20:47:59 & 4 phút 44 s & ruff đạt; 489 test đạt trong 11,91 s.\\
+Build và đẩy image & 20:52:43 & 24 phút 33 s & Frontend đẩy xong ở giây 941, backend ở giây 1460 của kaniko.\\
+Cập nhật tag GitOps & 21:17:16 & 17 s & Commit \texttt{0fd28bf}.\\
+Công bố JUnit & 21:17:33 & 14 s & Build kết thúc lúc 21:17:47, tổng 1890 s.\\
+Argo CD đồng bộ & 21:18:03 & 73 s & Gồm Job migration.\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{minipage}\par\medskip
+
+Từ lúc build bắt đầu đến khi Argo CD báo đồng bộ xong mất khoảng 33 phút. Giai đoạn build và đẩy image chiếm khoảng 78\% thời gian build, vì kaniko build trong Pod giới hạn tài nguyên trên một nút đang chạy toàn bộ dịch vụ. Kiểm thử chỉ chiếm khoảng 5 phút. Đoạn mã \ref{lst:jenkins-log} trích các dòng chính trong log của build.
+\begin{lstlisting}[language={},caption={Trích log build số 6 của job k8shub/main (đã che)},label={lst:jenkins-log}]
+Obtained Jenkinsfile from <commit b9d406d>
+Created Pod: kubernetes jenkins/k8shub-main-6-9kb8s-djbz6-hzklr
+Checking out Revision <commit b9d406d> (main)
+Commit message: "Merge pull request #11 from <owner>/feat/rca-auto-propose-fix"
+All checks passed!                                  # ruff
+489 passed, 2 warnings in 11.91s                    # pytest
+INFO[0925] Pushing image to ghcr.io/<owner>/k8s-hub-frontend:b9d406d
+INFO[0941] Pushed ghcr.io/<owner>/k8s-hub-frontend@sha256:<digest>
+INFO[1445] Pushing image to ghcr.io/<owner>/k8s-hub-backend:b9d406d
+INFO[1460] Pushed ghcr.io/<owner>/k8s-hub-backend@sha256:<digest>
+Pushed b9d406d to the GitOps repo - Argo CD (application k8s-hub) will sync it.
+Finished: SUCCESS
+\end{lstlisting}
+\begin{figure}[htbp]
+\centering
+\chenhinh{figures/screens/jenkins-build-6.png}
+\caption{Stage view của build số 6 trên Jenkins (ảnh chụp)}\label{fig:screen-jenkins}
+\end{figure}
+\subsection{Commit triển khai trong kho GitOps}
+Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps, đọc từ bản clone cục bộ đồng bộ đến commit \texttt{2e3f420}. Commit \texttt{0fd28bf} của build số 6 có cùng dạng và được xác nhận qua lịch sử của Argo CD ở Đoạn mã \ref{lst:argocd-history}. Mỗi commit chỉ thay một dòng; phần thân commit dẫn về commit mã nguồn và build đã tạo ra nó.
+\begin{lstlisting}[language={},caption={Commit của Jenkins trong kho K8s-Hub-Gitops},label={lst:gitops-log}]
+$ git log --author=k8s-hub-ci --format='%h %ad %s' --date=short
+2e3f420 2026-12-02 ci: deploy k8s-hub d4919eb to lab1
+44d5a6c 2026-12-01 ci: deploy k8s-hub 8d08305 to lab1
+627f40d 2026-11-30 ci: deploy k8s-hub 0d9f08a to lab1
+
+$ git show 2e3f420
+    ci: deploy k8s-hub d4919eb to lab1
+
+    Source: https://github.com/<owner>/K8s-Hub/commit/d4919eb9ff58...
+    Build: <jenkins-build-url>
+ environments/lab1/values.yaml | 2 +-
+-  tag: "8d08305"
++  tag: "d4919eb"
+\end{lstlisting}
+\subsection{Đồng bộ trên cụm}
+Kết quả đồng bộ revision \texttt{0fd28bf} có pha \texttt{Succeeded} với thông điệp \texttt{successfully synced (all tasks run)}. Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên được đồng bộ: ServiceAccount, Secret, ConfigMap, ClusterRole, hai ClusterRoleBinding, hai Service, hai Deployment và ServiceMonitor.
+
+Vì Alloy lưu sự kiện Kubernetes vào Loki, diễn biến của lần triển khai vẫn truy vấn được sau khi API server đã xóa các Event gốc. Đoạn mã \ref{lst:deploy-events} là kết quả truy vấn LogQL trên Loki cho namespace \texttt{k8s-hub} trong lúc đồng bộ. Trình tự khớp với Hình \ref{fig:28-sequence-deploy}: Job migration chạy và hoàn tất trước; backend theo chiến lược \texttt{Recreate} dừng Pod cũ rồi mới tạo Pod mới; frontend theo \texttt{RollingUpdate} tạo Pod mới trước, chỉ xóa Pod cũ khi Pod mới đã sẵn sàng.
+\begin{lstlisting}[language={},caption={Sự kiện Kubernetes của lần triển khai b9d406d, truy vấn từ Loki (rút gọn)},label={lst:deploy-events}]
+# LogQL: {job="kubernetes-events", namespace="k8s-hub"}  06/12/2026, UTC+7
+21:18:05 Job/k8s-hub-migrate        SuccessfulCreate   Created pod k8s-hub-migrate-s4qg9
+21:18:13 Pod/k8s-hub-migrate-s4qg9  Pulling            k8s-hub-backend:b9d406d
+21:18:51 Pod/k8s-hub-migrate-s4qg9  Pulled             in 37.715s, 137697126 bytes
+21:18:52 Pod/k8s-hub-migrate-s4qg9  Started            Container started
+21:19:14 Job/k8s-hub-migrate        Completed          Job completed
+21:19:16 Deployment/k8s-hub-backend  ScalingReplicaSet  5cc74796b9: 1 -> 0
+21:19:16 Deployment/k8s-hub-frontend ScalingReplicaSet  556b4d4b75: 0 -> 1
+21:19:28 Deployment/k8s-hub-backend  ScalingReplicaSet  75d6f44b58: 0 -> 1
+21:19:37 Pod/k8s-hub-backend-...     Pulled             image already present on machine
+21:19:41 Pod/k8s-hub-backend-...     Started            Container started
+21:19:57 Pod/k8s-hub-frontend-...    Pulled             in 33.702s, 80530518 bytes
+21:19:58 Pod/k8s-hub-frontend-...    Started            Container started
+21:20:00 Deployment/k8s-hub-frontend ScalingReplicaSet  7c79fcb764: 1 -> 0
+\end{lstlisting}
+
+Pod backend mới không phải kéo lại image vì Job migration đã kéo cùng image lên nút trước đó. Từ khi Argo CD bắt đầu đồng bộ đến khi Pod frontend cũ bị thay thế mất khoảng 2 phút.
+\begin{figure}[htbp]
+\centering
+\chenhinh{figures/screens/argocd-k8s-hub.png}
+\caption{Cây tài nguyên của Application k8s-hub trên Argo CD (ảnh chụp)}\label{fig:screen-argocd}
+\end{figure}
+\subsection{Kiểm tra sau triển khai}
+Đoạn mã \ref{lst:after-deploy} là trạng thái các Application và Pod sau triển khai. Mọi Application trên cụm ở trạng thái \texttt{Synced} và \texttt{Healthy}. Hai Pod của ứng dụng chạy image \texttt{b9d406d}, không khởi động lại lần nào. ReplicaSet của backend còn giữ lịch sử ba image \texttt{8d08305}, \texttt{d4919eb} và \texttt{b9d406d}.
+\begin{lstlisting}[language={},caption={Trạng thái sau triển khai (07/12/2026)},label={lst:after-deploy}]
+$ kubectl -n argocd get applications
+NAME                  SYNC STATUS   HEALTH STATUS
+cert-manager          Synced        Healthy
+clickhouse-operator   Synced        Healthy
+cnpg                  Synced        Healthy
+k8s-hub               Synced        Healthy
+k8s-hub-sandbox       Synced        Healthy
+tempo                 Synced        Healthy
+
+$ kubectl -n k8s-hub get pods
+NAME                                READY   STATUS    RESTARTS   AGE
+k8s-hub-backend-75d6f44b58-bppgp    1/1     Running   0          25h
+k8s-hub-frontend-556b4d4b75-2s7gh   1/1     Running   0          25h
+
+$ kubectl -n k8s-hub-sandbox get pods
+NAME                               READY   STATUS    RESTARTS      AGE
+k8s-hub-sandbox-6b4595cc4f-t2vnv   2/2     Running   4 (27d ago)   68d
+\end{lstlisting}
+
+Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 931 request HTTP tới backend trong 24 giờ. Hình \ref{fig:screen-login} là giao diện đăng nhập của K8s-Hub truy cập qua \texttt{lab1:30800}.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{figures/screens/k8shub-login.png}
+\caption{Giao diện K8s-Hub sau triển khai, truy cập qua NodePort 30800 (ảnh chụp)}\label{fig:screen-login}
+\end{figure}
+
+Hubble cho thấy các luồng mạng thật của ứng dụng. Hình \ref{fig:screen-hubble} là bản đồ dịch vụ của namespace \texttt{k8s-hub}. Lưu lượng từ bên ngoài vào frontend ở cổng 3000, frontend gọi backend ở cổng 8000, backend kết nối PostgreSQL trong namespace \texttt{database} ở cổng 5432, và Prometheus scrape backend ở cổng 8000. Bảng phía dưới ảnh liệt kê từng luồng với kết quả \texttt{forwarded}. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1} và với dữ liệu mà Beyla, Prometheus thu được.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/screens/hubble.png}
+\caption{Luồng mạng của namespace k8s-hub ghi nhận bởi Hubble (ảnh chụp)}\label{fig:screen-hubble}
+\end{figure}
+
+\section{Hạn chế và hướng phát triển}
+\label{sec:hanche-trienkhai}
+Môi trường và chuỗi CI/CD hiện tại đáp ứng mục tiêu của đồ án, nhưng còn một số giới hạn do quy mô một máy chủ. Bảng \ref{tab:hanche} tổng hợp các giới hạn chính và hướng xử lý.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Hạn chế của môi trường triển khai và hướng phát triển}\label{tab:hanche}
+\begin{bang}{Hạn chế}{Hướng phát triển}
+Cụm một nút & Thêm nút worker và tách control plane; dùng lưu trữ phân tán thay cho local-path.\\
+NodePort, chưa có Ingress và TLS & Dùng Ingress hoặc Gateway API với chứng chỉ do cert-manager cấp.\\
+Build image chiếm phần lớn thời gian & Tách nút build riêng hoặc dùng cache tốt hơn; kaniko đã được Google lưu trữ từ 06/2025, cần chuyển sang bản fork được duy trì hoặc BuildKit.\\
+Secret tạo thủ công & Quản lý bằng Sealed Secrets hoặc External Secrets Operator để Secret cũng đi qua Git ở dạng mã hóa; hiện một số khóa vẫn nằm trong kho GitOps riêng tư.\\
+Chỉ có một môi trường & Thêm môi trường staging và bước kiểm thử sau triển khai trước khi đưa lên môi trường chính.\\
+Backend chạy \texttt{Recreate} & Có khoảng ngắn backend không phục vụ khi triển khai; cần tách trạng thái RCA khỏi tiến trình để chạy nhiều bản sao.\\
+Traces chưa nối qua nhiều dịch vụ & Bật lan truyền ngữ cảnh khi tương thích với Cilium, hoặc thêm OpenTelemetry SDK vào backend.
+\end{bang}
+\end{minipage}\par\medskip
+
+\section{Kết luận chương}
+Chương này đã trình bày việc xây dựng môi trường chạy thật cho K8s-Hub từ máy chủ vật lý. Cụm Kubernetes v1.37 được dựng bằng kubeadm, dùng containerd, Cilium thay kube-proxy, CoreDNS, metrics-server và local-path-provisioner. Các dịch vụ nền gồm PostgreSQL do CloudNativePG quản lý, Argo CD và Jenkins được cài bằng Helm với cấu hình phù hợp một nút.
+
+Hệ thống quan sát được dựng để phục vụ trực tiếp agent và RCA. Alloy thu logs và sự kiện Kubernetes vào Loki; Beyla sinh traces và metrics HTTP bằng eBPF mà không sửa mã ứng dụng; Prometheus thu metrics của cụm và ứng dụng; Alertmanager gửi cảnh báo tới webhook RCA. Dữ liệu của các thành phần này đã được kiểm chứng bằng truy vấn và ảnh chụp thật trên cụm.
+
+Chuỗi CI/CD theo mô hình GitOps tách rõ hai phần. Jenkins kiểm thử, build image bằng kaniko và ghi tag vào kho GitOps; Argo CD là thành phần duy nhất thay đổi cụm, chạy migration bằng hook PreSync rồi đồng bộ chart. Chuỗi này đã triển khai thành công nhiều phiên bản từ ngày 01/12/2026. Mỗi lần triển khai truy được từ commit mã nguồn qua build Jenkins, commit GitOps, lần đồng bộ của Argo CD đến sự kiện trên cụm. Một commit trên nhánh \texttt{main} đến được môi trường chạy thật trong khoảng 33 phút mà không cần thao tác thủ công.

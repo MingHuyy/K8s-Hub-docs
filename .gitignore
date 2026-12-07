@@ -30,3 +30,6 @@ __pycache__/
 *.lck
 *.tmp
 *.bak
+
+# Local copies of K8s-Hub.vpp taken before VP imports (the committed history already has them)
+uml/_backup/
