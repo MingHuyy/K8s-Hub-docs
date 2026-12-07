@@ -1,0 +1,33 @@
+% Code listing setup - CẢI THIỆN
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue},
+    stringstyle=\color{red},
+    commentstyle=\color{green!60!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=5pt,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true,
+    breakindent=0pt,  % Thêm dòng này
+    postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},  % 
+    tabsize=4,
+    showstringspaces=false,
+    columns=flexible,
+    keepspaces=true,  % Thêm dòng này
+    escapeinside={\%*}{*)},  % Cho phép LaTeX code trong listings
+    linewidth=\textwidth  % Đảm bảo không vượt quá textwidth
+}
+\chapter{Các kỹ thuật, công nghệ cho hệ gợi ý việc làm}
+\label{ch:recommendation-techniques}
+% \markboth{\textit{Các kỹ thuật, công nghệ cho hệ gợi ý việc làm}}{}
+
+\input{Chapters/05-RecommendationTechniques/section_51_gioi_thieu}
+\input{Chapters/05-RecommendationTechniques/section_52_ly_thuyet}
+\input{Chapters/05-RecommendationTechniques/section_53_trien_khai}
+\input{Chapters/05-RecommendationTechniques/section_54_danh_gia}
+\input{Chapters/05-RecommendationTechniques/section_55_ket_luan}

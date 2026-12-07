@@ -1,0 +1,60 @@
+% Subsection 4.3.2 - Tối ưu hóa Lưu trữ Đối tượng dựa trên RDBMS
+\subsection{Tối ưu hóa Lưu trữ Đối tượng dựa trên RDBMS}
+\label{subsec:optimize-storage}
+
+\textbf{Tối ưu hóa Hiệu suất Lưu trữ (Chuẩn hóa)}
+
+\paragraph{a. Dạng chuẩn hóa thứ 1 (1NF)}
+
+\textbf{Tiêu chí}
+
+\begin{itemize}
+\item Không có thuộc tính đa trị.
+\item Không có nhóm lặp.
+\item Mỗi ô trong bảng phải chứa đúng một giá trị nguyên tử.
+\end{itemize}
+
+\textbf{Kiểm tra}
+
+\begin{itemize}
+\item Sau khi phân tích, hầu hết các bảng như User, CompanyMember, CVSkill, Education, Certificate, WorkExperience, Project, Language, Achievement, Activity, Reference, JobBenefit, JobRequirement, SimilarJob, Company, Application, SavedJob, SocialMedia, RecommendJobForCV, Notification, CVTemplate đều đã tuân thủ 1NF.
+\item CV và Job chứa thuộc tính embedding: Float[], tuy nhiên có thể xem là 1 giá trị duy nhất biểu diễn vector embedding $\rightarrow$ vẫn được coi là giá trị nguyên tử $\rightarrow$ không vi phạm 1NF.
+\end{itemize}
+
+$\rightarrow$ Các bảng đều tuân thủ 1NF.
+
+\paragraph{b. Dạng chuẩn hóa thứ 2 (2NF)}
+
+\textbf{Tiêu chí}
+
+\begin{itemize}
+\item Đạt 1NF.
+\item Mọi thuộc tính không khóa phải phụ thuộc hoàn toàn vào khóa chính, không được phụ thuộc bộ phận
+\end{itemize}
+
+\textbf{Kiểm tra}
+
+\begin{itemize}
+\item Sau khi phân tích, các bảng như User, CompanyMember, CVSkill, Education, Certificate, WorkExperience, Project, Language, Achievement, Activity, Reference, JobBenefit, JobRequirement, SimilarJob, Company, Application, SavedJob, SocialMedia, RecommendJobForCV, Notification, CVTemplate, CV, Job đều sử dụng khoá chính đơn $\rightarrow$ đều đã tuân thủ 2NF.
+\end{itemize}
+
+$\rightarrow$ Các bảng đều tuân thủ 2NF.
+
+\paragraph{c. Dạng chuẩn hóa thứ 3 (3NF)}
+
+\textbf{Tiêu chí}
+
+\begin{itemize}
+\item Đạt 2NF.
+\item Không có thuộc tính không khoá nào phụ thuộc bắc cầu vào khoá chính.
+\end{itemize}
+
+\textbf{Kiểm tra}
+
+\begin{itemize}
+\item Sau khi phân tích, hầu hết các lớp ban đầu như User, CompanyMember, CVSkill, Education, Certificate, WorkExperience, Project, Language, Achievement, Activity, Reference, JobBenefit, JobRequirement, SimilarJob, Company, Application, SavedJob, SocialMedia, RecommendJobForCV, Notification, CVTemplate, Job đều đã tuân thủ 3NF.
+\item Bảng CV có chứa các thông tin trùng với bảng User (fullName, email…). Đây là dư thừa dữ liệu theo lý thuyết chuẩn hóa và được xem là vi phạm 3NF. Tuy nhiên, hệ thống cần lưu snapshot thông tin ứng viên tại thời điểm tạo CV để đảm bảo nội dung CV không thay đổi khi User cập nhật hồ sơ. Đây là hình thức \textit{denormalization có chủ đích} phù hợp với nghiệp vụ hệ thống CV.
+\end{itemize}
+
+$\rightarrow$ Các bảng đều tuân thủ 3NF.
+

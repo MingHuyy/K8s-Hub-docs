@@ -1,0 +1,17 @@
+% Subsection 4.5.1 - Lựa chọn kiến trúc vật lý
+\subsection{Lựa chọn kiến trúc vật lý}
+\label{subsec:physical-architecture-choice}
+
+\textbf{1. Xác định mô hình kiến trúc:}
+
+Hệ thống được xác định triển khai theo kiến trúc client-server. Kiến trúc client--server phân chia các trách nhiệm (logic ứng dụng, logic trình bày, logic quản lý dữ liệu) thành các tầng (tức là tiers) và phân phối chúng giữa máy khách (client) và máy chủ (server).
+
+\textbf{2. Thiết lập các tầng (Tiers) và Phân tách Logic:}
+
+\begin{itemize}
+\item Tầng 1 (Client/Presentation Logic - Logic Trình bày/Giao diện): Ứng viên, Nhà tuyển dụng, Admin truy cập thông qua máy tính.
+\item Tầng 2 (Application Logic - Logic Ứng dụng/Nghiệp vụ): Chứa các quy trình kinh doanh cốt lõi (ví dụ: quản lý tài khoản, quản lý tin tuyển dụng).
+\item Tầng 3 (Data/Database Management - Quản lý Dữ liệu): Chứa cơ sở dữ liệu (DB).
+\item Tầng N+1 (AI/Recommendation Logic - Logic Gợi ý): Một tầng riêng biệt dành cho việc chạy mô hình Học sâu, xử lý sinh vector biểu diễn (embedding), và tính toán độ tương đồng (similarity) giữa CV và Job.
+\end{itemize}
+

@@ -1,0 +1,563 @@
+\subsection{Biểu đồ usecase}
+\label{subsec:usecase-diagrams}
+
+\subsubsection{Sơ đồ Usecase tổng quan}
+Hệ thống có ba nhóm actor chính: Ứng viên (Candidate), Nhà tuyển dụng (Recruiter) và Quản trị viên (Admin). 
+
+\begin{figure}[H]
+    \centering
+    \rotatebox{-90}{
+        \includegraphics[width=0.8\textheight]{Figures/Chương 3 Phân tích/32/Overview.png}
+    }
+    \caption{Sơ đồ Use Case tổng quan (Level 0)}
+\end{figure}
+
+% \subsubsection{Các usecase của Ứng viên}
+
+\textbf{a) Tạo mới CV}
+
+Use case này mô tả quy trình cho phép ứng viên tạo mới hồ sơ cá nhân (CV) trên hệ thống. 
+Thông qua chức năng này, ứng viên có thể nhập và quản lý các thông tin quan trọng như 
+thông tin cá nhân, học vấn, kinh nghiệm làm việc, kỹ năng và chứng chỉ. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/CandidateCreateCV.png}
+    \caption{Sơ đồ Use Case: Ứng viên tạo mới CV}
+\end{figure}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\caption{Đặc tả Usecase: Ứng viên tạo mới CV} \label{tab:usecase-candidate-create-cv} \\
+\hline
+\textbf{Tên Usecase} & Ứng viên tạo mới CV \\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Actor} & Ứng viên \\
+\hline
+\textbf{Tiền điều kiện} & Ứng viên đã đăng nhập vào hệ thống và đang ở trang xem danh sách CV. \\
+\hline
+\textbf{Hậu điều kiện} & CV mới được lưu, hiển thị trong danh sách CV và có thể dùng để ứng tuyển. \\
+\hline
+\textbf{Kịch bản chính} & 
+1. Ứng viên chọn \textbf{Tạo CV mới}. \newline
+2. Hệ thống hiển thị form tạo CV và yêu cầu nhập các trường bắt buộc. \newline
+3. Ứng viên nhập thông tin CV (thông tin cá nhân, học vấn, kinh nghiệm, kỹ năng, chứng chỉ, ...) \newline
+4. Ứng viên chọn \textbf{Tiếp tục}. \newline
+5. Hệ thống tải và hiển thị danh sách template (có thể xem trước/preview). \newline
+6. Ứng viên chọn template phù hợp và nhấn \textbf{Lưu}. \newline
+7. Hệ thống kiểm tra hợp lệ dữ liệu và lưu CV. \newline
+8. Hệ thống thông báo tạo CV thành công và chuyển về danh sách CV. \\
+\hline
+\textbf{Ngoại lệ} & 
+5a. \textbf{Nguồn ngoại lệ:} lỗi mạng/timeout khi tải template → Hệ thống hiển thị thông báo không tải được danh sách template và cho phép thử lại. \newline
+6a. \textbf{Nguồn ngoại lệ:} template không còn khả dụng/đã bị xoá → Hệ thống yêu cầu chọn template khác. \newline
+7a. \textbf{Nguồn ngoại lệ:} thiếu trường bắt buộc/định dạng không hợp lệ → Hệ thống highlight trường lỗi và yêu cầu bổ sung. \newline
+7b. \textbf{Nguồn ngoại lệ:} lỗi hệ thống khi lưu → Hệ thống hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+\hline
+\end{longtable}
+\clearpage
+\textbf{b) Ứng tuyển việc làm}
+
+Use case này mô tả quá trình ứng viên sử dụng CV đã tạo để nộp đơn ứng tuyển vào một vị trí công việc cụ thể. 
+Ứng viên có thể lựa chọn CV phù hợp và bổ sung thư xin ứng tuyển nhằm làm rõ nguyện vọng của mình đối với vị trí ứng tuyển. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/Chương 3 Phân tích/32/CandidateApplyJob.png}
+    \caption{Sơ đồ Use Case: Ứng viên ứng tuyển việc làm}
+\end{figure}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\caption{Đặc tả Usecase: Ứng viên ứng tuyển việc làm} \label{tab:usecase-candidate-apply-job} \\
+\hline
+\textbf{Tên Usecase} & Ứng viên ứng tuyển việc làm \\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Actor} & Ứng viên \\
+\hline
+\textbf{Tiền điều kiện} & Ứng viên đã đăng nhập. Việc làm còn mở ứng tuyển. Ứng viên đang ở trang chi tiết việc làm. \\
+\hline
+\textbf{Hậu điều kiện} & Đơn ứng tuyển được tạo và hiển thị trong \textbf{Quản lý ứng tuyển} của ứng viên. \\
+\hline
+\textbf{Kịch bản chính} & 
+1. Ứng viên nhấn vào button \textbf{Ứng tuyển ngay} tại trang chi tiết việc làm mà ứng viên muốn ứng tuyển. \newline
+2. Hệ thống hiển thị modal bao gồm dropdown chọn CV và 1 khung nhập thư xin ứng tuyển. \newline
+3. Ứng viên chọn CV để nộp và (tuỳ chọn) nhập thư xin ứng tuyển. \newline
+4. Ứng viên kiểm tra lại thông tin đơn ứng tuyển và nhấn button \textbf{Gửi đơn ứng tuyển}. \newline
+5. Hệ thống kiểm tra hợp lệ và tạo đơn ứng tuyển. \newline
+6. Hệ thống hiển thị thông báo ứng tuyển thành công tới ứng viên. \newline
+
+\hline
+\textbf{Ngoại lệ} & 
+3a. \textbf{Nguồn ngoại lệ:} chưa chọn CV → Hệ thống yêu cầu chọn CV để tiếp tục. \newline
+5a. \textbf{Nguồn ngoại lệ:} tin đã đóng/hết hạn → Hệ thống thông báo tin không còn nhận hồ sơ và không tạo đơn. \newline
+5b. \textbf{Nguồn ngoại lệ:} lỗi hệ thống khi tạo đơn → Hệ thống hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+\hline
+\end{longtable}
+
+% \textbf{c) Đăng ký tài khoản Nhà tuyển dụng}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.88\linewidth]{Figures/Chương 3 Phân tích/32/CandidateRegisterCompany.png}
+%     \caption{Sơ đồ Use Case: Ứng viên đăng ký tài khoản Nhà tuyển dụng}
+% \end{figure}
+
+% \begin{longtable}{|p{3cm}|p{10cm}|}
+% \caption{Đặc tả Usecase: Đăng ký tài khoản Nhà tuyển dụng} \label{tab:usecase-candidate-register-company} \\
+% \hline
+% \textbf{Tên Usecase} & Đăng ký tài khoản Nhà tuyển dụng \\
+% \hline
+% \endfirsthead
+% \hline
+% \endhead
+% \hline
+% \endfoot
+% \textbf{Actor} & Ứng viên \\
+% \hline
+% \textbf{Tiền điều kiện} & Người dùng đã đăng nhập. Chưa có tài khoản nhà tuyển dụng. \\
+% \hline
+% \textbf{Hậu điều kiện} & Hồ sơ đăng ký được lưu với trạng thái ``Chờ duyệt'' và hiển thị thông báo đã tiếp nhận đăng ký. \\
+% \hline
+% \textbf{Kịch bản chính} & 
+% 1. Người dùng chọn \textbf{Đăng ký Nhà tuyển dụng}. \newline
+% 2. Hệ thống hiển thị form nhập thông tin doanh nghiệp và khu vực tải lên giấy tờ pháp lý. \newline
+% 3. Người dùng nhập đầy đủ thông tin, upload giấy tờ và nhấn \textbf{Gửi đăng ký}. \newline
+% 4. Hệ thống kiểm tra hợp lệ các trường bắt buộc và file upload. \newline
+% 5. Hệ thống lưu hồ sơ đăng ký với trạng thái ``Chờ duyệt''. \newline
+% 6. Hệ thống hiển thị thông báo đã tiếp nhận đăng ký và hướng dẫn chờ kiểm duyệt. \\
+% \hline
+% \textbf{Ngoại lệ} & 
+% 3a. \textbf{Nguồn ngoại lệ:} thiếu trường bắt buộc → Hệ thống highlight và yêu cầu nhập đủ thông tin. \newline
+% 3b. \textbf{Nguồn ngoại lệ:} chưa upload giấy tờ → Hệ thống hiển thị cảnh báo yêu cầu upload. \newline
+% 4a. \textbf{Nguồn ngoại lệ:} file không đúng định dạng/vượt dung lượng → Hệ thống hiển thị lỗi và yêu cầu chọn file khác. \newline
+% 5a. \textbf{Nguồn ngoại lệ:} đã có hồ sơ ``Chờ duyệt'' → Hệ thống không tạo mới và hiển thị trạng thái hồ sơ hiện tại. \newline
+% 5b. \textbf{Nguồn ngoại lệ:} lỗi hệ thống khi lưu → Hệ thống hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+% \hline
+% \end{longtable}
+
+% \subsubsection{Các usecase của Nhà tuyển dụng}
+\clearpage
+
+\textbf{c) Đăng tin tuyển dụng}
+
+Use case này mô tả chức năng cho phép nhà tuyển dụng tạo tin tuyển dụng trên hệ thống. 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterCreateJD.png}
+    \caption{Sơ đồ Use Case: Nhà tuyển dụng đăng tin tuyển dụng}
+\end{figure}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\caption{Đặc tả Usecase: Đăng tin tuyển dụng} \label{tab:usecase-recruiter-create-job} \\
+\hline
+\textbf{Tên Usecase} & Đăng tin tuyển dụng \\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+\hline
+\textbf{Tiền điều kiện} & Nhà tuyển dụng đã đăng nhập và có quyền tạo tin. \\
+\hline
+\textbf{Hậu điều kiện} & Tin mới được lưu ở trạng thái \textbf{Lưu nháp} hoặc \textbf{Đang hiển thị}. \\
+\hline
+\textbf{Kịch bản chính} & 
+1. Actor truy cập trang quản lý tin tuyển dụng và chọn \textbf{Tạo tin mới}. \newline
+2. Hệ thống hiển thị form tạo mới tin tuyển dụng với các trường (Tiêu đề công việc, mô tả công việc, vị trí tuyển dụng, địa điểm làm việc, mức lương, yêu cầu công việc, đãi ngộ việc làm, hạn nộp đơn). \newline
+3. Actor nhập thông tin (tiêu đề, mô tả, vị trí, địa điểm, lương, hạn nộp...). \newline
+4. Actor chọn \textbf{Lưu nháp} hoặc \textbf{Đăng ngay}. \newline
+5. Hệ thống kiểm tra hợp lệ dữ liệu (trường bắt buộc, hạn nộp hợp lệ...). \newline
+6. Hệ thống lưu tin tuyển dụng vào cơ sở dữ liệu và hiển thị thông báo thành công tới actor. \newline
+7. Hệ thống hiển thị tin mới trong danh sách (kèm trạng thái nháp/đang hiển thị). \\
+\hline
+\textbf{Ngoại lệ} & 
+5a. \textbf{Nguồn ngoại lệ:} thiếu trường bắt buộc/định dạng không hợp lệ → Hệ thống hiển thị lỗi và yêu cầu bổ sung. \newline
+5b. \textbf{Nguồn ngoại lệ:} hạn nộp không hợp lệ (nhỏ hơn ngày hiện tại) → Hệ thống yêu cầu chọn lại hạn nộp. \newline
+6a. \textbf{Nguồn ngoại lệ:} lỗi hệ thống khi lưu → Hệ thống hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+\hline
+\end{longtable}
+\clearpage
+\textbf{d) Duyệt đơn ứng tuyển}
+
+Use case này cho phép nhà tuyển dụng tạo duyệt đơn ứng tuyển trên hệ thống. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterApprovedApplication.png}
+    \caption{Sơ đồ Use Case: Nhà tuyển dụng duyệt đơn ứng tuyển}
+\end{figure}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\caption{Đặc tả Usecase: Duyệt đơn ứng tuyển} \label{tab:usecase-recruiter-approve} \\
+\hline
+\textbf{Tên Usecase} & Duyệt đơn ứng tuyển \\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+\hline
+\textbf{Tiền điều kiện} & Actor đã đăng nhập, có quyền duyệt đơn. Đơn ứng tuyển có trạng thái cho phép duyệt. \\
+\hline
+\textbf{Hậu điều kiện} & Trạng thái hồ sơ chuyển sang ``Đã duyệt''. \\
+\hline
+\textbf{Kịch bản chính} & 
+1. Actor mở trang \textbf{Quản lý đơn ứng tuyển}. \newline
+2. Hệ thống hiển thị danh sách các công việc (JD đang tuyển dụng. \newline
+3. Actor lựa chọn / nhấn vào công việc muốn xem đơn tuyển dụng. \newline
+4. Hệ thống hiển thị danh sách các đơn ứng tuyển của công việc cùng các nút hành động \textbf{Xem chi tiết} \textbf{Duyệt đơn} và \textbf{Từ chối}. \newline
+5. Actor nhấn \textbf{Xem chi tiết} đơn ứng tuyển. \newline
+6. Hệ thống hiển thị chi tiết đơn ứng tuyển bao gồm CV ứng viên và cover letter (nếu có) và các nút hành động \textbf{Duyệt đơn} và \textbf{Từ chối}. \newline
+7. Actor nhấn \textbf{Duyệt đơn}. \newline
+8. Hệ thống kiểm tra quyền và trạng thái đơn ứng tuyển. \newline
+9. Hệ thống cập nhật trạng thái hồ sơ sang ``Đã duyệt'', ghi nhận lịch sử xử lý. \newline
+10. Hệ thống hiển thị thông báo thành công và cập nhật trạng thái trên giao diện. \\
+\hline
+\textbf{Ngoại lệ} & 
+2a. \textbf{Nguồn ngoại lệ:} không có quyền duyệt → Hệ thống không hiển thị nút hành động. \newline
+6a. \textbf{Nguồn ngoại lệ:} đơn đã được xử lý bởi người khác (cập nhật đồng thời) → Hệ thống yêu cầu tải lại dữ liệu mới nhất. \newline
+7a. \textbf{Nguồn ngoại lệ:} lỗi hệ thống khi cập nhật trạng thái → Hệ thống hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+\hline
+\end{longtable}
+
+% \subsubsection{Các usecase của Quản trị viên}
+\clearpage
+\textbf{e) Kiểm duyệt tài khoản công ty}
+
+Use case này cho phép quản trị viên xét duyệt các tài khoản công ty đăng ký trên hệ thống.
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\linewidth]{Figures/Chương 3 Phân tích/32/AdminModerateCompany.png}
+	\caption{Sơ đồ Use Case Admin kiểm duyệt công ty}
+\end{figure}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\caption{Đặc tả Usecase: Admin kiểm duyệt tài khoản công ty}
+\label{tab:usecase-admin-moderate-company} \\
+\hline
+\textbf{Tên Usecase} & Admin kiểm duyệt tài khoản công ty \\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Actor} & Admin \\
+\hline
+\textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. \\
+\hline
+\textbf{Hậu điều kiện} & Nếu duyệt: công ty được cập nhật trạng thái \textbf{Approved} và hiển thị công khai trên hệ thống. Nếu từ chối: công ty được cập nhật trạng thái \textbf{Rejected} và lưu lý do từ chối. \\
+\hline
+\textbf{Kịch bản chính} &
+1. Admin vào trang \textbf{Kiểm duyệt tài khoản công ty}. \newline
+2. Hệ thống hiển thị danh sách công ty gồm: tên công ty, ngày tạo, trạng thái. \newline
+3. Admin chọn một công ty cần kiểm duyệt. \newline
+4. Hệ thống hiển thị chi tiết hồ sơ: tên công ty, logo, mã số thuế/người đại diện, lĩnh vực hoạt động, website, quy mô, địa chỉ, email, số điện thoại, mô tả, và giấy đăng ký doanh nghiệp (file đính kèm) cùng 2 nút \textbf{Duyệt} và \textbf{Từ chối}. \newline
+5. Admin kiểm tra tính hợp lệ của thông tin và giấy tờ. \newline
+6. Admin click \textbf{Duyệt}. \newline
+7. Hệ thống cập nhật trạng thái \textbf{Approved}, ghi nhận lịch sử kiểm duyệt và hiển thị thông báo ``Công ty đã được duyệt''. \\
+\hline
+\textbf{Ngoại lệ} &
+4.1. \textbf{Nguồn ngoại lệ:} không tải được chi tiết hồ sơ/giấy tờ (lỗi mạng, file lỗi) → hệ thống hiển thị thông báo và cho phép tải lại. \newline
+4.2. \textbf{Nguồn ngoại lệ:} hồ sơ không còn ở trạng thái ``Chờ duyệt'' (đã được xử lý trước đó) → hệ thống thông báo và yêu cầu làm mới danh sách. \newline
+7.1. \textbf{Nguồn ngoại lệ:} lỗi hệ thống khi cập nhật trạng thái → hệ thống hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+\hline
+\end{longtable}
+
+\clearpage
+
+\textbf{f) Mời thành viên vào công ty}
+
+Use case này mô tả quy trình cho phép nhà tuyển dụng (Owner/Manager) mời người dùng khác tham gia vào đội ngũ tuyển dụng của công ty.
+Thông qua chức năng này, người có quyền quản lý có thể gửi lời mời đến các thành viên mới thông qua email, 
+gán vai trò phù hợp (Recruiter, Viewer,...) và quản lý danh sách lời mời đang chờ xử lý.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterInviteMember.png}
+    \caption{Sơ đồ Use Case: Nhà tuyển dụng mời thành viên vào công ty}
+\end{figure}
+
+\begin{longtable}{|p{3cm}|p{11cm}|}
+\caption{Đặc tả Usecase: Mời thành viên vào công ty} \label{tab:usecase-recruiter-invite} \\
+\hline
+\textbf{Tên Usecase} & Mời thành viên vào công ty \\
+\hline
+\endfirsthead
+\hline
+\endhead
+\hline
+\endfoot
+\textbf{Actor} & Nhà tuyển dụng (Owner/Manager) \\
+\hline
+\textbf{Tiền điều kiện} & Tài khoản công ty đã được Admin duyệt. Actor có quyền Owner hoặc Manager. \\
+\hline
+\textbf{Hậu điều kiện} & Lời mời được lưu với trạng thái ``Pending'' và người được mời nhận thông báo để chấp nhận/từ chối. \\
+\hline
+\textbf{Kịch bản chính} & 
+1. Actor vào trang \textbf{Quản lý thành viên} và chọn \textbf{Mời thành viên mới}. \newline
+2. Actor nhập email và chọn role (Recruiter/Viewer...). \newline
+3. Hệ thống kiểm tra email và điều kiện mời (chưa là thành viên, chưa có lời mời pending). \newline
+4. Hệ thống tạo lời mời với trạng thái ``Pending'' và gửi thông báo tới người được mời. \newline
+5. Hệ thống hiển thị thông báo mời thành công và cập nhật danh sách lời mời/thành viên. \\
+\hline
+\textbf{Ngoại lệ} & 
+3a. \textbf{Nguồn ngoại lệ:} email không tồn tại trên hệ thống → Hiển thị lỗi và yêu cầu nhập lại email. \newline
+3b. \textbf{Nguồn ngoại lệ:} email đã là thành viên công ty → Hiển thị thông báo và không tạo lời mời. \newline
+3c. \textbf{Nguồn ngoại lệ:} đã có lời mời ``Pending'' trước đó → Hiển thị thông báo và không tạo lời mời trùng. \newline
+4a. \textbf{Nguồn ngoại lệ:} không đủ quyền (không phải Owner/Manager) → Hệ thống chặn thao tác và hiển thị cảnh báo. \newline
+4b. \textbf{Nguồn ngoại lệ:} lỗi hệ thống khi tạo lời mời/gửi thông báo → Hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+\hline
+\end{longtable}
+
+% \subsection{Biểu đồ usecase}
+% \label{subsec:usecase-diagrams}
+
+% \subsubsection{Sơ đồ Usecase tổng quan}
+
+% \begin{figure}[H]
+%     \centering
+%     \rotatebox{-90}{
+%         \includegraphics[width=0.9\textheight]{Figures/Chương 3 Phân tích/32/Overview.png}
+%     }
+%     \caption{Sơ đồ Use Case tổng quan (Level 0)}
+% \end{figure}
+
+
+% Hệ thống có ba nhóm actor chính: Ứng viên (Candidate), Nhà tuyển dụng (Recruiter) và Quản trị viên (Admin). 
+
+% \subsubsection{Các usecase của Ứng viên}
+
+% \textbf{a) Tạo mới CV}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/CandidateCreateCV.png}
+%     \caption{Sơ đồ Use Case: Ứng viên tạo mới CV}
+% \end{figure}
+
+% \begin{longtable}{|p{3cm}|p{10cm}|}
+% \caption{Đặc tả Usecase: Ứng viên tạo mới CV} \label{tab:usecase-candidate-create-cv} \\
+% \hline
+% \textbf{Tên Usecase} & Ứng viên tạo mới CV \\
+% \hline
+% \endfirsthead
+% \hline
+% \endhead
+% \hline
+% \endfoot
+% \textbf{Actor} & Ứng viên \\
+% \hline
+% \textbf{Tiền điều kiện} & Ứng viên đã đăng nhập vào hệ thống và đang ở trang xem danh sách CV. \\
+% \hline
+% \textbf{Hậu điều kiện} & CV mới được lưu, có thể sử dụng ứng tuyển. \\
+% \hline
+% \textbf{Kịch bản chính} & 
+% 1. Ứng viên chọn \textbf{Tạo CV mới}. \newline
+% 2. Hệ thống hiển thị form nhập thông tin cá nhân, học vấn, kinh nghiệm, kỹ năng, chứng chỉ. \newline
+% 3. Ứng viên điền thông tin và chọn \textbf{Chọn CV Template}. \newline
+% 4. Hệ thống hiển thị danh sách CV Template. \newline
+% 5. Ứng viên chọn template và nhấn \textbf{Tạo CV}. \newline
+% 6. Hệ thống lưu CV và hiển thị thông báo thành công. \\
+% \hline
+% \textbf{Ngoại lệ} & 
+% 4a. Không tải được danh sách CV Template → Hệ thống hiển thị thông báo lỗi và yêu cầu người dùng thử lại. \newline
+% 5a. Thông tin không hợp lệ → Hiển thị lỗi và yêu cầu nhập đầy đủ thông tin bắt buộc. \newline
+% 5b. Lỗi hệ thống → Hiển thị thông báo lỗi và yêu cầu thử lại sau. \\
+% \hline
+% \end{longtable}
+
+% \textbf{b) Ứng tuyển việc làm}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/CandidateApplyJob.png}
+%     \caption{Sơ đồ Use Case: Ứng viên ứng tuyển việc làm}
+% \end{figure}
+
+% \begin{longtable}{|p{3cm}|p{10cm}|}
+% \caption{Đặc tả Usecase: Ứng viên ứng tuyển việc làm} \label{tab:usecase-candidate-apply-job} \\
+% \hline
+% \textbf{Tên Usecase} & Ứng viên ứng tuyển việc làm \\
+% \hline
+% \endfirsthead
+% \hline
+% \endhead
+% \hline
+% \endfoot
+% \textbf{Actor} & Ứng viên \\
+% \hline
+% \textbf{Tiền điều kiện} & Ứng viên đã đăng nhập. Việc làm còn mở ứng tuyển. Ứng viên đang ở trang chi tiết việc làm. \\
+% \hline
+% \textbf{Hậu điều kiện} & Hồ sơ ứng viên được gửi tới công ty. Trạng thái ứng tuyển được cập nhật. \\
+% \hline
+% \textbf{Kịch bản chính} & 
+% 1. Ứng viên nhấn \textbf{Ứng tuyển} tại trang chi tiết việc làm. \newline
+% 2. Hệ thống hiển thị popup lựa chọn CV. \newline
+% 3. Ứng viên chọn CV và điền cover letter nhấn \textbf{Nộp hồ sơ}. \newline
+% 4. Hệ thống lưu và hiển thị thông báo ứng tuyển thành công. \newline
+% 5. Trạng thái được cập nhật trong \textbf{Quản lý ứng tuyển}. \\
+% \hline
+% \textbf{Ngoại lệ} & 
+% 3a. Chưa chọn CV → Hiển thị yêu cầu chọn CV để ứng tuyển. \\
+% \hline
+% \end{longtable}
+
+% % \textbf{c) Đăng ký tài khoản Nhà tuyển dụng}
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \includegraphics[width=0.88\linewidth]{Figures/Chương 3 Phân tích/32/CandidateRegisterCompany.png}
+% %     \caption{Sơ đồ Use Case: Ứng viên đăng ký tài khoản Nhà tuyển dụng}
+% % \end{figure}
+
+% % \begin{table}[H]
+% %     \centering
+% %     \begin{tabular}{|p{3cm}|p{10cm}|}
+% %         \hline
+% %         \textbf{Tên Usecase} & Đăng ký tài khoản Nhà tuyển dụng \\
+% %         \hline
+% %         \textbf{Actor} & Ứng viên \\
+% %         \hline
+% %         \textbf{Tiền điều kiện} & Người dùng đã đăng nhập. Chưa có tài khoản nhà tuyển dụng. \\
+% %         \hline
+% %         \textbf{Hậu điều kiện} & Hồ sơ đăng ký được lưu với trạng thái ``Chờ duyệt''. \\
+% %         \hline
+% %         \textbf{Kịch bản chính} & 
+% %         1. Người dùng chọn \textbf{Đăng ký Nhà tuyển dụng}. \newline
+% %         2. Hệ thống hiển thị form nhập thông tin doanh nghiệp (tên công ty, địa chỉ, mã số thuế, giấy phép kinh doanh...). \newline
+% %         3. Người dùng nhập thông tin, upload giấy tờ và nhấn \textbf{Gửi đăng ký}. \newline
+% %         4. Hệ thống kiểm tra và lưu hồ sơ với trạng thái ``Chờ duyệt''. \newline
+% %         5. Hiển thị thông báo đã nhận đăng ký. \\
+% %         \hline
+% %         \textbf{Ngoại lệ} & 
+% %         3a. Chưa upload giấy tờ → Hiển thị cảnh báo yêu cầu upload. \newline
+% %         3b. File vượt dung lượng → Hiển thị lỗi. \\
+% %         \hline
+% %     \end{tabular}
+% %     \caption{Đặc tả Usecase: Đăng ký tài khoản Nhà tuyển dụng}
+% %     \label{tab:usecase-candidate-register-company}
+% % \end{table}
+
+% \subsubsection{Các usecase của Nhà tuyển dụng}
+
+% \textbf{a) Đăng tin tuyển dụng}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterCreateJD.png}
+%     \caption{Sơ đồ Use Case: Nhà tuyển dụng đăng tin tuyển dụng}
+% \end{figure}
+
+% \begin{longtable}{|p{3cm}|p{10cm}|}
+% \caption{Đặc tả Usecase: Đăng tin tuyển dụng} \label{tab:usecase-recruiter-create-job} \\
+% \hline
+% \textbf{Tên Usecase} & Đăng tin tuyển dụng \\
+% \hline
+% \endfirsthead
+% \hline
+% \endhead
+% \hline
+% \endfoot
+% \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+% \hline
+% \textbf{Tiền điều kiện} & Nhà tuyển dụng đã đăng nhập và có quyền tạo tin. \\
+% \hline
+% \textbf{Hậu điều kiện} & Tin mới được lưu ở trạng thái \textbf{Lưu nháp} hoặc \textbf{Đang hiển thị}. \\
+% \hline
+% \textbf{Kịch bản chính} & 
+% 1. Actor truy cập trang quản lý tin tuyển dụng và chọn \textbf{Tạo tin mới}. \newline
+% 2. Hệ thống hiển thị form tạo tin tuyển dụng. \newline
+% 3. Actor nhập thông tin (tiêu đề, mô tả, vị trí, địa điểm, lương, hạn nộp...). \newline
+% 4. Actor chọn \textbf{Lưu nháp} hoặc \textbf{Đăng ngay}. \newline
+% 5. Hệ thống lưu và hiển thị tin mới trong danh sách. \\
+% \hline
+% \textbf{Ngoại lệ} & 
+% 3a. Thiếu thông tin bắt buộc → Hiển thị yêu cầu nhập đủ thông tin. \\
+% \hline
+% \end{longtable}
+
+% \textbf{b) Duyệt đơn ứng tuyển}
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterApprovedApplication.png}
+%     \caption{Sơ đồ Use Case: Nhà tuyển dụng duyệt đơn ứng tuyển}
+% \end{figure}
+
+% \begin{longtable}{|p{3cm}|p{10cm}|}
+% \caption{Đặc tả Usecase: Duyệt đơn ứng tuyển} \label{tab:usecase-recruiter-approve} \\
+% \hline
+% \textbf{Tên Usecase} & Duyệt đơn ứng tuyển \\
+% \hline
+% \endfirsthead
+% \hline
+% \endhead
+% \hline
+% \endfoot
+% \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+% \hline
+% \textbf{Tiền điều kiện} & Actor đã đăng nhập, có quyền duyệt đơn. Đơn ứng tuyển có trạng thái cho phép duyệt. \\
+% \hline
+% \textbf{Hậu điều kiện} & Trạng thái hồ sơ chuyển sang ``Đã duyệt''. \\
+% \hline
+% \textbf{Kịch bản chính} & 
+% 1. Actor mở trang \textbf{Chi tiết ứng viên}. \newline
+% 2. Hệ thống hiển thị thông tin ứng viên và các nút hành động. \newline
+% 3. Actor nhấn \textbf{Duyệt đơn}. \newline
+% 4. Hệ thống hiển thị modal xác nhận. \newline
+% 5. Actor nhấn \textbf{Xác nhận}. \newline
+% 6. Hệ thống cập nhật trạng thái và hiển thị thông báo thành công. \\
+% \hline
+% \textbf{Ngoại lệ} & 
+% 2a. Không có quyền duyệt → Không hiển thị nút hành động. \\
+% \hline
+% \end{longtable}
+
+% % \textbf{c) Mời thành viên vào công ty}
+
+% % \begin{figure}[H]
+% %     \centering
+% %     \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterInviteMember.png}
+% %     \caption{Sơ đồ Use Case: Nhà tuyển dụng mời thành viên vào công ty}
+% % \end{figure}
+
+% % \begin{table}[H]
+% %     \centering
+% %     \begin{tabular}{|p{3cm}|p{10cm}|}
+% %         \hline
+% %         \textbf{Tên Usecase} & Mời thành viên vào công ty \\
+% %         \hline
+% %         \textbf{Actor} & Nhà tuyển dụng (Owner/Manager) \\
+% %         \hline
+% %         \textbf{Tiền điều kiện} & Tài khoản đã được Admin duyệt. Actor có quyền Owner hoặc Manager. \\
+% %         \hline
+% %         \textbf{Hậu điều kiện} & Thành viên nhận được thông báo mời. Lời mời được lưu với trạng thái ``Pending''. \\
+% %         \hline
+% %         \textbf{Kịch bản chính} & 
+% %         1. Actor vào trang \textbf{Quản lý thành viên} và chọn \textbf{Mời thành viên mới}. \newline
+% %         2. Actor nhập email và chọn role (Recruiter/Viewer...). \newline
+% %         3. Hệ thống kiểm tra email và hiển thị tên tài khoản tương ứng. \newline
+% %         4. Hệ thống tạo lời mời và thông báo thành công. \\
+% %         \hline
+% %         \textbf{Ngoại lệ} & 
+% %         3a. Email không tồn tại → Hiển thị lỗi. \\
+% %         \hline
+% %     \end{tabular}
+% %     \caption{Đặc tả Usecase: Mời thành viên vào công ty}
+% %     \label{tab:usecase-recruiter-invite}
+% % \end{table}

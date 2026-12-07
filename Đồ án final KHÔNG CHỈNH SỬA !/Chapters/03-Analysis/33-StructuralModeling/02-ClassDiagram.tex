@@ -1,0 +1,58 @@
+\subsection{Tạo sơ đồ lớp}
+\label{subsec:class-diagram}
+
+Hình \ref{fig:class-diagram-analysis} minh họa sơ đồ lớp tổng quan của hệ thống, thể hiện các thực thể nghiệp vụ chính cùng các mối quan hệ giữa chúng. Sơ đồ được xây dựng dựa trên kết quả phân tích yêu cầu, nhằm mô tả rõ cấu trúc dữ liệu, mối liên kết giữa các thành phần và phạm vi trách nhiệm của từng lớp trong hệ thống.
+
+\textbf{Quan hệ Composition:}  
+Quan hệ composition được sử dụng trong các trường hợp mà đối tượng con phụ thuộc hoàn toàn vào vòng đời của đối tượng cha và không thể tồn tại độc lập. Việc áp dụng quan hệ này giúp đảm bảo tính toàn vẹn dữ liệu, đồng thời phản ánh đúng bản chất nghiệp vụ của hệ thống.
+
+\begin{itemize}
+	\item \textit{User} -- \textit{CV}:  
+	Một \textit{User} có thể sở hữu nhiều \textit{CV} (1..*), và mỗi \textit{CV} thuộc về đúng một \textit{User}. Khi \textit{User} bị xóa, các \textit{CV} tương ứng cũng bị xóa theo, tránh phát sinh dữ liệu không còn giá trị sử dụng.
+
+	\item \textit{CV} -- \textit{Activity}, \textit{WorkExperience}, \textit{Education}, \textit{Language}, \textit{Certification}, \textit{Achievement}, \textit{Reference}, \textit{CVSkill}, \textit{Project}, \textit{CVTemplate}:  
+	\textit{CV} có quan hệ composition với các thành phần mô tả chi tiết nội dung hồ sơ của ứng viên. Các thực thể này đại diện cho các khía cạnh khác nhau của một CV và chỉ có ý nghĩa trong phạm vi một \textit{CV} cụ thể, do đó không tồn tại độc lập bên ngoài \textit{CV}.
+
+	\item \textit{Company} -- \textit{Job}:  
+	Một \textit{Company} có quan hệ composition với các \textit{Job} (0..*). Mỗi \textit{Job} chỉ tồn tại trong phạm vi một \textit{Company} cụ thể, phản ánh việc thông tin tuyển dụng gắn chặt với đơn vị đăng tuyển và không có ý nghĩa khi công ty không còn tồn tại.
+
+	\item \textit{Job} -- \textit{Salary}, \textit{JobRequirement}, \textit{JobBenefit}:  
+	\textit{Job} được mô tả chi tiết thông qua các thành phần \textit{Salary}, \textit{JobRequirement} và \textit{JobBenefit}. Các thành phần này phụ thuộc hoàn toàn vào \textit{Job} và hỗ trợ biểu diễn đầy đủ thông tin tuyển dụng.
+\end{itemize}
+
+\textbf{Association Class:}  
+Các association class được sử dụng để mô hình hóa các quan hệ nhiều--nhiều giữa các thực thể chính, đồng thời lưu trữ các thuộc tính phát sinh từ chính mối quan hệ đó. Cách tiếp cận này giúp hệ thống linh hoạt hơn trong việc mở rộng và quản lý các quan hệ nghiệp vụ phức tạp.
+
+\begin{itemize}
+	\item \textit{CompanyMember}:  
+	Là lớp liên kết giữa \textit{User} và \textit{Company}, biểu diễn việc một người dùng tham gia vào một công ty cụ thể. Lớp này lưu trữ vai trò của người dùng trong công ty thông qua thuộc tính \textit{CompanyRole}, qua đó hỗ trợ phân quyền và quản lý người dùng.
+
+	\item \textit{CompanyMemberInvitation}:  
+	Là lớp liên kết giữa \textit{User} và \textit{Company}, dùng để quản lý quá trình mời người dùng tham gia công ty. Lớp này lưu trữ vai trò dự kiến, trạng thái lời mời (\textit{InvitationStatus}) và thời điểm hết hạn, phản ánh đầy đủ vòng đời của một lời mời.
+
+	\item \textit{Application}:  
+	Là lớp liên kết giữa \textit{CV} và \textit{Job}, lưu trữ thông tin đơn ứng tuyển bao gồm cover letter, trạng thái ứng tuyển (\textit{ApplicationStatus}) và các ghi chú liên quan. Lớp này đóng vai trò trung tâm trong quy trình tuyển dụng của hệ thống.
+
+	\item \textit{SavedCV}:  
+	Là lớp liên kết giữa \textit{User} và \textit{CV}, cho phép người dùng lưu và theo dõi các hồ sơ quan tâm nhằm phục vụ việc xem lại hoặc so sánh sau này.
+
+	\item \textit{SavedJob}:  
+	Là lớp liên kết giữa \textit{User} và \textit{Job}, phục vụ chức năng lưu và quản lý danh sách các việc làm mà người dùng quan tâm trong quá trình tìm kiếm việc làm.
+
+	\item \textit{RecommendJobForCV}:  
+	Là lớp liên kết giữa \textit{CV} và \textit{Job}, lưu trữ kết quả gợi ý việc làm cho từng CV cùng với chỉ số tương đồng \textit{similarity}, hỗ trợ chức năng gợi ý dựa trên mức độ phù hợp.
+
+	\item \textit{SimilarJob}:  
+	Biểu diễn mối quan hệ tự liên kết giữa các \textit{Job}, lưu trữ độ tương đồng đã được tính toán trước để hỗ trợ chức năng gợi ý các việc làm tương tự cho người dùng.
+\end{itemize}
+\textbf{Quan hệ với Enum:}  
+Sơ đồ lớp sử dụng các kiểu liệt kê như \textit{CompanyRole}, \textit{ApplicationStatus} và \textit{InvitationStatus} để biểu diễn các tập giá trị cố định. Các enum này được liên kết với các lớp tương ứng thông qua quan hệ association, nhằm ràng buộc các trạng thái và vai trò hợp lệ, qua đó đảm bảo tính nhất quán và chính xác của dữ liệu trong hệ thống.
+
+\begin{figure}[p]
+	\centering
+	\rotatebox{-90}{%
+		\includegraphics[height=\textwidth]{Figures/Chương 3 Phân tích/33/class.png}
+	}
+	\caption{Sơ đồ lớp hệ thống -- pha phân tích}
+	\label{fig:class-diagram-analysis}
+\end{figure}

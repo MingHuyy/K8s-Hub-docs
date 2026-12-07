@@ -1,0 +1,139 @@
+\section{Điều tra thị trường hệ thống tuyển dụng trực tuyến tại Việt Nam}
+
+Để xây dựng hệ thống ứng tuyển trực tuyến tích hợp hệ thống gợi ý sử dụng mô hình học sâu, nghiên cứu tiến hành phân tích ba nền tảng tuyển dụng hàng đầu tại Việt Nam: VietnamWorks, TopCV và CareerViet, tập trung vào công nghệ AI/ML và hệ thống gợi ý hiện tại.
+
+\subsection{Phân tích các nền tảng tuyển dụng chính}
+
+Bảng \ref{tab:platform_overview} trình bày thông tin tổng quan về quy mô và công nghệ AI/ML của ba nền tảng.
+
+\begin{table}[H]
+\centering
+\caption{Tổng quan các nền tảng tuyển dụng}
+\label{tab:platform_overview}
+\begin{tabular}{|p{2.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}
+\hline
+\textbf{Tiêu chí} & \textbf{VietnamWorks} & \textbf{TopCV} & \textbf{CareerViet} \\
+\hline
+Năm thành lập & 2002 & 2014 & 2004\textsuperscript{*} \\
+\hline
+Quy mô & 
+\parbox[t]{3.4cm}{Hơn 5,5 triệu hồ sơ ứng viên, hơn 60.000 doanh nghiệp đối tác} & 
+\parbox[t]{3.4cm}{Hơn 9,5 triệu hồ sơ ứng viên, hơn 200.000 doanh nghiệp đối tác} & 
+\parbox[t]{3.4cm}{Hơn 5 triệu người dùng, hơn 20.000 doanh nghiệp đối tác} \\
+\hline
+Đặc điểm nổi bật & 
+\parbox[t]{3.4cm}{Thương hiệu lâu đời nhất, tập trung vào doanh nghiệp lớn, tích hợp Generative AI cho nhà tuyển dụng} & 
+\parbox[t]{3.4cm}{Quy mô lớn nhất thị trường, hệ sinh thái HR Tech đầy đủ, công cụ tạo CV chuyên nghiệp} & 
+\parbox[t]{3.4cm}{Công bố rõ việc sử dụng LLM cho AI Matching, đánh giá theo 9 tiêu chí công khai} \\
+\hline
+\end{tabular}
+\end{table}
+
+\textit{Nguồn: Tổng hợp từ website chính thức và báo cáo công bố của các nền tảng, tháng 12/2024.}
+
+\textit{\textsuperscript{*}CareerBuilder.vn đổi tên thành CareerViet.vn từ ngày 14/01/2024.}
+
+\subsection{So sánh chức năng chính}
+
+Bảng \ref{tab:platform_features} so sánh các chức năng chính của ba nền tảng.
+
+\begin{longtable}{|p{3.1cm}|p{3.3cm}|p{3.3cm}|p{3.3cm}|}
+\caption{So sánh chức năng của các nền tảng tuyển dụng} \label{tab:platform_features} \\
+\hline
+\textbf{Chức năng} & \textbf{VietnamWorks} & \textbf{TopCV} & \textbf{CareerViet} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Chức năng} & \textbf{VietnamWorks} & \textbf{TopCV} & \textbf{CareerViet} \\
+\hline
+\endhead
+\hline
+\endfoot
+\multicolumn{4}{|l|}{\textbf{Chức năng cho ứng viên}} \\
+\hline
+Tìm kiếm việc làm với bộ lọc & Có & Có & Có \\
+\hline
+Gợi ý việc làm & Có & Có & Có \\
+\hline
+Tạo CV trực tuyến & Có & Có & Có  \\
+\hline
+Upload CV đính kèm & Có & Có & Có \\
+\hline
+Chat trực tiếp với nhà tuyển dụng & Có & Không & Không \\
+\hline
+Công cụ trắc nghiệm tính cách & Không & Có & Không \\
+\hline
+\multicolumn{4}{|l|}{\textbf{Chức năng cho nhà tuyển dụng}} \\
+\hline
+Đăng tin tuyển dụng & Có & Có & Có \\
+\hline
+Tìm kiếm hồ sơ ứng viên & Có & Có & Có \\
+\hline
+Hệ thống quản lý ứng tuyển & Có & Có & Có \\
+\hline
+Gợi ý ứng viên phù hợp & Có  & Có & Có \\
+\hline
+Đánh giá/sàng lọc ứng viên & Có & Có & Có \\
+\hline
+\end{longtable}
+
+\subsection{Phân tích hệ thống gợi ý và công nghệ AI}
+
+Bảng \ref{tab:recommendation_systems} phân tích chi tiết hệ thống gợi ý và công nghệ AI của các nền tảng dựa trên thông tin được công bố chính thức.
+
+\begin{longtable}{|p{2.5cm}|p{3.5cm}|p{3.5cm}|p{3.5cm}|}
+\caption{Phân tích hệ thống gợi ý và công nghệ AI/ML} \label{tab:recommendation_systems} \\
+\hline
+\textbf{Tiêu chí} & \textbf{VietnamWorks} & \textbf{TopCV} & \textbf{CareerViet} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Tiêu chí} & \textbf{VietnamWorks} & \textbf{TopCV} & \textbf{CareerViet} \\
+\hline
+\endhead
+\hline
+\endfoot
+\multicolumn{4}{|l|}{\textbf{Thông tin công nghệ được công bố}} \\
+\hline
+Tên hệ thống AI & 
+GenAI & 
+Toppy AI & 
+AI Matching \\
+\hline
+Công nghệ nền tảng & 
+Generative AI (không công bố chi tiết mô hình) & 
+AI + Machine Learning (không công bố chi tiết thuật toán) & 
+\textbf{LLM} (Large Language Model) - công bố rõ ràng \\
+\hline
+\multicolumn{4}{|l|}{\textbf{Tính năng gợi ý cho ứng viên}} \\
+\hline
+Tiêu chí đánh giá & 
+4 tiêu chí mặc định: chức danh, kỹ năng, kinh nghiệm, học vấn & 
+Không công bố cụ thể & 
+9 tiêu chí công khai: địa điểm, lương, ngành nghề, chức danh, kinh nghiệm, kinh nghiệm liên quan, học vấn, kỹ năng, ngoại ngữ \\
+\hline
+\multicolumn{4}{|l|}{\textbf{Tính năng gợi ý cho nhà tuyển dụng}} \\
+\hline
+Gợi ý ứng viên & 
+Gợi ý top 15 ứng viên phù hợp nhất & 
+Đề xuất ứng viên tiềm năng dựa trên phân tích hành vi và dữ liệu & 
+Xếp hạng CV theo điểm phù hợp với trọng số tùy chỉnh \\
+\hline
+Sàng lọc CV tự động & 
+AI CV Screening - hỗ trợ tối đa 5 tiêu chí tùy chỉnh & 
+Có & 
+Có - NTD có thể điều chỉnh trọng số từng tiêu chí \\
+\hline
+\end{longtable}
+
+\subsection{Cơ hội phát triển}
+
+Dựa trên phân tích các nền tảng tuyển dụng hàng đầu tại Việt Nam, nghiên cứu xác định khoảng trống công nghệ chính như sau.
+
+Mặc dù cả ba nền tảng đều tuyên bố sử dụng trí tuệ nhân tạo và học máy trong hệ thống gợi ý, chưa có nền tảng nào công bố việc áp dụng các mô hình dựa trên kiến trúc Transformer như BERT, Sentence-BERT hay RoBERTa cho bài toán ghép cặp công việc và hồ sơ ứng viên. Chỉ có CareerViet công bố sử dụng mô hình ngôn ngữ lớn nhưng không tiết lộ chi tiết về mô hình cụ thể hay phương pháp nhúng văn bản được sử dụng. 
+
+Trong khi đó, các nghiên cứu quốc tế gần đây cho thấy các mô hình dựa trên Transformer như BERT, RoBERTa và Sentence-BERT đang là xu hướng nghiên cứu hiện đại và đạt hiệu suất vượt trội trong các tác vụ tính toán độ tương đồng ngữ nghĩa văn bản và truy xuất thông tin. Các mô hình này có khả năng hiểu ngữ nghĩa sâu, xử lý tốt các biểu đạt đồng nghĩa và ngữ cảnh phức tạp, đạt độ chính xác cao hơn 15-25\% so với các phương pháp truyền thống như TF-IDF hay Word2Vec.
+
+Do đó, nhóm nghiên cứu quyết định phát triển hệ thống tuyển dụng trực tuyến tích hợp mô hình học sâu dựa trên kiến trúc Transformer để khai thác tiềm năng của công nghệ hiện đại.
+
+

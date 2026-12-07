@@ -1,0 +1,1258 @@
+% Subsection 4.2.1 - Thiết kế Đối tượng
+\subsection{Thiết kế Đối tượng}
+\label{subsec:object-design}
+
+Phần này trình bày chi tiết thiết kế của các lớp chính trong hệ thống, bao gồm hoàn thiện tính hiển thị (visibility) cho các thành phần, xác định các ràng buộc nghiệp vụ và đặc tả chữ ký phương thức.
+
+\subsubsection{User}
+\label{subsubsec:user-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp User}
+\label{tab:user-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{email}, \texttt{passwordHash}, \texttt{fullName}, \texttt{phoneNumber}, \texttt{gender}, \texttt{dateOfBirth}, \texttt{avatarUrl}, \texttt{role}, \texttt{status}, \texttt{lastLoginAt}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{companyMember: CompanyMember}, \texttt{cvs: List<CV>}, \texttt{applications: List<Application>}, \texttt{savedJobs: List<SavedJob>}, \texttt{savedCVs: List<SavedCV>}, \texttt{notifications: List<Notification>}, \texttt{invitationsReceived: List<CompanyMemberInvitation>}, \texttt{invitationsSent: List<CompanyMemberInvitation>} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{registerUser}, \texttt{login}, \texttt{logout}, \texttt{getUserById}, \texttt{getAllUsers}, \texttt{updateProfile}, \texttt{changePassword}, \texttt{lockAccount}, \texttt{unlockAccount}, \texttt{updateStatus}, \texttt{deleteUser}, \texttt{getUserInfo}, \texttt{getAge}, \texttt{uploadAvatar}, \texttt{createUser}, \texttt{updateUser} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\texttt{hashPassword} & Phương thức & \textbf{Private (`-`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp User tuân thủ các ràng buộc nghiệp vụ quan trọng để đảm bảo tính toàn vẹn dữ liệu. Ràng buộc duy nhất email được thể hiện qua \texttt{User.allInstances()->isUnique(email)}, đảm bảo mỗi địa chỉ email chỉ được đăng ký một lần trong hệ thống. Mật khẩu là thuộc tính bắt buộc với \texttt{passwordHash.multiplicity = 1..1}, không cho phép tài khoản tồn tại mà không có mật khẩu. Trạng thái tài khoản phải thuộc tập giá trị hợp lệ được định nghĩa qua \texttt{self.status in Status::allInstances()}, tương tự với vai trò qua \texttt{self.role in UserRole::allInstances()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp User}
+\label{tab:user-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{registerUser} & \texttt{email: String, password: String, fullName: String|null, role: UserRole|null, phoneNumber: String|null, gender: Gender|null, dateOfBirth: DateTime|null} & \texttt{User} \\
+\hline
+\texttt{login} & \texttt{email: String, rawPassword: String} & \texttt{User|null} \\
+\hline
+\texttt{logout} & không có tham số & \texttt{void} \\
+\hline
+\texttt{getUserById} & \texttt{userId: String, viewerUserId: String|null, viewerRole: UserRole|null} & \texttt{User|null} \\
+\hline
+\texttt{getAllUsers} & \texttt{page: Int, limit: Int, filters: UserFilters} & \texttt{List<User>} \\
+\hline
+\texttt{updateProfile} & \texttt{userId: String, fullName: String|null, phoneNumber: String|null, gender: Gender|null, dateOfBirth: DateTime|null, avatarUrl: String|null} & \texttt{User} \\
+\hline
+\texttt{changePassword} & \texttt{userId: String, oldPassword: String, newPassword: String} & \texttt{void} \\
+\hline
+\texttt{lockAccount} & \texttt{userId: String, adminId: String} & \texttt{void} \\
+\hline
+\texttt{unlockAccount} & \texttt{userId: String, adminId: String} & \texttt{void} \\
+\hline
+\texttt{updateStatus} & \texttt{userId: String, status: Status} & \texttt{User} \\
+\hline
+\texttt{deleteUser} & \texttt{userId: String, adminId: String} & \texttt{void} \\
+\hline
+\texttt{getUserInfo} & \texttt{userId: String} & \texttt{UserInfo} \\
+\hline
+\texttt{getAge} & \texttt{userId: String} & \texttt{Int} \\
+\hline
+\texttt{uploadAvatar} & \texttt{userId: String, imageFile: File} & \texttt{String} \\
+\hline
+\texttt{createUser} & \texttt{email: String, password: String, fullName: String|null, role: UserRole|null, status: Status|null} & \texttt{User} \\
+\hline
+\texttt{updateUser} & \texttt{userId: String, updates: UserUpdate} & \texttt{User} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{CV}
+\label{subsubsec:cv-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp CV}
+\label{tab:cv-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{userId}, \texttt{templateId}, \texttt{title}, \texttt{isMain}, \texttt{fullName}, \texttt{email}, \texttt{phoneNumber}, \texttt{dateOfBirth}, \texttt{gender}, \texttt{address}, \texttt{currentPosition}, \texttt{summary}, \texttt{objective}, \texttt{lastGeneratedAt}, \texttt{embedding}, \texttt{isOpenForJob}, \texttt{pdfUrl}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{user: User}, \texttt{template: CVTemplate}, \texttt{skills: List<CVSkill>}, \texttt{educations: List<Education>}, \texttt{certifications: List<Certification>}, \texttt{workExperiences: List<WorkExperience>}, \texttt{projects: List<Project>}, \texttt{languages: List<Language>}, \texttt{achievements: List<Achievement>}, \texttt{activities: List<Activity>}, \texttt{references: List<Reference>}, \texttt{applications: List<Application>}, \texttt{recommendJobs: List<RecommendJobforCV>}, \texttt{savedBy: List<SavedCV>} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{createCV}, \texttt{getCVById}, \texttt{getAllCVs}, \texttt{getCVsByUser}, \texttt{updateCV}, \texttt{deleteCV}, \texttt{exportCV}, \texttt{setAsMain}, \texttt{searchCVs}, \texttt{getRecommendedCVs}, \texttt{saveCV}, \texttt{unsaveCV}, \texttt{getSavedCVs}, \texttt{updateSavedCVNotes}, \texttt{checkCVSaved} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp CV áp dụng các ràng buộc nghiệp vụ nhằm đảm bảo tính nhất quán dữ liệu. Ràng buộc CV chính duy nhất được thể hiện qua \texttt{User.cvs->select(isMain = true)->size() <= 1}, đảm bảo mỗi người dùng chỉ có tối đa một CV được đánh dấu là chính. Khi cung cấp email trong CV, định dạng phải hợp lệ theo biểu thức \texttt{self.email.matches('^[a-zA-Z0-9.\_\%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]\{2,\}\$')}. Nếu CV được mở để nhà tuyển dụng tìm kiếm, hệ thống yêu cầu phải có vector embedding để phục vụ tính năng gợi ý, được thể hiện qua \texttt{self.isOpenForJob implies self.embedding->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp CV}
+\label{tab:cv-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{createCV} & \texttt{userId: String, cvData: CVData} & \texttt{CV} \\
+\hline
+\texttt{getCVById} & \texttt{cvId: String} & \texttt{CV|null} \\
+\hline
+\texttt{getAllCVs} & \texttt{page: Int, limit: Int, filters: CVFilters} & \texttt{List<CV>} \\
+\hline
+\texttt{getCVsByUser} & \texttt{userId: String} & \texttt{List<CV>} \\
+\hline
+\texttt{updateCV} & \texttt{cvId: String, updates: CVUpdate} & \texttt{CV} \\
+\hline
+\texttt{deleteCV} & \texttt{cvId: String} & \texttt{void} \\
+\hline
+\texttt{exportCV} & \texttt{cvId: String, templateId: String|null, forceRegenerate: Boolean} & \texttt{File} \\
+\hline
+\texttt{setAsMain} & \texttt{cvId: String} & \texttt{void} \\
+\hline
+\texttt{searchCVs} & \texttt{query: String, skills: String|Array<String>, location: String|null, educationLevel: String|null, page: Int, limit: Int} & \texttt{List<CV>} \\
+\hline
+\texttt{getRecommendedCVs} & \texttt{jobId: String, limit: Int} & \texttt{List<CV>} \\
+\hline
+\texttt{saveCV} & \texttt{userId: String, cvId: String, notes: String|null} & \texttt{SavedCV} \\
+\hline
+\texttt{unsaveCV} & \texttt{userId: String, cvId: String} & \texttt{void} \\
+\hline
+\texttt{getSavedCVs} & \texttt{userId: String, page: Int, limit: Int} & \texttt{List<SavedCV>} \\
+\hline
+\texttt{updateSavedCVNotes} & \texttt{userId: String, cvId: String, notes: String} & \texttt{SavedCV} \\
+\hline
+\texttt{checkCVSaved} & \texttt{userId: String, cvId: String} & \texttt{Boolean} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Job}
+\label{subsubsec:job-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Job}
+\label{tab:job-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{companyId}, \texttt{title}, \texttt{description}, \texttt{location}, \texttt{industry}, \texttt{experienceLevel}, \texttt{type}, \texttt{embedding}, \texttt{urgent}, \texttt{status}, \texttt{expiresAt}, \texttt{applicationCount}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{company: Company}, \texttt{salary: Salary}, \texttt{benefits: List<JobBenefit>}, \texttt{requirements: List<JobRequirement>}, \texttt{applications: List<Application>}, \texttt{savedJobs: List<SavedJob>}, \texttt{similarJobs: List<SimilarJob>}, \texttt{recommendForCVs: List<RecommendJobforCV>} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{postJob}, \texttt{getJobById}, \texttt{getAllJobs}, \texttt{getJobsByCompany}, \texttt{updateJob}, \texttt{deleteJob}, \texttt{searchJobs}, \texttt{approveJob}, \texttt{rejectJob}, \texttt{closeJob}, \texttt{repostJob}, \texttt{saveJob}, \texttt{unsaveJob}, \texttt{getSavedJobs}, \texttt{getRecommendedJobs}, \texttt{getSimilarJobs} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Job tuân thủ các ràng buộc nghiệp vụ liên quan đến vòng đời tin tuyển dụng. Ngày hết hạn phải sau ngày tạo, được thể hiện qua \texttt{self.expiresAt > self.createdAt}. Đối với tin đang hoạt động, hệ thống kiểm tra tin chưa hết hạn thông qua ràng buộc \texttt{self.status = ACTIVE implies self.expiresAt > DateTime::now()}. Số lượng đơn ứng tuyển phải là số không âm, được đảm bảo bởi \texttt{self.applicationCount >= 0}. Trạng thái tin tuyển dụng phải thuộc tập giá trị hợp lệ \texttt{self.status in Status::allInstances()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Job}
+\label{tab:job-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{postJob} & \texttt{companyId: String, title: String, description: String, location: String|null, industry: String|null, experienceLevel: ExperienceLevel|null, type: JobType|null, urgent: Boolean|null, status: Status|null, expiresAt: DateTime|null, salary: SalaryData|null, benefits: List<BenefitData>|null, requirements: List<RequirementData>|null} & \texttt{Job} \\
+\hline
+\texttt{getJobById} & \texttt{jobId: String} & \texttt{Job|null} \\
+\hline
+\texttt{getAllJobs} & \texttt{page: Int, limit: Int, filters: JobFilters} & \texttt{List<Job>} \\
+\hline
+\texttt{getJobsByCompany} & \texttt{companyId: String, page: Int, limit: Int, status: Status|null} & \texttt{List<Job>} \\
+\hline
+\texttt{updateJob} & \texttt{jobId: String, updates: JobUpdate} & \texttt{Job} \\
+\hline
+\texttt{deleteJob} & \texttt{jobId: String} & \texttt{void} \\
+\hline
+\texttt{searchJobs} & \texttt{query: String, filters: JobFilters, page: Int, limit: Int} & \texttt{List<Job>} \\
+\hline
+\texttt{approveJob} & \texttt{jobId: String, adminId: String} & \texttt{void} \\
+\hline
+\texttt{rejectJob} & \texttt{jobId: String, adminId: String, reason: String} & \texttt{void} \\
+\hline
+\texttt{closeJob} & \texttt{jobId: String} & \texttt{void} \\
+\hline
+\texttt{repostJob} & \texttt{jobId: String, updates: JobUpdate|null} & \texttt{Job} \\
+\hline
+\texttt{saveJob} & \texttt{userId: String, jobId: String} & \texttt{SavedJob} \\
+\hline
+\texttt{unsaveJob} & \texttt{userId: String, jobId: String} & \texttt{void} \\
+\hline
+\texttt{getSavedJobs} & \texttt{userId: String, page: Int, limit: Int} & \texttt{List<SavedJob>} \\
+\hline
+\texttt{getRecommendedJobs} & \texttt{userId: String, limit: Int} & \texttt{List<Job>} \\
+\hline
+\texttt{getSimilarJobs} & \texttt{jobId: String, limit: Int, minSimilarity: Float} & \texttt{List<JobWithSimilarity>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Company}
+\label{subsubsec:company-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Company}
+\label{tab:company-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{name}, \texttt{website}, \texttt{description}, \texttt{industry}, \texttt{companySize}, \texttt{foundedYear}, \texttt{address}, \texttt{phone}, \texttt{email}, \texttt{logoUrl}, \texttt{bannerUrl}, \texttt{status}, \texttt{documentUrl}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{members: List<CompanyMember>}, \texttt{invitations: List<CompanyMemberInvitation>}, \texttt{jobs: List<Job>} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{registerCompany}, \texttt{getCompanyById}, \texttt{getAllCompanies}, \texttt{updateCompany}, \texttt{deleteCompany}, \texttt{approveCompany}, \texttt{rejectCompany}, \texttt{getMembers}, \texttt{listInvitations}, \texttt{inviteMember}, \texttt{acceptCompanyInvitation}, \texttt{rejectInvitation}, \texttt{cancelInvitation}, \texttt{updateMemberRole}, \texttt{deleteMember}, \texttt{uploadLogo}, \texttt{uploadBanner} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Company áp dụng các ràng buộc nghiệp vụ nhằm đảm bảo thông tin công ty hợp lệ. Khi cung cấp email công ty, định dạng phải hợp lệ theo biểu thức \texttt{self.email.matches('^[a-zA-Z0-9.\_\%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]\{2,\}\$')}. Năm thành lập không được vượt quá năm hiện tại, được thể hiện qua \texttt{self.foundedYear <= DateTime::now().year}. Đối với công ty đang hoạt động (ACTIVE), hệ thống yêu cầu phải có tài liệu pháp lý đã được xác minh, được thể hiện qua ràng buộc \texttt{self.status = ACTIVE implies self.documentUrl->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Company}
+\label{tab:company-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{registerCompany} & \texttt{ownerId: String, name: String, website: String|null, description: String|null, industry: String|null, companySize: CompanySize|null, foundedYear: Int|null, address: String|null, phone: String|null, email: String|null, logoFile: File|null, documentFile: File} & \texttt{Company} \\
+\hline
+\texttt{getCompanyById} & \texttt{companyId: String, viewerUserId: String|null, viewerRole: UserRole|null} & \texttt{Company|null} \\
+\hline
+\texttt{getAllCompanies} & \texttt{page: Int, limit: Int, filters: CompanyFilters} & \texttt{List<Company>} \\
+\hline
+\texttt{updateCompany} & \texttt{companyId: String, userId: String, name: String|null, website: String|null, description: String|null, industry: String|null, companySize: CompanySize|null, foundedYear: Int|null, address: String|null, phone: String|null, email: String|null, logoFile: File|null, bannerFile: File|null} & \texttt{Company} \\
+\hline
+\texttt{deleteCompany} & \texttt{companyId: String} & \texttt{void} \\
+\hline
+\texttt{approveCompany} & \texttt{companyId: String, adminId: String} & \texttt{void} \\
+\hline
+\texttt{rejectCompany} & \texttt{companyId: String, adminId: String, reason: String} & \texttt{void} \\
+\hline
+\texttt{getMembers} & \texttt{companyId: String} & \texttt{List<CompanyMember>} \\
+\hline
+\texttt{listInvitations} & \texttt{companyId: String, status: InvitationStatus|null} & \texttt{List<CompanyMemberInvitation>} \\
+\hline
+\texttt{inviteMember} & \texttt{companyId: String, inviterId: String, email: String, role: CompanyRole} & \texttt{CompanyMemberInvitation} \\
+\hline
+\texttt{acceptCompanyInvitation} & \texttt{userId: String, invitationId: String} & \texttt{CompanyMember} \\
+\hline
+\texttt{rejectInvitation} & \texttt{userId: String, invitationId: String} & \texttt{void} \\
+\hline
+\texttt{cancelInvitation} & \texttt{companyId: String, invitationId: String, callerUserId: String} & \texttt{void} \\
+\hline
+\texttt{updateMemberRole} & \texttt{companyId: String, memberId: String, newRole: CompanyRole, callerUserId: String} & \texttt{CompanyMember} \\
+\hline
+\texttt{deleteMember} & \texttt{companyId: String, memberId: String, callerUserId: String} & \texttt{void} \\
+\hline
+\texttt{uploadLogo} & \texttt{companyId: String, userId: String, imageFile: File} & \texttt{String} \\
+\hline
+\texttt{uploadBanner} & \texttt{companyId: String, userId: String, imageFile: File} & \texttt{String} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Application}
+\label{subsubsec:application-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Application}
+\label{tab:application-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{userId}, \texttt{cvId}, \texttt{jobId}, \texttt{status}, \texttt{coverLetter}, \texttt{notes}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{user: User}, \texttt{cv: CV}, \texttt{job: Job} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{applyJob}, \texttt{getApplicationById}, \texttt{getApplicationsByJob}, \texttt{getMyApplications}, \texttt{updateStatus}, \texttt{withdrawApplication} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Application tuân thủ các ràng buộc nghiệp vụ liên quan đến quá trình ứng tuyển. Trạng thái đơn phải thuộc tập giá trị hợp lệ được định nghĩa qua \texttt{self.status in AppStatus::allInstances()}. Hệ thống cho phép một ứng viên nộp nhiều đơn cho cùng một công việc, nhưng chỉ một đơn đang hoạt động (không phải CANCELLED) tại một thời điểm, được thể hiện qua \texttt{Application.allInstances()->select(userId = self.userId and jobId = self.jobId and status <> CANCELLED)->size() = 1}. Mỗi đơn ứng tuyển phải liên kết với CV và Job hợp lệ, được đảm bảo bởi \texttt{self.cv->notEmpty() and self.job->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Application}
+\label{tab:application-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{applyJob} & \texttt{userId: String, jobId: String, cvId: String, coverLetter: String|null} & \texttt{Application} \\
+\hline
+\texttt{getApplicationById} & \texttt{applicationId: String} & \texttt{Application|null} \\
+\hline
+\texttt{getApplicationsByJob} & \texttt{jobId: String, page: Int, limit: Int} & \texttt{List<Application>} \\
+\hline
+\texttt{getMyApplications} & \texttt{userId: String, page: Int, limit: Int} & \texttt{List<Application>} \\
+\hline
+\texttt{updateStatus} & \texttt{applicationId: String, userId: String, userRole: UserRole, newStatus: AppStatus, notes: String|null} & \texttt{Application} \\
+\hline
+\texttt{withdrawApplication} & \texttt{applicationId: String, userId: String} & \texttt{Application} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{CompanyMember}
+\label{subsubsec:companymember-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp CompanyMember}
+\label{tab:companymember-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{userId}, \texttt{companyId}, \texttt{companyRole}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{user: User}, \texttt{company: Company} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{updateRole}, \texttt{removeMember}, \texttt{acceptInvitation} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp CompanyMember áp dụng các ràng buộc đảm bảo tính toàn vẹn quan hệ thành viên. Vai trò trong công ty phải thuộc tập giá trị hợp lệ được định nghĩa qua \texttt{self.companyRole in CompanyRole::allInstances()}. Một người dùng chỉ có thể là thành viên của một công ty tại một thời điểm, do \texttt{userId} là duy nhất trong bảng CompanyMember, được thể hiện qua \texttt{CompanyMember.allInstances()->isUnique(userId)}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp CompanyMember}
+\label{tab:companymember-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{updateRole} & \texttt{memberId: String, newRole: CompanyRole, callerUserId: String} & \texttt{CompanyMember} \\
+\hline
+\texttt{removeMember} & \texttt{memberId: String, callerUserId: String} & \texttt{void} \\
+\hline
+\texttt{acceptInvitation} & \texttt{userId: String, invitationId: String} & \texttt{CompanyMember} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{SavedJob}
+\label{subsubsec:savedjob-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp SavedJob}
+\label{tab:savedjob-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{userId}, \texttt{jobId}, \texttt{createdAt}, \texttt{user: User}, \texttt{job: Job} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{saveJob}, \texttt{unsaveJob}, \texttt{getSavedJobs} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp SavedJob đảm bảo tính duy nhất của bản ghi lưu công việc. Mỗi người dùng chỉ có thể lưu một công việc một lần, được thể hiện qua ràng buộc duy nhất trên cặp (userId, jobId): \texttt{SavedJob.allInstances()->isUnique(Tuple\{userId, jobId\})}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp SavedJob}
+\label{tab:savedjob-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{saveJob} & \texttt{userId: String, jobId: String} & \texttt{SavedJob} \\
+\hline
+\texttt{unsaveJob} & \texttt{userId: String, jobId: String} & \texttt{void} \\
+\hline
+\texttt{getSavedJobs} & \texttt{userId: String, page: Int, limit: Int} & \texttt{List<SavedJob>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Notification}
+\label{subsubsec:notification-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Notification}
+\label{tab:notification-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{userId}, \texttt{type}, \texttt{title}, \texttt{message}, \texttt{isRead}, \texttt{expiresAt}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{user: User}, \texttt{invitation: CompanyMemberInvitation} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{createNotification}, \texttt{getNotificationById}, \texttt{getNotificationsByUser}, \texttt{getUnreadCount}, \texttt{markAsRead}, \texttt{markAllAsRead}, \texttt{deleteNotification}, \texttt{deleteAllRead} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Notification áp dụng các ràng buộc đảm bảo tính hợp lệ của thông báo. Loại thông báo phải thuộc tập giá trị được định nghĩa qua \texttt{self.type in NotificationType::allInstances()}. Đối với thông báo có thời hạn, hệ thống kiểm tra chưa hết hạn thông qua ràng buộc \texttt{self.expiresAt > DateTime::now() or self.expiresAt->isEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Notification}
+\label{tab:notification-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{createNotification} & \texttt{userId: String, type: NotificationType, title: String, message: String, expiresAt: DateTime|null} & \texttt{Notification} \\
+\hline
+\texttt{getNotificationById} & \texttt{notificationId: String} & \texttt{Notification|null} \\
+\hline
+\texttt{getNotificationsByUser} & \texttt{userId: String, page: Int, limit: Int, type: NotificationType|null, isRead: Boolean|null} & \texttt{List<Notification>} \\
+\hline
+\texttt{getUnreadCount} & \texttt{userId: String} & \texttt{Int} \\
+\hline
+\texttt{markAsRead} & \texttt{notificationId: String, userId: String} & \texttt{void} \\
+\hline
+\texttt{markAllAsRead} & \texttt{userId: String} & \texttt{void} \\
+\hline
+\texttt{deleteNotification} & \texttt{notificationId: String, userId: String} & \texttt{void} \\
+\hline
+\texttt{deleteAllRead} & \texttt{userId: String} & \texttt{Int} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{CVTemplate}
+\label{subsubsec:cvtemplate-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp CVTemplate}
+\label{tab:cvtemplate-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{name}, \texttt{htmlUrl}, \texttt{previewUrl}, \texttt{isActive}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cvs: List<CV>} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{getActiveTemplates}, \texttt{getTemplateById}, \texttt{getAllTemplates}, \texttt{createTemplate}, \texttt{updateTemplate}, \texttt{activateTemplate}, \texttt{deactivateTemplate}, \texttt{deleteTemplate} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp CVTemplate áp dụng ràng buộc đảm bảo template hoạt động có đầy đủ nội dung. Khi template được kích hoạt, phải có đường dẫn đến file HTML, được thể hiện qua \texttt{self.isActive implies self.htmlUrl->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp CVTemplate}
+\label{tab:cvtemplate-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{getActiveTemplates} & \texttt{page: Int, limit: Int} & \texttt{List<CVTemplate>} \\
+\hline
+\texttt{getTemplateById} & \texttt{templateId: String} & \texttt{CVTemplate|null} \\
+\hline
+\texttt{getAllTemplates} & \texttt{userId: String, userRole: UserRole, page: Int, limit: Int, isActive: Boolean|null} & \texttt{List<CVTemplate>} \\
+\hline
+\texttt{createTemplate} & \texttt{userId: String, userRole: UserRole, name: String, templateFile: File|null, htmlUrl: String|null, previewFile: File|null, previewUrl: String|null, isActive: Boolean} & \texttt{CVTemplate} \\
+\hline
+\texttt{updateTemplate} & \texttt{templateId: String, userId: String, userRole: UserRole, updates: TemplateUpdate} & \texttt{CVTemplate} \\
+\hline
+\texttt{activateTemplate} & \texttt{templateId: String, userId: String, userRole: UserRole} & \texttt{CVTemplate} \\
+\hline
+\texttt{deactivateTemplate} & \texttt{templateId: String, userId: String, userRole: UserRole} & \texttt{CVTemplate} \\
+\hline
+\texttt{deleteTemplate} & \texttt{templateId: String, userId: String, userRole: UserRole} & \texttt{void} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{SavedCV}
+\label{subsubsec:savedcv-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp SavedCV}
+\label{tab:savedcv-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{userId}, \texttt{cvId}, \texttt{notes}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{user: User}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{saveCV}, \texttt{unsaveCV}, \texttt{getSavedCVs}, \texttt{updateNotes}, \texttt{checkCVSaved} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp SavedCV đảm bảo tính duy nhất của bản ghi lưu CV. Mỗi recruiter chỉ có thể lưu một CV một lần, được thể hiện qua ràng buộc duy nhất trên cặp (userId, cvId): \texttt{SavedCV.allInstances()->isUnique(Tuple\{userId, cvId\})}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp SavedCV}
+\label{tab:savedcv-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{saveCV} & \texttt{userId: String, cvId: String, notes: String|null} & \texttt{SavedCV} \\
+\hline
+\texttt{unsaveCV} & \texttt{userId: String, cvId: String} & \texttt{void} \\
+\hline
+\texttt{getSavedCVs} & \texttt{userId: String, page: Int, limit: Int} & \texttt{List<SavedCV>} \\
+\hline
+\texttt{updateNotes} & \texttt{userId: String, cvId: String, notes: String} & \texttt{SavedCV} \\
+\hline
+\texttt{checkCVSaved} & \texttt{userId: String, cvId: String} & \texttt{Boolean} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{CompanyMemberInvitation}
+\label{subsubsec:companymemberinvitation-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp CompanyMemberInvitation}
+\label{tab:companymemberinvitation-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{companyId}, \texttt{userId}, \texttt{inviterId}, \texttt{role}, \texttt{status}, \texttt{expiresAt}, \texttt{notificationId}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{company: Company}, \texttt{user: User}, \texttt{inviter: User}, \texttt{notification: Notification} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{createInvitation}, \texttt{acceptInvitation}, \texttt{rejectInvitation}, \texttt{cancelInvitation}, \texttt{getInvitationsByCompany}, \texttt{getInvitationsByUser}, \texttt{checkPendingInvitation} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp CompanyMemberInvitation áp dụng các ràng buộc đảm bảo tính hợp lệ của lời mời. Trạng thái lời mời phải thuộc tập giá trị hợp lệ được định nghĩa qua \texttt{self.status in InvitationStatus::allInstances()}. Vai trò được mời phải thuộc tập giá trị hợp lệ \texttt{self.role in CompanyRole::allInstances()}. Người mời không thể tự mời chính mình, được thể hiện qua \texttt{self.inviterId <> self.userId}. Đối với lời mời có thời hạn, hệ thống kiểm tra chưa hết hạn thông qua ràng buộc \texttt{self.status = PENDING implies (self.expiresAt->isEmpty() or self.expiresAt > DateTime::now())}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp CompanyMemberInvitation}
+\label{tab:companymemberinvitation-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{createInvitation} & \texttt{companyId: String, inviterId: String, userId: String, role: CompanyRole, expiresAt: DateTime|null} & \texttt{CompanyMemberInvitation} \\
+\hline
+\texttt{acceptInvitation} & \texttt{invitationId: String, userId: String} & \texttt{CompanyMember} \\
+\hline
+\texttt{rejectInvitation} & \texttt{invitationId: String, userId: String} & \texttt{void} \\
+\hline
+\texttt{cancelInvitation} & \texttt{invitationId: String, inviterId: String} & \texttt{void} \\
+\hline
+\texttt{getInvitationsByCompany} & \texttt{companyId: String, status: InvitationStatus|null} & \texttt{List<CompanyMemberInvitation>} \\
+\hline
+\texttt{getInvitationsByUser} & \texttt{userId: String, status: InvitationStatus|null} & \texttt{List<CompanyMemberInvitation>} \\
+\hline
+\texttt{checkPendingInvitation} & \texttt{companyId: String, userId: String} & \texttt{Boolean} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{RecommendJobforCV}
+\label{subsubsec:recommendjobforcv-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp RecommendJobforCV}
+\label{tab:recommendjobforcv-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{jobId}, \texttt{similarity}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV}, \texttt{job: Job} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{createRecommendation}, \texttt{getRecommendationsByCV}, \texttt{updateSimilarity}, \texttt{deleteRecommendation} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp RecommendJobforCV áp dụng các ràng buộc đảm bảo tính hợp lệ của điểm gợi ý. Điểm tương đồng phải nằm trong khoảng từ 0 đến 1, được thể hiện qua \texttt{self.similarity >= 0 and self.similarity <= 1}. Mỗi cặp CV-Job chỉ có một bản ghi gợi ý, được đảm bảo bởi ràng buộc duy nhất \texttt{RecommendJobforCV.allInstances()->isUnique(Tuple\{cvId, jobId\})}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp RecommendJobforCV}
+\label{tab:recommendjobforcv-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{createRecommendation} & \texttt{cvId: String, jobId: String, similarity: Float} & \texttt{RecommendJobforCV} \\
+\hline
+\texttt{getRecommendationsByCV} & \texttt{cvId: String, limit: Int} & \texttt{List<RecommendJobforCV>} \\
+\hline
+\texttt{updateSimilarity} & \texttt{recommendationId: String, newSimilarity: Float} & \texttt{RecommendJobforCV} \\
+\hline
+\texttt{deleteRecommendation} & \texttt{recommendationId: String} & \texttt{void} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{SimilarJob}
+\label{subsubsec:similarjob-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp SimilarJob}
+\label{tab:similarjob-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{jobId}, \texttt{similarJobId}, \texttt{similarity}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{job: Job}, \texttt{similarJob: Job} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{createSimilarity}, \texttt{getSimilarJobs}, \texttt{updateSimilarity}, \texttt{deleteSimilarity} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp SimilarJob áp dụng các ràng buộc đảm bảo tính hợp lệ của quan hệ tương đồng. Điểm tương đồng phải nằm trong khoảng từ 0 đến 1, được thể hiện qua \texttt{self.similarity >= 0 and self.similarity <= 1}. Mỗi cặp job chỉ có một bản ghi tương đồng, được đảm bảo bởi ràng buộc duy nhất \texttt{SimilarJob.allInstances()->isUnique(Tuple\{jobId, similarJobId\})}. Một job không thể tương đồng với chính nó, được thể hiện qua \texttt{self.jobId <> self.similarJobId}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp SimilarJob}
+\label{tab:similarjob-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{createSimilarity} & \texttt{jobId: String, similarJobId: String, similarity: Float} & \texttt{SimilarJob} \\
+\hline
+\texttt{getSimilarJobs} & \texttt{jobId: String, limit: Int, minSimilarity: Float|null} & \texttt{List<SimilarJob>} \\
+\hline
+\texttt{updateSimilarity} & \texttt{id: String, newSimilarity: Float} & \texttt{SimilarJob} \\
+\hline
+\texttt{deleteSimilarity} & \texttt{id: String} & \texttt{void} \\
+\hline
+\end{tabular}
+\end{table}
+
+% ============================================
+% CV NESTED CLASSES
+% ============================================
+
+\subsubsection{CVSkill}
+\label{subsubsec:cvskill-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp CVSkill}
+\label{tab:cvskill-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{skillName}, \texttt{level}, \texttt{yearsOfExperience}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addSkill}, \texttt{updateSkill}, \texttt{removeSkill}, \texttt{getSkillsByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp CVSkill áp dụng các ràng buộc đảm bảo tính hợp lệ của kỹ năng. Cấp độ kỹ năng phải thuộc tập giá trị hợp lệ được định nghĩa qua \texttt{self.level in SkillLevel::allInstances()}. Số năm kinh nghiệm nếu có phải là số không âm, được thể hiện qua \texttt{self.yearsOfExperience->notEmpty() implies self.yearsOfExperience >= 0}. Tên kỹ năng không được để trống \texttt{self.skillName->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp CVSkill}
+\label{tab:cvskill-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addSkill} & \texttt{cvId: String, skillName: String, level: SkillLevel, yearsOfExperience: Int|null} & \texttt{CVSkill} \\
+\hline
+\texttt{updateSkill} & \texttt{skillId: String, skillName: String|null, level: SkillLevel|null, yearsOfExperience: Int|null} & \texttt{CVSkill} \\
+\hline
+\texttt{removeSkill} & \texttt{skillId: String} & \texttt{void} \\
+\hline
+\texttt{getSkillsByCV} & \texttt{cvId: String} & \texttt{List<CVSkill>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Education}
+\label{subsubsec:education-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Education}
+\label{tab:education-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{institution}, \texttt{degree}, \texttt{startDate}, \texttt{endDate}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addEducation}, \texttt{updateEducation}, \texttt{removeEducation}, \texttt{getEducationsByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Education áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin học vấn. Tên trường/cơ sở giáo dục không được để trống \texttt{self.institution->notEmpty()}. Ngày kết thúc nếu có phải sau ngày bắt đầu, được thể hiện qua \texttt{self.endDate->notEmpty() and self.startDate->notEmpty() implies self.endDate >= self.startDate}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Education}
+\label{tab:education-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addEducation} & \texttt{cvId: String, institution: String, degree: String|null, startDate: DateTime|null, endDate: DateTime|null, description: String|null} & \texttt{Education} \\
+\hline
+\texttt{updateEducation} & \texttt{educationId: String, institution: String|null, degree: String|null, startDate: DateTime|null, endDate: DateTime|null, description: String|null} & \texttt{Education} \\
+\hline
+\texttt{removeEducation} & \texttt{educationId: String} & \texttt{void} \\
+\hline
+\texttt{getEducationsByCV} & \texttt{cvId: String} & \texttt{List<Education>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Certification}
+\label{subsubsec:certification-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Certification}
+\label{tab:certification-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{name}, \texttt{issuer}, \texttt{acquiredAt}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addCertification}, \texttt{updateCertification}, \texttt{removeCertification}, \texttt{getCertificationsByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Certification áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin chứng chỉ. Tên chứng chỉ không được để trống \texttt{self.name->notEmpty()}. Ngày đạt được chứng chỉ nếu có không được vượt quá ngày hiện tại, được thể hiện qua \texttt{self.acquiredAt->notEmpty() implies self.acquiredAt <= DateTime::now()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Certification}
+\label{tab:certification-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addCertification} & \texttt{cvId: String, name: String, issuer: String|null, acquiredAt: DateTime|null, description: String|null} & \texttt{Certification} \\
+\hline
+\texttt{updateCertification} & \texttt{certificationId: String, name: String|null, issuer: String|null, acquiredAt: DateTime|null, description: String|null} & \texttt{Certification} \\
+\hline
+\texttt{removeCertification} & \texttt{certificationId: String} & \texttt{void} \\
+\hline
+\texttt{getCertificationsByCV} & \texttt{cvId: String} & \texttt{List<Certification>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{WorkExperience}
+\label{subsubsec:workexperience-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp WorkExperience}
+\label{tab:workexperience-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{title}, \texttt{company}, \texttt{startDate}, \texttt{endDate}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addWorkExperience}, \texttt{updateWorkExperience}, \texttt{removeWorkExperience}, \texttt{getWorkExperiencesByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp WorkExperience áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin kinh nghiệm làm việc. Chức danh và tên công ty không được để trống \texttt{self.title->notEmpty() and self.company->notEmpty()}. Ngày kết thúc nếu có phải sau ngày bắt đầu, được thể hiện qua \texttt{self.endDate->notEmpty() and self.startDate->notEmpty() implies self.endDate >= self.startDate}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp WorkExperience}
+\label{tab:workexperience-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addWorkExperience} & \texttt{cvId: String, title: String, company: String, startDate: DateTime|null, endDate: DateTime|null, description: String|null} & \texttt{WorkExperience} \\
+\hline
+\texttt{updateWorkExperience} & \texttt{workExpId: String, title: String|null, company: String|null, startDate: DateTime|null, endDate: DateTime|null, description: String|null} & \texttt{WorkExperience} \\
+\hline
+\texttt{removeWorkExperience} & \texttt{workExpId: String} & \texttt{void} \\
+\hline
+\texttt{getWorkExperiencesByCV} & \texttt{cvId: String} & \texttt{List<WorkExperience>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Project}
+\label{subsubsec:project-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Project}
+\label{tab:project-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{name}, \texttt{description}, \texttt{startDate}, \texttt{endDate}, \texttt{url}, \texttt{role}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addProject}, \texttt{updateProject}, \texttt{removeProject}, \texttt{getProjectsByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Project áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin dự án. Tên dự án không được để trống \texttt{self.name->notEmpty()}. Ngày kết thúc nếu có phải sau ngày bắt đầu, được thể hiện qua \texttt{self.endDate->notEmpty() and self.startDate->notEmpty() implies self.endDate >= self.startDate}. URL nếu có phải là định dạng URL hợp lệ.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Project}
+\label{tab:project-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addProject} & \texttt{cvId: String, name: String, description: String|null, startDate: DateTime|null, endDate: DateTime|null, url: String|null, role: String|null} & \texttt{Project} \\
+\hline
+\texttt{updateProject} & \texttt{projectId: String, name: String|null, description: String|null, startDate: DateTime|null, endDate: DateTime|null, url: String|null, role: String|null} & \texttt{Project} \\
+\hline
+\texttt{removeProject} & \texttt{projectId: String} & \texttt{void} \\
+\hline
+\texttt{getProjectsByCV} & \texttt{cvId: String} & \texttt{List<Project>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Language}
+\label{subsubsec:language-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Language}
+\label{tab:language-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{name}, \texttt{level}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addLanguage}, \texttt{updateLanguage}, \texttt{removeLanguage}, \texttt{getLanguagesByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Language áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin ngôn ngữ. Tên ngôn ngữ không được để trống \texttt{self.name->notEmpty()}. Cấp độ ngôn ngữ phải thuộc tập giá trị hợp lệ được định nghĩa qua \texttt{self.level in LanguageLevel::allInstances()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Language}
+\label{tab:language-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addLanguage} & \texttt{cvId: String, name: String, level: LanguageLevel, description: String|null} & \texttt{Language} \\
+\hline
+\texttt{updateLanguage} & \texttt{languageId: String, name: String|null, level: LanguageLevel|null, description: String|null} & \texttt{Language} \\
+\hline
+\texttt{removeLanguage} & \texttt{languageId: String} & \texttt{void} \\
+\hline
+\texttt{getLanguagesByCV} & \texttt{cvId: String} & \texttt{List<Language>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Achievement}
+\label{subsubsec:achievement-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Achievement}
+\label{tab:achievement-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{title}, \texttt{description}, \texttt{acquiredAt}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addAchievement}, \texttt{updateAchievement}, \texttt{removeAchievement}, \texttt{getAchievementsByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Achievement áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin thành tích. Tiêu đề thành tích không được để trống \texttt{self.title->notEmpty()}. Ngày đạt được thành tích nếu có không được vượt quá ngày hiện tại, được thể hiện qua \texttt{self.acquiredAt->notEmpty() implies self.acquiredAt <= DateTime::now()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Achievement}
+\label{tab:achievement-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addAchievement} & \texttt{cvId: String, title: String, description: String|null, acquiredAt: DateTime|null} & \texttt{Achievement} \\
+\hline
+\texttt{updateAchievement} & \texttt{achievementId: String, title: String|null, description: String|null, acquiredAt: DateTime|null} & \texttt{Achievement} \\
+\hline
+\texttt{removeAchievement} & \texttt{achievementId: String} & \texttt{void} \\
+\hline
+\texttt{getAchievementsByCV} & \texttt{cvId: String} & \texttt{List<Achievement>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Activity}
+\label{subsubsec:activity-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Activity}
+\label{tab:activity-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{title}, \texttt{organization}, \texttt{startDate}, \texttt{endDate}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addActivity}, \texttt{updateActivity}, \texttt{removeActivity}, \texttt{getActivitiesByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Activity áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin hoạt động. Tiêu đề hoạt động không được để trống \texttt{self.title->notEmpty()}. Ngày kết thúc nếu có phải sau ngày bắt đầu, được thể hiện qua \texttt{self.endDate->notEmpty() and self.startDate->notEmpty() implies self.endDate >= self.startDate}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Activity}
+\label{tab:activity-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addActivity} & \texttt{cvId: String, title: String, organization: String|null, startDate: DateTime|null, endDate: DateTime|null, description: String|null} & \texttt{Activity} \\
+\hline
+\texttt{updateActivity} & \texttt{activityId: String, title: String|null, organization: String|null, startDate: DateTime|null, endDate: DateTime|null, description: String|null} & \texttt{Activity} \\
+\hline
+\texttt{removeActivity} & \texttt{activityId: String} & \texttt{void} \\
+\hline
+\texttt{getActivitiesByCV} & \texttt{cvId: String} & \texttt{List<Activity>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Reference}
+\label{subsubsec:reference-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Reference}
+\label{tab:reference-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{cvId}, \texttt{name}, \texttt{position}, \texttt{company}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{cv: CV} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addReference}, \texttt{updateReference}, \texttt{removeReference}, \texttt{getReferencesByCV} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Reference áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin người tham chiếu. Tên người tham chiếu không được để trống \texttt{self.name->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Reference}
+\label{tab:reference-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addReference} & \texttt{cvId: String, name: String, position: String|null, company: String|null, description: String|null} & \texttt{Reference} \\
+\hline
+\texttt{updateReference} & \texttt{referenceId: String, name: String|null, position: String|null, company: String|null, description: String|null} & \texttt{Reference} \\
+\hline
+\texttt{removeReference} & \texttt{referenceId: String} & \texttt{void} \\
+\hline
+\texttt{getReferencesByCV} & \texttt{cvId: String} & \texttt{List<Reference>} \\
+\hline
+\end{tabular}
+\end{table}
+
+% ============================================
+% JOB NESTED CLASSES
+% ============================================
+
+\subsubsection{Salary}
+\label{subsubsec:salary-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp Salary}
+\label{tab:salary-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{jobId}, \texttt{minAmount}, \texttt{maxAmount}, \texttt{currency}, \texttt{isNegotiable}, \texttt{hideAmount}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{job: Job} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{setSalary}, \texttt{updateSalary}, \texttt{getSalaryByJob} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp Salary áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin lương. Mức lương tối thiểu nếu có phải là số dương, được thể hiện qua \texttt{self.minAmount->notEmpty() implies self.minAmount > 0}. Mức lương tối đa nếu có phải lớn hơn hoặc bằng mức tối thiểu, được thể hiện qua \texttt{self.maxAmount->notEmpty() and self.minAmount->notEmpty() implies self.maxAmount >= self.minAmount}. Mỗi job chỉ có một bản ghi salary, được đảm bảo bởi ràng buộc duy nhất trên \texttt{jobId}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp Salary}
+\label{tab:salary-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{setSalary} & \texttt{jobId: String, minAmount: Decimal|null, maxAmount: Decimal|null, currency: String|null, isNegotiable: Boolean, hideAmount: Boolean} & \texttt{Salary} \\
+\hline
+\texttt{updateSalary} & \texttt{salaryId: String, minAmount: Decimal|null, maxAmount: Decimal|null, currency: String|null, isNegotiable: Boolean|null, hideAmount: Boolean|null} & \texttt{Salary} \\
+\hline
+\texttt{getSalaryByJob} & \texttt{jobId: String} & \texttt{Salary|null} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{JobBenefit}
+\label{subsubsec:jobbenefit-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp JobBenefit}
+\label{tab:jobbenefit-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{jobId}, \texttt{title}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{job: Job} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addBenefit}, \texttt{updateBenefit}, \texttt{removeBenefit}, \texttt{getBenefitsByJob} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp JobBenefit áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin phúc lợi. Tiêu đề phúc lợi không được để trống \texttt{self.title->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp JobBenefit}
+\label{tab:jobbenefit-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addBenefit} & \texttt{jobId: String, title: String, description: String|null} & \texttt{JobBenefit} \\
+\hline
+\texttt{updateBenefit} & \texttt{benefitId: String, title: String|null, description: String|null} & \texttt{JobBenefit} \\
+\hline
+\texttt{removeBenefit} & \texttt{benefitId: String} & \texttt{void} \\
+\hline
+\texttt{getBenefitsByJob} & \texttt{jobId: String} & \texttt{List<JobBenefit>} \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{JobRequirement}
+\label{subsubsec:jobrequirement-specification}
+
+\paragraph{Hoàn thiện Tính hiển thị}
+
+\begin{table}[H]
+\centering
+\caption{Tính hiển thị của các thành phần trong lớp JobRequirement}
+\label{tab:jobrequirement-visibility}
+\begin{tabular}{|p{5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\textbf{Thành phần} & \textbf{Loại} & \textbf{Visibility} \\
+\hline
+\texttt{id}, \texttt{jobId}, \texttt{title}, \texttt{description}, \texttt{createdAt}, \texttt{updatedAt}, \texttt{job: Job} & Thuộc tính & \textbf{Private (`-`)} \\
+\hline
+\texttt{addRequirement}, \texttt{updateRequirement}, \texttt{removeRequirement}, \texttt{getRequirementsByJob} & Phương thức & \textbf{Public (`+`)} \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Xác định Ràng buộc}
+
+Lớp JobRequirement áp dụng các ràng buộc đảm bảo tính hợp lệ của thông tin yêu cầu công việc. Tiêu đề yêu cầu không được để trống \texttt{self.title->notEmpty()}.
+
+\paragraph{Xác định Chữ ký Phương thức}
+
+\begin{table}[H]
+\centering
+\caption{Chữ ký phương thức của lớp JobRequirement}
+\label{tab:jobrequirement-method-signatures}
+\begin{tabular}{|p{3.5cm}|p{6cm}|p{2.5cm}|}
+\hline
+\textbf{Tên phương thức} & \textbf{Tham số} & \textbf{Trả về} \\
+\hline
+\texttt{addRequirement} & \texttt{jobId: String, title: String, description: String|null} & \texttt{JobRequirement} \\
+\hline
+\texttt{updateRequirement} & \texttt{requirementId: String, title: String|null, description: String|null} & \texttt{JobRequirement} \\
+\hline
+\texttt{removeRequirement} & \texttt{requirementId: String} & \texttt{void} \\
+\hline
+\texttt{getRequirementsByJob} & \texttt{jobId: String} & \texttt{List<JobRequirement>} \\
+\hline
+\end{tabular}
+\end{table}

@@ -1,0 +1,152 @@
+% Subsection 3.1.2 - Yêu cầu chức năng
+\subsection{Yêu cầu chức năng}
+\label{subsec:functional-requirements}
+
+Phần này tổng hợp các yêu cầu chức năng của hệ thống theo 3 nhóm Use Case tương ứng với 3 actor chính: \textbf{Ứng viên}, \textbf{Nhà tuyển dụng} và \textbf{Quản trị viên}. Mỗi bảng trình bày các yêu cầu theo từng nhóm nghiệp vụ, làm cơ sở cho việc mô hình hóa Use Case và phục vụ thiết kế hệ thống ở các phần tiếp theo.
+
+\subsubsection{Ứng viên}
+
+\begin{longtable}{|p{5cm}|p{9cm}|}
+\caption{Yêu cầu chức năng cho Ứng viên}
+\label{tab:functional-requirements-candidate} \\
+\hline
+\textbf{Nhóm chức năng} & \textbf{Yêu cầu} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Nhóm chức năng} & \textbf{Yêu cầu} \\
+\hline
+\endhead
+\hline
+\endfoot
+Quản lý tài khoản & \textbullet\space Đăng ký tài khoản mới (mặc định là ứng viên) \newline
+\textbullet\space Đăng nhập vào hệ thống \newline
+\textbullet\space Chỉnh sửa thông tin cá nhân \newline
+\textbullet\space Đổi mật khẩu \newline
+\textbullet\space Đăng ký trở thành nhà tuyển dụng \newline
+\textbullet\space Chấp nhận lời mời tham gia công ty \newline
+\textbullet\space Đăng xuất khỏi tài khoản \\
+\hline
+Quản lý hồ sơ CV & \textbullet\space Tạo hồ sơ CV mới \newline
+\textbullet\space Chỉnh sửa hồ sơ CV hiện có \newline
+\textbullet\space Xóa hồ sơ CV \newline
+\textbullet\space Tải xuống hồ sơ CV \newline
+\textbullet\space Đặt hồ sơ CV làm CV chính \newline
+\textbullet\space Xem danh sách CV \newline
+\textbullet\space Xem chi tiết CV \\
+\hline
+Xem việc làm, công ty & \textbullet\space Tìm kiếm việc làm theo từ khóa, địa chỉ, ngành nghề, mức lương hoặc kinh nghiệm \newline
+\textbullet\space Tìm kiếm công ty theo từ khóa, địa chỉ, ngành nghề \newline
+\textbullet\space Xem thông tin chi tiết về công việc \newline
+\textbullet\space Xem danh sách việc làm tương tự/liên quan \newline
+\textbullet\space Xem thông tin tổng quan về công ty \newline
+\textbullet\space Nhận gợi ý việc làm cá nhân hóa dựa trên hồ sơ CV \\
+\hline
+Lưu việc làm & \textbullet\space Lưu việc làm \\
+\hline
+Ứng tuyển việc làm & \textbullet\space Nộp hồ sơ trực tuyến cho tin tuyển dụng  \\
+\hline
+Quản lý việc làm đã lưu & \textbullet\space Xem danh sách việc làm đã lưu \newline
+\textbullet\space Bỏ lưu việc làm \newline
+\hline
+Quản lý việc làm đã ứng tuyển & \textbullet\space Xem danh sách việc làm đã ứng tuyển \newline
+\textbullet\space Xem đơn ứng tuyển \newline
+\textbullet\space Rút đơn ứng tuyển \newline
+\textbullet\space Lọc danh sách đơn theo trạng thái xử lý \newline
+\hline
+\end{longtable}
+
+\subsubsection{Nhà tuyển dụng}
+
+\begin{longtable}{|p{5cm}|p{9cm}|}
+\caption{Yêu cầu chức năng cho Nhà tuyển dụng}
+\label{tab:functional-requirements-recruiter} \\
+\hline
+\textbf{Nhóm chức năng} & \textbf{Yêu cầu} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Nhóm chức năng} & \textbf{Yêu cầu} \\
+\hline
+\endhead
+\hline
+\endfoot
+Quản lý tài khoản & \textbullet\space Đăng nhập vào hệ thống \newline
+\textbullet\space Chỉnh sửa thông tin cá nhân \newline
+\textbullet\space Đổi mật khẩu \newline
+\textbullet\space Đăng xuất khỏi tài khoản \\
+\hline
+Quản lý hồ sơ công ty & \textbullet\space Xem thông tin công ty \newline
+\textbullet\space Chỉnh sửa thông tin công ty \\
+\hline
+Quản lý thành viên công ty & \textbullet\space Xem danh sách thành viên công ty \newline
+\textbullet\space Mời (thêm) thành viên mới \newline
+\textbullet\space Chỉnh sửa vai trò thành viên công ty \newline
+\textbullet\space Xóa thành viên khỏi công ty \\
+\hline
+Quản lý tin tuyển dụng & \textbullet\space Xem danh sách tin tuyển dụng \newline
+\textbullet\space Xem chi tiết tin tuyển dụng \newline
+\textbullet\space Tạo mới tin tuyển dụng \newline
+\textbullet\space Chỉnh sửa tin tuyển dụng \newline
+\textbullet\space Đóng tin tuyển dụng \newline
+\textbullet\space Đăng lại tin tuyển dụng \newline
+\hline
+Quản lý đơn ứng tuyển & \textbullet\space Xem danh sách đơn ứng tuyển \newline
+\textbullet\space Xem chi tiết đơn ứng tuyển \newline
+\textbullet\space Thay đổi trạng thái đơn ứng tuyển \newline
+\textbullet\space Lọc/tìm kiếm/sắp xếp đơn theo trạng thái xử lý \newline
+\textbullet\space Xem/tải CV đính kèm  \newline
+\textbullet\space Thêm ghi chú / đánh giá ứng viên \\
+\hline
+Tìm kiếm CV ứng viên & \textbullet\space Tìm kiếm CV của ứng viên \newline
+\textbullet\space Xem chi tiết CV của ứng viên 
+\hline
+Lưu CV & \textbullet\space Lưu CV ứng viên \\
+\hline
+Quản lý CV đã lưu & \textbullet\space Xem danh sách CV đã lưu \newline
+\textbullet\space Xem chi tiết CV đã lưu \newline
+\textbullet\space Thêm/chỉnh sửa ghi chú  \newline
+\textbullet\space Bỏ lưu CV \\
+\hline
+\end{longtable}
+\subsubsection{Quản trị viên}
+
+\begin{longtable}{|p{5cm}|p{9cm}|}
+\caption{Yêu cầu chức năng cho Quản trị viên}
+\label{tab:functional-requirements-admin} \\
+\hline
+\textbf{Nhóm chức năng} & \textbf{Yêu cầu} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Nhóm chức năng} & \textbf{Yêu cầu} \\
+\hline
+\endhead
+\hline
+\endfoot
+Quản lý tài khoản & \textbullet\space Đăng nhập vào hệ thống \newline
+\textbullet\space Chỉnh sửa thông tin cá nhân \newline
+\textbullet\space Đổi mật khẩu \newline
+\textbullet\space Đăng xuất khỏi tài khoản \\
+\hline
+
+Quản lý người dùng & \textbullet\space Xem danh sách tài khoản người  dùng\newline
+\textbullet\space Chỉnh sửa vai trò tài khoản \newline
+\textbullet\space Xóa tài khoản \newline
+\textbullet\space Khóa / mở khóa tài khoản \\
+\hline
+Quản lý mẫu CV & \textbullet\space Xem danh sách mẫu CV \newline
+\textbullet\space Xem chi tiết mẫu CV \newline
+\textbullet\space Tạo mới mẫu CV \newline
+\textbullet\space Chỉnh sửa mẫu CV \newline
+\textbullet\space Xóa mẫu CV \\
+\hline
+Quản lý công ty & \textbullet\space Xem danh sách công ty \newline
+\textbullet\space Phê duyệt công ty \newline
+\textbullet\space Khóa / mở khóa công ty \\
+\hline
+Quản lý tin tuyển dụng & \textbullet\space Xem danh sách tin tuyển dụng \newline
+\textbullet\space Xem chi tiết tin tuyển dụng \newline
+\textbullet\space Khóa / mở khóa tin tuyển dụng \\
+\hline
+\end{longtable}

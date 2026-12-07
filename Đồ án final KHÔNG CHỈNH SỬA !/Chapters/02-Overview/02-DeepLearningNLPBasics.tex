@@ -1,0 +1,31 @@
+\section{Kiến thức nền tảng về học sâu và xử lý ngôn ngữ tự nhiên}
+
+\subsection{Tổng quan về xử lý ngôn ngữ tự nhiên}
+
+Xử lý ngôn ngữ tự nhiên (Natural Language Processing – NLP) là một lĩnh vực của trí tuệ nhân tạo tập trung vào việc cho phép máy tính hiểu, phân tích và sinh ra ngôn ngữ tự nhiên của con người \cite{khurana2022nlp}. NLP đã trải qua quá trình phát triển lâu dài, từ các phương pháp dựa trên luật và từ khóa, đến các mô hình học máy và gần đây là các mô hình học sâu tiền huấn luyện trên quy mô lớn.
+
+Nhờ những tiến bộ trong học sâu, NLP đã đạt được nhiều kết quả nổi bật và được ứng dụng rộng rãi trong thực tế, bao gồm dịch máy, phân loại văn bản, trích xuất thông tin, tóm tắt văn bản và hệ thống hỏi đáp. Trong bối cảnh tuyển dụng trực tuyến, NLP đóng vai trò quan trọng trong việc tự động hóa quá trình phân tích hồ sơ ứng viên và mô tả công việc, từ đó hỗ trợ các hệ thống gợi ý việc làm hiệu quả hơn.
+
+Các bài toán NLP liên quan trực tiếp đến hệ thống gợi ý việc làm bao gồm: phân loại văn bản để xác định lĩnh vực và vị trí công việc; nhận dạng thực thể có tên nhằm trích xuất các thông tin quan trọng như kỹ năng, kinh nghiệm và tổ chức; cũng như đo lường độ tương đồng ngữ nghĩa giữa hồ sơ ứng viên và tin tuyển dụng.
+
+\subsection{Học sâu trong xử lý ngôn ngữ tự nhiên}
+
+Học sâu (Deep Learning) là một nhánh của học máy sử dụng các mạng nơ-ron nhiều lớp để học các biểu diễn dữ liệu ở nhiều mức trừu tượng khác nhau. Trong NLP, học sâu cho phép mô hình tự động học đặc trưng trực tiếp từ dữ liệu văn bản thô, thay thế cho các phương pháp trích xuất đặc trưng thủ công trước đây \cite{khurana2022nlp}.
+
+Các mô hình học sâu ban đầu trong NLP chủ yếu dựa trên mạng nơ-ron hồi quy (RNN) và các biến thể như LSTM, được thiết kế để xử lý dữ liệu dạng chuỗi. Tuy nhiên, các mô hình này gặp hạn chế trong việc xử lý chuỗi dài và khó song song hóa trong quá trình huấn luyện.
+
+Sự ra đời của kiến trúc Transformer đã đánh dấu một bước ngoặt quan trọng trong lĩnh vực NLP. Transformer sử dụng cơ chế Self-Attention để mô hình hóa mối quan hệ giữa các từ trong câu mà không cần xử lý tuần tự, từ đó cải thiện đáng kể hiệu suất và khả năng mở rộng của mô hình \cite{vaswani2017attention}. Kiến trúc này đã trở thành nền tảng cho hầu hết các mô hình NLP hiện đại.
+
+\subsection{Mô hình ngôn ngữ tiền huấn luyện và biểu diễn câu}
+
+Dựa trên kiến trúc Transformer, các mô hình ngôn ngữ tiền huấn luyện đã được phát triển và đạt được hiệu suất vượt trội trên nhiều tác vụ NLP. Các mô hình này được huấn luyện trước trên tập dữ liệu văn bản lớn không gán nhãn nhằm học các biểu diễn ngữ nghĩa tổng quát, sau đó được tinh chỉnh cho các bài toán cụ thể.
+
+Một hướng tiếp cận quan trọng trong NLP hiện đại là biểu diễn câu (sentence embedding), trong đó mỗi câu hoặc đoạn văn được ánh xạ thành một vector trong không gian liên tục sao cho các câu có ý nghĩa tương đồng sẽ có vector gần nhau. Biểu diễn câu đóng vai trò then chốt trong các bài toán như tìm kiếm ngữ nghĩa, so khớp văn bản và hệ thống gợi ý.
+
+So với các phương pháp truyền thống dựa trên từ khóa hoặc tần suất từ, các phương pháp biểu diễn câu dựa trên mô hình ngôn ngữ tiền huấn luyện cho phép nắm bắt ngữ nghĩa sâu và ngữ cảnh của văn bản, từ đó cải thiện đáng kể chất lượng đo lường độ tương đồng ngữ nghĩa.
+
+\subsection{Vai trò của NLP trong hệ thống gợi ý việc làm}
+
+Trong hệ thống gợi ý việc làm, NLP được sử dụng để xử lý và biểu diễn các nguồn dữ liệu văn bản không cấu trúc như hồ sơ ứng viên và mô tả công việc. Việc chuyển đổi các văn bản này sang dạng biểu diễn số cho phép hệ thống thực hiện các phép so sánh ngữ nghĩa, từ đó đánh giá mức độ phù hợp giữa ứng viên và vị trí tuyển dụng.
+
+Các phương pháp NLP hiện đại, đặc biệt là các mô hình học sâu dựa trên Transformer, đã chứng minh hiệu quả vượt trội trong việc nắm bắt ngữ nghĩa và xử lý sự đa dạng trong cách diễn đạt ngôn ngữ. Điều này tạo tiền đề cho việc xây dựng các hệ thống gợi ý việc làm có độ chính xác cao và khả năng mở rộng trong môi trường thực tế.

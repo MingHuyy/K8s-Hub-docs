@@ -1,0 +1,358 @@
+% % Section 6.4 - Testing
+% \section{Kiểm thử hệ thống}
+% \label{sec:testing}
+
+% \subsection{Công cụ và phương pháp kiểm thử}
+
+% Hệ thống được kiểm thử tập trung vào các chức năng chính của hệ thống tuyển dụng trực tuyến.
+
+% \begin{itemize}
+%     \item \textbf{Công cụ kiểm thử:} Manual testing với các test case được thiết kế chi tiết
+%     \item \textbf{Phạm vi kiểm thử:} Các chức năng nghiệp vụ chính của hệ thống
+% \end{itemize}
+
+% \subsection{Các chức năng được kiểm thử}
+
+% Bảng \ref{tab:test-functions} liệt kê các chức năng chính được kiểm thử trong hệ thống.
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|c|l|l|}
+% \hline
+% \textbf{STT} & \textbf{Module/Chức năng} & \textbf{Chức năng cụ thể} \\
+% \hline
+% 1 & Quản lý CV & Ứng viên tạo CV mới \\
+% \hline
+% 2 & Ứng tuyển việc làm & Ứng viên nộp đơn ứng tuyển \\
+% \hline
+% \end{tabular}
+% \caption{Các chức năng được kiểm thử}
+% \label{tab:test-functions}
+% \end{table}
+
+% \subsection{Chi tiết các test case}
+
+% \subsubsection{Module "Quản lý CV"}
+
+% \paragraph{Bộ test case kiểm thử}
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|l|l|l|}
+% \hline
+% \textbf{Module} & \textbf{Chức năng} & \textbf{Trường hợp test} \\
+% \hline
+% Quản lý CV & Tạo CV mới & Ứng viên tạo CV với thông tin đầy đủ, hợp lệ \\
+% \hline
+%  &  & Ứng viên tạo CV thiếu thông tin bắt buộc (title) \\
+% \hline
+%  &  & Ứng viên tạo CV thiếu thông tin bắt buộc (personalInfo) \\
+% \hline
+%  &  & Ứng viên tạo CV với email không hợp lệ \\
+% \hline
+%  &  & Ứng viên tạo CV với số điện thoại không hợp lệ \\
+% \hline
+% \end{tabular}
+% \caption{Bộ test case module Quản lý CV}
+% \end{table}
+
+% \paragraph{Chức năng: Tạo CV mới}
+% \begin{longtable}{|p{0.8cm}|p{2.2cm}|p{2.8cm}|p{3cm}|p{3cm}|p{1.2cm}|}
+% \caption{Test case module Quản lý CV - Chức năng Tạo CV mới}\\
+% \hline
+% \textbf{Mã testcase} & \textbf{Trường hợp test} & \textbf{Mục tiêu} & \textbf{Input} & \textbf{Expected Output} & \textbf{Ghi chú} \\
+% \hline
+% \endfirsthead
+
+% \caption[]{Test case module Quản lý CV - Chức năng Tạo CV mới (tiếp theo)}\\
+% \hline
+% \textbf{Mã testcase} & \textbf{Trường hợp test} & \textbf{Mục tiêu} & \textbf{Input} & \textbf{Expected Output} & \textbf{Ghi chú} \\
+% \hline
+% \endhead
+
+% \hline
+% \endfoot
+
+% \hline
+% \endlastfoot
+
+% TC01 & Ứng viên tạo CV với thông tin đầy đủ, hợp lệ & Kiểm tra chức năng tạo CV mới có hoạt động đúng khi ứng viên nhập đầy đủ thông tin & Đăng nhập với email = "candidate1@email.com", password = "pass123". Nhập thông tin CV: title = "CV Frontend Developer", fullName = "Nguyen Van A", phoneNumber = "0123456789", email = "candidate1@email.com", dateOfBirth = "1995-01-15", gender = "MALE", address = "Ha Noi", currentPosition = "Frontend Developer", summary = "3 years experience in React", education = [\{institution: "Đại học Bách Khoa", degree: "Kỹ sư"\}], experience = [\{company: "ABC Corp", title: "Developer", startDate: "2020-01-01", endDate: "2023-12-31"\}], skills = ["React", "JavaScript", "Node.js"] & Thông báo "Tạo CV thành công" hiển thị, CV được lưu vào hệ thống với id = 1, title = "CV Frontend Developer"&  \\
+% \hline
+% TC02 & Ứng viên tạo CV thiếu thông tin bắt buộc (title) & Kiểm tra hệ thống có từ chối tạo CV khi thiếu trường title & Đăng nhập với email = "candidate1@email.com". Nhập thông tin CV: title = "" (để trống), fullName = "Nguyen Van A", phoneNumber = "0123456789", email = "candidate1@email.com", education = [], experience = [], skills = [] & Thông báo lỗi "Vui lòng nhập tiêu đề CV" hiển thị, CV không được tạo, bảng CV không có thay đổi &  \\
+% \hline
+% TC03 & Ứng viên tạo CV thiếu thông tin bắt buộc (fullName) & Kiểm tra hệ thống có từ chối tạo CV khi thiếu thông tin cá nhân & Đăng nhập với email = "candidate1@email.com". Nhập thông tin CV: title = "CV Developer", fullName = "" (để trống), phoneNumber = "0123456789", email = "candidate1@email.com", education = [], experience = [], skills = [] & Thông báo lỗi "Vui lòng nhập đầy đủ thông tin cá nhân" hiển thị, CV không được tạo, bảng CV không có thay đổi &  \\
+% \hline
+% TC04 & Ứng viên tạo CV với email không hợp lệ & Kiểm tra hệ thống có từ chối tạo CV khi email không đúng định dạng & Đăng nhập với email = "candidate1@email.com". Nhập thông tin CV: title = "CV Developer", fullName = "Nguyen Van A", phoneNumber = "0123456789", email = "emailkhonghople", education = [], experience = [], skills = [] & Thông báo lỗi "Email không hợp lệ" hiển thị, CV không được tạo, bảng CV không có thay đổi &  \\
+% \hline
+% TC05 & Ứng viên tạo CV với số điện thoại không hợp lệ & Kiểm tra hệ thống có từ chối tạo CV khi số điện thoại không đúng định dạng & Đăng nhập với email = "candidate1@email.com". Nhập thông tin CV: title = "CV Developer", fullName = "Nguyen Van A", phoneNumber = "123" (số điện thoại quá ngắn), email = "candidate1@email.com", education = [], experience = [], skills = [] & Thông báo lỗi "Số điện thoại không hợp lệ" hiển thị, CV không được tạo, bảng CV không có thay đổi &  \\
+% \end{longtable}
+
+% % \textbf{Dữ liệu trước khi test:}
+
+% % Bảng \texttt{User}:
+% % \begin{table}[H]
+% % \centering
+% % \scriptsize
+% % \begin{tabular}{|l|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{email} & \textbf{passwordHash} & \textbf{fullName} & \textbf{phoneNumber} & \textbf{gender} \\
+% % \hline
+% % 1 & candidate1@email.com & \$2a\$12\$SAlAh... & Nguyen Van A & 0123456789 & MALE \\
+% % \hline
+% % \textbf{role} & \textbf{dateOfBirth} & \textbf{status} & \textbf{lastLoginAt} & \textbf{avatarUrl} & \textbf{createdAt} \\
+% % \hline
+% % CANDIDATE & 1995-01-15 & true & null & null & 2024-01-01 \\
+% % \hline
+% % \textbf{updatedAt} & & & & & \\
+% % \hline
+% % 2024-01-01 10:00:00 & & & & & \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % Bảng \texttt{CV}: Trống (chưa có dữ liệu)
+
+% % Bảng \texttt{Education}: Trống
+
+% % Bảng \texttt{WorkExperience}: Trống
+
+% % Bảng \texttt{CVSkill}: Trống
+
+% % \textbf{Dữ liệu sau khi test:}
+
+% % \begin{itemize}
+% %     \item \textbf{TC01:} 
+% % \end{itemize}
+
+% % Bảng \texttt{CV} có bản ghi mới:
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{title} & \textbf{fullName} & \textbf{email} & \textbf{phoneNumber} & \textbf{isMain} & \textbf{isOpenForJob} & \textbf{summary} \\
+% % \hline
+% % 1 & CV Frontend Developer & Nguyen Van A & candidate1@email.com & 0123456789 & true & false & "3 years experience in React" \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % Các trường khác trong bảng \texttt{CV}: dateOfBirth = "1995-01-15", gender = "MALE", address = "Ha Noi", currentPosition = "Frontend Developer", objective = null, lastGeneratedAt = null, embedding = null, createdAt và updatedAt được thiết lập tự động.
+
+% % Bảng \texttt{Education} có bản ghi mới:
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{institution} & \textbf{degree} & \textbf{startDate} & \textbf{endDate} \\
+% % \hline
+% % edu1 & Đại học Bách Khoa & Kỹ sư & 2013-09-01 & 2017-06-30 \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % Bảng \texttt{WorkExperience} có bản ghi mới:
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{title} & \textbf{company} & \textbf{startDate} & \textbf{endDate} \\
+% % \hline
+% % exp1 & Developer & ABC Corp & 2020-01-01 & 2023-12-31 \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % Bảng \texttt{CVSkill} có bản ghi mới:
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{skillName} & \textbf{level} & \textbf{yearsOfExperience} \\
+% % \hline
+% % skill1 & React & INTERMEDIATE & 3 \\
+% % skill2 & JavaScript & ADVANCED & 5 \\
+% % skill3 & Node.js & INTERMEDIATE & 2 \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % \begin{itemize}
+% %     \item \textbf{TC02-TC05:} Bảng \texttt{CV}, \texttt{Education}, \texttt{WorkExperience}, \texttt{CVSkill} không có thay đổi (vẫn trống)
+% % \end{itemize}
+
+% \subsubsection{Module "Ứng tuyển việc làm"}
+
+% \paragraph{Bộ test case kiểm thử}
+
+% \begin{table}[H]
+% \centering
+% \footnotesize
+% \begin{tabular}{|p{3cm}|p{3cm}|p{8cm}|}
+% \hline
+% \textbf{Module} & \textbf{Chức năng} & \textbf{Trường hợp test} \\
+% \hline
+% Ứng tuyển việc làm & Nộp đơn ứng tuyển & Ứng viên nộp đơn ứng tuyển với CV tồn tại, việc làm đang mở \\
+% \hline
+%  &  & Ứng viên nộp đơn ứng tuyển nhưng chưa có CV \\
+% \hline
+%  &  & Ứng viên nộp đơn ứng tuyển cho việc làm đã đóng \\
+% \hline
+%  &  & Ứng viên nộp đơn ứng tuyển lại cho việc làm đã ứng tuyển trước đó (ghi thêm bản ghi mới) \\
+% \hline
+%  &  & Ứng viên nộp đơn ứng tuyển cho việc làm không tồn tại hoặc đã bị xóa \\
+% \hline
+% \end{tabular}
+% \caption{Bộ test case module Ứng tuyển việc làm}
+% \end{table}
+
+% \paragraph{Chức năng: Nộp đơn ứng tuyển}
+
+% \begin{longtable}{|p{0.8cm}|p{2.2cm}|p{2.8cm}|p{3cm}|p{3cm}|p{1.2cm}|}
+% \caption{Test case module Ứng tuyển việc làm - Chức năng Nộp đơn ứng tuyển}\\
+% \hline
+% \textbf{Mã testcase} & \textbf{Trường hợp test} & \textbf{Mục tiêu} & \textbf{Input} & \textbf{Expected Output} & \textbf{Ghi chú} \\
+% \hline
+% \endfirsthead
+
+% \caption[]{Test case module Ứng tuyển việc làm - Chức năng Nộp đơn ứng tuyển (tiếp theo)}\\
+% \hline
+% \textbf{Mã testcase} & \textbf{Trường hợp test} & \textbf{Mục tiêu} & \textbf{Input} & \textbf{Expected Output} & \textbf{Ghi chú} \\
+% \hline
+% \endhead
+
+% \hline
+% \endfoot
+
+% \hline
+% \endlastfoot
+
+% TC06 & Ứng viên nộp đơn ứng tuyển với CV tồn tại, việc làm đang mở & Kiểm tra chức năng ứng viên nộp đơn ứng tuyển có hoạt động đúng khi CV tồn tại và việc làm đang mở & Đăng nhập với email = "candidate1@email.com". Tìm kiếm và click vào việc làm "Frontend Developer" (id = 1, status = true). Chọn CV "CV Developer" (id = 1) để ứng tuyển, coverLetter = "Tôi rất quan tâm đến vị trí này" & Thông báo "Ứng tuyển thành công" hiển thị. Đơn ứng tuyển được tạo với id = 1, status = "PENDING", coverLetter = "Tôi rất quan tâm đến vị trí này", createdAt và updatedAt được thiết lập. Nút "Ứng tuyển ngay" đổi thành "Đã ứng tuyển" &  \\
+% \hline
+% TC07 & Ứng viên nộp đơn ứng tuyển nhưng chưa có CV & Kiểm tra hệ thống có từ chối ứng tuyển khi ứng viên chưa tạo CV & Đăng nhập với email = "candidate2@email.com" (chưa có CV). Tìm kiếm và click vào việc làm "Frontend Developer" (id = 1). Click nút "Ứng tuyển ngay" & Thông báo lỗi "Bạn chưa có CV. Vui lòng tạo CV trước khi ứng tuyển" hiển thị, đơn ứng tuyển không được tạo, bảng Application không có thay đổi &  \\
+% \hline
+% TC08 & Ứng viên nộp đơn ứng tuyển cho việc làm đã đóng & Kiểm tra hệ thống có từ chối ứng tuyển khi việc làm đã đóng & Đăng nhập với email = "candidate1@email.com". Tìm kiếm và click vào việc làm "Backend Developer" (id = 2, status = false). Chọn CV "CV Developer" (id = 1) để ứng tuyển & Thông báo lỗi "Việc làm này đã đóng, không thể ứng tuyển" hiển thị, đơn ứng tuyển không được tạo, bảng Application không có thay đổi &  \\
+% \hline
+% TC09 & Ứng viên nộp đơn ứng tuyển lại cho việc làm đã ứng tuyển trước đó & Kiểm tra hệ thống có cho phép ứng viên nộp lại đơn ứng tuyển và tạo bản ghi mới & Đăng nhập với email = "candidate1@email.com". Tìm kiếm và click vào việc làm "Frontend Developer" (id = 1) đã có đơn ứng tuyển (id = app1, status = "PENDING"). Chọn CV "CV Developer" (id = cv1) và click "Ứng tuyển ngay" & Thông báo "Ứng tuyển thành công" hiển thị, đơn ứng tuyển mới được tạo với id = app2, status = "PENDING", bảng Application có thêm bản ghi mới &  \\
+% \hline
+% TC10 & Ứng viên nộp đơn ứng tuyển cho việc làm không tồn tại & Kiểm tra hệ thống có xử lý đúng khi ứng viên cố gắng ứng tuyển cho việc làm không tồn tại hoặc đã bị xóa & Đăng nhập với email = "candidate1@email.com". Truy cập trực tiếp URL của việc làm không tồn tại (id = 9999) hoặc việc làm đã bị xóa. Chọn CV "CV Developer" (id = cv1) và click "Ứng tuyển ngay" & Thông báo lỗi "Việc làm không tồn tại" hoặc "Việc làm không khả dụng" hiển thị, đơn ứng tuyển không được tạo, bảng Application không có thay đổi &  \\
+% \end{longtable}
+
+% % \textbf{Dữ liệu trước khi test:}
+
+% % Bảng \texttt{User}:
+% % \begin{table}[H]
+% % \centering
+% % \scriptsize
+% % \begin{tabular}{|l|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{email} & \textbf{passwordHash} & \textbf{fullName} & \textbf{phoneNumber} & \textbf{gender} \\
+% % \hline
+% % 1 & candidate1@email.com & \$2a\$12\$SAlAh... & Nguyen Van A & 0123456789 & MALE \\
+% % 2 & candidate2@email.com & \$2a\$12\$SAlAh... & Tran Thi B & 0987654321 & FEMALE \\
+% % \hline
+% % \textbf{role} & \textbf{dateOfBirth} & \textbf{status} & \textbf{lastLoginAt} & \textbf{avatarUrl} & \textbf{createdAt} \\
+% % \hline
+% % CANDIDATE & 1995-01-15 & true & null & null & 2024-01-01 \\
+% % CANDIDATE & 1996-05-20 & true & null & null & 2024-01-02 \\
+% % \hline
+% % \textbf{updatedAt} & & & & & \\
+% % \hline
+% % 2024-01-01 10:00:00 & & & & & \\
+% % 2024-01-02 11:00:00 & & & & & \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % Bảng \texttt{CV}:
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{title} & \textbf{fullName} & \textbf{email} & \textbf{phoneNumber} & \textbf{isMain} & \textbf{isOpenForJob} & \textbf{currentPosition} \\
+% % \hline
+% % cv1 & CV Developer & Nguyen Van A & candidate1@email.com & 0123456789 & true & false & Frontend Developer \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % Bảng \texttt{Job}:
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{title} & \textbf{description} & \textbf{location} & \textbf{industry} & \textbf{status} & \textbf{expiresAt} \\
+% % \hline
+% % job1 & Frontend Developer & Làm việc với React, Vue.js & Ho Chi Minh & IT & true & 2024-12-31 \\
+% % job2 & Backend Developer & Làm việc với Node.js, Python & Ha Noi & IT & false & 2024-12-31 \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % Bảng \texttt{Application}: Trống (chưa có dữ liệu) - cho TC06, TC07, TC08, TC10
+
+% % Bảng \texttt{Application} - cho TC09:
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{status} & \textbf{coverLetter} & \textbf{notes} & \textbf{createdAt} \\
+% % \hline
+% % app1 & PENDING & "Tôi quan tâm đến vị trí này" & null & 2024-01-15 10:00:00 \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % (Các quan hệ: Application liên kết với User qua userId, với Job qua jobId, với CV qua cvId)
+
+% % \textbf{Dữ liệu sau khi test:}
+
+% % \begin{itemize}
+% %     \item \textbf{TC06:} Bảng \texttt{Application} có bản ghi mới:
+% % \end{itemize}
+
+% % \begin{table}[H]
+% % \centering
+% % \tiny
+% % \begin{tabular}{|l|l|l|l|l|l|}
+% % \hline
+% % \textbf{id} & \textbf{status} & \textbf{coverLetter} & \textbf{notes} & \textbf{createdAt} & \textbf{updatedAt} \\
+% % \hline
+% % app2 & PENDING & "Tôi rất quan tâm đến vị trí này" & null & [timestamp hiện tại] & [timestamp hiện tại] \\
+% % \hline
+% % \end{tabular}
+% % \end{table}
+
+% % (Các quan hệ: Application liên kết với User (id=1) qua userId, với Job (id=job1) qua jobId, với CV (id=cv1) qua cvId)
+
+% % \begin{itemize}
+% %     \item \textbf{TC07, TC08, TC10:} Bảng \texttt{Application} không có thay đổi (vẫn trống)
+% %     \item \textbf{TC09:} Bảng \texttt{Application} không có thay đổi (vẫn giữ nguyên đơn cũ với id = app1, status = "PENDING")
+% % \end{itemize}
+
+% \subsection{Kết quả kiểm thử}
+
+% Sau khi thực hiện 10 test case trên cho 2 module chính, hệ thống đã đáp ứng được các yêu cầu chức năng và xử lý lỗi:
+
+% \begin{itemize}
+%     \item \textbf{Module Quản lý CV (TC01-TC05):} 
+%     \begin{itemize}
+%         \item \textbf{TC01:} Ứng viên có thể tạo CV mới với đầy đủ thông tin cá nhân, học vấn, kinh nghiệm và kỹ năng. CV được lưu vào hệ thống.
+%         \item \textbf{TC02-TC05:} Hệ thống có khả năng xử lý và từ chối các trường hợp dữ liệu không hợp lệ như thiếu thông tin bắt buộc (title, personalInfo), email không hợp lệ, số điện thoại không hợp lệ. Các thông báo lỗi rõ ràng giúp người dùng biết cách khắc phục.
+%     \end{itemize}
+    
+%     \item \textbf{Module Ứng tuyển việc làm (TC06-TC10):}
+%     \begin{itemize}
+%         \item \textbf{TC06:} Ứng viên có thể nộp đơn ứng tuyển cho các việc làm đang mở (status = true) bằng cách chọn CV phù hợp. Hệ thống ghi nhận đơn ứng tuyển với trạng thái "PENDING" (Đang chờ phản hồi).
+%         \item \textbf{TC07, TC08, TC10:} Hệ thống có khả năng xử lý và từ chối các trường hợp không hợp lệ như ứng viên chưa có CV, việc làm đã đóng, hoặc việc làm không tồn tại. Các thông báo lỗi phù hợp giúp người dùng hiểu rõ lý do không thể ứng tuyển.
+%         \item \textbf{TC09:} Hệ thống cho phép ứng viên nộp lại đơn ứng tuyển cho cùng một việc làm, tạo bản ghi mới trong bảng Application để ghi nhận lần ứng tuyển mới.
+%     \end{itemize}
+% \end{itemize}
+
+% Các test case đã được thiết kế để kiểm tra cả các trường hợp thành công và các trường hợp lỗi, đảm bảo hệ thống hoạt động ổn định và an toàn. Kết quả kiểm thử cho thấy hệ thống hoạt động đúng như thiết kế, có khả năng xử lý validation tốt và đáp ứng các yêu cầu nghiệp vụ.

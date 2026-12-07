@@ -1,0 +1,398 @@
+\paragraph{1. Đăng nhập tài khoản}
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminLogin.png}
+	\caption{Sơ đồ Use Case Admin đăng nhập}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin đăng nhập tài khoản \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin có tài khoản hợp lệ (do super-admin hoặc hệ thống tạo). \\
+        \hline
+        \textbf{Hậu điều kiện} & Admin được xác thực và truy cập vào dashboard quản trị. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin mở trang \textbf{Đăng nhập}. \\
+        & 2. Admin nhập email + mật khẩu. \\
+        & 3. Admin nhấn \textbf{Đăng nhập}. \\
+        & \parbox[t]{12cm}{
+            4. Hệ thống kiểm tra:
+            \begin{itemize}
+                \item Email/số điện thoại có tồn tại.
+                \item Mật khẩu khớp với hash trong DB.
+            \end{itemize}
+        } \\
+        & 5. Nếu hợp lệ → tạo session hoặc JWT access + refresh token. \\
+        & 6. Trả token về client, UI chuyển hướng tới trang \textbf{Dashboard} quản trị. \\
+        \hline
+        \textbf{Ngoại Lệ} & 3.1. Tên đăng nhập / mật khẩu sai → hiển thị \textbf{``Thông tin đăng nhập không hợp lệ''}. \\
+        & 3.2. Tài khoản bị khoá → hiển thị cảnh báo \textbf{``Tài khoản bị khoá''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin đăng nhập tài khoản}
+    \label{tab:usecase-admin-01}
+\end{table}
+
+\paragraph{2. Đăng xuất tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminLogout.png}
+	\caption{Sơ đồ Use Case Admin đăng xuất}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Đăng xuất tài khoản \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường Admin đã đăng nhập vào hệ thống \\
+        \hline
+        \textbf{Hậu điều kiện} & Admin đăng xuất khỏi hệ thống, trở về trang đăng nhập. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin click \textbf{Đăng xuất trên thanh navigation}. \\
+        & \parbox[t]{12cm}{
+            2. Hệ thống tiến hành:
+            \begin{itemize}
+                \item Xóa hoặc vô hiệu hóa phiên đăng nhập hiện tại.
+                \item Xóa token truy cập (access token / refresh token).
+            \end{itemize}
+        } \\
+        & 3. Hệ thống điều hướng ứng viên về \textbf{trang đăng nhập}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Lỗi hệ thống khi đăng xuất → hiển thị ``Có lỗi xảy ra. Vui lòng thử lại sau.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Đăng xuất tài khoản}
+    \label{tab:usecase-admin-02}
+\end{table}
+
+\paragraph{3. Xem danh sách tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminViewAccounts.png}
+	\caption{Sơ đồ Use Case Admin xem danh sách tài khoản}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin xem danh sách tài khoản \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. \\
+        \hline
+        \textbf{Hậu điều kiện} & Admin nhìn thấy toàn bộ danh sách tài khoản ứng viên và nhà tuyển dụng. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin vào trang \textbf{Quản lý tài khoản}. \\
+        & 2. Hệ thống hiển thị danh sách tài khoản: tên, email, loại (ứng viên / nhà tuyển dụng), trạng thái (active/blocked). \\
+        & 3. Admin có thể lọc theo loại tài khoản, trạng thái hoặc tìm kiếm theo tên/email. \\
+        & 4. Admin có thể click vào tài khoản để xem chi tiết tài khoản (họ tên, email, số điện thoại, loại tài khoản, CV / tin tuyển dụng đã tạo, trạng thái tài khoản). \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Không có tài khoản → hiển thị thông báo \textbf{``Chưa có tài khoản nào''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin xem danh sách tài khoản}
+    \label{tab:usecase-admin-03}
+\end{table}
+
+\paragraph{4. Khóa / mở khóa tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminLockAccount.png}
+	\caption{Sơ đồ Use Case Admin khóa / mở khóa tài khoản}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin khóa / mở khóa tài khoản \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. Admin đã xem tài khoản từ danh sách tài khoản. \\
+        \hline
+        \textbf{Hậu điều kiện} & Trạng thái tài khoản được cập nhật (khoá / mở khóa). \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin click \textbf{Khóa tài khoản / Mở khóa tài khoản}. \\
+        & 2. Hệ thống hiển thị hộp thoại xác nhận ``Bạn chắc chắn muốn khóa/mở khóa tài khoản này'' cùng 2 button Khóa/Mở khóa và Hủy. \\
+        & 3. Admin click \textbf{Khóa/Mở khóa}. \\
+        & 4. Hệ thống cập nhật trạng thái \textbf{Blocked/Active} và hiển thị thông báo \textbf{``Khóa/Mở khóa tài khoản thành công''}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Tài khoản đang ứng tuyển / đăng tin tuyển dụng → hiển thị cảnh báo cần xử lý trước khi khóa tài khoản. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin khóa / mở khóa tài khoản}
+    \label{tab:usecase-admin-04}
+\end{table}
+
+\paragraph{5. Xóa tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminDeleteAccount.png}
+	\caption{Sơ đồ Use Case Admin xóa tài khoản}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin xóa tài khoản \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. Admin đã xem tài khoản từ danh sách tài khoản. \\
+        \hline
+        \textbf{Hậu điều kiện} & Tài khoản bị xóa hoặc đánh dấu trạng thái ``deleted''. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin click \textbf{Xóa tài khoản}. \\
+        & 2. Hệ thống hiển thị hộp thoại ``Bạn chắc chắn muốn xóa tài khoản này'' cùng 2 button Xóa và Hủy. \\
+        & 3. Admin click Xóa. \\
+        & 4. Hệ thống xóa tài khoản và hiển thị thông báo \textbf{``Xóa tài khoản thành công''}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Tài khoản đang ứng tuyển / đăng tin tuyển dụng → hiển thị cảnh báo cần xử lý trước khi xóa. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin xóa tài khoản}
+    \label{tab:usecase-admin-05}
+\end{table}
+
+\paragraph{6. Phân quyền tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminEditRole.png}
+	\caption{Sơ đồ Use Case Admin phân quyền tài khoản}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin phân quyền trong hệ thống \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Người dùng có tài khoản Admin. Nhà tuyển dụng đã đăng nhập và đang ở trang quản lý tài khoản Tài khoản mục tiêu đã tồn tại trong hệ thống Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & Cơ sở dữ liệu được cập nhật với vai trò của thành viên được thay đổi. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Actor mở \textbf{Trang ``Quản lý tài khoản''}. \\
+        & 2. Hệ thống hiển thị danh sách tài khoản: tên, email, vai trò hiện tại, trạng thái. \\
+        & 3. Actor chọn một account cần thay đổi quyền. \\
+        & 4. Actor nhấn nút \textbf{``Chỉnh sửa quyền''}. \\
+        & 5. Hệ thống hiển thị modal với thông tin vai trò hiện tại và danh sách vai trò có sẵn: Admin, Candidate, Recruiter. \\
+        & 6. Actor chọn một vai trò mới. \\
+        & 7. Actor nhấn \textbf{``Lưu''} để xác nhận. \\
+        & 8. Hệ thống kiểm tra điều kiện (Admin không tự chuyển quyền, không hạ quyền chính mình xuống mức thấp hơn…). \\
+        & 9. Hệ thống cập nhật role của Account trong CSDL. \\
+        & 10. Trang danh sách Account cập nhật ngay vai trò mới. \\
+        \hline
+        \textbf{Ngoại Lệ} & 8.1. Nếu ADMIN tự hạ quyền chính mình, hệ thống thông báo ``Không thể tự hạ quyền của bạn''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin phân quyền trong hệ thống}
+    \label{tab:usecase-admin-06}
+\end{table}
+
+\paragraph{7. Kiểm duyệt tài khoản công ty}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminModerateCompany.png}
+	\caption{Sơ đồ Use Case Admin kiểm duyệt công ty}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin kiểm duyệt tài khoản công ty \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. \\
+        \hline
+        \textbf{Hậu điều kiện} & Admin kiểm duyệt tài khoản công ty thành công. Công ty được hiển thị công khai trên hệ thống. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin vào trang \textbf{Kiểm duyệt tài khoản công ty}. \\
+        & 2. Hệ thống hiển thị danh sách công ty: tên công ty, ngày tạo, trạng thái. \\
+        & 3. Admin click vào công ty. \\
+        & 4. Hệ thống hiển thị chi tiết: tên công ty, logo, mã số thuế người đại diện, lĩnh vực hoạt động, website, quy mô, địa chỉ, email, số điện thoại, mô tả công ty, giấy đăng ký doanh nghiệp cùng 2 button Duyệt và Từ chối. \\
+        & 5. Admin kiểm duyệt thông tin công ty. \\
+        & 6. Admin click \textbf{Duyệt}. \\
+        & 7. Hệ thống cập nhật trạng thái \textbf{Approved} và hiển thị ``Công ty đã được duyệt''. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Admin click \textbf{Từ chối}. \\
+        & 4.2. Hệ thống hiển thị hộp thoại nhập lý do từ chối với 2 button Hủy và Tiếp tục. \\
+        & 4.3. Admin nhập lý do từ chối và click Tiếp tục. \\
+        & 4.4. Hệ thống cập nhật trạng thái \textbf{Rejected} và gửi thông báo tới nhà tuyển dụng và hiển thị ``Từ chối kiểm duyệt công ty thành công''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin kiểm duyệt tài khoản công ty}
+    \label{tab:usecase-admin-07}
+\end{table}
+
+\paragraph{8. Chỉnh sửa CV Template}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminEditTemplate.png}
+	\caption{Sơ đồ Use Case Admin chỉnh sửa CV Template}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin chỉnh sửa CV Template \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. Template CV đã tồn tại trong hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & CV Template được chỉnh sửa thành công. Template mới được cập nhật và hiển thị cho người dùng. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin vào trang \textbf{Quản lý CV Template}. \\
+        & 2. Hệ thống hiển thị danh sách các CV Template: tên template, ngày tạo, người tạo, trạng thái. \\
+        & 3. Admin click vào một CV Template muốn chỉnh sửa. \\
+        & 4. Hệ thống hiển thị chi tiết template: tên template, hình ảnh preview, mô tả, danh sách section (Thông tin cá nhân, Kinh nghiệm, Học vấn, Kỹ năng,…), cấu trúc bố cục, và button \textbf{Chỉnh sửa}. \\
+        & 5. Admin click \textbf{Chỉnh sửa}. \\
+        & 6. Hệ thống mở giao diện chỉnh sửa CV Template (template editor). \\
+        & 7. Admin chỉnh sửa thông tin template: Tên template, Mô tả, Bố cục CV, Thêm/xóa/sửa các section, Thay đổi ảnh preview. \\
+        & 8. Admin click \textbf{Lưu thay đổi}. \\
+        & 9. Hệ thống cập nhật template với nội dung mới và hiển thị thông báo: \textbf{``Cập nhật CV Template thành công.''} \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Admin click Hủy khi đang chỉnh sửa. \\
+        & 4.2. Hệ thống hiển thị hộp thoại xác nhận: ``Bạn có chắc muốn hủy các thay đổi?'' với button \textbf{Không} và \textbf{Đồng ý}. \\
+        & 4.3. Admin click \textbf{Đồng ý}. \\
+        & 4.4. Hệ thống không lưu các thay đổi và quay lại màn hình chi tiết template. \\
+        & 8.1. Admin chỉnh sửa nhưng dữ liệu nhập không hợp lệ (ví dụ: để trống tên template). Hệ thống hiển thị thông báo lỗi tương ứng dưới trường nhập liệu. Admin nhập lại thông tin và tiếp tục thao tác. \\
+        & 9.1. Hệ thống lỗi khi cập nhật template. Hệ thống hiển thị thông báo: \textbf{``Không thể cập nhật CV Template. Vui lòng thử lại sau.''} \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin chỉnh sửa CV Template}
+    \label{tab:usecase-admin-08}
+\end{table}
+
+\paragraph{9. Xóa CV Template}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminDeleteTemplate.png}
+	\caption{Sơ đồ Use Case Admin xóa CV Template}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin xóa CV Template \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. Template CV đã tồn tại trong hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Template bị xóa khỏi hệ thống và không còn hiển thị cho người dùng. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin vào trang \textbf{Quản lý CV Template}. \\
+        & 2. Hệ thống hiển thị danh sách CV Template. \\
+        & 3. Admin click vào một template hoặc nút \textbf{Xóa} tương ứng. \\
+        & 4. Hệ thống hiển thị hộp thoại xác nhận với nội dung: ``Bạn có chắc muốn xóa template này?'' gồm 2 button \textbf{Hủy} và \textbf{Đồng ý}. \\
+        & 5. Admin click \textbf{Đồng ý}. \\
+        & 6. Hệ thống thực hiện xóa template. \\
+        & 7. Hệ thống hiển thị thông báo: \textbf{``Xóa CV Template thành công.''} Template biến mất khỏi danh sách. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Admin click Hủy. Hệ thống đóng hộp thoại và không thực hiện xóa. \\
+        & 6.1. Lỗi hệ thống khi xóa template. Hệ thống hiển thị thông báo: ``Không thể xóa CV Template. Vui lòng thử lại sau.''. \\
+        & 6.2. Template đang được sử dụng bởi người dùng (nếu áp dụng). Hệ thống hiển thị: ``Không thể xóa vì template đang được sử dụng.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin xóa CV Template}
+    \label{tab:usecase-admin-09}
+\end{table}
+
+\paragraph{10. Thêm mới CV Template}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminCreateTemplate.png}
+	\caption{Sơ đồ Use Case Admin tạo mới CV Template}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin thêm mới CV Template \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. \\
+        \hline
+        \textbf{Hậu điều kiện} & CV Template mới được tạo và hiển thị trong danh sách template. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin vào trang \textbf{Quản lý CV Template}. \\
+        & 2. Hệ thống hiển thị danh sách CV Template và button \textbf{Thêm mới}. \\
+        & 3. Admin click \textbf{Thêm mới}. \\
+        & 4. Hệ thống hiển thị form thêm mới template: tên template, mô tả, upload ảnh preview, cấu trúc CV (các section và bố cục). \\
+        & 5. Admin nhập đầy đủ thông tin và chọn các section cho template. \\
+        & 6. Admin click \textbf{Tạo mới}. \\
+        & 7. Hệ thống lưu template vào hệ thống. \\
+        & 8. Hệ thống hiển thị thông báo \textbf{``Thêm mới CV Template thành công.''} Template xuất hiện trong danh sách. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Admin nhập thiếu thông tin bắt buộc (ví dụ: tên template). Hệ thống hiển thị thông báo lỗi tương ứng. Admin nhập lại và tiếp tục thao tác. \\
+        & 7.1. Lỗi hệ thống khi lưu template. Hệ thống hiển thị thông báo: ``Không thể tạo CV Template. Vui lòng thử lại sau.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin thêm mới CV Template}
+    \label{tab:usecase-admin-10}
+\end{table}
+
+\paragraph{11. Xem chi tiết CV Template}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/AdminViewDetailTemplate.png}
+	\caption{Sơ đồ Use Case Admin xem chi tiết CV Template}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Admin xem chi tiết CV Template \\
+        \hline
+        \textbf{Actor} & Admin \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Admin đã đăng nhập với quyền quản trị. CV Template đã tồn tại. \\
+        \hline
+        \textbf{Hậu điều kiện} & Admin xem chi tiết template thành công. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Admin vào trang Quản lý CV Template. \\
+        & 2. Hệ thống hiển thị danh sách CV Template. \\
+        & 3. Admin click vào một template. \\
+        & 4. Hệ thống hiển thị chi tiết template: Tên template, Mô tả, Danh sách section, Bố cục CV, Ngày tạo, người tạo, Button: Chỉnh sửa. \\
+        & 5. Admin xem nội dung template. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Template không tồn tại hoặc đã bị xóa. Hệ thống hiển thị thông báo: ``Template không tồn tại.'' Quay lại trang danh sách. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Admin xem chi tiết CV Template}
+    \label{tab:usecase-admin-11}
+\end{table}
+

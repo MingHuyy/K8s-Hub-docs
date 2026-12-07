@@ -347,3 +347,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Vẽ BC 29 (luồng dữ liệu quan sát) trong VP; sao lưu `uml/_backup/K8s-Hub.20261207-truoc-BC29.vpp`; dự án có 31 sơ đồ.
   - Chụp 5 ảnh thật vào `latex/figures/screens/`; lấy sự kiện triển khai từ Loki, traces từ Tempo, log build #6.
   - Còn thiếu: biên dịch lại `main.pdf`; ảnh Jenkins stage view và Argo CD (khung giữ chỗ).
+- **08/12/2026**: Theo yêu cầu người dùng, đưa thư mục quyển khóa trước `Đồ án final KHÔNG CHỈNH SỬA !/` vào repo nguyên trạng
+  (bỏ 7 tệp `.aux` do `.gitignore` và `.claude/settings.local.json`). Thư mục vẫn **chỉ đọc**.

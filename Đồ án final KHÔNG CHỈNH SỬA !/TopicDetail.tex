@@ -1,0 +1,88 @@
+% !TEX root = TopicDetail.tex
+% Gói & Cấu hình tài liệu
+\documentclass[en]{IPLeiriaThesis}
+
+% Tài liệu về các tham số (Tiêu đề đề tài, nhóm tác gỉa, v.v.)
+\input{Variables/Variables}
+
+
+% Tạo và Tải Thuật ngữ & Từ viết tắt
+\makeglossaries
+\loadglsentries{Matter/04-Glossary}
+\loadglsentries[\acronymtype]{Matter/05-Acronyms}
+
+\begin{document}
+
+% Nội dung của trang bìa và trang lót
+\include{Matter/00-Cover}
+% \include{Matter/01-FPage}
+
+%  Đánh số la mã 
+\pagenumbering{roman}
+
+% Tuyên bố của nhóm thuyết trình
+%\include{Matter/02-Declaration}
+
+% Lời cảm ơn
+\include{Matter/03-Acknowledgements}
+
+% Nhận xét của giảng viên hướng dẫn và phản biện
+\include{Matter/09-InstructorComments}
+
+% Phần tóm tắt
+% \include{Chapters/00-Abstract}
+
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh sách hình vẽ}
+\renewcommand{\listtablename}{Danh sách bảng biểu}
+\renewcommand{\listtablename}{Danh sách bảng biểu}
+
+%  Mục lục, hình ảnh và bảng biểu
+\tableofcontents
+\listoffigures
+\listoftables
+
+% Tùy chỉnh các tiêu đề
+\renewcommand{\glossaryname}{Chú giải}
+\renewcommand{\acronymname}{Từ viết tắt}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+
+% Thuật ngữ và Từ viết tắt
+\printglossary
+\printglossary[type=\acronymtype]
+
+% Arabic numeration
+\pagenumbering{arabic}
+
+% Chapters
+\include{Chapters/01-Introduction}
+\include{Chapters/02-Overview}
+\include{Chapters/03-AnalysisDesign}
+\include{Chapters/05-RecommendationTechniques}
+\include{Chapters/06-IntegratedSystem}
+\include{Chapters/07-FutureWork}
+
+
+% \nocite{*}
+
+% Bibliography
+\printbibliography
+
+% % Appendices: Work that *YOU* developed
+% \appendix
+% \input{Matter/06-Appendices}
+% \input{Chapters/Appendices/00-SequenceDiagram}
+% \input{Chapters/Appendices/01-ActivityDiagrams}
+% \input{Chapters/Appendices/01-CRCCard}
+% \input{Chapters/Appendices/02-CRUDEMatrix}
+% \input{Chapters/Appendices/03-DetailedUseCases}
+
+% Annexes: Work that *YOU DID NOT* developed
+% \input{Matter/07-Annexes}
+% \input{Chapters/Annexes/00-AnnexA}
+
+% Back Page
+\input{Matter/08-BPage}
+
+\end{document}

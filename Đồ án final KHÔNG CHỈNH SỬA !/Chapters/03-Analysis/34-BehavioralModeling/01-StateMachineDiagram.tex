@@ -1,0 +1,35 @@
+\subsection{Biểu đồ trạng thái}
+\label{subsec:state-machine-diagram}
+
+Biểu đồ trạng thái mô tả vòng đời của các đối tượng trong hệ thống, thể hiện các trạng thái có thể có và các sự kiện gây ra sự chuyển đổi giữa các trạng thái. 
+
+\textbf{a) Công ty}
+
+Biểu đồ mô tả vòng đời của công ty trong hệ thống từ khi đăng ký đến khi kết thúc.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Figures/Chương 3 Phân tích/34/Company.png}
+    \caption{Biểu đồ trạng thái: Công ty}
+\end{figure}
+
+\textbf{b) Đơn ứng tuyển}
+
+Biểu đồ mô tả vòng đời của đơn ứng tuyển từ khi được tạo đến khi kết thúc, bao gồm các trạng thái: Pending (chờ xử lý), Reviewing (đang xem xét), Accepted (được chấp nhận), Rejected (bị từ chối) và Cancelled (đã hủy).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Figures/Chương 3 Phân tích/34/Application.png}
+    \caption{Biểu đồ trạng thái: Đơn ứng tuyển}
+\end{figure}
+
+
+\textbf{c) Việc làm}
+
+Biểu đồ mô tả vòng đời của tin tuyển dụng từ khi được tạo đến khi kết thúc, bao gồm các trạng thái: Draft (nháp), Active (đang hiển thị), Inactive (tạm ẩn) và Expired (hết hạn).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{Figures/Chương 3 Phân tích/34/Job.png}
+    \caption{Biểu đồ trạng thái: Việc làm}
+\end{figure}

@@ -1,0 +1,42 @@
+% Subsection 4.1.2 - Phát triển các Mô hình Phân tích thành Mô hình Thiết kế
+\subsection{Phát triển các Mô hình Phân tích thành Mô hình Thiết kế}
+\label{subsec:develop-analysis-models}
+
+Quá trình phát triển mô hình phân tích thành mô hình thiết kế đòi hỏi việc tổ chức các lớp đối tượng một cách có hệ thống. Hai kỹ thuật chính được áp dụng là phân vùng và phân tầng, nhằm đảm bảo tính module hóa, khả năng bảo trì và mở rộng của hệ thống.
+
+\subsubsection{Phân vùng}
+
+Phân vùng là kỹ thuật nhóm các lớp có liên quan chặt chẽ về mặt chức năng hoặc nghiệp vụ vào cùng một đơn vị logic gọi là package. Mục tiêu của phân vùng là tối đa hóa tính gắn kết nội tại trong mỗi package và tối thiểu hóa sự phụ thuộc giữa các package. Việc phân vùng hợp lý giúp các nhà phát triển dễ dàng hiểu và quản lý hệ thống, đồng thời tạo điều kiện thuận lợi cho việc phân công công việc theo nhóm chức năng.
+
+Dựa trên phân tích các lớp đối tượng trong hệ thống kết nối việc làm, bảy package được xác định như sau:
+
+\textbf{Package P1 -- Hồ sơ Ứng viên} bao gồm các lớp CV, CVSkill, Education, Certification, WorkExperience, Project, Language, Achievement, Activity và Reference. Cơ sở để nhóm các lớp này xuất phát từ mối quan hệ tổng hợp chặt chẽ giữa chúng: tất cả đều là thành phần cấu thành của hồ sơ ứng viên và không tồn tại độc lập ngoài ngữ cảnh của CV. Hơn nữa, các lớp này được quản lý bởi cùng một tác nhân là ứng viên, chia sẻ chung vòng đời và các thao tác nghiệp vụ. Tính gắn kết cao này đảm bảo rằng mọi thay đổi liên quan đến hồ sơ ứng viên đều được khoanh vùng trong một package duy nhất.
+
+\textbf{Package P2 -- Tuyển dụng và Công ty} chứa các lớp Company, Job, JobBenefit, JobRequirement và Salary. Package này đại diện cho miền nghiệp vụ của nhà tuyển dụng, nơi các lớp có mối quan hệ nghiệp vụ mật thiết. Lớp Job là trung tâm của package, trong khi JobBenefit và JobRequirement là các thành phần mô tả chi tiết của một tin tuyển dụng. Lớp Salary được nhóm vào đây vì nó là thuộc tính cấu trúc phức tạp của Job. Việc tách riêng package này khỏi package Hồ sơ Ứng viên giúp phân định rõ ràng hai miền nghiệp vụ chính của hệ thống.
+
+\textbf{Package P3 -- Danh tính và Vai trò} bao gồm các lớp User, CompanyMember và CompanyMemberInvitation. Package này cô lập các khái niệm liên quan đến nhận dạng người dùng và vai trò của họ trong các ngữ cảnh khác nhau. Lớp User đại diện cho thực thể người dùng cơ bản, trong khi CompanyMember thể hiện vai trò của người dùng khi tham gia vào một công ty cụ thể. Lớp CompanyMemberInvitation quản lý quy trình mời thành viên tham gia công ty. Việc tách User khỏi các package chức năng P1 và P2 cho phép nó trở thành một thực thể trung tâm mà các package khác có thể tham chiếu đến, giảm thiểu sự phụ thuộc vòng.
+
+\textbf{Package P4 -- Tương tác Ứng tuyển} chứa các lớp Application, SavedJob và SavedCV. Đây là các lớp mô hình hóa các mối quan hệ và giao dịch xuyên miền giữa ứng viên và nhà tuyển dụng. Lớp Application thể hiện hành động ứng tuyển của ứng viên vào một vị trí công việc. Lớp SavedJob cho phép ứng viên lưu các công việc quan tâm, trong khi SavedCV cho phép nhà tuyển dụng lưu các hồ sơ tiềm năng. Việc tách các lớp này thành một package riêng biệt giúp giảm sự phụ thuộc trực tiếp giữa package P1 và P2, đóng vai trò như một lớp trung gian trong kiến trúc hệ thống.
+
+\textbf{Package P5 -- Gợi ý thông minh} bao gồm các lớp SimilarJob và RecommendJobforCV. Package này cô lập các cấu trúc dữ liệu phục vụ cho chức năng gợi ý việc làm dựa trên thuật toán. Lý do tách riêng package này là để phân tách rõ ràng giữa dữ liệu nghiệp vụ cốt lõi và dữ liệu phái sinh từ các thuật toán phân tích. Điều này cho phép thay đổi hoặc cải tiến logic gợi ý mà không ảnh hưởng đến các lớp nghiệp vụ chính, đồng thời tạo điều kiện cho việc tích hợp các kỹ thuật học máy trong tương lai.
+
+\textbf{Package P6 -- Quản trị và Cấu hình} chứa lớp CVTemplate. Package này nhóm các đối tượng cấu hình được quản lý bởi quản trị viên hệ thống. Lớp CVTemplate định nghĩa các mẫu trình bày hồ sơ mà ứng viên có thể sử dụng khi xuất CV. Việc tách riêng các đối tượng cấu hình giúp phân biệt rõ ràng giữa dữ liệu nghiệp vụ động được tạo và quản lý bởi người dùng cuối, với dữ liệu cấu hình tĩnh được thiết lập bởi quản trị viên.
+
+\textbf{Package P7 -- Tiện ích và Hỗ trợ} bao gồm lớp Notification. Đây là lớp cung cấp dịch vụ xuyên suốt cho toàn bộ hệ thống. Notification được sử dụng bởi nhiều tác nhân và nhiều nghiệp vụ khác nhau: thông báo khi có đơn ứng tuyển mới, thông báo khi trạng thái đơn thay đổi, thông báo khi được mời tham gia công ty, và nhiều trường hợp khác. Việc tách lớp này thành một package riêng biệt giúp tránh sự phụ thuộc chéo phức tạp và cho phép quản lý thông báo một cách tập trung.
+
+\subsubsection{Phân tầng}
+
+Phân tầng là kỹ thuật tổ chức các lớp thành các nhóm phân cấp, trong đó mỗi tầng có trách nhiệm riêng biệt và chỉ được phép phụ thuộc vào các tầng bên dưới. Mục tiêu của phân tầng là tách biệt các mối quan tâm, giúp hệ thống dễ hiểu, dễ bảo trì và có khả năng thay đổi linh hoạt khi yêu cầu công nghệ thay đổi.
+
+Hệ thống kết nối việc làm được thiết kế theo mô hình kiến trúc sạch, một biến thể của kiến trúc phân tầng truyền thống với nguyên tắc phụ thuộc hướng vào trong. Theo nguyên tắc này, các tầng bên ngoài được phép phụ thuộc vào các tầng bên trong, nhưng không có chiều ngược lại. Điều này đảm bảo rằng logic nghiệp vụ cốt lõi không bị ảnh hưởng bởi các thay đổi về giao diện người dùng, cơ sở dữ liệu hay các dịch vụ bên ngoài.
+
+\textbf{Tầng Miền} là tầng trung tâm của kiến trúc, chứa các thực thể nghiệp vụ và các quy tắc nghiệp vụ thuần túy. Các lớp trong tầng này bao gồm User, Company, Job, CV, Application và các lớp liên quan đã được xác định trong giai đoạn phân tích. Tầng Miền cũng định nghĩa các giao diện trừu tượng cho việc truy xuất dữ liệu và các dịch vụ hạ tầng, chẳng hạn như IUserRepository, IJobRepository, IPasswordService và ITokenService. Điểm quan trọng là tầng này hoàn toàn độc lập với bất kỳ framework, thư viện hay công nghệ cụ thể nào. Các thực thể chỉ chứa thuộc tính và hành vi nghiệp vụ thuần túy, không có bất kỳ phụ thuộc vào cơ sở dữ liệu hay dịch vụ bên ngoài.
+
+\textbf{Tầng Ứng dụng} chứa các trường hợp sử dụng mô tả logic ứng dụng cụ thể. Mỗi use case đại diện cho một hành động nghiệp vụ mà hệ thống cung cấp, ví dụ như RegisterUser, ApplyJob, CreateCV, ApproveCompany hay GetRecommendedJobs. Tầng này điều phối luồng dữ liệu giữa các thực thể và sử dụng các giao diện repository được định nghĩa ở tầng Miền để truy xuất và lưu trữ dữ liệu. Tầng Ứng dụng phụ thuộc vào tầng Miền nhưng không biết về các chi tiết cài đặt cụ thể của tầng Hạ tầng. Điều này cho phép kiểm thử đơn vị các use case một cách độc lập bằng cách sử dụng các đối tượng giả lập cho các repository.
+
+\textbf{Tầng Hạ tầng} cung cấp các cài đặt cụ thể cho các giao diện trừu tượng được định nghĩa ở tầng Miền. Tầng này bao gồm các lớp repository cụ thể tương tác với cơ sở dữ liệu, các dịch vụ xác thực và mã hóa, dịch vụ lưu trữ tệp tin, và dịch vụ thông báo thời gian thực. Tầng Hạ tầng phụ thuộc vào tầng Miền thông qua việc triển khai các giao diện, nhưng tầng Miền và tầng Ứng dụng hoàn toàn không biết về sự tồn tại của tầng này. Thiết kế này cho phép thay đổi công nghệ cơ sở dữ liệu, dịch vụ lưu trữ đám mây hay nhà cung cấp thông báo mà không cần sửa đổi logic nghiệp vụ.
+
+\textbf{Tầng Trình diễn} là tầng ngoài cùng, chịu trách nhiệm xử lý tương tác với người dùng hoặc các hệ thống bên ngoài. Trong bối cảnh hệ thống kết nối việc làm, tầng này bao gồm các bộ điều khiển xử lý các yêu cầu API RESTful và trả về phản hồi phù hợp. Tầng Trình diễn cũng chứa các lớp xác thực đầu vào, các lớp chuyển đổi dữ liệu, và các lớp phần mềm trung gian xử lý xác thực và phân quyền. Tầng này phụ thuộc vào tầng Ứng dụng thông qua việc gọi các use case để thực hiện các nghiệp vụ.
+
+Việc áp dụng nguyên tắc đảo ngược phụ thuộc là yếu tố then chốt trong kiến trúc này. Thay vì để tầng Ứng dụng phụ thuộc trực tiếp vào các cài đặt cụ thể của tầng Hạ tầng, các use case chỉ phụ thuộc vào các giao diện trừu tượng. Các cài đặt cụ thể được cung cấp tại thời điểm khởi tạo ứng dụng thông qua cơ chế tiêm phụ thuộc. Thiết kế này mang lại nhiều lợi ích: khả năng kiểm thử cao do có thể thay thế các phụ thuộc bằng đối tượng giả lập, tính linh hoạt trong việc thay đổi công nghệ, và sự phân tách rõ ràng giữa chính sách nghiệp vụ và cơ chế thực thi.
+

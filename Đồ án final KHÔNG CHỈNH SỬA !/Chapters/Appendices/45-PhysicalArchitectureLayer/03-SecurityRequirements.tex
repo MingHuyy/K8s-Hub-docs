@@ -1,0 +1,32 @@
+% Subsubsection 4.5.2.3 - Nhóm yêu cầu bảo mật
+\subsubsection{Nhóm yêu cầu bảo mật}
+\label{subsubsec:security-requirements}
+
+\begin{longtable}{|p{5cm}|p{10cm}|}
+\hline
+\textbf{Loại yêu cầu} & \textbf{Yêu cầu} \\
+\hline
+Giá trị và mức độ quan trọng của hệ thống & Dữ liệu ứng viên (CV, hồ sơ cá nhân) và dữ liệu doanh nghiệp là thông tin có giá trị cao. \\
+\cline{2-2}
+& Các dữ liệu này phải được bảo vệ nghiêm ngặt theo tiêu chuẩn bảo mật. \\
+\hline
+Yêu cầu kiểm soát truy cập & Hệ thống áp dụng phân quyền rõ ràng: Ứng viên -- Nhà tuyển dụng -- Admin -- các vai trò nội bộ công ty (Owner, Manager, Recruiter). \\
+\cline{2-2}
+& Nhà tuyển dụng chỉ xem hồ sơ ứng viên nộp cho công ty của họ. \\
+\cline{2-2}
+& Admin có toàn quyền truy cập và quản trị toàn bộ hệ thống. \\
+\cline{2-2}
+& Ứng viên chỉ có thể xem và chỉnh sửa thông tin của mình. \\
+\hline
+Yêu cầu mã hóa và xác thực & Mật khẩu phải được mã hóa bằng giải thuật băm (hash + salt). \\
+\cline{2-2}
+& Hệ thống sử dụng JWT/OAuth2 để xác thực và phân quyền. \\
+\cline{2-2}
+& Token được bảo vệ và có hạn sử dụng. \\
+\hline
+Yêu cầu phòng chống virus và tệp độc hại & Những tệp người dùng tải lên (CV, giấy phép kinh doanh…) phải được kiểm tra virus. \\
+\cline{2-2}
+& Từ chối các tệp có định dạng không hợp lệ hoặc có dấu hiệu độc hại. \\
+\hline
+\end{longtable}
+

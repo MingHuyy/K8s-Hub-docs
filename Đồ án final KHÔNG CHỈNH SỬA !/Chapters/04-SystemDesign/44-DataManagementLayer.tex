@@ -1,0 +1,86 @@
+
+% Subsection 4.3.3 - Sơ đồ ERD
+\section{Thiết kế cơ sở dữ liệu}
+% \subsection{Lược đồ cơ sở dữ liệu}
+\label{subsec:erd-diagram}
+
+\subsection{Lược đồ cơ sở dữ liệu}
+
+Sơ đồ ORM minh họa các lớp đối tượng và mối quan hệ giữa chúng ở tầng Domain, thể hiện cách thức ánh xạ giữa mô hình hướng đối tượng và cơ sở dữ liệu quan hệ. Các mối quan hệ một-một, một-nhiều và nhiều-nhiều được thể hiện rõ ràng thông qua các ký hiệu chuẩn UML, giúp hiểu được cách các đối tượng tương tác và liên kết với nhau trong hệ thống.
+
+
+\begin{figure}[H]
+	\centering
+	\rotatebox{-90}{\includegraphics[width=1.42\linewidth]{Figures/Chương 4 Thiết kế/44/orm.png}}
+    \caption{Sơ đồ ORM}
+\end{figure}
+
+Sơ đồ ERD chi tiết các bảng dữ liệu, thuộc tính, kiểu dữ liệu, khóa chính, khóa ngoại và các ràng buộc toàn vẹn dữ liệu. Sơ đồ này cung cấp góc nhìn toàn diện về cấu trúc vật lý của cơ sở dữ liệu PostgreSQL, giúp hiểu rõ cách dữ liệu được tổ chức và lưu trữ trong hệ thống.
+
+\begin{figure}[H]
+	\centering
+	\rotatebox{-90}{\includegraphics[width=1.6\linewidth]{Figures/Chương 4 Thiết kế/44/erd.png}}
+ \caption{Sơ đồ ERD}
+\end{figure}
+
+\subsection{Tối ưu hóa hiệu suất lưu trữ}
+\label{subsec:optimize-storage}
+
+\subsubsection{a. Dạng chuẩn hóa thứ 1 (1NF)}
+
+\textbf{Tiêu chí}
+
+\begin{itemize}
+\item Không có thuộc tính đa trị.
+\item Không có nhóm lặp.
+\item Mỗi ô trong bảng phải chứa đúng một giá trị nguyên tử.
+\end{itemize}
+
+\textbf{Kiểm tra}
+
+\begin{itemize}
+\item Sau khi phân tích, các bảng User, CompanyMember, CVSkill, Education, Certificate, WorkExperience, Project, Language, Achievement, Activity, Reference, JobBenefit, JobRequirement, SimilarJob, Company, Application, SavedJob, SocialMedia, RecommendJobForCV, Notification, CVTemplate đều đã tuân thủ 1NF.
+\item CV và Job chứa thuộc tính title\_embedding: Float[], skills\_embedding: Float[], experience\_embedding: Float[], requirement\_embedding: Float[] tuy nhiên có thể xem là 1 giá trị duy nhất biểu diễn vector embedding $\rightarrow$ vẫn được coi là giá trị nguyên tử $\rightarrow$ không vi phạm 1NF.
+\end{itemize}
+
+$\rightarrow$ Các bảng đều tuân thủ 1NF.
+
+\subsubsection{b. Dạng chuẩn hóa thứ 2 (2NF)}
+
+\textbf{Tiêu chí}
+
+\begin{itemize}
+\item Đạt 1NF.
+\item Mọi thuộc tính không khóa phải phụ thuộc hoàn toàn vào khóa chính, không được phụ thuộc bộ phận
+\end{itemize}
+
+\textbf{Kiểm tra}
+
+\begin{itemize}
+\item Sau khi phân tích, các bảng User, CompanyMember, CVSkill, Education, Certificate, WorkExperience, Project, Language, Achievement, Activity, Reference, JobBenefit, JobRequirement, SimilarJob, Company, Application, SavedJob, SocialMedia, RecommendJobForCV, Notification, CVTemplate, CV, Job đều sử dụng khoá chính đơn $\rightarrow$ đều đã tuân thủ 2NF.
+\end{itemize}
+
+$\rightarrow$ Các bảng đều tuân thủ 2NF.
+
+\subsubsection{c. Dạng chuẩn hóa thứ 3 (3NF)}
+
+\textbf{Tiêu chí}
+
+\begin{itemize}
+\item Đạt 2NF.
+\item Không có thuộc tính không khoá nào phụ thuộc bắc cầu vào khoá chính.
+\end{itemize}
+
+\textbf{Kiểm tra}
+
+\begin{itemize}
+\item Sau khi phân tích, các bảng User, CompanyMember, CVSkill, Education, Certificate, WorkExperience, Project, Language, Achievement, Activity, Reference, JobBenefit, JobRequirement, SimilarJob, Company, Application, SavedJob, SocialMedia, RecommendJobForCV, Notification, CVTemplate, Job đều đã tuân thủ 3NF.
+\item Bảng CV có chứa các thông tin trùng với bảng User (fullName, email…). Đây là dư thừa dữ liệu theo lý thuyết chuẩn hóa và được xem là vi phạm 3NF. Tuy nhiên, hệ thống cần lưu snapshot thông tin ứng viên tại thời điểm tạo CV để đảm bảo nội dung CV không thay đổi khi User cập nhật hồ sơ. Đây là hình thức phù hợp với nghiệp vụ hệ thống CV.
+\end{itemize}
+
+$\rightarrow$ Các bảng đều tuân thủ 3NF.
+
+
+
+
+

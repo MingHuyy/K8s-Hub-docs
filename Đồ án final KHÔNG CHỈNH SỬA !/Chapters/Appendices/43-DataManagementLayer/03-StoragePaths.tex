@@ -1,0 +1,349 @@
+% Subsection 4.3.3 - Quy định Cấu trúc Đường dẫn Lưu trữ
+\subsection{Quy định Cấu trúc Đường dẫn Lưu trữ}
+\label{subsec:storage-paths}
+
+Hệ thống sử dụng Firebase Storage để lưu trữ file và Firestore để lưu trữ notifications. Phần này quy định cấu trúc đường dẫn cho từng loại file và collection.
+
+\subsubsection{Firebase Storage - Cấu trúc Đường dẫn}
+
+\paragraph{1. Avatar (Ảnh đại diện User)}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+avatars/{userId}/{timestamp}.{extension}
+\end{verbatim}
+
+\textbf{Ví dụ:}
+\begin{verbatim}
+avatars/user-123/1704067200000.jpg
+avatars/user-456/1704067300000.png
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Thư mục gốc: \texttt{avatars/}
+    \item Thư mục con: \texttt{\{userId\}/} - ID của User
+    \item Tên file: \texttt{\{timestamp\}.{extension\}} - Timestamp (milliseconds) + extension
+    \item Định dạng cho phép: \texttt{.jpg}, \texttt{.jpeg}, \texttt{.png}, \texttt{.webp}
+    \item Kích thước tối đa: 5MB
+\end{itemize}
+
+\paragraph{2. Company Logo}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+companies/{companyId}/logo/{timestamp}.{extension}
+\end{verbatim}
+
+\textbf{Ví dụ:}
+\begin{verbatim}
+companies/comp-789/logo/1704067400000.png
+companies/comp-012/logo/1704067500000.jpg
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Thư mục gốc: \texttt{companies/}
+    \item Thư mục con: \texttt{\{companyId\}/logo/}
+    \item Tên file: \texttt{\{timestamp\}.{extension\}}
+    \item Định dạng cho phép: \texttt{.jpg}, \texttt{.jpeg}, \texttt{.png}, \texttt{.webp}
+    \item Kích thước tối đa: 5MB
+\end{itemize}
+
+\paragraph{3. Company Banner}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+companies/{companyId}/banner/{timestamp}.{extension}
+\end{verbatim}
+
+\textbf{Ví dụ:}
+\begin{verbatim}
+companies/comp-789/banner/1704067600000.jpg
+companies/comp-012/banner/1704067700000.png
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Thư mục gốc: \texttt{companies/}
+    \item Thư mục con: \texttt{\{companyId\}/banner/}
+    \item Tên file: \texttt{\{timestamp\}.{extension\}}
+    \item Định dạng cho phép: \texttt{.jpg}, \texttt{.jpeg}, \texttt{.png}, \texttt{.webp}
+    \item Kích thước tối đa: 10MB
+\end{itemize}
+
+\paragraph{4. Company Documents (Giấy phép kinh doanh)}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+companies/{companyId}/documents/{timestamp}.{extension}
+\end{verbatim}
+
+\textbf{Ví dụ:}
+\begin{verbatim}
+companies/comp-789/documents/1704067800000.pdf
+companies/comp-012/documents/1704067900000.jpg
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Thư mục gốc: \texttt{companies/}
+    \item Thư mục con: \texttt{\{companyId\}/documents/}
+    \item Tên file: \texttt{\{timestamp\}.{extension\}}
+    \item Định dạng cho phép: \texttt{.pdf}, \texttt{.jpg}, \texttt{.jpeg}, \texttt{.png}
+    \item Kích thước tối đa: 10MB
+\end{itemize}
+
+\paragraph{5. CV Templates (HTML Templates)}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+templates/cv/{templateId}/{version}.html
+\end{verbatim}
+
+\textbf{Ví dụ:}
+\begin{verbatim}
+templates/cv/template-001/v1.html
+templates/cv/template-001/v2.html
+templates/cv/template-002/v1.html
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Thư mục gốc: \texttt{templates/cv/}
+    \item Thư mục con: \texttt{\{templateId\}/} - ID của CVTemplate
+    \item Tên file: \texttt{\{version\}.html} - Version number (v1, v2, v3...)
+    \item Định dạng: \texttt{.html}
+    \item Kích thước tối đa: 1MB
+    \item Lưu ý: Mỗi lần update template, tạo version mới để giữ lịch sử
+\end{itemize}
+
+\paragraph{6. Exported CVs (CV đã xuất)}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+exports/cv/{userId}/{cvId}/{timestamp}.{format}
+\end{verbatim}
+
+\textbf{Ví dụ:}
+\begin{verbatim}
+exports/cv/user-123/cv-456/1704068000000.pdf
+exports/cv/user-123/cv-456/1704068100000.html
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Thư mục gốc: \texttt{exports/cv/}
+    \item Thư mục con: \texttt{\{userId\}/\{cvId\}/}
+    \item Tên file: \texttt{\{timestamp\}.{format\}}
+    \item Định dạng cho phép: \texttt{.pdf}, \texttt{.html}
+    \item Kích thước tối đa: 5MB
+    \item Lưu ý: File được tạo khi User export CV, có thể xóa sau một thời gian (ví dụ: 30 ngày)
+\end{itemize}
+
+\subsubsection{Firestore - Cấu trúc Collections}
+
+Firestore notifications được tổ chức thành sub-collections theo roles để tối ưu hiệu suất query và quản lý quyền truy cập.
+
+\paragraph{1. User Notifications}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+notifications/user/{userId}/{notificationId}
+\end{verbatim}
+
+\textbf{Cấu trúc Document:}
+\begin{verbatim}
+{
+  content: {
+    type: string,                 // Loại notification
+    title: string,                // Tiêu đề
+    message: string,              // Nội dung
+    applicationId?: string,      // Cho APPLICATION_*
+    jobId?: string,               // Cho JOB_*
+    companyId?: string,           // Cho COMPANY_*
+    status?: string,              // Cho APPLICATION_STATUS_CHANGED
+    reason?: string,              // Cho JOB_REJECTED, COMPANY_REJECTED
+    role?: string,                // Cho COMPANY_INVITATION
+    invitationId?: string,       // Cho COMPANY_INVITATION
+    newMemberId?: string          // Cho MEMBER_JOINED
+  },
+  status: {
+    isRead: boolean,              // Đã đọc chưa
+    readAt: timestamp|null,       // Thời gian đọc
+    createdAt: timestamp,         // Thời gian tạo
+    expiresAt: timestamp|null    // Thời gian hết hạn (nếu có)
+  }
+}
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Path: \texttt{notifications/user/\{userId\}/\{notificationId\}}
+    \item User lắng nghe: \texttt{notifications/user/\{userId\}}
+    \item Query pattern: \texttt{notifications/user/\{userId\}.orderBy('status.createdAt', 'desc')}
+    \item Security: Chỉ User đó mới có quyền đọc/update
+\end{itemize}
+
+\paragraph{2. Company Notifications (HR/Recruiter)}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+notifications/company/{companyId}/{notificationId}
+notifications/company/{companyId}/user/{userId}/status
+\end{verbatim}
+
+\textbf{Cấu trúc Document (Notification):}
+\begin{verbatim}
+{
+  content: {
+    type: string,                 // Loại notification (APPLICATION_RECEIVED, JOB_APPROVED, etc.)
+    title: string,
+    message: string,
+    applicationId?: string,
+    jobId?: string,
+    candidateId?: string,
+    status?: string
+  },
+  createdAt: timestamp
+}
+\end{verbatim}
+
+\textbf{Cấu trúc Document (User Status):}
+\begin{verbatim}
+{
+  status: {
+    isRead: boolean,              // User đã đọc notification chưa
+    readAt: timestamp|null,
+    lastCheckedAt: timestamp      // Lần cuối user kiểm tra notifications của company
+  }
+}
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item HR/Recruiter lắng nghe: \texttt{notifications/company/\{companyId\}}
+    \item Path status: \texttt{notifications/company/\{companyId\}/user/\{userId\}/status}
+    \item Dùng để check user đã đọc thông báo chưa
+    \item Security: Chỉ members của Company mới có quyền đọc
+\end{itemize}
+
+\paragraph{3. Admin Notifications}
+
+\textbf{Cấu trúc:}
+\begin{verbatim}
+notifications/admin/company-request/{companyId}/{notificationId}
+notifications/admin/company-request/{companyId}/admin/{adminUserId}/status
+\end{verbatim}
+
+\textbf{Cấu trúc Document (Notification):}
+\begin{verbatim}
+{
+  content: {
+    type: string,                 // COMPANY_REGISTRATION, COMPANY_UPDATE_PENDING, JOB_POSTED
+    title: string,
+    message: string,
+    companyId: string,
+    jobId?: string,
+    reason?: string
+  },
+  createdAt: timestamp
+}
+\end{verbatim}
+
+\textbf{Cấu trúc Document (Admin Status):}
+\begin{verbatim}
+{
+  status: {
+    isRead: boolean,              // Admin đã đọc notification chưa
+    readAt: timestamp|null,
+    action?: string,              // APPROVED, REJECTED (nếu đã xử lý)
+    actionAt?: timestamp          // Thời gian xử lý
+  }
+}
+\end{verbatim}
+
+\textbf{Quy tắc:}
+\begin{itemize}
+    \item Admin lắng nghe: \texttt{notifications/admin/company-request}
+    \item Path status: \texttt{notifications/admin/company-request/\{companyId\}/admin/\{adminUserId\}/status}
+    \item Security: Chỉ Admin mới có quyền đọc/update
+    \item Query pattern: \texttt{notifications/admin/company-request.orderBy('createdAt', 'desc')}
+\end{itemize}
+
+\paragraph{4. Tổng hợp Cấu trúc}
+
+\textbf{Sơ đồ cấu trúc:}
+\begin{verbatim}
+notifications/
+├── user/
+│   └── {userId}/
+│       └── {notificationId}/
+│           ├── content: {...}
+│           └── status: {...}
+│
+├── company/
+│   └── {companyId}/
+│       ├── {notificationId}/
+│       │   └── content: {...}
+│       └── user/
+│           └── {userId}/
+│               └── status: {...}
+│
+└── admin/
+    └── company-request/
+        └── {companyId}/
+            ├── {notificationId}/
+            │   └── content: {...}
+            └── admin/
+                └── {adminUserId}/
+                    └── status: {...}
+\end{verbatim}
+
+\textbf{Lợi ích của cấu trúc chia nhỏ:}
+\begin{itemize}
+    \item Tối ưu query: Mỗi role chỉ lắng nghe sub-collection của mình
+    \item Bảo mật tốt hơn: Security rules dễ quản lý theo từng path
+    \item Hiệu suất cao: Giảm số lượng documents cần scan
+    \item Dễ mở rộng: Có thể thêm sub-collections mới cho các loại notification khác
+    \item Tracking status riêng biệt: Mỗi user có status riêng trong company notifications
+\end{itemize}
+
+\subsubsection{Quy tắc Chung}
+
+\paragraph{1. Naming Convention}
+\begin{itemize}
+    \item Tất cả đường dẫn sử dụng chữ thường (lowercase)
+    \item Sử dụng dấu gạch dưới (\texttt{\_}) hoặc dấu gạch ngang (\texttt{-}) để phân tách từ
+    \item Không sử dụng khoảng trắng trong tên file/thư mục
+    \item Timestamp sử dụng milliseconds (Unix timestamp)
+\end{itemize}
+
+\paragraph{2. Security Rules}
+\begin{itemize}
+    \item Avatar: Chỉ User đó hoặc Admin mới có quyền upload/delete
+    \item Company files: Chỉ members của Company mới có quyền upload/delete
+    \item Templates: Chỉ Admin mới có quyền upload/delete
+    \item Exported CVs: Chỉ User sở hữu CV mới có quyền truy cập
+    \item Notifications: Chỉ User đó mới có quyền đọc/update
+\end{itemize}
+
+\paragraph{3. File Lifecycle}
+\begin{itemize}
+    \item Avatar: Giữ lại file cũ khi upload mới (để có thể rollback)
+    \item Company files: Giữ lại file cũ khi upload mới
+    \item Templates: Giữ lại tất cả các version
+    \item Exported CVs: Tự động xóa sau 30 ngày
+    \item Notifications: Tự động xóa sau 90 ngày (hoặc khi User xóa)
+\end{itemize}
+
+\paragraph{4. URL Format}
+\begin{itemize}
+    \item Tất cả URL trả về từ Firebase Storage có format:
+    \begin{verbatim}
+    https://firebasestorage.googleapis.com/v0/b/{bucket}/o/{path}?alt=media&token={token}
+    \end{verbatim}
+    \item Hoặc sử dụng Firebase Storage SDK để lấy signed URL
+    \item Public URL có thể được cache ở CDN để tăng tốc độ truy cập
+\end{itemize}
+

@@ -1,0 +1,274 @@
+\subsection{Xác định lớp, thuộc tính và hoạt động}
+\label{subsec:identify-class-attributes}
+
+Dựa trên phân tích yêu cầu nghiệp vụ và các usecase đã xác định, nhóm đã xác định được các lớp thực thể chính của hệ thống. Phần này trình bày chi tiết 5 lớp cốt lõi, các lớp phụ trợ sẽ được mô tả tóm tắt ở cuối mục.
+
+\subsubsection{User}
+
+Lớp User đại diện cho người dùng trong hệ thống bao gồm ứng viên, nhà tuyển dụng và quản trị viên.
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{3.5cm}|p{5cm}|}
+\caption{Thuộc tính lớp User} \\
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & String & PK & Mã định danh người dùng \\
+\hline
+email & String & Unique, Required & Email đăng nhập \\
+\hline
+passwordHash & String & Required & Mật khẩu đã mã hóa \\
+\hline
+fullName & String & Optional & Họ và tên \\
+\hline
+phoneNumber & String & Optional & Số điện thoại \\
+\hline
+gender & Gender & Optional & Giới tính (MALE, FEMALE, OTHER) \\
+\hline
+role & UserRole & Required (Default: CANDIDATE) & Vai trò người dùng (CANDIDATE, RECRUITER, ADMIN) \\
+\hline
+dateOfBirth & DateTime & Optional & Ngày sinh \\
+\hline
+status & Status & Required (Default: ACTIVE) & Trạng thái tài khoản (ACTIVE, INACTIVE, LOCKED) \\
+\hline
+lastLoginAt & DateTime & Optional & Thời điểm đăng nhập cuối cùng \\
+\hline
+avatarUrl & String & Optional & Đường dẫn ảnh đại diện \\
+\hline
+createdAt & DateTime &  & Thời điểm tạo \\
+\hline
+updatedAt & DateTime &  & Thời điểm cập nhật \\
+\hline
+\end{longtable}
+
+\subsubsection{Company}
+
+Lớp Company đại diện cho các tổ chức, doanh nghiệp tham gia hoạt động tuyển dụng trong hệ thống.
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{3.5cm}|p{5cm}|}
+\caption{Thuộc tính lớp Company} \\
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & String & PK & Mã định danh công ty \\
+\hline
+name & String & Required & Tên công ty \\
+\hline
+website & String & Optional & Website công ty \\
+\hline
+description & String & Optional & Giới thiệu công ty \\
+\hline
+industry & String & Optional & Ngành nghề \\
+\hline
+companySize & CompanySize & Optional & Quy mô công ty \\
+\hline
+foundedYear & Int & Optional & Năm thành lập \\
+\hline
+address & String & Optional & Địa chỉ trụ sở \\
+\hline
+phone & String & Required & Số điện thoại liên hệ \\
+\hline
+email & String & Required & Email liên hệ \\
+\hline
+logoUrl & String & Required & Đường dẫn logo \\
+\hline
+bannerUrl & String & Optional & Đường dẫn banner \\
+\hline
+status & Status & Required (Default: ACTIVE) & Trạng thái công ty (ACTIVE, INACTIVE, LOCKED, PENDING) \\
+\hline
+documentUrl & String & Required & Giấy tờ pháp lý \\
+\hline
+createdAt & DateTime &  & Thời điểm đăng ký công ty \\
+\hline
+updatedAt & DateTime &  & Thời điểm cập nhật thông tin công ty \\
+\hline
+\end{longtable}
+
+\subsubsection{CV}
+
+Lớp CV đại diện cho hồ sơ ứng tuyển của ứng viên trong hệ thống.
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{3.5cm}|p{5cm}|}
+\caption{Thuộc tính lớp CV} \\
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & String & PK & Mã định danh CV \\
+\hline
+userId & String & FK, Required & Liên kết đến User \\
+\hline
+title & String & Required & Tiêu đề CV \\
+\hline
+isMain & Boolean & Required (Default: false) & Đánh dấu CV chính \\
+\hline
+fullName & String & Required & Họ và tên trong CV \\
+\hline
+email & String & Required & Email liên hệ \\
+\hline
+phoneNumber & String & Required & Số điện thoại \\
+\hline
+dateOfBirth & DateTime & Optional & Ngày sinh \\
+\hline
+gender & Gender & Optional & Giới tính (MALE, FEMALE, OTHER) \\
+\hline
+address & String & Required & Địa chỉ \\
+\hline
+currentPosition & String & Optional & Vị trí hiện tại \\
+\hline
+summary & String & Optional & Tóm tắt bản thân \\
+\hline
+objective & String & Optional & Mục tiêu nghề nghiệp \\
+\hline
+isOpenForJob & Boolean & Required (Default: false) & Cho phép NTD tìm kiếm \\
+\hline
+pdfUrl & String & Optional & Đường dẫn file PDF \\
+\hline
+lastGeneratedAt & DateTime & Optional & Thời điểm cuối generate PDF \\
+\hline
+titleEmbedding & Json & Optional & Vector nhúng cho tiêu đề CV \\
+\hline
+skillsEmbedding & Json & Optional & Vector nhúng cho kỹ năng \\
+\hline
+experienceEmbedding & Json & Optional & Vector nhúng cho kinh nghiệm \\
+\hline
+contentHash & String & Optional & Hash nội dung để kiểm tra cần embedding lại \\
+\hline
+createdAt & DateTime &  & Thời điểm tạo CV \\
+\hline
+updatedAt & DateTime & & Thời điểm cập nhật CV \\
+\hline
+\end{longtable}
+
+
+\subsubsection{Job}
+
+Lớp Job đại diện cho tin tuyển dụng được đăng tải bởi các nhà tuyển dụng trong hệ thống.
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{3.5cm}|p{5cm}|}
+\caption{Thuộc tính lớp Job} \\
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & String & PK & Mã định danh tin tuyển dụng \\
+\hline
+title & String & Required & Tiêu đề vị trí tuyển dụng \\
+\hline
+description & String & Required & Mô tả công việc \\
+\hline
+location & String & Optional & Địa điểm làm việc \\
+\hline
+industry & String & Optional & Ngành nghề \\
+\hline
+experienceLevel & ExperienceLevel & Optional & Cấp độ (INTERN, FRESHER, JUNIOR, MIDDLE, SENIOR, LEAD, MANAGER) \\
+\hline
+type & JobType & Optional & Loại công việc (FULL\_TIME, PART\_TIME, CONTRACT, INTERNSHIP, FREELANCE) \\
+\hline
+urgent & Boolean & Required & Đánh dấu tuyển gấp \\
+\hline
+status & Status & Required & Trạng thái công việc (DRAFT, ACTIVE, INACTIVE, LOCKED, EXPIRED) \\
+\hline
+expiresAt & DateTime & Optional & Ngày hết hạn \\
+\hline
+applicationCount & Int & Required (Default: 0) & Số đơn ứng tuyển \\
+\hline
+titleEmbedding & Json & Optional & Vector nhúng tiêu đề \\
+\hline
+skillsEmbedding & Json & Optional & Vector nhúng kỹ năng \\
+\hline
+requirementEmbedding & Json & Optional & Vector nhúng yêu cầu \\
+\hline
+contentHash & String & Optional & Hash nội dung để kiểm tra embedding \\
+\hline
+createdAt & DateTime &  & Thời điểm đăng tin tuyển dụng \\
+\hline
+updatedAt & DateTime &  & Thời điểm cập nhật tin tuyển dụng \\
+\hline
+\end{longtable}
+
+\subsubsection{Application}
+
+Lớp Application đại diện cho đơn ứng tuyển, kết nối giữa ứng viên và tin tuyển dụng.
+
+\begin{longtable}{|p{2.5cm}|p{2.5cm}|p{3.5cm}|p{5cm}|}
+\caption{Thuộc tính lớp Application} \\
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Thuộc tính} & \textbf{Kiểu} & \textbf{Ràng buộc} & \textbf{Mô tả} \\
+\hline
+\endhead
+\hline
+\endfoot
+id & String & PK & Mã định danh đơn ứng tuyển \\
+\hline
+status & AppStatus & Required (Default: PENDING) & Trạng thái đơn ứng tuyển (PENDING, REVIEWING, ACCEPTED, REJECTED, CANCELLED) \\
+\hline
+coverLetter & String & Optional & Thư xin việc của ứng viên \\
+\hline
+notes & String & Optional & Ghi chú của nhà tuyển dụng \\
+\hline
+createdAt & DateTime &  & Thời điểm nộp đơn ứng tuyển \\
+\hline
+updatedAt & DateTime &  & Thời điểm cập nhật đơn ứng tuyển \\
+\hline
+\end{longtable}
+
+\subsubsection{Các lớp phụ trợ}
+
+Ngoài 5 lớp cốt lõi trên, hệ thống còn có các lớp phụ trợ dưới đây.
+
+\begin{longtable}{|l|p{10.5cm}|}
+\caption{Các lớp phụ trợ trong hệ thống} \label{tab:supporting-classes} \\
+\hline
+\textbf{Nhóm} & \textbf{Các lớp} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Nhóm} & \textbf{Các lớp} \\
+\hline
+\endhead
+\hline
+\endfoot
+Thành phần CV & CVSkill, Education, Certification, WorkExperience, Project, Language, Achievement, Activity, Reference \\
+\hline
+Thành phần Job & Salary, JobBenefit, JobRequirement, Application \\
+\hline
+Quan hệ User-Company & CompanyMember, CompanyMemberInvitation \\
+\hline
+Tính năng lưu trữ & SavedJob, SavedCV \\
+\hline
+Hệ thống gợi ý & RecommendJobforCV, SimilarJob \\
+\hline
+Khác & Notification, CVTemplate \\
+\hline
+\end{longtable}
+

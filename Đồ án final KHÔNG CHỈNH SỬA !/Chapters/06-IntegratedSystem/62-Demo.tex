@@ -1,0 +1,226 @@
+% Section 6.3 - Demo các chức năng chính
+\section{Triển khai code}
+\subsubsection{Cấu trúc mã nguồn}
+
+Backend được tổ chức theo kiến trúc Modular Clean Architecture, kết hợp ưu điểm của Package by Feature và Layered Architecture. Kiến trúc này đảm bảo tính module hóa cao với mỗi module đại diện cho một tính năng nghiệp vụ độc lập, đồng thời duy trì sự phân tầng rõ ràng giữa các lớp. Việc áp dụng Clean Architecture giúp logic nghiệp vụ cốt lõi không phụ thuộc vào framework, tạo điều kiện cho việc bảo trì và mở rộng hệ thống. Cấu trúc tổng thể của dự án:
+
+\begin{verbatim}
+src/
+├── app.ts                    # Cấu hình Express
+├── server.ts                 # Điểm khởi động server
+├── core/                     # Hạ tầng framework
+│   ├── container/            # Dependency Injection
+│   ├── middleware/           # Xác thực, xử lý lỗi
+│   └── routes/               # Tổng hợp các route API
+├── modules/                  # Các module chức năng
+│   ├── user/                 # Quản lý người dùng
+│   ├── company/              # Quản lý công ty
+│   ├── job/                  # Quản lý tin tuyển dụng
+│   ├── cv/                   # Quản lý CV
+│   ├── application/          # Quản lý đơn ứng tuyển
+│   └── notification/         # Quản lý thông báo
+└── shared/                   # Phần dùng chung
+    ├── constants/            # Hằng số, mã trạng thái
+    ├── domain/               # Lỗi, interface dùng chung
+    └── infrastructure/       # Kết nối database, dịch vụ ngoài
+\end{verbatim}
+
+Mỗi module trong thư mục \texttt{modules/} được tổ chức theo Clean Architecture với 4 tầng chính, mỗi tầng có trách nhiệm riêng biệt. Sự phân tầng này tuân theo nguyên tắc Dependency Rule, trong đó các tầng bên trong không phụ thuộc vào các tầng bên ngoài, đảm bảo tính độc lập và khả năng kiểm thử. Cấu trúc chi tiết của mỗi module:
+\begin{verbatim}
+{module}/
+├── domain/                   # Tầng nghiệp vụ lõi
+│   ├── entities/             # Thực thể miền
+│   ├── enums/                # Kiểu liệt kê
+│   └── repositories/         # Interface repository 
+├── application/              # Tầng ứng dụng
+│   ├── dtos/                 # Đối tượng truyền dữ liệu
+│   ├── use-cases/            # Logic nghiệp vụ
+│   └── helpers/              # Mapper, tiện ích
+├── infrastructure/           # Tầng hạ tầng
+│   ├── mappers/              # Chuyển đổi Entity <-> Model
+│   └── repositories/         # Triển khai repository
+└── interfaces/               # Tầng giao tiếp
+    ├── controllers/          # Controller xử lý HTTP
+    ├── routes/               # Định tuyến Express
+    └── validators/           # Schema validate 
+\end{verbatim}
+
+Kiến trúc này đảm bảo tính module hóa cao, dễ bảo trì và mở rộng. Tính module hóa cho phép mỗi module hoạt động độc lập, giảm thiểu sự phụ thuộc và tạo điều kiện phát triển song song. Việc phân tầng rõ ràng giúp mã nguồn dễ đọc và bảo trì, mỗi tầng có trách nhiệm cụ thể. Tầng Domain chứa logic nghiệp vụ cốt lõi độc lập với framework, đảm bảo tính bền vững. Tầng Application điều phối các use case và xử lý luồng nghiệp vụ thông qua DTOs. Tầng Infrastructure triển khai các interface từ Domain, bao gồm tương tác với cơ sở dữ liệu và các dịch vụ bên ngoài. Tầng Interfaces xử lý HTTP requests/responses và validation dữ liệu đầu vào. Sự kết hợp này tạo nên hệ thống linh hoạt, dễ mở rộng và thích ứng với thay đổi.
+
+
+Code được cài đặt đúng theo thiết theo kiến trúc Clean Architecture, minh họa kiến trúc module User như sau.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/structure.png}
+	\caption{4 lớp trong module User}
+\end{figure}
+
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/UserDTO.png}
+% 	\caption{GetUserDTO}
+% \end{figure}
+
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Loginusecase.png}
+% 	\caption{LoginUsecase}
+% \end{figure}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/userentity.png}
+% 	\caption{User Entity}
+% \end{figure}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/userrepositoryinterface.png}
+% 	\caption{User Repository ( Interface )}
+% \end{figure}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/usermapper.png}
+% 	\caption{User Mapper}
+% \end{figure}
+
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/repositoryimpl.png}
+% 	\caption{User Repository Implement}
+% \end{figure}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/controller.png}
+% 	\caption{User Controller}
+% \end{figure}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/route.png}
+% 	\caption{User route}
+% \end{figure}
+% \section{Kết quả từ module gợi ý}
+
+
+\section{Giao diện hệ thống}
+\label{sec:demo}
+
+Dưới đây là các giao diện chính của hệ thống, bao gồm giao diện dành cho ứng viên, nhà tuyển dụng và quản trị viên, được thiết kế nhằm tối ưu hóa trải nghiệm người dùng và quy trình tuyển dụng.
+
+
+\subsection{Giao diện ứng viên}
+Trang chủ ứng viên hiển thị danh sách việc làm phù hợp với thanh tìm kiếm và bộ lọc theo vị trí, mức lương, kinh nghiệm. Thanh điều hướng ngang ở đầu trang cho phép truy cập nhanh các chức năng chính như quản lý CV, đơn ứng tuyển, thông báo và tài khoản cá nhân. Giao diện sử dụng bố cục thẻ để dễ dàng quét thông tin.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/CandidateHomepage.png}
+	\caption{Giao diện trang chủ ứng viên}
+\end{figure}
+
+Khi chọn một công việc, ứng viên có thể xem đầy đủ thông tin chi tiết công việc bao gồm mô tả công việc, yêu cầu ứng viên, quyền lợi, địa điểm làm việc và thông tin công ty. Giao diện cung cấp nút ứng tuyển nhanh và các công việc liên quan.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Candidate View Job.png}
+	\caption{Giao diện ứng viên xem chi tiết công việc}
+\end{figure}
+
+Giao diện ứng tuyển cho phép ứng viên chọn CV từ danh sách đã tạo hoặc tạo CV mới, viết thư xin việc và nộp hồ sơ.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Candidate Apply Job.png}
+	\caption{Giao diện ứng viên ứng tuyển việc làm}
+\end{figure}
+
+Trang quản lý CV hiển thị danh sách các CV đã tạo dưới dạng thẻ với các thông tin tóm tắt. Ứng viên có thể tạo mới, chỉnh sửa, xóa hoặc tải xuống CV dưới định dạng PDF với nhiều mẫu thiết kế khác nhau.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Candidate CV.png}
+	\caption{Giao diện ứng viên quản lý CV}
+\end{figure}
+
+Trang Tạo CV mới cung cấp giao diện trực quan và thân thiện, giúp ứng viên dễ dàng xây dựng một CV chuyên nghiệp từng bước. Thông tin được chia theo các tab rõ ràng như Cá nhân, Học vấn, Kinh nghiệm, Kỹ năng, Dự án, Chứng chỉ, Ngôn ngữ, Thành tích, cho phép người dùng nhập và quản lý nội dung một cách có hệ thống. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Create CV.png}
+	\caption{Giao diện ứng viên tạo mới CV}
+\end{figure}
+
+Giao diện xem chi tiết CV hiển thị đầy đủ thông tin hồ sơ bao gồm thông tin cá nhân, học vấn, kinh nghiệm làm việc, kỹ năng, dự án và các chứng chỉ. Ứng viên có thể chỉnh sửa hoặc tải xuống CV.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/ViewCV.png}
+	\caption{Giao diện ứng viên xem chi tiết CV}
+\end{figure}
+
+Hệ thống gợi ý việc làm phù hợp dựa trên thông tin CV của ứng viên thông qua công nghệ phân tích ngữ nghĩa. Ví dụ, đối với CV về lập trình viên, hệ thống đề xuất đúng các công việc có liên quan như Backend Developer, PHP Developer với điểm tương đồng cao.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Recommendation Job.png}
+	\caption{Giao diện gợi ý việc làm}
+\end{figure}
+
+\subsection{Giao diện nhà tuyển dụng}
+
+Trang chủ nhà tuyển dụng hiển thị thống kê tổng quan về số lượng tin tuyển dụng đang hoạt động, số đơn ứng tuyển mới và các chỉ số quan trọng khác. Giao diện sử dụng thanh điều hướng dọc để truy cập nhanh các chức năng quản lý.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Recruiter Homepage.png}
+	\caption{Giao diện trang chủ nhà tuyển dụng}
+\end{figure}
+
+Giao diện quản lý tin tuyển dụng hiển thị danh sách các tin tuyển dụng dưới dạng bảng với thông tin tiêu đề, trạng thái, số lượng ứng viên và thời gian đăng. Nhà tuyển dụng có thể tạo tin mới, chỉnh sửa, đóng tin tuyển dụng.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Recruiter JD.png}
+	\caption{Giao diện nhà tuyển dụng quản lý tin tuyển dụng}
+\end{figure}
+
+Trang quản lý đơn ứng tuyển cho phép nhà tuyển dụng xem danh sách đơn ứng tuyển, lọc theo trạng thái, xem chi tiết đơn ứng tuyển và thay đổi trạng thái đơn. Hệ thống tự động gửi thông báo cho ứng viên khi có cập nhật.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Recruiter Application.png}
+	\caption{Giao diện nhà tuyển dụng quản lý đơn ứng tuyển}
+\end{figure}
+
+\subsection{Giao diện quản trị viên}
+
+Trang chủ quản trị viên hiển thị thống kê tổng quan về số lượng công ty, việc làm, người dùng, số mẫu CV và các chỉ số quan trọng khác. Giao diện sử dụng thanh điều hướng dọc để truy cập nhanh các chức năng quản lý.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/AdminHomepage.png}
+	\caption{Giao diện trang chủ quản trị viên }
+\end{figure}
+
+Giao diện quản lý mẫu CV cho phép quản trị viên thêm, sửa, xóa các template CV với thiết kế đa dạng. Mỗi mẫu có thể được xem trước và cấu hình các trường dữ liệu tùy chỉnh để phù hợp với nhu cầu người dùng.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/Admin CV Template.png}
+	\caption{Giao diện quản trị viên quản lý mẫu CV}
+\end{figure}
+
+\subsection{Giao diện trên thiết bị di động}
+
+Hệ thống được thiết kế với khả năng thích ứng linh hoạt (Responsive Design), đảm bảo trải nghiệm người dùng liền mạch trên mọi loại thiết bị từ máy tính để bàn đến điện thoại di động và máy tính bảng. Trên các thiết bị di động, bố cục giao diện tự động điều chỉnh để tối ưu hóa không gian hiển thị: các menu điều hướng được thu gọn, thành phần bảng biểu và lưới thông tin chuyển sang dạng thẻ dọc, và các nút thao tác được thiết kế phù hợp với thao tác chạm. Điều này giúp người dùng, đặc biệt là ứng viên, có thể dễ dàng tìm kiếm việc làm, quản lý hồ sơ và ứng tuyển mọi lúc mọi nơi một cách thuận tiện.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/mobile1.jpg}
+	\caption{Giao diện web trên thiết bị điện thoại}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 6 Hệ thống/mobile2.jpg}
+	\caption{Giao diện web trên thiết bị máy tính bảng}
+\end{figure}
+

@@ -1,0 +1,601 @@
+% Appendix - Đặc tả Phương thức Chi tiết
+\section{Đặc tả Phương thức Chi tiết}
+\label{appendix:method-specification}
+
+Đặc tả phương thức cung cấp hướng dẫn chi tiết về cách mã hóa các phương thức quan trọng trong hệ thống. Phần này trình bày thuật toán xử lý của các API chính sử dụng Structured English.
+
+\subsubsection{Application}
+
+\paragraph{applyJob}
+
+\textbf{Mục đích:} Ứng viên nộp đơn ứng tuyển cho một công việc.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống lấy \texttt{userId} từ token xác thực của người dùng và kiểm tra \texttt{jobId}, \texttt{cvId} không rỗng. Tiếp theo, hệ thống truy vấn Job từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Kiểm tra Job đang hoạt động với điều kiện \texttt{Job.status = ACTIVE}; nếu không, trả về lỗi ``Job không còn hoạt động''. Kiểm tra Job chưa hết hạn với \texttt{Job.expiresAt > DateTime::now()}; nếu không, trả về lỗi ``Job đã hết hạn''. Hệ thống truy vấn CV từ database với \texttt{cvId}; nếu CV không tồn tại, trả về lỗi ``CV không tồn tại''. Kiểm tra CV thuộc về User với điều kiện \texttt{CV.user.id = userId}; nếu không, trả về lỗi ``CV không thuộc về user này''. Cuối cùng, kiểm tra User chưa ứng tuyển Job này bằng cách truy vấn Application với \texttt{candidate.id = userId} và \texttt{job.id = jobId} và \texttt{status in \{PENDING, REVIEWING, ACCEPTED\}}; nếu đã tồn tại, trả về lỗi ``Đã ứng tuyển công việc này''.
+
+    \item \textbf{Tạo Application mới:} Hệ thống tạo đối tượng Application mới và gán các thuộc tính: \texttt{Application.candidate = User}, \texttt{Application.cv = CV}, \texttt{Application.job = Job}, \texttt{Application.coverLetter = coverLetter}, \texttt{Application.status = PENDING}, \texttt{Application.createdAt = DateTime::now()}, và \texttt{Application.updatedAt = DateTime::now()}.
+
+    \item \textbf{Cập nhật Job:} Hệ thống tăng \texttt{Job.applicationCount = Job.applicationCount + 1} và cập nhật \texttt{Job.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu Application vào database, cập nhật Job vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo:} Hệ thống tạo Notification cho Company owner với \texttt{Notification.type = APPLICATION\_RECEIVED}, \texttt{Notification.title = ``Có đơn ứng tuyển mới''}, và \texttt{Notification.message = ``Ứng viên '' + User.fullName + `` đã ứng tuyển cho '' + Job.title}. Sau đó lưu Notification vào database.
+
+    \item \textbf{Gửi Firestore notification:} Hệ thống ghi notification lên Firestore cho Company owner với path \texttt{Firestore.collection(``notifications/company/'' + Company.id)} chứa nội dung type, title, message, applicationId và jobId. Đồng thời tạo status tracking tại path \texttt{``notifications/company/'' + Company.id + ``/user/'' + Company.owner.id + ``/status''} với \texttt{isRead: false} và \texttt{lastCheckedAt: DateTime::now()}. Hệ thống đảm bảo real-time push notification được gửi đến client của Company owner.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Application vừa tạo.
+\end{enumerate}
+
+\paragraph{updateStatus của Application}
+
+\textbf{Mục đích:} Nhà tuyển dụng cập nhật trạng thái đơn ứng tuyển.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{applicationId} và \texttt{newStatus} không rỗng, sau đó truy vấn Application từ database với \texttt{applicationId}; nếu Application không tồn tại, trả về lỗi ``Application không tồn tại''. Kiểm tra \texttt{newStatus} hợp lệ với điều kiện \texttt{newStatus in \{PENDING, REVIEWING, ACCEPTED, REJECTED, CANCELLED\}}. Kiểm tra quyền: caller phải là member của Company sở hữu Job hoặc là Admin; nếu không có quyền, trả về lỗi ``Không có quyền cập nhật''.
+
+    \item \textbf{Cập nhật trạng thái:} Hệ thống gán \texttt{Application.status = newStatus} và \texttt{Application.updatedAt = DateTime::now()}. Nếu có notes, gán \texttt{Application.notes = notes}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Application vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo:} Hệ thống tạo Notification cho Candidate với \texttt{Notification.type = APPLICATION\_STATUS\_CHANGED}, \texttt{Notification.title = ``Trạng thái đơn ứng tuyển đã thay đổi''}, và \texttt{Notification.message = ``Đơn ứng tuyển cho '' + Job.title + `` đã được cập nhật thành '' + newStatus}. Sau đó lưu Notification vào database.
+
+    \item \textbf{Gửi Firestore notification:} Hệ thống ghi notification lên Firestore cho Candidate tại path \texttt{``notifications/user/'' + Application.candidate.id} chứa type, title, message, applicationId, jobId và status với \texttt{isRead: false} và \texttt{createdAt: DateTime::now()}. Đảm bảo real-time push notification được gửi đến client của Candidate.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Application đã cập nhật.
+\end{enumerate}
+
+\subsubsection{Company}
+
+\paragraph{registerCompany}
+
+\textbf{Mục đích:} User đăng ký tạo công ty mới.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống lấy \texttt{userId} từ token xác thực của người dùng và kiểm tra \texttt{name}, \texttt{documentFile} không rỗng. Nếu có email, kiểm tra định dạng hợp lệ theo regex email. Truy vấn User từ database với \texttt{userId}; nếu User không tồn tại, trả về lỗi ``User không tồn tại''. Kiểm tra User chưa có Company bằng cách truy vấn Company với \texttt{owner.id = userId}; nếu đã có, trả về lỗi ``User đã có công ty''.
+
+    \item \textbf{Tạo Company mới:} Hệ thống tạo đối tượng Company mới và gán các thuộc tính: \texttt{Company.owner = User}, \texttt{Company.name = companyData.name}, \texttt{Company.email = companyData.email}, \texttt{Company.website = companyData.website}, \texttt{Company.description = companyData.description}, \texttt{Company.industry = companyData.industry}, \texttt{Company.companySize = companyData.companySize}, \texttt{Company.foundedYear = companyData.foundedYear}, \texttt{Company.address = companyData.address}, \texttt{Company.phone = companyData.phone}, \texttt{Company.logoUrl = companyData.logoUrl}, \texttt{Company.bannerUrl = companyData.bannerUrl}, \texttt{Company.documentUrl = documentUrl}, \texttt{Company.status = PENDING}, \texttt{Company.createdAt = DateTime::now()}, và \texttt{Company.updatedAt = DateTime::now()}.
+
+    \item \textbf{Tạo CompanyMember cho Owner:} Hệ thống tạo CompanyMember mới và gán \texttt{CompanyMember.user = User}, \texttt{CompanyMember.company = Company}, \texttt{CompanyMember.companyRole = OWNER}, và \texttt{CompanyMember.joinedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu Company vào database, lưu CompanyMember vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Admin:} Hệ thống truy vấn tất cả User có role = ADMIN. Với mỗi Admin, tạo Notification với \texttt{Notification.type = COMPANY\_REGISTRATION}, \texttt{Notification.title = ``Có công ty mới đăng ký''}, và \texttt{Notification.message = ``Công ty '' + Company.name + `` đã đăng ký, cần duyệt''}. Lưu Notification vào database và ghi notification lên Firestore tại path \texttt{``notifications/admin/company-request/'' + Company.id} với thông tin type, title, message và companyId. Tạo status tracking tại path tương ứng với \texttt{isRead: false}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Company vừa tạo.
+\end{enumerate}
+
+\paragraph{approveCompany}
+
+\textbf{Mục đích:} Admin duyệt công ty mới đăng ký.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId} và \texttt{adminId} không rỗng. Truy vấn Admin từ database với \texttt{adminId}; nếu Admin không tồn tại, trả về lỗi ``Admin không tồn tại''. Kiểm tra \texttt{Admin.role = ADMIN}; nếu không, trả về lỗi ``Không có quyền Admin''. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra \texttt{Company.status = PENDING}; nếu không, trả về lỗi ``Company đã được duyệt hoặc đã bị từ chối''.
+
+    \item \textbf{Cập nhật trạng thái Company:} Hệ thống gán \texttt{Company.status = ACTIVE} và \texttt{Company.updatedAt = DateTime::now()}.
+
+    \item \textbf{Cập nhật User role:} Hệ thống gán \texttt{Company.owner.role = RECRUITER} và cập nhật \texttt{Company.owner.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Company vào database, cập nhật User vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Owner:} Hệ thống tạo Notification cho Company.owner với \texttt{Notification.type = COMPANY\_APPROVED}, \texttt{Notification.title = ``Công ty đã được duyệt''}, và \texttt{Notification.message = ``Công ty '' + Company.name + `` đã được duyệt thành công''}. Lưu Notification vào database.
+
+    \item \textbf{Gửi Firestore notification:} Hệ thống ghi notification lên Firestore cho Company owner tại path \texttt{``notifications/user/'' + Company.owner.id} với type, title, message và companyId, kèm \texttt{isRead: false} và \texttt{createdAt: DateTime::now()}. Đảm bảo real-time push notification được gửi đến client của Company owner.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về void.
+\end{enumerate}
+
+\paragraph{rejectCompany}
+
+\textbf{Mục đích:} Admin từ chối đăng ký công ty.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId}, \texttt{adminId} và \texttt{reason} không rỗng. Truy vấn Admin từ database với \texttt{adminId}; nếu Admin không tồn tại, trả về lỗi ``Admin không tồn tại''. Kiểm tra \texttt{Admin.role = ADMIN}; nếu không, trả về lỗi ``Không có quyền Admin''. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra \texttt{Company.status = PENDING}; nếu không, trả về lỗi ``Company đã được duyệt hoặc đã bị từ chối''.
+
+    \item \textbf{Cập nhật trạng thái Company:} Hệ thống gán \texttt{Company.status = SUSPENDED}, \texttt{Company.rejectionReason = reason} và \texttt{Company.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Company vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Owner:} Hệ thống tạo Notification cho Company.owner với \texttt{Notification.type = COMPANY\_REJECTED}, \texttt{Notification.title = ``Công ty bị từ chối''}, và \texttt{Notification.message = ``Công ty '' + Company.name + `` đã bị từ chối. Lý do: '' + reason}. Lưu Notification vào database.
+
+    \item \textbf{Gửi Firestore notification:} Hệ thống ghi notification lên Firestore cho Company owner tại path \texttt{``notifications/user/'' + Company.owner.id} với type, title, message, companyId và reason, kèm \texttt{isRead: false} và \texttt{createdAt: DateTime::now()}. Đảm bảo real-time push notification được gửi đến client của Company owner.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về void.
+\end{enumerate}
+
+\paragraph{updateCompany}
+
+\textbf{Mục đích:} Cập nhật thông tin công ty. Nếu \texttt{requireReapproval = true}, công ty cần được Admin duyệt lại.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId} và \texttt{updates} không rỗng. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra quyền: caller phải là OWNER hoặc MANAGER của Company; nếu không có quyền, trả về lỗi ``Không có quyền cập nhật''.
+
+    \item \textbf{Cập nhật thông tin Company:} Hệ thống cập nhật các trường từ \texttt{updates}. Nếu \texttt{requireReapproval = true}, gán \texttt{Company.status = PENDING} và \texttt{Company.pendingApproval = true}. Gán \texttt{Company.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Company vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Admin khi cần duyệt lại:} Nếu \texttt{requireReapproval = true}, hệ thống truy vấn tất cả User có role = ADMIN. Với mỗi Admin, tạo Notification với \texttt{Notification.type = COMPANY\_UPDATE\_PENDING}, \texttt{Notification.title = ``Công ty cập nhật thông tin cần duyệt''}, và \texttt{Notification.message = ``Công ty '' + Company.name + `` đã cập nhật thông tin, cần duyệt lại''}. Lưu Notification vào database và ghi notification lên Firestore tại path \texttt{``notifications/admin/company-request/'' + Company.id}. Tạo status tracking tại path tương ứng với \texttt{isRead: false}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Company đã cập nhật.
+\end{enumerate}
+
+\paragraph{inviteMember}
+
+\textbf{Mục đích:} Mời thành viên tham gia công ty.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId}, \texttt{email} và \texttt{role} không rỗng. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra \texttt{Company.status = ACTIVE}; nếu không, trả về lỗi ``Company chưa được duyệt''. Kiểm tra quyền: caller phải là OWNER hoặc MANAGER của Company; nếu không có quyền, trả về lỗi ``Không có quyền mời thành viên''. Kiểm tra \texttt{email} hợp lệ theo regex email. Truy vấn User từ database với \texttt{email}; nếu User không tồn tại, trả về lỗi ``User không tồn tại''. Kiểm tra User chưa là member bằng cách truy vấn CompanyMember với \texttt{user.id = User.id} và \texttt{company.id = companyId}; nếu đã là member, trả về lỗi ``User đã là thành viên''.
+
+    \item \textbf{Tạo thông báo mời:} Hệ thống tạo Notification cho User với \texttt{Notification.type = COMPANY\_INVITATION}, \texttt{Notification.title = ``Lời mời tham gia công ty''}, và \texttt{Notification.message = ``Bạn được mời tham gia công ty '' + Company.name + `` với vai trò '' + role}. Lưu thông tin lời mời bao gồm companyId và role vào Notification. Gán \texttt{Notification.expiresAt = DateTime::now() + 7 days} và lưu Notification vào database.
+
+    \item \textbf{Gửi Firestore notification:} Hệ thống ghi notification lên Firestore cho User được mời tại path \texttt{``notifications/user/'' + User.id} với type, title, message, companyId, role, invitationId và expiresAt, kèm \texttt{isRead: false} và \texttt{createdAt: DateTime::now()}. Đảm bảo real-time push notification được gửi đến client của User.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về void.
+\end{enumerate}
+
+\paragraph{acceptCompanyInvitation}
+
+\textbf{Mục đích:} User chấp nhận lời mời tham gia công ty.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{userId} và \texttt{invitationId} không rỗng. Truy vấn User từ database với \texttt{userId}; nếu User không tồn tại, trả về lỗi ``User không tồn tại''. Truy vấn Notification từ database với \texttt{invitationId}; nếu Notification không tồn tại, trả về lỗi ``Invitation không tồn tại''. Kiểm tra \texttt{Notification.type = COMPANY\_INVITATION} và \texttt{Notification.user.id = userId}; nếu không, trả về lỗi ``Invitation không thuộc về user này''. Kiểm tra \texttt{Notification.expiresAt > DateTime::now()}; nếu không, trả về lỗi ``Invitation đã hết hạn''. Đọc thông tin Company và role từ Notification, truy vấn Company từ database. Kiểm tra User chưa là member bằng cách truy vấn CompanyMember với \texttt{user.id = userId} và \texttt{company.id = Company.id}; nếu đã là member, trả về lỗi ``User đã là thành viên''.
+
+    \item \textbf{Tạo CompanyMember:} Hệ thống tạo CompanyMember mới và gán \texttt{CompanyMember.user = User}, \texttt{CompanyMember.company = Company}, \texttt{CompanyMember.companyRole = role} lấy từ Notification, và \texttt{CompanyMember.joinedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu CompanyMember vào database, đánh dấu Notification đã xử lý với \texttt{isRead = true} và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Owner/Manager:} Hệ thống truy vấn Company.owner và các MANAGER. Với mỗi người, tạo Notification với \texttt{Notification.type = MEMBER\_JOINED}, \texttt{Notification.title = ``Thành viên mới tham gia''}, và \texttt{Notification.message = User.fullName + `` đã tham gia công ty '' + Company.name}. Lưu Notification vào database và ghi notification lên Firestore tại path \texttt{``notifications/company/'' + Company.id} với type, title, message, companyId và newMemberId. Tạo status tracking tại path tương ứng với \texttt{isRead: false} và \texttt{lastCheckedAt: DateTime::now()}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về CompanyMember vừa tạo.
+\end{enumerate}
+
+\subsubsection{Job}
+
+\paragraph{postJob}
+
+\textbf{Mục đích:} Company đăng tin tuyển dụng mới.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống lấy \texttt{userId} từ token xác thực của người dùng và \texttt{companyId} từ CompanyMember của user (user phải là member của một Company). Kiểm tra \texttt{title} và \texttt{description} không rỗng. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra \texttt{Company.status = ACTIVE}; nếu không, trả về lỗi ``Company chưa được duyệt''. Kiểm tra quyền: caller phải là member của Company với role OWNER, MANAGER hoặc RECRUITER; nếu không có quyền, trả về lỗi ``Không có quyền đăng tin''. Kiểm tra \texttt{status} hợp lệ với điều kiện \texttt{status->isEmpty() or status in JobStatus::allInstances()}. Nếu \texttt{status = ACTIVE}, kiểm tra \texttt{expiresAt->notEmpty() and expiresAt > DateTime::now()}; nếu không, trả về lỗi ``Ngày hết hạn không hợp lệ''.
+
+    \item \textbf{Tạo Job mới:} Hệ thống tạo đối tượng Job mới và gán các thuộc tính: \texttt{Job.company = Company}, \texttt{Job.title = jobData.title}, \texttt{Job.description = jobData.description}, \texttt{Job.location = jobData.location}, \texttt{Job.industry = jobData.industry}, \texttt{Job.experienceLevel = jobData.experienceLevel}, \texttt{Job.type = jobData.type}, \texttt{Job.salary = jobData.salary}, \texttt{Job.urgent = jobData.urgent}, \texttt{Job.expiresAt = jobData.expiresAt}, \texttt{Job.status = status->ifEmpty(DRAFT)}, \texttt{Job.applicationCount = 0}, \texttt{Job.createdAt = DateTime::now()}, và \texttt{Job.updatedAt = DateTime::now()}.
+
+    \item \textbf{Tạo JobBenefit và JobRequirement:} Với mỗi benefit trong \texttt{jobData.benefits}, hệ thống tạo JobBenefit mới, gán \texttt{JobBenefit.job = Job}, \texttt{JobBenefit.title = benefit.title} và \texttt{JobBenefit.description = benefit.description}, sau đó lưu JobBenefit vào danh sách. Tương tự, với mỗi requirement trong \texttt{jobData.requirements}, tạo JobRequirement mới, gán \texttt{JobRequirement.job = Job}, \texttt{JobRequirement.title = requirement.title} và \texttt{JobRequirement.description = requirement.description}, sau đó lưu JobRequirement vào danh sách.
+
+    \item \textbf{Tạo embedding cho Job:} Hệ thống gọi service tạo embedding từ \texttt{Job.description} và gán \texttt{Job.embedding = embedding}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu Job vào database, lưu tất cả JobBenefit vào database, lưu tất cả JobRequirement vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Admin khi status là ACTIVE:} Nếu \texttt{status = ACTIVE}, hệ thống truy vấn tất cả User có role = ADMIN. Với mỗi Admin, tạo Notification với \texttt{Notification.type = JOB\_POSTED}, \texttt{Notification.title = ``Có tin tuyển dụng mới cần duyệt''}, và \texttt{Notification.message = ``Công ty '' + Company.name + `` đã đăng tin '' + Job.title}. Lưu Notification vào database và ghi notification lên Firestore tại path \texttt{``notifications/admin/company-request/'' + Company.id} với type, title, message, jobId và companyId. Tạo status tracking với \texttt{isRead: false}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Job vừa tạo.
+\end{enumerate}
+
+\paragraph{approveJob}
+
+\textbf{Mục đích:} Admin duyệt tin tuyển dụng.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{jobId} và \texttt{adminId} không rỗng. Truy vấn Admin từ database với \texttt{adminId}; nếu Admin không tồn tại, trả về lỗi ``Admin không tồn tại''. Kiểm tra \texttt{Admin.role = ADMIN}; nếu không, trả về lỗi ``Không có quyền Admin''. Truy vấn Job từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Kiểm tra \texttt{Job.status = PENDING}; nếu không, trả về lỗi ``Job đã được duyệt hoặc đã bị từ chối''.
+
+    \item \textbf{Cập nhật trạng thái Job:} Hệ thống gán \texttt{Job.status = ACTIVE} và \texttt{Job.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Job vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Company:} Hệ thống tạo Notification cho Company.owner và các MANAGER với \texttt{Notification.type = JOB\_APPROVED}, \texttt{Notification.title = ``Tin tuyển dụng đã được duyệt''}, và \texttt{Notification.message = ``Tin tuyển dụng '' + Job.title + `` đã được duyệt và đang hiển thị''}. Lưu Notification vào database.
+
+    \item \textbf{Gửi Firestore notification:} Với mỗi Company.owner và MANAGER, hệ thống ghi notification lên Firestore tại path \texttt{``notifications/company/'' + Company.id} với type, title, message, jobId và companyId. Tạo status tracking tại path tương ứng với \texttt{isRead: false} và \texttt{lastCheckedAt: DateTime::now()}. Đảm bảo real-time push notification được gửi đến client.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về void.
+\end{enumerate}
+
+\paragraph{rejectJob}
+
+\textbf{Mục đích:} Admin từ chối tin tuyển dụng.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{jobId}, \texttt{adminId} và \texttt{reason} không rỗng. Truy vấn Admin từ database với \texttt{adminId}; nếu Admin không tồn tại, trả về lỗi ``Admin không tồn tại''. Kiểm tra \texttt{Admin.role = ADMIN}; nếu không, trả về lỗi ``Không có quyền Admin''. Truy vấn Job từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Kiểm tra \texttt{Job.status = PENDING}; nếu không, trả về lỗi ``Job đã được duyệt hoặc đã bị từ chối''.
+
+    \item \textbf{Cập nhật trạng thái Job:} Hệ thống gán \texttt{Job.status = INACTIVE}, \texttt{Job.rejectionReason = reason} và \texttt{Job.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Job vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Company:} Hệ thống tạo Notification cho Company.owner và các MANAGER với \texttt{Notification.type = JOB\_REJECTED}, \texttt{Notification.title = ``Tin tuyển dụng bị từ chối''}, và \texttt{Notification.message = ``Tin tuyển dụng '' + Job.title + `` đã bị từ chối. Lý do: '' + reason}. Lưu Notification vào database.
+
+    \item \textbf{Gửi Firestore notification:} Với mỗi Company.owner và MANAGER, hệ thống ghi notification lên Firestore tại path \texttt{``notifications/company/'' + Company.id} với type, title, message, jobId, companyId và reason. Tạo status tracking tại path tương ứng với \texttt{isRead: false} và \texttt{lastCheckedAt: DateTime::now()}. Đảm bảo real-time push notification được gửi đến client.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về void.
+\end{enumerate}
+
+\subsubsection{CompanyMember}
+
+\paragraph{updateRole}
+
+\textbf{Mục đích:} Cập nhật vai trò của thành viên trong công ty.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{memberId}, \texttt{newRole} và \texttt{adminId} không rỗng. Truy vấn CompanyMember từ database với \texttt{memberId}; nếu CompanyMember không tồn tại, trả về lỗi ``Member không tồn tại''. Truy vấn Admin (caller) từ database với \texttt{adminId} và kiểm tra quyền: Admin phải là OWNER hoặc MANAGER của cùng Company; nếu không có quyền, trả về lỗi ``Không có quyền cập nhật vai trò''. Kiểm tra \texttt{newRole} hợp lệ với điều kiện \texttt{newRole in \{OWNER, MANAGER, RECRUITER, VIEWER\}}. Kiểm tra OWNER không tự hạ quyền chính mình và MANAGER không thể cấp quyền OWNER.
+
+    \item \textbf{Cập nhật vai trò:} Hệ thống gán \texttt{CompanyMember.companyRole = newRole} và cập nhật \texttt{CompanyMember.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật CompanyMember vào database và commit transaction.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về CompanyMember đã cập nhật.
+\end{enumerate}
+
+\paragraph{removeMember}
+
+\textbf{Mục đích:} Xóa thành viên khỏi công ty.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{memberId} và \texttt{adminId} không rỗng. Truy vấn CompanyMember từ database với \texttt{memberId}; nếu CompanyMember không tồn tại, trả về lỗi ``Member không tồn tại''. Truy vấn Admin (caller) từ database với \texttt{adminId} và kiểm tra quyền: Admin phải là OWNER hoặc MANAGER của cùng Company; nếu không có quyền, trả về lỗi ``Không có quyền xóa thành viên''. Kiểm tra OWNER không tự xóa chính mình và MANAGER không thể xóa OWNER.
+
+    \item \textbf{Xóa CompanyMember:} Hệ thống xóa CompanyMember khỏi database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho member bị xóa:} Hệ thống tạo Notification cho User bị xóa với \texttt{Notification.type = MEMBER\_REMOVED}, \texttt{Notification.title = ``Bạn đã bị xóa khỏi công ty''}, và \texttt{Notification.message = ``Bạn đã bị xóa khỏi công ty '' + Company.name}. Lưu Notification vào database và ghi notification lên Firestore tại path \texttt{``notifications/user/'' + User.id} với type, title, message và companyId, kèm \texttt{isRead: false} và \texttt{createdAt: DateTime::now()}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về void.
+\end{enumerate}
+
+\paragraph{closeJob}
+
+\textbf{Mục đích:} Nhà tuyển dụng đóng/ẩn tin tuyển dụng đang hoạt động.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{jobId} không rỗng. Truy vấn Job từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Kiểm tra quyền: caller phải là member của Company sở hữu Job với role OWNER, MANAGER hoặc RECRUITER; nếu không có quyền, trả về lỗi ``Không có quyền đóng tin''.
+
+    \item \textbf{Cập nhật trạng thái Job:} Hệ thống gán \texttt{Job.status = INACTIVE} và \texttt{Job.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Job vào database và commit transaction.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về void.
+\end{enumerate}
+
+\paragraph{repostJob}
+
+\textbf{Mục đích:} Nhà tuyển dụng tái đăng tin tuyển dụng đã hết hạn hoặc đã đóng.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{jobId} không rỗng. Truy vấn Job cũ từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Kiểm tra Job cũ đã hết hạn hoặc đã đóng với điều kiện \texttt{Job.status = INACTIVE or Job.expiresAt <= DateTime::now()}; nếu không, trả về lỗi ``Job vẫn đang hoạt động, không thể tái đăng''. Kiểm tra quyền: caller phải là member của Company sở hữu Job với role OWNER, MANAGER hoặc RECRUITER; nếu không có quyền, trả về lỗi ``Không có quyền tái đăng''. Kiểm tra \texttt{expiresAt->isEmpty() or expiresAt > DateTime::now()}; nếu không, trả về lỗi ``Ngày hết hạn không hợp lệ''.
+
+    \item \textbf{Tạo Job mới từ Job cũ:} Hệ thống tạo đối tượng Job mới và copy thông tin từ Job cũ: \texttt{Job.company = JobCũ.company}. Cập nhật thông tin từ các fields optional như title, description, location, industry, experienceLevel, type, salary, urgent, expiresAt nếu có. Gán \texttt{Job.status = ACTIVE}, \texttt{Job.applicationCount = 0}, \texttt{Job.createdAt = DateTime::now()}, và \texttt{Job.updatedAt = DateTime::now()}.
+
+    \item \textbf{Copy JobBenefit và JobRequirement từ Job cũ:} Với mỗi benefit trong Job cũ, hệ thống tạo JobBenefit mới, copy title và description, gán \texttt{JobBenefit.job = Job mới}. Với mỗi requirement trong Job cũ, tạo JobRequirement mới, copy title và description, gán \texttt{JobRequirement.job = Job mới}. Nếu có benefits/requirements mới từ parameters, cập nhật hoặc thêm mới.
+
+    \item \textbf{Tạo embedding cho Job mới:} Hệ thống gọi service tạo embedding từ \texttt{Job.description} và gán \texttt{Job.embedding = embedding}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu Job mới vào database, lưu tất cả JobBenefit vào database, lưu tất cả JobRequirement vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Admin:} Job mới luôn có status = ACTIVE, cần Admin duyệt. Hệ thống truy vấn tất cả User có role = ADMIN. Với mỗi Admin, tạo Notification với \texttt{Notification.type = JOB\_POSTED}, \texttt{Notification.title = ``Có tin tuyển dụng mới cần duyệt''}, và \texttt{Notification.message = ``Công ty '' + Company.name + `` đã tái đăng tin '' + Job.title}. Lưu Notification vào database và ghi notification lên Firestore với thông tin tương ứng.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Job mới vừa tạo.
+\end{enumerate}
+
+\subsubsection{CV}
+
+\paragraph{createCV}
+
+\textbf{Mục đích:} User tạo CV mới.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{userId} và \texttt{cvData} không rỗng. Truy vấn User từ database với \texttt{userId}; nếu User không tồn tại, trả về lỗi ``User không tồn tại''. Kiểm tra \texttt{cvData.fullName} không rỗng và \texttt{cvData.email} hợp lệ theo regex email.
+
+    \item \textbf{Tạo CV mới:} Hệ thống tạo đối tượng CV mới và gán các thuộc tính: \texttt{CV.user = User}, \texttt{CV.title = cvData.title}, \texttt{CV.fullName = cvData.fullName}, \texttt{CV.email = cvData.email}, \texttt{CV.phoneNumber = cvData.phoneNumber}, \texttt{CV.dateOfBirth = cvData.dateOfBirth}, \texttt{CV.gender = cvData.gender}, \texttt{CV.address = cvData.address}, \texttt{CV.currentPosition = cvData.currentPosition}, \texttt{CV.summary = cvData.summary}, \texttt{CV.objective = cvData.objective}, \texttt{CV.isMain = false}, \texttt{CV.isOpenForJob = false}, \texttt{CV.createdAt = DateTime::now()}, và \texttt{CV.updatedAt = DateTime::now()}.
+
+    \item \textbf{Tạo các thành phần con:} Với mỗi education trong \texttt{cvData.educations}, hệ thống tạo Education mới, gán \texttt{Education.cv = CV} và các thuộc tính từ education, lưu Education vào danh sách. Với mỗi workExperience trong \texttt{cvData.workExperiences}, tạo WorkExperience mới, gán \texttt{WorkExperience.cv = CV} và các thuộc tính, lưu vào danh sách. Với mỗi skill trong \texttt{cvData.skills}, tạo CVSkill mới, gán \texttt{CVSkill.cv = CV} và các thuộc tính, lưu vào danh sách. Tương tự cho Project, Certification, Language, Achievement, Activity, Reference và SocialMedia.
+
+    \item \textbf{Kiểm tra CV chính:} Nếu User chưa có CV nào, hệ thống gán \texttt{CV.isMain = true}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu CV vào database, lưu tất cả các thành phần con vào database và commit transaction.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về CV vừa tạo.
+\end{enumerate}
+
+\subsubsection{User}
+
+\paragraph{registerUser}
+
+\textbf{Mục đích:} Đăng ký tài khoản người dùng mới.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{email} không rỗng và hợp lệ theo regex email. Kiểm tra \texttt{fullName} không rỗng và \texttt{fullName.size() >= 2}. Kiểm tra \texttt{rawPassword} không rỗng và \texttt{rawPassword.size() >= 8}. Kiểm tra \texttt{role} hợp lệ với điều kiện \texttt{role in \{CANDIDATE, RECRUITER, ADMIN\}}. Truy vấn User từ database với \texttt{email}; nếu User đã tồn tại, trả về lỗi ``Email đã được sử dụng''.
+
+    \item \textbf{Tạo User mới:} Hệ thống tạo đối tượng User mới và gán các thuộc tính: tạo \texttt{User.id} duy nhất theo định dạng UUID, \texttt{User.email = email}, \texttt{User.fullName = fullName}, \texttt{User.passwordHash = hashPassword(rawPassword)}, \texttt{User.role = role}, \texttt{User.status = ACTIVE}, \texttt{User.createdAt = DateTime::now()}, và \texttt{User.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu User vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo chào mừng:} Hệ thống tạo Notification cho User với \texttt{Notification.type = WELCOME}, \texttt{Notification.title = ``Chào mừng đến với hệ thống''}, và \texttt{Notification.message = ``Cảm ơn bạn đã đăng ký tài khoản''}. Lưu Notification vào database.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về User vừa tạo không bao gồm passwordHash.
+\end{enumerate}
+
+\paragraph{login}
+
+\textbf{Mục đích:} Đăng nhập vào hệ thống.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{email} không rỗng và hợp lệ theo regex email. Kiểm tra \texttt{rawPassword} không rỗng.
+
+    \item \textbf{Xác thực:} Hệ thống truy vấn User từ database với \texttt{email}; nếu User không tồn tại, trả về null. Kiểm tra \texttt{User.status = ACTIVE}; nếu không, trả về lỗi ``Tài khoản đã bị khóa''. So sánh \texttt{hashPassword(rawPassword)} với \texttt{User.passwordHash}; nếu không khớp, trả về null.
+
+    \item \textbf{Cập nhật thông tin đăng nhập:} Hệ thống gán \texttt{User.lastLoginAt = DateTime::now()}, cập nhật User vào database và commit transaction.
+
+    \item \textbf{Tạo session/token:} Hệ thống tạo session token hoặc JWT token và lưu token vào cache/database với thời gian hết hạn.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về User và token không bao gồm passwordHash.
+\end{enumerate}
+
+\paragraph{uploadAvatar}
+
+\textbf{Mục đích:} User upload ảnh đại diện.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{userId} và \texttt{imageFile} không rỗng. Truy vấn User từ database với \texttt{userId}; nếu User không tồn tại, trả về lỗi ``User không tồn tại''. Kiểm tra quyền: caller phải là chính User đó hoặc Admin; nếu không có quyền, trả về lỗi ``Không có quyền upload avatar''. Kiểm tra \texttt{imageFile.type} hợp lệ với điều kiện \texttt{imageFile.type in \{``image/jpeg'', ``image/png'', ``image/jpg'', ``image/webp''\}}; nếu không, trả về lỗi ``Định dạng file không hợp lệ''. Kiểm tra \texttt{imageFile.size <= 5MB}; nếu không, trả về lỗi ``File quá lớn tối đa 5MB''.
+
+    \item \textbf{Upload file lên Firebase Storage:} Hệ thống tạo đường dẫn \texttt{path = ``avatars/'' + userId + ``/'' + timestamp + ``.'' + extension}, upload file lên Firebase Storage với path trên, lấy public URL từ Firebase Storage và gán \texttt{avatarUrl = publicUrl}.
+
+    \item \textbf{Cập nhật User:} Hệ thống gán \texttt{User.avatarUrl = avatarUrl} và \texttt{User.updatedAt = DateTime::now()}, cập nhật User vào database và commit transaction.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về avatarUrl kiểu String.
+\end{enumerate}
+
+\subsubsection{Company}
+
+\paragraph{uploadLogo}
+
+\textbf{Mục đích:} Company upload logo.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId} và \texttt{imageFile} không rỗng. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra quyền: caller phải là member của Company với role OWNER, MANAGER hoặc RECRUITER; nếu không có quyền, trả về lỗi ``Không có quyền upload logo''. Kiểm tra \texttt{imageFile.type} hợp lệ với điều kiện \texttt{imageFile.type in \{``image/jpeg'', ``image/png'', ``image/jpg'', ``image/webp''\}}; nếu không, trả về lỗi ``Định dạng file không hợp lệ''. Kiểm tra \texttt{imageFile.size <= 5MB}; nếu không, trả về lỗi ``File quá lớn tối đa 5MB''.
+
+    \item \textbf{Upload file lên Firebase Storage:} Hệ thống tạo đường dẫn \texttt{path = ``companies/'' + companyId + ``/logo/'' + timestamp + ``.'' + extension}, upload file lên Firebase Storage với path trên, lấy public URL từ Firebase Storage và gán \texttt{logoUrl = publicUrl}.
+
+    \item \textbf{Cập nhật Company:} Hệ thống gán \texttt{Company.logoUrl = logoUrl} và \texttt{Company.updatedAt = DateTime::now()}, cập nhật Company vào database và commit transaction.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về logoUrl kiểu String.
+\end{enumerate}
+
+\paragraph{uploadBanner}
+
+\textbf{Mục đích:} Company upload banner.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId} và \texttt{imageFile} không rỗng. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra quyền: caller phải là member của Company với role OWNER, MANAGER hoặc RECRUITER; nếu không có quyền, trả về lỗi ``Không có quyền upload banner''. Kiểm tra \texttt{imageFile.type} hợp lệ với điều kiện \texttt{imageFile.type in \{``image/jpeg'', ``image/png'', ``image/jpg'', ``image/webp''\}}; nếu không, trả về lỗi ``Định dạng file không hợp lệ''. Kiểm tra \texttt{imageFile.size <= 5MB}; nếu không, trả về lỗi ``File quá lớn tối đa 5MB''.
+
+    \item \textbf{Upload file lên Firebase Storage:} Hệ thống tạo đường dẫn \texttt{path = ``companies/'' + companyId + ``/banner/'' + timestamp + ``.'' + extension}, upload file lên Firebase Storage với path trên, lấy public URL từ Firebase Storage và gán \texttt{bannerUrl = publicUrl}.
+
+    \item \textbf{Cập nhật Company:} Hệ thống gán \texttt{Company.bannerUrl = bannerUrl} và \texttt{Company.updatedAt = DateTime::now()}, cập nhật Company vào database và commit transaction.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về bannerUrl kiểu String.
+\end{enumerate}
+
+\subsubsection{CVTemplate}
+
+\paragraph{createTemplate}
+
+\textbf{Mục đích:} Admin tạo CV template mới.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{name} và \texttt{htmlFile} không rỗng. Kiểm tra quyền: caller phải là Admin; nếu không có quyền, trả về lỗi ``Chỉ Admin mới có quyền tạo template''. Kiểm tra \texttt{htmlFile.type = ``text/html''}; nếu không, trả về lỗi ``File phải là định dạng HTML''. Kiểm tra \texttt{htmlFile.size <= 1MB}; nếu không, trả về lỗi ``File quá lớn tối đa 1MB''.
+
+    \item \textbf{Upload file lên Firebase Storage:} Hệ thống tạo CVTemplate mới với \texttt{templateId} theo định dạng UUID, tạo đường dẫn \texttt{path = ``templates/cv/'' + templateId + ``/v1.html''}, upload file lên Firebase Storage với path trên, lấy public URL từ Firebase Storage và gán \texttt{htmlUrl = publicUrl}.
+
+    \item \textbf{Tạo CVTemplate:} Hệ thống tạo đối tượng CVTemplate mới và gán các thuộc tính: \texttt{CVTemplate.name = name}, \texttt{CVTemplate.htmlUrl = htmlUrl}, \texttt{CVTemplate.isActive = true}, \texttt{CVTemplate.version = 1}, \texttt{CVTemplate.createdAt = DateTime::now()}, và \texttt{CVTemplate.updatedAt = DateTime::now()}.
+
+    \item \textbf{Lưu vào database:} Hệ thống lưu CVTemplate vào database và commit transaction.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về CVTemplate vừa tạo.
+\end{enumerate}
+
+\paragraph{updateJob}
+
+\textbf{Mục đích:} Nhà tuyển dụng cập nhật thông tin tin tuyển dụng. Nếu cập nhật các trường quan trọng, có thể cần Admin duyệt lại.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{jobId} và \texttt{updates} không rỗng. Truy vấn Job từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Kiểm tra quyền: caller phải là member của Company sở hữu Job với role OWNER, MANAGER hoặc RECRUITER; nếu không có quyền, trả về lỗi ``Không có quyền cập nhật''.
+
+    \item \textbf{Cập nhật thông tin Job:} Hệ thống cập nhật các trường từ \texttt{updates}. Nếu \texttt{updates.description} thay đổi, gọi service tạo embedding mới từ \texttt{Job.description} và gán \texttt{Job.embedding = embedding mới}. Nếu cập nhật các trường quan trọng như title, description và requirements, gán \texttt{Job.status = PENDING} để đợi duyệt lại. Gán \texttt{Job.updatedAt = DateTime::now()}.
+
+    \item \textbf{Cập nhật JobBenefit và JobRequirement khi có thay đổi:} Nếu \texttt{updates.benefits} có giá trị, hệ thống xóa các JobBenefit cũ của Job và tạo JobBenefit mới từ \texttt{updates.benefits}. Nếu \texttt{updates.requirements} có giá trị, xóa các JobRequirement cũ của Job và tạo JobRequirement mới từ \texttt{updates.requirements}.
+
+    \item \textbf{Lưu vào database:} Hệ thống cập nhật Job vào database, cập nhật JobBenefit và JobRequirement vào database và commit transaction.
+
+    \item \textbf{Tạo thông báo cho Admin khi cần duyệt lại:} Nếu \texttt{Job.status = PENDING} sau khi cập nhật, hệ thống truy vấn tất cả User có role = ADMIN. Với mỗi Admin, tạo Notification với \texttt{Notification.type = JOB\_UPDATE\_PENDING}, \texttt{Notification.title = ``Tin tuyển dụng cập nhật cần duyệt''}, và \texttt{Notification.message = ``Tin tuyển dụng '' + Job.title + `` đã được cập nhật, cần duyệt lại''}. Lưu Notification vào database và ghi notification lên Firestore tại path tương ứng. Tạo status tracking với \texttt{isRead: false}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Job đã cập nhật.
+\end{enumerate}
+
+\paragraph{exportCV}
+
+\textbf{Mục đích:} Xuất CV ra file PDF/HTML sử dụng template.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{cvId} và \texttt{templateId} không rỗng. Truy vấn CV từ database với \texttt{cvId}; nếu CV không tồn tại, trả về lỗi ``CV không tồn tại''. Truy vấn CVTemplate từ database với \texttt{templateId}; nếu CVTemplate không tồn tại, trả về lỗi ``Template không tồn tại''. Kiểm tra \texttt{CVTemplate.isActive = true}; nếu không, trả về lỗi ``Template không hoạt động''. Kiểm tra quyền: caller phải là chủ sở hữu CV hoặc Admin; nếu không có quyền, trả về lỗi ``Không có quyền xuất CV''.
+
+    \item \textbf{Lấy template HTML:} Hệ thống tải template HTML từ \texttt{CVTemplate.htmlUrl} và parse template HTML.
+
+    \item \textbf{Render CV data vào template:} Hệ thống thay thế các placeholder trong template bằng dữ liệu từ CV bao gồm: thông tin cá nhân như fullName, email, phoneNumber, address, dateOfBirth và gender; danh sách học vấn Education; danh sách kinh nghiệm WorkExperience; danh sách kỹ năng CVSkill; danh sách dự án Project; danh sách chứng chỉ Certification; danh sách ngôn ngữ Language; danh sách thành tích Achievement; danh sách hoạt động Activity; danh sách tham chiếu Reference; và danh sách mạng xã hội SocialMedia. Sau đó tạo HTML đã render.
+
+    \item \textbf{Chuyển đổi sang PDF khi cần thiết:} Hệ thống sử dụng service chuyển đổi HTML sang PDF và tạo file PDF từ HTML đã render.
+
+    \item \textbf{Upload file lên Firebase Storage:} Hệ thống tạo đường dẫn \texttt{path = ``exports/cv/'' + cvId + ``/'' + timestamp + ``.pdf''}, upload file PDF lên Firebase Storage, lấy public URL từ Firebase Storage và gán \texttt{exportUrl = publicUrl}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về exportUrl kiểu String.
+\end{enumerate}
+
+\paragraph{getRecommendedJobs}
+
+\textbf{Mục đích:} Lấy danh sách việc làm được gợi ý cho ứng viên dựa trên CV của họ. Thuật toán hiện tại sử dụng logic đơn giản dựa trên kỹ năng và kinh nghiệm, có thể được cải thiện với các kỹ thuật học máy trong tương lai.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống lấy \texttt{userId} từ token xác thực của người dùng và kiểm tra \texttt{limit} không rỗng. Validate \texttt{limit} với giá trị từ 1-100, default là 10. Truy vấn User từ database với \texttt{userId}; nếu User không tồn tại, trả về lỗi ``User không tồn tại''. Kiểm tra User role = CANDIDATE; nếu không, trả về lỗi ``Chỉ candidate mới có thể xem recommended jobs''.
+
+    \item \textbf{Lấy CV chính của User:} Hệ thống truy vấn CV chính của User với điều kiện \texttt{CV.user.id = userId} và \texttt{CV.isMain = true}. Nếu không có CV chính, trả về danh sách jobs mới nhất được sắp xếp theo createdAt giảm dần với số lượng theo limit.
+
+    \item \textbf{Trích xuất thông tin từ CV:} Hệ thống trích xuất skills từ CV với \texttt{CV.skills->collect(skillName)}, trích xuất experience level từ CV work experiences, và ánh xạ CV experience level sang Job experience level.
+
+    \item \textbf{Tìm kiếm Job phù hợp:} Hệ thống truy vấn Jobs có \texttt{status = ACTIVE} và \texttt{expiresAt > DateTime::now()}. Filter theo experience level từ CV nếu có, filter theo skills từ CV nếu có để tìm jobs có requirements chứa các skills này. Sort theo relevance và limit số lượng kết quả theo \texttt{limit}.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về danh sách Jobs không có field \texttt{similarity} trong response, bao gồm các relations: \texttt{company}, \texttt{salary}, \texttt{benefits}, \texttt{requirements}.
+
+    \textbf{Lưu ý:} Algorithm hiện tại là placeholder logic dựa trên experience level và skills từ CV. Có thể được cải thiện với AI/ML trong tương lai để sử dụng vector embeddings và tính similarity chính xác hơn.
+\end{enumerate}
+
+\subsubsection{CV}
+
+\paragraph{searchCVs}
+
+\textbf{Mục đích:} Nhà tuyển dụng tìm kiếm hồ sơ CV của ứng viên theo kỹ năng, kinh nghiệm, trình độ, hoặc vị trí mong muốn.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{query}, \texttt{filters}, \texttt{page} và \texttt{limit} không rỗng. Kiểm tra \texttt{page >= 1} và \texttt{limit > 0}. Kiểm tra quyền: caller phải là RECRUITER hoặc ADMIN; nếu không có quyền, trả về lỗi ``Không có quyền tìm kiếm CV''.
+
+    \item \textbf{Xây dựng truy vấn:} Hệ thống bắt đầu với truy vấn tất cả CV có \texttt{isOpenForJob = true}. Nếu \texttt{query} không rỗng, tìm kiếm trong \texttt{CV.fullName}, \texttt{CV.currentPosition}, \texttt{CV.summary}, \texttt{CV.objective}; tìm kiếm trong các CVSkill: \texttt{CV.skills.name}; tìm kiếm trong các WorkExperience: \texttt{CV.workExperiences.position}, \texttt{CV.workExperiences.company}; tìm kiếm trong các Education: \texttt{CV.educations.degree}, \texttt{CV.educations.school}; sử dụng full-text search hoặc LIKE query. Áp dụng filters: nếu \texttt{filters.skills} có giá trị thì lọc theo \texttt{CV.skills.name}; nếu \texttt{filters.experienceLevel} có giá trị thì tính từ WorkExperience; nếu \texttt{filters.educationLevel} có giá trị thì lọc theo \texttt{CV.educations.degree}; nếu \texttt{filters.location} có giá trị thì lọc theo \texttt{CV.address}.
+
+    \item \textbf{Thực hiện truy vấn:} Hệ thống thực hiện truy vấn với pagination: \texttt{offset = (page - 1) * limit}, sắp xếp kết quả theo relevance score hoặc \texttt{CV.updatedAt} giảm dần và lấy \texttt{limit} kết quả.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về danh sách CV không bao gồm thông tin nhạy cảm như email và phone nếu không có quyền.
+\end{enumerate}
+
+\paragraph{getRecommendedCVs}
+
+\textbf{Mục đích:} Gợi ý CV dựa trên tin tuyển dụng cho nhà tuyển dụng.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{jobId} và \texttt{limit} không rỗng. Truy vấn Job từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Kiểm tra quyền: caller phải là member của Company sở hữu Job hoặc Admin; nếu không có quyền, trả về lỗi ``Không có quyền xem gợi ý CV''. Kiểm tra \texttt{Job.embedding} không rỗng; nếu không, trả về danh sách rỗng.
+
+    \item \textbf{Tìm kiếm CV tương đồng:} Hệ thống truy vấn tất cả CV có \texttt{isOpenForJob = true} và \texttt{embedding} không rỗng. Với mỗi CV, tính điểm tương đồng cosine giữa \texttt{Job.embedding} và \texttt{CV.embedding}, lưu CV và điểm tương đồng vào danh sách. Sắp xếp danh sách theo điểm tương đồng giảm dần và lấy \texttt{limit} CV đầu tiên.
+
+    \item \textbf{Lọc kết quả:} Hệ thống loại bỏ các CV đã ứng tuyển Job này và chỉ giữ lại CV có điểm tương đồng >= ngưỡng tối thiểu ví dụ 0.6.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về danh sách CV đã sắp xếp theo điểm tương đồng kèm điểm tương đồng.
+\end{enumerate}
+
+\paragraph{getUserById}
+
+\textbf{Mục đích:} Lấy thông tin user theo ID với permission checks và role-based filtering.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{userId} không rỗng. Truy vấn User từ database với \texttt{userId}, include \texttt{companyMember} relation; nếu User không tồn tại, trả về lỗi ``User không tồn tại''.
+
+    \item \textbf{Kiểm tra quyền:} Nếu \texttt{viewerUserId = userId} thì user đang xem profile của chính mình, cho phép. Nếu \texttt{viewerRole = ADMIN} thì Admin có thể xem tất cả, cho phép. Nếu \texttt{viewerRole = RECRUITER} thì Recruiter có thể xem tất cả, cho phép. Nếu không thỏa mãn các điều kiện trên, trả về lỗi ``Bạn không có quyền xem profile này''.
+
+    \item \textbf{Áp dụng role-based filtering:} Nếu \texttt{viewerUserId = userId} hoặc \texttt{viewerRole = ADMIN} hoặc \texttt{viewerRole = RECRUITER}, giữ nguyên \texttt{companyMember} trong response. Nếu không, set \texttt{companyMember = null} trong response.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về User data với \texttt{companyMember} đã được filter theo quyền.
+\end{enumerate}
+
+\paragraph{getCompanyById}
+
+\textbf{Mục đích:} Lấy thông tin company theo ID với role-based filtering cho members và documentUrl.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId} không rỗng. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''.
+
+    \item \textbf{Xác định quyền xem members/documentUrl:} Nếu \texttt{viewerRole = ADMIN} thì có quyền xem, gán \texttt{isCompanyMember = true}. Nếu \texttt{viewerUserId} không rỗng và \texttt{viewerRole <> ADMIN}, truy vấn CompanyMember với \texttt{companyId} và \texttt{userId = viewerUserId}; nếu tìm thấy CompanyMember, gán \texttt{isCompanyMember = true}; nếu không, gán \texttt{isCompanyMember = false}.
+
+    \item \textbf{Áp dụng role-based filtering:} Nếu \texttt{isCompanyMember = true}, include \texttt{members} và \texttt{documentUrl} trong response. Nếu \texttt{isCompanyMember = false}, không include \texttt{members} và \texttt{documentUrl} trong response bằng cách set giá trị null hoặc xóa khỏi response.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Company data với \texttt{members} và \texttt{documentUrl} đã được filter theo quyền.
+\end{enumerate}
+
+\paragraph{getSimilarJobs}
+
+\textbf{Mục đích:} Lấy danh sách jobs tương tự với một job dựa trên SimilarJob records.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{jobId} không rỗng. Truy vấn Job từ database với \texttt{jobId}; nếu Job không tồn tại, trả về lỗi ``Job không tồn tại''. Validate \texttt{limit} với giá trị từ 1-100, default là 10. Validate \texttt{minSimilarity} với giá trị từ 0.0-1.0, default là 0.0.
+
+    \item \textbf{Truy vấn SimilarJob records:} Hệ thống truy vấn SimilarJob với \texttt{jobId = jobId}, filter theo \texttt{similarity >= minSimilarity}, sort theo \texttt{similarity} giảm dần và limit số lượng kết quả theo \texttt{limit}.
+
+    \item \textbf{Lấy job details:} Với mỗi SimilarJob record, hệ thống truy vấn Job tương ứng với \texttt{similarJobId}, include relations: \texttt{company}, \texttt{salary}, \texttt{benefits}, \texttt{requirements}, và attach \texttt{similarity} score từ SimilarJob vào Job object.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về danh sách Jobs với field \texttt{similarity} có giá trị từ 0.0 đến 1.0, sắp xếp theo similarity giảm dần.
+\end{enumerate}
+
+\paragraph{listInvitations}
+
+\textbf{Mục đích:} Lấy danh sách invitations của một company.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống kiểm tra \texttt{companyId} không rỗng. Truy vấn Company từ database với \texttt{companyId}; nếu Company không tồn tại, trả về lỗi ``Company không tồn tại''. Kiểm tra caller là member của company; nếu không, trả về lỗi ``Bạn không phải member của company này''.
+
+    \item \textbf{Truy vấn invitations:} Hệ thống truy vấn CompanyMemberInvitation với \texttt{companyId = companyId}. Nếu \texttt{status} được chỉ định, filter theo \texttt{status}. Include relations: \texttt{user}, \texttt{inviter}, \texttt{company}. Sort theo \texttt{createdAt} giảm dần.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về danh sách invitations với đầy đủ thông tin user và inviter.
+\end{enumerate}
+
+\paragraph{withdrawApplication}
+
+\textbf{Mục đích:} Ứng viên rút đơn ứng tuyển. Thao tác này chỉ được phép với đơn có status PENDING hoặc REVIEWING.
+
+\textbf{Thuật toán:}
+
+\begin{enumerate}
+    \item \textbf{Kiểm tra tiền điều kiện:} Hệ thống lấy \texttt{userId} từ token xác thực của người dùng và kiểm tra \texttt{applicationId} không rỗng. Truy vấn Application từ database với \texttt{applicationId}; nếu Application không tồn tại, trả về lỗi ``Application không tồn tại''. Kiểm tra Application thuộc về user với điều kiện \texttt{Application.candidate.id = userId}; nếu không, trả về lỗi ``Bạn chỉ có thể rút đơn của chính mình''. Kiểm tra Application status cho phép withdraw với điều kiện \texttt{Application.status in \{PENDING, REVIEWING\}}; nếu không, trả về lỗi ``Chỉ có thể rút đơn với status PENDING hoặc REVIEWING''.
+
+    \item \textbf{Cập nhật status:} Hệ thống set \texttt{Application.status = CANCELLED}, set \texttt{Application.updatedAt = DateTime::now()} và lưu Application vào database.
+
+    \item \textbf{Trả về kết quả:} Hệ thống trả về Application đã được cập nhật với status CANCELLED.
+\end{enumerate}

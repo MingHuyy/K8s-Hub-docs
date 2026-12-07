@@ -1,0 +1,66 @@
+\section{Cài đặt hệ thống}
+\label{sec:implementation}
+
+\subsection{Môi trường và cấu hình triển khai}
+
+\subsubsection{Môi trường phát triển}
+
+Hệ thống được phát triển và kiểm thử trên môi trường với cấu hình như Bảng \ref{tab:environment}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Thành phần} & \textbf{Công nghệ} & \textbf{Phiên bản} \\
+\hline
+Hệ điều hành & Windows / macOS & Windows 11, macOS Sonoma \\
+\hline
+IDE & Visual Studio Code & 1.85+ \\
+\hline
+Frontend & React + Vite & React 18, Vite 5 \\
+\hline
+Backend & Node.js + Express & Node 20 LTS \\
+\hline
+AI Service & Python + FastAPI & Python 3.11 \\
+\hline
+Database & PostgreSQL & v16 \\
+\hline
+Realtime DB & Cloud Firestore & - \\
+\hline
+File Storage & Firebase Storage & - \\
+\hline
+ORM & Prisma & v5.x \\
+\hline
+Embedding Model & SimCSE-Vietnamese & phobert-base \\
+\hline
+Vector Search & FAISS & v1.7.4 \\
+\hline
+\end{tabular}
+\caption{Môi trường phát triển}
+\label{tab:environment}
+\end{table}
+
+\subsubsection{Sơ đồ triển khai}
+
+Hệ thống được triển khai với các thành phần chính:
+
+\begin{itemize}
+    \item \textbf{Client:} Giao diện web React tương tác với backend qua REST API và Firebase SDK.
+    
+    \item \textbf{Backend Server:} Node.js xử lý logic nghiệp vụ, xác thực và truy vấn PostgreSQL.
+    
+    \item \textbf{AI Service:} Python FastAPI tạo embedding và tìm kiếm việc làm với FAISS.
+    
+    \item \textbf{PostgreSQL:} Lưu trữ dữ liệu nghiệp vụ (User, Company, CV, Job, Application).
+    
+    \item \textbf{Firebase:} Firestore cho thông báo realtime, Storage cho file CV và ảnh.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{Figures/Chương 4 Thiết kế/41/Deployment Diagram.png}
+    \caption{Sơ đồ triển khai hệ thống}
+    \label{fig:deployment-diagram}
+\end{figure}
+
+

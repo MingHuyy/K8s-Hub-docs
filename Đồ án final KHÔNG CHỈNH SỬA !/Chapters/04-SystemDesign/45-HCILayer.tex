@@ -1,0 +1,156 @@
+%  \section{Thiết kế giao diện}
+% \label{sec:hci-layer}
+
+% \subsection{Phân tích đối tượng người dùng}
+
+% Hệ thống hướng đến hai nhóm người dùng chính. Nhóm thứ nhất là ứng viên - những người tìm kiếm việc làm, thường trong độ tuổi từ 18 đến 35, quen thuộc với công nghệ và mong muốn truy xuất thông tin nhanh chóng. Nhóm thứ hai là nhà tuyển dụng - các chuyên gia nhân sự cần công cụ quản lý và đánh giá hồ sơ ứng viên hiệu quả. Sự khác biệt về nhu cầu này dẫn đến yêu cầu thiết kế giao diện riêng biệt cho từng nhóm.
+
+% \subsection{Cơ sở thiết kế}
+
+% Quy trình thiết kế giao diện được thực hiện theo phương pháp lấy người dùng làm trung tâm, tuân thủ tiêu chuẩn ISO 9241-210 \cite{iso9241_210}. Các nguyên tắc được xây dựng dựa trên nghiên cứu khả năng sử dụng của Nielsen \cite{nielsen1994heuristics} nhằm đảm bảo tính nhất quán, khả năng học nhanh và hiệu quả tương tác.
+
+% \subsection{Nguyên tắc thiết kế}
+
+% Hệ thống áp dụng ba nguyên tắc thiết kế chính với cơ sở lý thuyết rõ ràng.
+
+% Thứ nhất là nguyên tắc mã hóa màu sắc theo ngữ nghĩa. Màu xanh dương được chọn làm màu chủ đạo cho các nút hành động chính và liên kết dựa trên nghiên cứu tâm lý học màu sắc, cho thấy màu này tạo cảm giác tin tưởng và chuyên nghiệp trong bối cảnh ứng dụng nghiệp vụ \cite{elliot2007color}. Màu xanh lá được sử dụng cho trạng thái tích cực và hoàn thành, trong khi màu đỏ dành cho hành động cảnh báo và trạng thái từ chối theo khuyến nghị của ISO 9241-110 \cite{iso9241_110}.
+
+% Thứ hai là nguyên tắc nhất quán trong điều hướng. Ứng viên sử dụng thanh điều hướng ngang ở đầu trang, trong khi nhà tuyển dụng sử dụng thanh điều hướng dọc bên trái. Cách bố trí này tuân theo quy ước phổ biến giúp người dùng dễ dàng làm quen với hệ thống \cite{nielsen1994heuristics}. Việc tái sử dụng các mẫu thành phần như thẻ thông tin và biểu mẫu giúp giảm gánh nặng nhận thức.
+
+% Thứ ba là nguyên tắc phân cấp thị giác và khả năng đọc. Hệ thống áp dụng cỡ chữ phù hợp, khoảng cách dòng hợp lý và độ tương phản cao đạt chuẩn AAA của WCAG 2.1 \cite{wcag21}. Thông tin được tổ chức theo khối với các hành động quan trọng được nhấn mạnh bằng màu sắc và vị trí, hỗ trợ người dùng đọc lướt và truy xuất thông tin nhanh. Các nhãn trạng thái kết hợp màu sắc và biểu tượng giúp người dùng nhận biết ngữ cảnh hiện tại của hệ thống.
+
+% Các nguyên tắc thiết kế trên tạo nền tảng cho việc phát triển các mẫu giao diện cụ thể, đảm bảo tính thống nhất và hiệu quả sử dụng cho toàn bộ hệ thống.
+
+\section{Thiết kế giao diện}
+\label{sec:hci-layer}
+
+\subsection{Phân tích đối tượng người dùng}
+
+Hệ thống hướng đến hai nhóm người dùng chính. Nhóm thứ nhất là ứng viên - những người tìm kiếm việc làm, thường trong độ tuổi từ 18 đến 35, quen thuộc với công nghệ và mong muốn truy xuất thông tin nhanh chóng. Nhóm thứ hai là nhà tuyển dụng - các chuyên gia nhân sự cần công cụ quản lý và đánh giá hồ sơ ứng viên hiệu quả. Sự khác biệt về nhu cầu này dẫn đến yêu cầu thiết kế giao diện riêng biệt cho từng nhóm.
+
+\subsection{Cơ sở thiết kế}
+
+Quy trình thiết kế giao diện được thực hiện theo phương pháp lấy người dùng làm trung tâm, tuân thủ tiêu chuẩn ISO 9241-210 \cite{iso9241_210}. Các nguyên tắc được xây dựng dựa trên nghiên cứu khả năng sử dụng nhằm đảm bảo tính nhất quán, khả năng học nhanh và hiệu quả tương tác.
+
+\subsection{Nguyên tắc thiết kế}
+
+Hệ thống áp dụng ba nguyên tắc thiết kế chính với cơ sở lý thuyết rõ ràng.
+
+Thứ nhất là nguyên tắc mã hóa màu sắc theo ngữ nghĩa. Màu xanh dương được chọn làm màu chủ đạo cho các nút hành động chính và liên kết, tạo cảm giác tin tưởng và chuyên nghiệp. Màu xanh lá được sử dụng cho trạng thái tích cực và hoàn thành, trong khi màu đỏ dành cho hành động cảnh báo và trạng thái từ chối.
+
+Thứ hai là nguyên tắc nhất quán trong điều hướng. Ứng viên sử dụng thanh điều hướng ngang ở đầu trang, trong khi nhà tuyển dụng sử dụng thanh điều hướng dọc bên trái. Cách bố trí này tuân theo quy ước phổ biến giúp người dùng dễ dàng làm quen với hệ thống. Việc tái sử dụng các mẫu thành phần như thẻ thông tin và biểu mẫu giúp giảm gánh nặng nhận thức.
+
+Thứ ba là nguyên tắc phân cấp thị giác và khả năng đọc. Hệ thống áp dụng cỡ chữ phù hợp, khoảng cách dòng hợp lý và độ tương phản cao để đảm bảo khả năng tiếp cận tốt. Thông tin được tổ chức theo khối với các hành động quan trọng được nhấn mạnh bằng màu sắc và vị trí, hỗ trợ người dùng đọc lướt và truy xuất thông tin nhanh. Các nhãn trạng thái kết hợp màu sắc và biểu tượng giúp người dùng nhận biết ngữ cảnh hiện tại của hệ thống.
+
+Các nguyên tắc thiết kế trên tạo nền tảng cho việc phát triển các mẫu giao diện cụ thể, đảm bảo tính thống nhất và hiệu quả sử dụng cho toàn bộ hệ thống.
+
+\subsection{Thiết kế giao diện}
+
+\subsubsection{Trang chủ ứng viên}
+
+Giao diện trang chủ tập trung vào việc hiển thị các công việc, danh mục, công ty thông qua thanh tìm kiếm, bộ lọc nâng cao. Thanh điều hướng ngang cho phép truy cập nhanh các chức năng chính như quản lý CV, đơn ứng tuyển và thông báo.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\linewidth]{Figures/Chương 4 Thiết kế/44/Candidate Home.png}
+	\caption{Giao diện trang chủ ứng viên}
+\end{figure}
+
+\subsubsection{Trang chi tiết công việc}
+
+Khi ứng viên chọn một công việc để xem chi tiết, hệ thống hiển thị đầy đủ thông tin về vị trí tuyển dụng bao gồm mô tả công việc, yêu cầu, quyền lợi, thông tin công ty, thông tin ứng tuyển và button ứng tuyển ngay cùng với danh sách các công việc tương tự. 
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Candidate View Job.png}
+	\caption{Giao diện ứng viên xem chi tiết công việc}
+\end{figure}
+
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Candidate Apply Job.png}
+% 	\caption{Giao diện ứng viên ứng tuyển công việc}
+% \end{figure}
+
+\subsubsection{Trang quản lý CV}
+
+Giao diện quản lý CV cho phép ứng viên xem danh sách CV, xem chi tiết CV, tạo mới, chỉnh sửa, đặt CV làm CV chính, xóa CV, xem trước và tải xuống CV. Mỗi CV được hiển thị dưới dạng thẻ và thiết kế dạng lưới giúp người dùng dễ dàng so sánh và lựa chọn CV phù hợp cho từng đơn ứng tuyển.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Figures/Chương 4 Thiết kế/44/Candidate CVs.png}
+	\caption{Giao diện ứng viên xem danh sách CV}
+\end{figure}
+
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Candidate applications.png}
+% 	\caption{Giao diện ứng viên xem danh sách đơn đã ứng tuyển}
+% \end{figure}
+
+% \subsection{Trang ứng viên đăng ký nhà tuyển dụng}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Candidate register company.png}
+% 	\caption{Giao diện ứng viên đăng ký nhà tuyển dụng}
+% \end{figure}
+
+% \subsection{Trang chủ nhà tuyển dụng}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Recruiter Home.png}
+% 	\caption{Giao diện trang chủ nhà tuyển dụng}
+% \end{figure}
+\subsubsection{Trang quản lý tin tuyển dụng}
+
+Giao diện nhà tuyển dụng sử dụng thanh điều hướng dọc bên trái với các menu chức năng rõ ràng. Trang quản lý tin tuyển dụng hiển thị danh sách các bài đăng tuyển dụng dưới dạng bảng với các cột thông tin như tiêu đề, trạng thái, số lượng ứng viên và thời gian đăng. Các nút hành động cho phép tạo tin mới, chỉnh sửa hoặc đóng tin tuyển dụng một cách thuận tiện.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Figures/Chương 4 Thiết kế/44/Recuiter JDs.png}
+	\caption{Giao diện nhà tuyển dụng xem danh sách tin tuyển dụng}
+\end{figure}
+
+% \subsection{Trang nhà tuyển dụng quản lý thông tin công ty}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Recuiter Company Info.png}
+% 	\caption{Giao diện nhà tuyển dụng quản lý thông tin công ty}
+% \end{figure}
+
+% \subsection{Trang nhà tuyển dụng quản lý thành viên công ty}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Recruiter Members.png}
+% 	\caption{Giao diện nhà tuyển dụng quản lý thành viên công ty}
+% \end{figure}
+
+\subsubsection{Trang quản lý đơn ứng tuyển}
+
+Trang quản lý đơn ứng tuyển giúp nhà tuyển dụng theo dõi và xử lý các hồ sơ ứng tuyển. Giao diện hiển thị thông tin ứng viên, vị trí ứng tuyển, trạng thái xử lý và thời gian nộp đơn. Hệ thống hỗ trợ các thao tác như xem chi tiết CV, thay đổi trạng thái đơn (đang xem xét, phỏng vấn, chấp nhận, từ chối) và gửi phản hồi cho ứng viên thông qua các nút hành động trực quan.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\linewidth]{Figures/Chương 4 Thiết kế/44/Recruiter Applications.png}
+	\caption{Giao diện nhà tuyển dụng quản lý đơn ứng tuyển}
+\end{figure}
+
+% \subsection{Trang nhà quản trị quản lý người dùng}
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Admin User.png}
+% 	\caption{Giao diện nhà quản trị quản lý người dùng}
+% \end{figure}
+
+% \begin{figure}[H]
+% 	\centering
+% 	\includegraphics[width=1.1\linewidth]{Figures/Chương 4 Thiết kế/44/Admin CV.png}
+% 	\caption{Giao diện nhà quản trị quản lý mẫu CV}
+% \end{figure}
+
+% Subsection inputs
+% \input{Chapters/04-SystemDesign/44-HCILayer/00-UseCaseScenarios}
+% \input{Chapters/04-SystemDesign/44-HCILayer/01-NavigationStructure}
+% \input{Chapters/04-SystemDesign/44-HCILayer/02-InterfacePrototype}
+% \input{Chapters/04-SystemDesign/44-HCILayer/03-RealUseCase}
+

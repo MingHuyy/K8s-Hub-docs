@@ -1,0 +1,34 @@
+% Subsection 4.1.1 - Xác minh và thẩm định các mô hình phân tích
+\subsection{Xác minh và thẩm định các mô hình phân tích}
+\label{subsec:verify-validate}
+
+\subsubsection{Cân bằng giữa mô hình chức năng và mô hình cấu trúc}
+
+đã kiểm tra các mô hình Chức năng (Use Case, Biểu đồ Hoạt động) và Cấu trúc (Sơ đồ Lớp, Thẻ CRC) để đảm bảo:
+
+\begin{itemize}
+\item \textbf{Hành vi ánh xạ tới Trách nhiệm:} Mọi hoạt động nghiệp vụ (Activity) được mô tả trong Use Case đều tương ứng với một Trách nhiệm Làm (Doing responsibility) hoặc Thao tác (Operation) của một Lớp được định nghĩa trong mô hình Cấu trúc.
+\item Thực thể ánh xạ tới Lớp: Mọi thực thể hoặc đối tượng dữ liệu quan trọng được nhắc đến trong quy trình nghiệp vụ phải là một Lớp (Class) đã được xác định trên Sơ đồ Lớp và Thẻ CRC.
+\end{itemize}
+
+\subsubsection{Cân bằng Mô hình Cấu trúc và Mô hình Hành vi}
+
+xác minh rằng cấu trúc đã định nghĩa có khả năng thực hiện các hành vi động của hệ thống (Biểu đồ Tuần tự, Máy Trạng thái, Ma trận CRUDE):
+
+\begin{itemize}
+\item \textbf{Thông điệp ánh xạ tới Thao tác:} Mọi \textbf{Thông điệp} (Message) được gửi giữa các đối tượng trong Biểu đồ Tuần tự phải tương ứng với một \textbf{Thao tác} (Operation) đã được định nghĩa cho Lớp nhận thông điệp đó trên Sơ đồ Lớp.
+\item \textbf{Trạng thái và Thuộc tính:} Mọi sự kiện kích hoạt \textbf{Chuyển đổi Trạng thái} (Transition) trong Máy Trạng thái Hành vi (ví dụ: User bị khóa) đều phải được liên kết với sự thay đổi của các \textbf{Thuộc tính} (Attribute) thích hợp (ví dụ: isLocked = True).
+\item \textbf{Toàn vẹn Dữ liệu (CRUDE):} Ma trận CRUDE đã được đối chiếu để đảm bảo rằng mọi hoạt động Tạo, Cập nhật, Xóa (C, U, D) đều được thực hiện bởi các Tác nhân/Lớp có quyền hạn hợp lệ và phải được kích hoạt bởi một Use Case/Sự kiện chức năng đã được định nghĩa.
+\end{itemize}
+
+\subsubsection{Cân bằng Mô hình Cấu trúc và Hành vi}
+
+Đảm bảo các lớp (mô hình cấu trúc) có thể thực hiện các hành vi động (mô hình hành vi):
+
+\begin{itemize}
+\item \textbf{Thông điệp \& Thao tác:} Mọi Thông điệp (Message) gửi đến một đối tượng trong Biểu đồ Tuần tự (ví dụ: gửi Approve đến Application) đều được định nghĩa là một Thao tác (Operation) hoặc Trách nhiệm (Responsibility) trên Sơ đồ Lớp/Thẻ CRC của lớp đó.
+\item \textbf{Trạng thái \& Thuộc tính:} Mọi Chuyển đổi Trạng thái (Transition) trên Máy Trạng thái (ví dụ: Company chuyển sang Verified) tương ứng với sự thay đổi giá trị của một Thuộc tính (Attribute) của lớp đó (ví dụ: isVerified = true).
+\item \textbf{CRUDE \& Trạng thái:} Các hành động C, U, D trong Ma trận CRUDE (ví dụ: Create Application) được thể hiện bằng các sự kiện kích hoạt Chuyển đổi Trạng thái trên Máy Trạng thái của lớp đó (ví dụ: dẫn đến trạng thái Applied).
+\end{itemize}
+
+Kết luận : đã xác minh và cân bằng giữa 3 loại mô hình, sẵn sàng chuyển sang bước thiết kế.

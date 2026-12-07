@@ -1,0 +1,121 @@
+% \subsection{Thiết kế Đối tượng}
+% \label{subsec:object-design}
+
+% Phần này trình bày thiết kế chi tiết của năm lớp nghiệp vụ chính trong hệ thống, bao gồm tính hiển thị của thuộc tính/phương thức và các ràng buộc nghiệp vụ. Tất cả các lớp đều tuân theo nguyên tắc đóng gói: thuộc tính đặt \textbf{private}, phương thức nghiệp vụ đặt \textbf{public}.
+
+% \subsubsection{Lớp User}
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|l|p{10cm}|}
+% \hline
+% \textbf{Phương thức} & \texttt{registerUser()}, \texttt{login()}, \texttt{updateProfile()}, \texttt{changePassword()}, \texttt{lockAccount()}, \texttt{unlockAccount()} \\
+% \hline
+% \textbf{Ràng buộc} & 
+% \textbullet\ Email phải duy nhất trong toàn hệ thống \newline
+% \textbullet\ Mật khẩu đã mã hóa là bắt buộc \newline
+% \textbullet\ Trạng thái $\in$ \{ACTIVE, INACTIVE, LOCKED\} \newline
+% \textbullet\ Vai trò $\in$ \{CANDIDATE, RECRUITER, ADMIN\} \\
+% \hline
+% \end{tabular}
+% \caption{Thiết kế lớp User}
+% \end{table}
+
+% \subsubsection{Lớp Company}
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|l|p{10cm}|}
+% \hline
+% \textbf{Phương thức} & \texttt{registerCompany()}, \texttt{updateCompany()}, \texttt{approveCompany()}, \texttt{rejectCompany()}, \texttt{inviteMember()}, \texttt{removeMember()} \\
+% \hline
+% \textbf{Ràng buộc} & 
+% \textbullet\ Công ty ACTIVE phải có tài liệu xác minh \newline
+% \textbullet\ Năm thành lập $\leq$ năm hiện tại \newline
+% \textbullet\ Email phải có định dạng hợp lệ (nếu có) \newline
+% \textbullet\ Trạng thái $\in$ \{PENDING, ACTIVE, REJECTED\} \\
+% \hline
+% \end{tabular}
+% \caption{Thiết kế lớp Company}
+% \end{table}
+
+% \subsubsection{Lớp CV}
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|l|p{10cm}|}
+% \hline
+% \textbf{Phương thức} & \texttt{createCV()}, \texttt{updateCV()}, \texttt{deleteCV()}, \texttt{exportCV()}, \texttt{setAsMain()}, \texttt{getRecommendedJobs()} \\
+% \hline
+% \textbf{Ràng buộc} & 
+% \textbullet\ Mỗi User có tối đa một CV chính (isMain = true) \newline
+% \textbullet\ Mỗi User có tối đa 5 CV \newline
+% \textbullet\ CV mở tìm việc (isOpenForJob) phải có embedding \newline
+% \textbullet\ Email trong CV phải có định dạng hợp lệ (nếu có) \\
+% \hline
+% \end{tabular}
+% \caption{Thiết kế lớp CV}
+% \end{table}
+
+% \subsubsection{Lớp Job}
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|l|p{10cm}|}
+% \hline
+% \textbf{Phương thức} & \texttt{postJob()}, \texttt{updateJob()}, \texttt{deleteJob()}, \texttt{searchJobs()}, \texttt{approveJob()}, \texttt{getSimilarJobs()} \\
+% \hline
+% \textbf{Ràng buộc} & 
+% \textbullet\ Ngày hết hạn phải sau ngày tạo \newline
+% \textbullet\ Tin ACTIVE phải chưa hết hạn \newline
+% \textbullet\ Số lượng đơn ứng tuyển $\geq$ 0 \newline
+% \textbullet\ Trạng thái $\in$ \{DRAFT, PENDING, ACTIVE, CLOSED, REJECTED\} \\
+% \hline
+% \end{tabular}
+% \caption{Thiết kế lớp Job}
+% \end{table}
+
+% \subsubsection{Lớp Application}
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|l|p{10cm}|}
+% \hline
+% \textbf{Phương thức} & \texttt{applyJob()}, \texttt{updateStatus()}, \texttt{withdrawApplication()}, \texttt{getApplicationsByJob()}, \texttt{getMyApplications()} \\
+% \hline
+% \textbf{Ràng buộc} & 
+% \textbullet\ Mỗi cặp User-Job chỉ có một đơn ứng tuyển đang hoạt động \newline
+% \textbullet\ CV và Job phải tồn tại \newline
+% \textbullet\ Trạng thái $\in$ \{PENDING, REVIEWING, ACCEPTED, REJECTED, CANCELLED\} \newline
+% \textbullet\ Chuyển trạng thái tuân theo State Machine (xem mục \ref{subsec:state-machine-diagram}) \\
+% \hline
+% \end{tabular}
+% \caption{Thiết kế lớp Application}
+% \end{table}
+
+% \subsubsection{Các lớp phụ trợ}
+
+% Ngoài năm lớp chính, hệ thống còn bao gồm các lớp phụ trợ được tổng hợp trong Bảng \ref{tab:supporting-classes-design}.
+
+% \begin{table}[H]
+% \centering
+% \begin{tabular}{|l|p{8cm}|}
+% \hline
+% \textbf{Nhóm} & \textbf{Các lớp} \\
+% \hline
+% Thành phần CV & Education, WorkExperience, CVSkill, Project, Certification, Language, Achievement, Activity, Reference \\
+% \hline
+% Thành phần Job & Salary, JobBenefit, JobRequirement \\
+% \hline
+% Quan hệ User-Company & CompanyMember, CompanyMemberInvitation \\
+% \hline
+% Tính năng lưu trữ & SavedJob, SavedCV \\
+% \hline
+% Hệ thống gợi ý & RecommendJobforCV, SimilarJob \\
+% \hline
+% Hỗ trợ & Notification, CVTemplate \\
+% \hline
+% \end{tabular}
+% \caption{Tổng quan các lớp phụ trợ}
+% \label{tab:supporting-classes-design}
+% \end{table}

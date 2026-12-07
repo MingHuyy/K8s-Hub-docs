@@ -1,0 +1,691 @@
+\paragraph{1. Đăng ký tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateRegister.png}
+	\caption{Sơ đồ Use Case Candidate đăng ký}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên đăng ký tài khoản \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên chưa có tài khoản trên hệ thống với email hoặc số điện thoại đó. \\
+        \hline
+        \textbf{Hậu điều kiện} & Tài khoản mới được tạo thành công Người dùng có thể đăng nhập \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên mở trang \textbf{Đăng ký}. \\
+        & 2. Ứng viên nhập các thông tin bắt buộc: Họ tên, Email, Mật khẩu, Xác nhận mật khẩu. \\
+        & 3. Ứng viên nhấn \textbf{Đăng ký}. \\
+        & \parbox[t]{12cm}{
+            4. Hệ thống kiểm tra:
+            \begin{itemize}
+                \item Email chưa tồn tại.
+                \item Mật khẩu đáp ứng độ dài / complexity. 
+                \item Xác nhận mật khẩu khớp.
+            \end{itemize}
+        } \\
+        & 5. Hệ thống tạo bản ghi tài khoản mới vào cơ sở dữ liệu. \\
+        & 6. Hệ thống hiển thị thông báo ``Đăng ký thành công''. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Email đã tồn tại → hiển thị ``Email này đã được sử dụng''. \\
+        & 5.2. Mật khẩu yếu → hiển thị ``Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 ký tự số''. \\
+        & 5.3. Mật khẩu và xác nhận mật khẩu không khớp → thông báo ``Mật khẩu mới và mật khẩu xác nhận không giống nhau''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên đăng ký tài khoản}
+    \label{tab:usecase-candidate-01}
+\end{table}
+
+\paragraph{2. Đăng nhập tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateLogin.png}
+	\caption{Sơ đồ Use Case Candidate đăng nhập}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên đăng nhập tài khoản \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Người dùng có đã có tài khoản trên hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên đăng nhập thành công, được chuyển tới Dashboard dành cho ứng viên. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên mở trang \textbf{Đăng nhập}. \\
+        & 2. Ứng viên nhập email + mật khẩu. \\
+        & 3. Ứng viên nhấn \textbf{Đăng nhập}. \\
+        & \parbox[t]{12cm}{
+            4. Hệ thống kiểm tra:
+            \begin{itemize}
+                \item Email/số điện thoại có tồn tại.
+                \item Mật khẩu khớp với hash trong DB.
+            \end{itemize}
+        } \\
+        & 6. Nếu hợp lệ → tạo session hoặc JWT access + refresh token. \\
+        & 7. Trả token về client, UI chuyển hướng tới trang \textbf{Dashboard} của ứng viên. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Email/số điện thoại không tồn tại → thông báo ``Tài khoản không tồn tại''. \\
+        & 5.2. Mật khẩu sai → thông báo ``Mật khẩu không chính xác'' và cho phép nhập lại. \\
+        & 5.3. Nếu quá số lần đăng nhập sai → khóa tạm thời, gửi cảnh báo bảo mật. \\
+        & 5.4. Tài khoản bị khóa → thông báo ``Tài khoản đã bị khóa''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên đăng nhập tài khoản}
+    \label{tab:usecase-candidate-02}
+\end{table}
+
+\paragraph{3. Chỉnh sửa thông tin cá nhân}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateEditProfile.png}
+	\caption{Sơ đồ Use Case Candidate chỉnh sửa thông tin cá nhân}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên chỉnh sửa thông tin cá nhân \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Thông tin cá nhân được cập nhật. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên chọn chức năng ``Quản lý tài khoản'' từ giao diện. \\
+        & 2. Hệ thống hiển thị thông tin hiện tại: họ tên, email, số điện thoại, ảnh đại diện và button đổi mật khẩu. \\
+        & 3. Ứng viên thực hiện chỉnh sửa các trường mong muốn. \\
+        & 4. Ứng viên chỉnh sửa các trường hiển thị. \\
+        & \parbox[t]{12cm}{
+            5. Ứng viên chọn đổi mật khẩu.
+            \begin{itemize}
+                \item Hệ thống hiển thị các trường Mật khẩu hiện tại, Mật khẩu mới, Nhập lại mật khẩu mới.
+                \item Ứng viên nhập các thông tin.
+            \end{itemize}
+        } \\
+        & 6. Click \textbf{Lưu thông tin}. \\
+        & \parbox[t]{12cm}{
+            7. Hệ thống kiểm tra:
+            \begin{itemize}
+                \item Mật khẩu hiện tại đúng \& Mật khẩu mới đủ độ dài và khác mật khẩu cũ.
+                \item Email chưa tồn tại.
+            \end{itemize}
+        } \\
+        & 8. Hệ thống hiển thị ``Cập nhật thông tin cá nhân thành công!''. \\
+        \hline
+        \textbf{Ngoại Lệ} & 6.1. Email đã tồn tại → hiển thị ``Email này đã được sử dụng''. \\
+        & 6.2. Thông tin bắt buộc chưa điền → highlight và hiển thị ``Bạn không được để trống các thông tin bắt buộc''. \\
+        & 6.3. Mật khẩu hiện tại sai → hiển thị ``Mật khẩu hiện tại không đúng''. \\
+        & 6.4. Mật khẩu yếu → hiển thị ``Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 ký tự số''. \\
+        & 6.5. Mật khẩu và xác nhận mật khẩu không khớp → thông báo ``Mật khẩu mới và mật khẩu xác nhận không giống nhau''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên chỉnh sửa thông tin cá nhân}
+    \label{tab:usecase-candidate-03}
+\end{table}
+
+\paragraph{4. Đăng xuất tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateLogout.png}
+	\caption{Sơ đồ Use Case Candidate đăng xuất}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên đăng xuất tài khoản \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên đăng xuất khỏi hệ thống, trở về trang đăng nhập. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên click \textbf{Đăng xuất trên thanh navigation}. \\
+        & \parbox[t]{12cm}{
+            2. Hệ thống tiến hành:
+            \begin{itemize}
+                \item Xóa hoặc vô hiệu hóa phiên đăng nhập hiện tại.
+                \item Xóa token truy cập (access token / refresh token).
+            \end{itemize}
+        } \\
+        & 4. Hệ thống điều hướng ứng viên về \textbf{trang đăng nhập}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Lỗi hệ thống khi đăng xuất → hiển thị ``Có lỗi xảy ra. Vui lòng thử lại sau.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên đăng xuất tài khoản}
+    \label{tab:usecase-candidate-04}
+\end{table}
+
+\paragraph{5. Xem chi tiết CV}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateViewCV.png}
+	\caption{Sơ đồ Use Case Candidate xem chi tiết CV}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên xem chi tiết CV \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên đang ở trang xem danh sách CV. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên có thể xem thông tin chi tiết CV. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên chọn CV muốn xem. \\
+        & 2. Hệ thống hiển thị các thông tin cá nhân, học vấn, kinh nghiệm, kỹ năng, chứng chỉ, dự án. \\
+        & 3. Ứng viên có thể chỉnh sửa CV. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Lỗi hệ thống khi truy vấn → hiển thị ``Có lỗi xảy ra. Vui lòng thử lại sau.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên xem chi tiết CV}
+    \label{tab:usecase-candidate-05}
+\end{table}
+
+\paragraph{6. Tạo mới CV}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateCreateCV.png}
+	\caption{Sơ đồ Use Case Candidate tạo mới CV}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên tạo mới CV \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên đang ở trang xem danh sách CV. \\
+        \hline
+        \textbf{Hậu điều kiện} & CV mới được lưu, có thể sử dụng ứng tuyển. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên click \textbf{Tạo CV mới}. \\
+        & 2. Hệ thống hiển thị form nhập thông tin cá nhân, học vấn, kinh nghiệm, kỹ năng, chứng chỉ… \\
+        & 3. Ứng viên điền thông tin → click \textbf{Chọn CV Template}. \\
+        & 4. Hệ thống hiển thị danh sách CV Template để ứng viên chọn. \\
+        & 5. Ứng viên chọn CV Template. \\
+        & 6. Ứng viên chọn \textbf{Tạo CV}. \\
+        & 7. Hệ thống lưu CV vào cơ sở dữ liệu và hiển thị thông báo \textbf{``Tạo CV thành công''} và đưa CV vào danh sách. \\
+        \hline
+        \textbf{Ngoại Lệ} & 6.1. Thông tin CV trực tuyến không hợp lệ (ví dụ: thiếu họ tên, kinh nghiệm) → hệ thống hiển thị lỗi ``Bạn không được để trống các thông tin bắt buộc''. \\
+        & 6.3. Lỗi hệ thống khi lưu → hiển thị ``Có lỗi xảy ra. Vui lòng thử lại sau.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên tạo mới CV}
+    \label{tab:usecase-candidate-06}
+\end{table}
+
+\paragraph{7. Chỉnh sửa CV}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateEditCV.png}
+	\caption{Sơ đồ Use Case Candidate chỉnh sửa CV}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên chỉnh sửa CV \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên có ít nhất 1 CV trên hệ thống. Ứng viên đang ở trang danh sách CV. \\
+        \hline
+        \textbf{Hậu điều kiện} & CV mới cập nhật được lưu vào CSDL. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên chọn chức năng \textbf{Chỉnh sửa} trên menu của CV muốn sửa hoặc ứng viên click vào CV muốn sửa, chọn chức năng \textbf{Chỉnh sửa}. \\
+        & 2. Ứng viên thay đổi thông tin: chỉnh sửa kinh nghiệm, kỹ năng, học vấn, thêm chứng chỉ… \\
+        & 3. Click \textbf{Lưu thay đổi}. \\
+        & 4. Hệ thống cập nhật thông tin CV vào cơ sở dữ liệu và hiển thị thông báo \textbf{``CV đã cập nhật thành công''}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Thông tin bắt buộc còn thiếu → hệ thống highlight và yêu cầu bổ sung ``Bạn không được để trống các thông tin bắt buộc''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên chỉnh sửa CV}
+    \label{tab:usecase-candidate-07}
+\end{table}
+
+\paragraph{8. Đặt CV làm CV chính}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateSetPrimary.png}
+	\caption{Sơ đồ Use Case Candidate đặt CV làm CV chính}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên đặt CV làm CV chính \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên có ít nhất 1 CV trên hệ thống. Ứng viên đang ở trang xem danh sách CV. \\
+        \hline
+        \textbf{Hậu điều kiện} & CV được đặt làm CV chính. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Di chuột tới CV muốn đặt làm CV chính và click hình ngôi sao (màu xám) phía trên bên phải CV. \\
+        & 2. Hệ thống hiển thị hộp thoại xác nhận ``Bạn chắc chắn đặt CV "Nguyễn-Ngọc-Hà-BE-Intern" thành CV chính?'' với 2 button Tiếp tục và Quay lại. \\
+        & 3. Ứng viên click \textbf{Tiếp tục}. \\
+        & 4. Hệ thống cập nhật CV thành CV chính và hiển thị hình ngôi sao (màu vàng) phía trên bên phải CV được chọn và hiển thị thông báo ``Đặt CV chính thành công''. \\
+        \hline
+        \textbf{Ngoại Lệ} & \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên đặt CV làm CV chính}
+    \label{tab:usecase-candidate-08}
+\end{table}
+
+\paragraph{9. Xóa CV}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateDeleteCV.png}
+	\caption{Sơ đồ Use Case Candidate xóa CV}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên xóa CV \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên có ít nhất 1 CV trên hệ thống. Ứng viên đang ở trang xem danh sách CV. \\
+        \hline
+        \textbf{Hậu điều kiện} & CV được cập nhật với nội dung mới. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên di chuột tới CV muốn xóa và chọn \textbf{Xóa}. \\
+        & 2. Hệ thống hiển thị hộp thoại xác nhận ``Bạn chắc chắn muốn xóa CV này?'' với 2 button Xóa và Hủy. \\
+        & 3. Ứng viên click \textbf{Xóa}. \\
+        & 4. Hệ thống xóa CV và cập nhật danh sách, hiển thị thông báo \textbf{``Xóa CV thành công''}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. CV đang được dùng trong ứng tuyển → hiển thị cảnh báo không thể xóa ``Bạn không thể xóa CV do CV đang được dùng ứng tuyển công việc BE Nodejs''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên xóa CV}
+    \label{tab:usecase-candidate-09}
+\end{table}
+
+\paragraph{10. Download CV}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateDownloadCV.png}
+	\caption{Sơ đồ Use Case Candidate tải xuống CV}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên download CV \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên có ít nhất 1 CV trên hệ thống. Ứng viên đang ở trang danh sách CV. \\
+        \hline
+        \textbf{Hậu điều kiện} & CV được tải về máy cá nhân ứng viên dưới định dạng pdf. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên di chuột tới CV muốn tải và chọn \textbf{Tải xuống}. \\
+        & 2. Hệ thống chuẩn bị file và trình duyệt / thiết bị bắt đầu tải file. \\
+        & 3. Khi hoàn tất → hệ thống hiển thị thông báo \textbf{``Tải CV thành công''}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 6.1. Lỗi mạng hoặc quá trình tải thất bại → hiển thị cảnh báo \textbf{``Tải CV thất bại, thử lại''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên download CV}
+    \label{tab:usecase-candidate-10}
+\end{table}
+
+\paragraph{11. Tìm việc làm}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateSearchJobs.png}
+	\caption{Sơ đồ Use Case Candidate tìm kiếm việc làm}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên tìm việc làm \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Hệ thống hiển thị danh sách công việc theo điều kiện tìm kiếm, lọc của ứng viên. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên vào trang \textbf{Việc làm}. \\
+        & 2. Ứng viên nhập \textbf{từ khóa} (vị trí, kỹ năng, công ty…) vào ô tìm kiếm. \\
+        & 3. (Tuỳ chọn) Ứng viên áp dụng \textbf{bộ lọc}: ngành nghề, địa điểm, mức lương, hình thức làm việc… \\
+        & 4. Click \textbf{Tìm kiếm}. \\
+        & 5. Hệ thống hiển thị danh sách việc làm khớp. \\
+        & 6. Ứng viên có thể click vào từng việc làm để xem chi tiết. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Không có việc làm nào khớp → hiển thị thông báo \textbf{``Không tìm thấy kết quả nào''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên tìm việc làm}
+    \label{tab:usecase-candidate-11}
+\end{table}
+
+\paragraph{12. Xem chi tiết việc làm}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateViewJob.png}
+	\caption{Sơ đồ Use Case Candidate xem chi tiết việc làm}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên xem chi tiết việc làm \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên đã tìm thấy việc làm trong danh sách. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên xem được toàn bộ thông tin của việc làm. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên click vào một việc làm trong danh sách việc làm tìm kiếm. \\
+        & 2. Hệ thống hiển thị chi tiết: Tiêu đề, công ty (link), địa điểm, mức lương. \\
+        & 3. Mô tả công việc, yêu cầu, quyền lợi. \\
+        & 4. Ngày đăng, hạn nộp hồ sơ. \\
+        & 5. Các công việc tương tự. \\
+        & 6. Button Ứng tuyển. \\
+        & 7. Ứng viên có thể click \textbf{Xem công ty} hoặc \textbf{Ứng tuyển} từ trang chi tiết. \\
+        \hline
+        \textbf{Ngoại Lệ} & 3.1. Việc làm bị xóa / không tồn tại → hiển thị thông báo \textbf{``Việc làm không khả dụng''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên xem chi tiết việc làm}
+    \label{tab:usecase-candidate-12}
+\end{table}
+
+\paragraph{13. Xem thông tin công ty}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateViewCompany.png}
+	\caption{Sơ đồ Use Case Candidate xem chi tiết công ty}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên xem thông tin công ty \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Ứng viên đã ở trang chi tiết việc làm hoặc danh sách công ty. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên xem được thông tin tổng quan về công ty. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên click \textbf{Xem công ty}. \\
+        & 2. Hệ thống hiển thị: Logo, tên công ty. \\
+        & 3. Giới thiệu, ngành nghề, quy mô. \\
+        & 4. Danh sách việc làm đang tuyển (Nếu có). \\
+        & 5. Ứng viên có thể click xem chi tiết việc làm công ty đang tuyển. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Công ty không tồn tại / thông tin chưa cập nhật → hiển thị \textbf{``Thông tin công ty không khả dụng''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên xem thông tin công ty}
+    \label{tab:usecase-candidate-13}
+\end{table}
+
+\paragraph{14. Ứng tuyển việc làm}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateApplyJob.png}
+	\caption{Sơ đồ Use Case Candidate ứng tuyển việc làm}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên ứng tuyển việc làm \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Việc làm còn mở ứng tuyển. Ứng viên đã ở trang chi tiết việc làm. \\
+        \hline
+        \textbf{Hậu điều kiện} & Hồ sơ ứng viên được gửi tới công ty / hệ thống ghi nhận ứng tuyển. Trạng thái ứng tuyển hiển thị trong danh sách ứng tuyển. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên mở \textbf{chi tiết việc làm} → click \textbf{Ứng tuyển}. \\
+        & 2. Hệ thống hiển thị popup lựa chọn CV để nộp. \\
+        & 3. Ứng viên chọn CV. \\
+        & 4. Click \textbf{Nộp hồ sơ}. \\
+        & 5. Hệ thống hiển thị ``Bạn đã ứng tuyển vào vị trí BE NodeJS thành công''. \\
+        & 6. Trạng thái ứng tuyển được cập nhật trong \textbf{Quản lý ứng tuyển}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Ứng viên không lựa chọn CV hoặc tải CV từ máy tính lên → hệ thống hiển thị ``Vui lòng chọn CV ứng tuyển vào vị trí này''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên ứng tuyển việc làm}
+    \label{tab:usecase-candidate-14}
+\end{table}
+
+\paragraph{15. Xem việc làm đã ứng tuyển}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateViewAppliedJobs.png}
+	\caption{Sơ đồ Use Case Candidate Xem danh sách công việc đã ứng tuyển}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên xem việc làm đã ứng tuyển \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên theo dõi được trạng thái tất cả các hồ sơ đã nộp. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên chọn chức năng \textbf{Xem việc làm đã ứng tuyển} từ giao diện. \\
+        & 2. Hệ thống hiển thị danh sách việc làm ứng viên đã ứng tuyển cùng filter lọc theo trạng thái ứng tuyển (Đã ứng tuyển, NTD đã xem hồ sơ, Hồ sơ phù hợp, Hồ sơ chưa phù hợp) với các thông tin: Tiêu đề việc làm, công ty, mức lương. \\
+        & 3. CV ứng tuyển. \\
+        & 4. Ngày ứng tuyển, trạng thái (Đã ứng tuyển, NTD đã xem hồ sơ, Hồ sơ phù hợp, Hồ sơ chưa phù hợp). \\
+        & 5. Ứng viên có thể click xem chi tiết việc làm ứng tuyển và CV đã ứng tuyển. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Không có hồ sơ → hiển thị \textbf{``Bạn chưa ứng tuyển công việc nào''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên xem việc làm đã ứng tuyển}
+    \label{tab:usecase-candidate-15}
+\end{table}
+
+\paragraph{16. Xem gợi ý việc làm}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateRecommendation.png}
+	\caption{Sơ đồ Use Case Candidate xem danh sách việc làm phù hợp}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên xem việc làm đã ứng tuyển \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Ứng viên đã đăng nhập vào hệ thống. Hệ thống có dữ liệu về hồ sơ / CV / lịch sử tìm kiếm. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên nhìn thấy danh sách việc làm phù hợp được gợi ý dựa trên CV hoặc lịch sử tìm kiếm. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên vào trang \textbf{Việc làm phù hợp} hoặc ngay \textbf{trang chủ mục Việc làm phù hợp}. \\
+        & 2. Hệ thống hiển thị danh sách việc làm phù hợp với: Kỹ năng / ngành nghề trong CV. \\
+        & 3. Lịch sử tìm kiếm / ứng tuyển trước đó. \\
+        & 4. Ứng viên click vào từng việc làm để xem \textbf{chi tiết} việc làm. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Nếu không có dữ liệu gợi ý → hiển thị thông báo \textbf{``Chưa có gợi ý, vui lòng cập nhật CV hoặc tìm kiếm việc làm''}. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên xem gợi ý việc làm}
+    \label{tab:usecase-candidate-16}
+\end{table}
+
+\paragraph{17. Đăng ký tài khoản Nhà tuyển dụng}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateRegisterCompany.png}
+	\caption{Sơ đồ Use Case Candidate đăng ký công ty}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Đăng ký tài khoản Nhà tuyển dụng \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Người dùng đã đăng ký và đăng nhập tài khoản Người dùng chưa đăng ký tài khoản nhà tuyển dụng Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & Hồ sơ đăng ký Nhà tuyển dụng được lưu trong trạng thái ``Chờ duyệt'' \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Người dùng (ứng viên) đăng nhập vào hệ thống. \\
+        & 2. Hệ thống hiển thị menu ``Đăng ký Nhà tuyển dụng''. \\
+        & 3. Người dùng nhấn vào ``Đăng ký Nhà tuyển dụng''. \\
+        & 4. Hệ thống hiển thị form yêu cầu nhập thông tin doanh nghiệp: Tên công ty, Địa chỉ công ty, Mã số thuế, Số lượng nhân viên, Số điện thoại liên hệ, Email công ty (nếu khác với email đăng ký), Website công ty (nếu có), Upload giấy phép kinh doanh / giấy tờ pháp lý khác, Mô tả về công ty. \\
+        & 5. Người dùng nhập đầy đủ, upload giấy tờ, tick đồng ý điều khoản và nhấn ``Gửi đăng ký''. \\
+        & 6. Hệ thống kiểm tra dữ liệu hợp lệ (file upload đúng định dạng, các trường bắt buộc không trống…). \\
+        & 7. Hệ thống lưu hồ sơ đăng ký vào cơ sở dữ liệu với trạng thái ``Chờ duyệt''. \\
+        & 8. Hệ thống hiển thị thông báo tới người dùng: ``Đã nhận đăng ký Nhà tuyển dụng, vui lòng chờ duyệt.'' và điều hướng về trang chủ. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Người dùng chưa upload đủ giấy tờ → hệ thống hiển thị cảnh báo ``Cần upload giấy phép kinh doanh để được duyệt''. \\
+        & 5.2. Upload file vượt dung lượng cho phép → hệ thống báo lỗi. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Đăng ký tài khoản Nhà tuyển dụng}
+    \label{tab:usecase-candidate-17}
+\end{table}
+
+\paragraph{18. Chấp nhận lời mời tham gia công ty}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateInvite.png}
+	\caption{Sơ đồ Use Case Candidate chấp nhận lời mời thành viên công ty}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Ứng viên chấp nhận lời mời tham công ty \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Ứng viên đã có tài khoản và đang đăng nhập hệ thống. Ứng viên đã nhận được lời mời tham gia công ty từ Quản lý hoặc Chủ công ty (Owner/Manager). Hệ thống hoạt động bình thường. \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên vào được Dashboard của Recruiter. Ứng viên được nâng cấp quyền từ \textbf{Candidate} lên \textbf{Recruiter}. Hồ sơ người dùng được gắn với công ty tương ứng trong hệ thống. Trạng thái lời mời được cập nhật. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Ứng viên đăng nhập vào hệ thống. \\
+        & 2. Hệ thống hiển thị thông báo: ``Bạn có lời mời tham gia công ty [Tên công ty]''. \\
+        & 3. Ứng viên chọn ``Xem lời mời''. \\
+        & 4. Hệ thống hiển thị thông tin lời mời gồm: Tên công ty, Người gửi lời mời (Owner/Manager), Vị trí trong công ty (ví dụ: Recruiter), Quyền hạn được cấp. \\
+        & 5. Ứng viên chọn ``Chấp nhận lời mời''. \\
+        & \parbox[t]{12cm}{
+            6. Hệ thống thực hiện:
+            \begin{itemize}
+                \item Cập nhật vai trò người dùng từ \textbf{Candidate → Recruiter}.
+                \item Liên kết tài khoản với hồ sơ công ty tương ứng.
+                \item Cập nhật vai trò công ty của người dùng với vai trò được cấp.
+                \item Cập nhật trạng thái lời mời thành ``Đã chấp nhận''.
+            \end{itemize}
+        } \\
+        & 7. Hệ thống hiển thị thông báo: ``Bạn đã trở thành thành viên công ty [Tên công ty].'' \\
+        & 8. Ứng viên được điều hướng đến trang quản lý công ty (Dashboard của Recruiter). \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Nếu lời mời đã hết hạn → hệ thống hiển thị thông báo: ``Lời mời này đã hết hạn.''. \\
+        & 5.2. Nếu ứng viên đã thuộc một công ty khác → hệ thống hiển thị thông báo: ``Bạn đã là thành viên của một công ty khác, không thể chấp nhận lời mời mới.''. \\
+        & 5.3. Nếu hệ thống lỗi trong quá trình cập nhật vai trò → hiển thị thông báo: ``Không thể xử lý yêu cầu, vui lòng thử lại sau.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Ứng viên chấp nhận lời mời tham gia công ty}
+    \label{tab:usecase-candidate-18}
+\end{table}
+
+\paragraph{19. Lưu công việc}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/CandidateSaveJob.png}
+	\caption{Sơ đồ Use Case Candidate lưu việc làm}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Lưu công việc \\
+        \hline
+        \textbf{Actor} & Ứng viên \\
+        \hline
+        \textbf{Tiền điều kiện} & Người dùng đã đăng ký và đăng nhập tài khoản Hệ thống hoạt động bình thường Người dùng ở trang chi tiết việc làm hoặc trang danh sách việc \\
+        \hline
+        \textbf{Hậu điều kiện} & Ứng viên có thể tìm thấy công việc được lưu vào mục Công việc đã lưu của ứng viên \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Người dùng click vào button Lưu công việc. \\
+        & \parbox[t]{12cm}{
+            2. Hệ thống thực hiện:
+            \begin{itemize}
+                \item Lưu công việc vào CSDL.
+                \item Hiển thị công việc đã lưu vào mục Công việc đã lưu.
+                \item Giao diện hiển thị công việc từ Lưu công việc → Đã lưu công việc.
+            \end{itemize}
+        } \\
+        & 3. Người dùng có thể click vào đã lưu tin để hủy bỏ lưu tin. \\
+        \hline
+        \textbf{Ngoại Lệ} &  \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Lưu công việc}
+    \label{tab:usecase-candidate-19}
+\end{table}
+

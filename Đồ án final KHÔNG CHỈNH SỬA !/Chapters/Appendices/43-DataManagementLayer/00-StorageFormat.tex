@@ -1,0 +1,23 @@
+% Subsection 4.3.1 - Lựa chọn định dạng lưu trữ
+\subsection{Lựa chọn định dạng lưu trữ}
+\label{subsec:storage-format}
+
+Nhóm quyết định chọn Hệ quản trị Cơ sở dữ liệu Quan hệ-Đối tượng (Object-Relational Database Management System - ORDBMS). ORDBMS không chỉ là một RDBMS truyền thống mà còn mở rộng với các tính năng hướng đối tượng, cho phép lưu trữ và xử lý cả dữ liệu có cấu trúc và dữ liệu phức tạp.
+
+\textbf{Lý do Lựa chọn ORDBMS}
+
+\begin{enumerate}
+\item \textbf{Thị trường và Công nghệ đã được Chứng minh:} ORDBMS là công nghệ đã được chứng minh về mặt thương mại và kỹ thuật, đảm bảo tính ổn định, hiệu năng cao và có hệ sinh thái công cụ phong phú cùng với cộng đồng hỗ trợ lớn.
+
+\item \textbf{Hỗ trợ Dữ liệu Giao dịch và Tính toàn vẹn:} ORDBMS rất phù hợp cho Hệ thống xử lý giao dịch (Transaction-Processing Systems - TPS). Hệ thống tìm việc làm có các giao dịch cốt lõi (đăng ký, ứng tuyển, quản lý tin tuyển dụng) yêu cầu cập nhật liên tục và tính toàn vẹn dữ liệu cao. ORDBMS hỗ trợ đầy đủ ACID properties, tính toàn vẹn tham chiếu (referential integrity), và các ràng buộc phức tạp, đảm bảo các giá trị liên kết các bảng là hợp lệ và đồng bộ.
+
+\item \textbf{Hỗ trợ Kiểu Dữ liệu Phức tạp cho AI:} Khác với RDBMS truyền thống, ORDBMS cung cấp các kiểu dữ liệu mở rộng như \texttt{ARRAY}, \texttt{JSON}, và các kiểu dữ liệu tùy chỉnh. Điều này đặc biệt quan trọng cho hệ thống vì:
+\begin{itemize}
+    \item \textbf{Lưu trữ Vector Embeddings:} Hệ thống lưu trữ embeddings (768 dimensions) dưới dạng \texttt{ARRAY(Float)} trong các bảng như \texttt{JobDescriptionTwoTower} và \texttt{CandidateTwoTower}. Điều này cho phép lưu trữ embeddings trực tiếp trong database cùng với metadata, đảm bảo tính nhất quán dữ liệu và dễ dàng quản lý.
+    \item \textbf{Indexing cho Vector Search:} ORDBMS hỗ trợ các index đặc biệt như GIN (Generalized Inverted Index) cho việc tìm kiếm trong mảng, giúp tối ưu hiệu năng truy vấn embeddings.
+    \item \textbf{Tích hợp Dữ liệu Có cấu trúc và Vector:} Cho phép kết hợp truy vấn dữ liệu quan hệ truyền thống (User, Company, Job) với dữ liệu vector embeddings trong cùng một hệ thống, giảm thiểu sự phức tạp của kiến trúc.
+\end{itemize}
+
+\item \textbf{Xử lý Dữ liệu Đa dạng:} ORDBMS xử lý hiệu quả cả dữ liệu đơn giản (văn bản, số, ngày tháng) cho các lớp miền vấn đề (User, Company, Job) và dữ liệu phức tạp (vector embeddings) cho các thành phần AI, tất cả trong một hệ thống thống nhất.
+\end{enumerate}
+

@@ -1,0 +1,1330 @@
+% Subsection 3.3.2 - Thẻ CRC
+\subsection{Thẻ CRC}
+\label{subsec:crc-card}
+
+
+\subsubsection{User}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & User \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một người dùng của hệ thống, có thể là Ứng viên, Nhà tuyển dụng hoặc Quản trị viên. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của người dùng. \\
+\hline
+email & Email dùng để đăng nhập và liên lạc. \\
+\hline
+passwordHash & Mật khẩu đã được mã hóa băm. \\
+\hline
+fullName & Họ và tên đầy đủ của người dùng. \\
+\hline
+phoneNumber & Số điện thoại của người dùng. \\
+\hline
+gender & Giới tính. \\
+\hline
+role & Vai trò của tài khoản trong hệ thống. \\
+\hline
+dateOfBirth & Ngày tháng năm sinh. \\
+\hline
+status & Trạng thái của tài khoản. \\
+\hline
+lastLoginAt & Thời điểm đăng nhập lần cuối. \\
+\hline
+avatarUrl & Đường dẫn đến ảnh đại diện của người dùng. \\
+\hline
+createdAt & Thời điểm tài khoản được tạo. \\
+\hline
+updatedAt & Thời điểm thông tin tài khoản được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Đăng ký tài khoản &  \\
+\hline
+Đăng nhập, Đăng xuất tài khoản &  \\
+\hline
+Xem thông tin người dùng &  \\
+\hline
+Xem danh sách người dùng &  \\
+\hline
+Tính tuổi người dùng &  \\
+\hline
+Chỉnh sửa thông tin cá nhân &  \\
+\hline
+Đổi mật khẩu &  \\
+\hline
+Khóa hoặc mở khóa tài khoản & User \\
+\hline
+Cập nhật trạng thái tài khoản &  \\
+\hline
+Xóa tài khoản & User \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: User}
+\label{tab:crc-user}
+\end{table}
+
+\subsubsection{User với vai trò ADMIN}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & User với vai trò ADMIN \\
+\hline
+\textbf{Super Classes} & User \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Một User có thuộc tính role là ADMIN, có quyền quản trị hệ thống. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+ &  \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Xem danh sách tài khoản &  \\
+\hline
+Khóa / Mở khóa tài khoản & User \\
+\hline
+Xóa tài khoản &  \\
+\hline
+Kiểm duyệt tin tuyển dụng & Job \\
+\hline
+Kiểm duyệt tài khoản công ty & Company \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: User với vai trò ADMIN}
+\label{tab:crc-user-admin}
+\end{table}
+
+\subsubsection{CV}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & CV \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Lưu trữ toàn bộ thông tin hồ sơ của ứng viên, bao gồm kinh nghiệm, học vấn, kỹ năng, và các thông tin cá nhân liên quan. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của CV. \\
+\hline
+title & Tiêu đề CV \\
+\hline
+isMain & Đánh dấu CV chính \\
+\hline
+fullName & Họ và tên đầy đủ của ứng viên. \\
+\hline
+email & Địa chỉ email liên hệ. \\
+\hline
+phoneNumber & Số điện thoại liên hệ. \\
+\hline
+dateOfBirth & Ngày tháng năm sinh. \\
+\hline
+gender & Giới tính \\
+\hline
+address & Địa chỉ liên lạc. \\
+\hline
+currentPosition & Vị trí hiện tại. \\
+\hline
+summary & Đoạn tóm tắt về bản thân, kỹ năng chính. \\
+\hline
+objective & Mục tiêu nghề nghiệp. \\
+\hline
+lastGeneratedAt & Thời điểm CV được tạo/xuất file lần cuối. \\
+\hline
+embedding & Mảng vector embeddings dạng JSON, tùy chọn. \\
+\hline
+isOpenForJob & Công khai CV để nhà tuyển dụng tìm. \\
+\hline
+pdfUrl & Đường dẫn đến file PDF đã tạo và lưu trên kho lưu trữ. \\
+\hline
+createdAt & Thời điểm bản ghi CV được tạo. \\
+\hline
+updatedAt & Thời điểm bản ghi CV được cập nhật. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Tạo CV & User \\
+\hline
+Xem chi tiết CV &  \\
+\hline
+Xem danh sách CV & User \\
+\hline
+Cập nhật thông tin CV & CVSkill, Education, WorkExperience, Project \\
+\hline
+Xóa CV & Application \\
+\hline
+Xuất CV & CVTemplate \\
+\hline
+Đặt làm CV chính & User \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: CV}
+\label{tab:crc-cv}
+\end{table}
+
+\subsubsection{CVSkill}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & CVSkill \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một kỹ năng cụ thể mà ứng viên liệt kê trong CV của họ. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của kỹ năng này trong CV. \\
+\hline
+skillName & Tên kỹ năng. \\
+\hline
+level & Cấp độ thành thạo kỹ năng. \\
+\hline
+yearsOfExperience & Số năm kinh nghiệm sử dụng kỹ năng này. \\
+\hline
+createdAt & Thời điểm thêm kỹ năng này vào CV. \\
+\hline
+updatedAt & Thời điểm cập nhật kỹ năng lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: CVSkill}
+\label{tab:crc-cvskill}
+\end{table}
+
+\subsubsection{Education}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Education \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một quá trình học vấn hoặc bằng cấp được liệt kê trong CV. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của quá trình học vấn. \\
+\hline
+institution & Tên trường học, cơ sở đào tạo. \\
+\hline
+degree & Bằng cấp. \\
+\hline
+startDate & Ngày bắt đầu nhập học. \\
+\hline
+endDate & Ngày kết thúc. \\
+\hline
+description & Mô tả thêm. \\
+\hline
+createdAt & Thời điểm bản ghi học vấn này được tạo. \\
+\hline
+updatedAt & Thời điểm bản ghi được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Education}
+\label{tab:crc-education}
+\end{table}
+
+\subsubsection{Certification}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Certification \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một chứng chỉ, bằng khen, hoặc chứng nhận chuyên môn được liệt kê trong CV. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của chứng chỉ. \\
+\hline
+name & Tên của chứng chỉ. \\
+\hline
+issuer & Tổ chức/Đơn vị cấp chứng chỉ. \\
+\hline
+acquiredAt & Ngày/tháng/năm nhận được chứng chỉ. \\
+\hline
+description & Mô tả thêm về chứng chỉ. \\
+\hline
+createdAt & Thời điểm bản ghi chứng chỉ này được tạo. \\
+\hline
+updatedAt & Thời điểm bản ghi được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Certification}
+\label{tab:crc-certification}
+\end{table}
+
+\subsubsection{WorkExperience}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & WorkExperience \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một kinh nghiệm làm việc tại một công ty, bao gồm chức danh, thời gian và mô tả công việc. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của kinh nghiệm. \\
+\hline
+title & Chức danh, vị trí công việc. \\
+\hline
+company & Tên công ty đã làm việc. \\
+\hline
+startDate & Ngày bắt đầu làm việc. \\
+\hline
+endDate & Ngày kết thúc làm việc. \\
+\hline
+description & Mô tả chi tiết công việc. \\
+\hline
+createdAt & Thời điểm tạo \\
+\hline
+updatedAt & Thời điểm cập nhật \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa &  \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: WorkExperience}
+\label{tab:crc-workexperience}
+\end{table}
+
+\subsubsection{Project}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Project \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} &  \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của dự án. \\
+\hline
+name & Tên dự án. \\
+\hline
+description & Mô tả chi tiết về dự án. \\
+\hline
+startDate & Ngày bắt đầu dự án. \\
+\hline
+endDate & Ngày kết thúc dự án. \\
+\hline
+url & Đường dẫn đến dự án. \\
+\hline
+role & Vai trò của bạn trong dự án. \\
+\hline
+createdAt & Thời điểm tạo \\
+\hline
+updatedAt & Thời điểm cập nhật \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Project}
+\label{tab:crc-project}
+\end{table}
+
+\subsubsection{Language}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Language \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một ngôn ngữ và mức độ thành thạo được liệt kê trong CV. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của ngôn ngữ trong CV. \\
+\hline
+name & Tên ngôn ngữ. \\
+\hline
+level & Cấp độ thành thạo. \\
+\hline
+description & Mô tả thêm. \\
+\hline
+createdAt & Thời điểm tạo \\
+\hline
+updatedAt & Thời điểm cập nhật \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Language}
+\label{tab:crc-language}
+\end{table}
+
+\subsubsection{Achievement}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Achievement \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một thành tích, giải thưởng hoặc thành tựu cụ thể được liệt kê trong CV. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của thành tích. \\
+\hline
+title & Tên hoặc tiêu đề của thành tích. \\
+\hline
+description & Mô tả chi tiết về thành tựu đạt được. \\
+\hline
+acquiredAt & Ngày/tháng/năm đạt được thành tựu. \\
+\hline
+createdAt & Thời điểm tạo \\
+\hline
+updatedAt & Thời điểm cập nhật \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Achievement}
+\label{tab:crc-achievement}
+\end{table}
+
+\subsubsection{Activity}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Activity \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một hoạt động mà ứng viên đã tham gia, được liệt kê trong CV. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của hoạt động. \\
+\hline
+title & Tên hoạt động. \\
+\hline
+organization & Tổ chức/Câu lạc bộ nơi tham gia hoạt động. \\
+\hline
+startDate & Ngày bắt đầu tham gia. \\
+\hline
+endDate & Ngày kết thúc tham gia. \\
+\hline
+description & Mô tả chi tiết về vai trò, công việc trong hoạt động. \\
+\hline
+createdAt & Thời điểm tạo \\
+\hline
+updatedAt & Thời điểm cập nhật \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Activity}
+\label{tab:crc-activity}
+\end{table}
+
+\subsubsection{Reference}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Reference \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một người tham chiếu được liệt kê trong CV. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của người tham chiếu. \\
+\hline
+name & Tên của người tham chiếu. \\
+\hline
+position & Chức vụ của người tham chiếu. \\
+\hline
+company & Công ty nơi người tham chiếu làm việc. \\
+\hline
+description & Thông tin liên hệ hoặc mô tả mối quan hệ. \\
+\hline
+createdAt & Thời điểm bản ghi người tham chiếu này được tạo. \\
+\hline
+updatedAt & Thời điểm bản ghi được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Reference}
+\label{tab:crc-reference}
+\end{table}
+
+\subsubsection{CVTemplate}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & CVTemplate \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một mẫu thiết kế hoặc bố cục mà một CV có thể sử dụng. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của template. \\
+\hline
+name & Tên template. \\
+\hline
+htmlUrl & Đường dẫn đến file HTML của template. \\
+\hline
+previewUrl & Đường dẫn đến ảnh xem trước của template, tùy chọn. \\
+\hline
+isActive & Đánh dấu template có đang được sử dụng hay không. \\
+\hline
+createdAt & Thời điểm template được tạo. \\
+\hline
+updatedAt & Thời điểm template được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Kích hoạt &  \\
+\hline
+Hủy kích hoạt &  \\
+\hline
+Lấy nội dung HTML & Kho lưu trữ \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: CVTemplate}
+\label{tab:crc-cvtemplate}
+\end{table}
+
+\subsubsection{Company}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Company \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một doanh nghiệp, tổ chức tuyển dụng trên hệ thống. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của công ty. \\
+\hline
+name & Tên chính thức của công ty. \\
+\hline
+website & Đường dẫn đến trang web của công ty. \\
+\hline
+description & Đoạn giới thiệu, mô tả về công ty. \\
+\hline
+industry & Ngành nghề, lĩnh vực hoạt động chính. \\
+\hline
+companySize & Quy mô nhân sự của công ty. \\
+\hline
+foundedYear & Năm thành lập công ty. \\
+\hline
+address & Địa chỉ trụ sở chính của công ty. \\
+\hline
+phone & Số điện thoại liên hệ của công ty. \\
+\hline
+email & Email liên hệ của bộ phận tuyển dụng/nhân sự. \\
+\hline
+logoUrl & Đường dẫn đến logo của công ty. \\
+\hline
+bannerUrl & Đường dẫn đến banner công ty. \\
+\hline
+status & Trạng thái của công ty. \\
+\hline
+documentUrl & Đường dẫn đến giấy tờ công ty. \\
+\hline
+createdAt & Thời điểm tạo hồ sơ công ty trên hệ thống. \\
+\hline
+updatedAt & Thời điểm hồ sơ công ty được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Đăng ký công ty & User \\
+\hline
+Xem chi tiết công ty &  \\
+\hline
+Xem danh sách công ty &  \\
+\hline
+Cập nhật thông tin công ty &  \\
+\hline
+Xóa công ty &  \\
+\hline
+Kiểm duyệt công ty & User \\
+\hline
+Xem danh sách thành viên & CompanyMember \\
+\hline
+Mời thành viên & CompanyMember, User \\
+\hline
+Chấp nhận lời mời tham gia & CompanyMember, User \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Company}
+\label{tab:crc-company}
+\end{table}
+
+\subsubsection{CompanyMember}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & CompanyMember \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho tư cách thành viên của một User trong một Company cụ thể. Lớp này xác định vai trò và quyền hạn tương ứng của người dùng đó trong công ty. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất \\
+\hline
+companyRole & Vai trò trong công ty. \\
+\hline
+createdAt & Thời điểm tạo \\
+\hline
+updatedAt & Thời điểm cập nhật \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật vai trò & User, Company \\
+\hline
+Rời / Xóa khỏi công ty & Company \\
+\hline
+Chấp nhận lời mời & User \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: CompanyMember}
+\label{tab:crc-companymember}
+\end{table}
+
+\subsubsection{Job}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Job \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một tin tuyển dụng cụ thể do một Company đăng tải. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của tin tuyển dụng. \\
+\hline
+title & Tiêu đề/Chức danh của vị trí tuyển dụng. \\
+\hline
+description & Mô tả chi tiết công việc. \\
+\hline
+location & Địa điểm làm việc. \\
+\hline
+industry & Ngành nghề của công việc. \\
+\hline
+experienceLevel & Cấp độ kinh nghiệm yêu cầu. \\
+\hline
+type & Loại hình làm việc. \\
+\hline
+embedding & Mảng vector embeddings dạng JSON, tùy chọn. \\
+\hline
+urgent & Đánh dấu tin có đang cần tuyển gấp hay không. \\
+\hline
+status & Trạng thái tin tuyển dụng. \\
+\hline
+expiresAt & Ngày hết hạn nộp hồ sơ. \\
+\hline
+applicationCount & Số lượng đơn ứng tuyển đã nhận được. \\
+\hline
+createdAt & Thời điểm đăng tin tuyển dụng. \\
+\hline
+updatedAt & Thời điểm tin tuyển dụng được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Đăng tin tuyển dụng & Company \\
+\hline
+Xem chi tiết tin tuyển dụng &  \\
+\hline
+Xem danh sách tin tuyển dụng &  \\
+\hline
+Cập nhật chi tiết tin & JobBenefit, JobRequirement \\
+\hline
+Xóa tin tuyển dụng &  \\
+\hline
+Tìm kiếm tin tuyển dụng &  \\
+\hline
+Kiểm duyệt tin & User, Company \\
+\hline
+Lưu / Bỏ lưu công việc & SavedJob \\
+\hline
+Xem gợi ý việc làm & RecommendJobforCV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Job}
+\label{tab:crc-job}
+\end{table}
+
+\subsubsection{JobBenefit}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & JobBenefit \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một phúc lợi cụ thể được liên kết với một Job. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của phúc lợi. \\
+\hline
+title & Tên phúc lợi. \\
+\hline
+description & Mô tả chi tiết về phúc lợi đó. \\
+\hline
+createdAt & Thời điểm tạo bản ghi phúc lợi. \\
+\hline
+updatedAt & Thời điểm cập nhật bản ghi lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & Job \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: JobBenefit}
+\label{tab:crc-jobbenefit}
+\end{table}
+
+\subsubsection{JobRequirement}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & JobRequirement \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một yêu cầu cụ thể được liên kết với một Job. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của yêu cầu. \\
+\hline
+title & Tiêu đề yêu cầu. \\
+\hline
+description & Mô tả chi tiết về yêu cầu đó. \\
+\hline
+createdAt & Thời điểm tạo bản ghi yêu cầu. \\
+\hline
+updatedAt & Thời điểm cập nhật bản ghi lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Cập nhật &  \\
+\hline
+Xóa & Job \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: JobRequirement}
+\label{tab:crc-jobrequirement}
+\end{table}
+
+
+\subsubsection{Application}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Application \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một đơn ứng tuyển cụ thể của một User cho một Job bằng một CV nhất định. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của đơn ứng tuyển. \\
+\hline
+status & Trạng thái hiện tại của đơn. \\
+\hline
+coverLetter & Nội dung thư xin việc đính kèm, tùy chọn. \\
+\hline
+notes & Ghi chú của ứng viên cho nhà tuyển dụng, tùy chọn. \\
+\hline
+createdAt & Thời điểm nộp đơn ứng tuyển. \\
+\hline
+updatedAt & Thời điểm trạng thái đơn được cập nhật lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Nộp đơn ứng tuyển & User, CV, Job \\
+\hline
+Xem chi tiết đơn ứng tuyển &  \\
+\hline
+Xem danh sách đơn ứng tuyển &  \\
+\hline
+Xem đơn theo Job & Job \\
+\hline
+Xem đơn theo Candidate & User \\
+\hline
+Cập nhật trạng thái đơn & User \\
+\hline
+Hủy đơn ứng tuyển & User \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Application}
+\label{tab:crc-application}
+\end{table}
+
+\subsubsection{SavedJob}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & SavedJob \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một công việc đã được User lưu lại để xem sau. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của bản ghi lưu việc. \\
+\hline
+createdAt & Thời điểm ứng viên lưu công việc này. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Lưu công việc & User, Job \\
+\hline
+Bỏ lưu công việc & User, Job \\
+\hline
+Xem danh sách công việc đã lưu & User \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: SavedJob}
+\label{tab:crc-savedjob}
+\end{table}
+
+\subsubsection{Notification}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & Notification \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một thông báo được gửi từ một User đến một User khác trong hệ thống. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất của thông báo. \\
+\hline
+type & Loại thông báo. \\
+\hline
+title & Tiêu đề của thông báo. \\
+\hline
+message & Nội dung của thông báo. \\
+\hline
+isRead & Đánh dấu thông báo đã được đọc hay chưa. \\
+\hline
+expiresAt & Thời điểm thông báo hết hạn, tùy chọn. \\
+\hline
+createdAt & Thời điểm tạo thông báo. \\
+\hline
+updatedAt & Thời điểm cập nhật thông báo lần cuối. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Đánh dấu đã đọc &  \\
+\hline
+Xóa &  \\
+\hline
+Tạo &  \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: Notification}
+\label{tab:crc-notification}
+\end{table}
+
+\subsubsection{CompanyMemberInvitation}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & CompanyMemberInvitation \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một lời mời tham gia công ty được gửi từ một User đến một User khác. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất. \\
+\hline
+role & Vai trò được mời. \\
+\hline
+status & Trạng thái lời mời. \\
+\hline
+expiresAt & Thời điểm hết hạn lời mời, tùy chọn. \\
+\hline
+createdAt & Thời điểm tạo. \\
+\hline
+updatedAt & Thời điểm cập nhật. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Gửi lời mời & Company, User \\
+\hline
+Chấp nhận lời mời & User (invited), Company \\
+\hline
+Từ chối lời mời & User (invited) \\
+\hline
+Hủy lời mời & User (inviter) \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: CompanyMemberInvitation}
+\label{tab:crc-companymemberinvitation}
+\end{table}
+
+\subsubsection{SavedCV}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & SavedCV \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một CV đã được Recruiter lưu lại để xem sau. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất. \\
+\hline
+notes & Ghi chú của recruiter về CV (optional). \\
+\hline
+createdAt & Thời điểm lưu CV. \\
+\hline
+updatedAt & Thời điểm cập nhật. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Lưu CV & User (Recruiter), CV \\
+\hline
+Bỏ lưu CV & User (Recruiter), CV \\
+\hline
+Xem danh sách CV đã lưu & User (Recruiter) \\
+\hline
+Cập nhật ghi chú & User (Recruiter) \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: SavedCV}
+\label{tab:crc-savedcv}
+\end{table}
+
+\subsubsection{SimilarJob}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & SimilarJob \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho mối quan hệ tương đồng và lưu trữ điểm số tương đồng (similarity score) giữa hai tin tuyển dụng (Job). \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất. \\
+\hline
+similarity & Điểm số (độ) tương đồng/phù hợp. \\
+\hline
+createdAt & Thời điểm tạo. \\
+\hline
+updatedAt & Thời điểm cập nhật. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Tính toán độ tương đồng & Job \\
+\hline
+Lấy danh sách Job tương tự & Job \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: SimilarJob}
+\label{tab:crc-similarjob}
+\end{table}
+
+\subsubsection{RecommendJobforCV}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{11.5cm}|}
+\hline
+\textbf{Tên lớp} & RecommendJobforCV \\
+\hline
+\textbf{Super Classes} &  \\
+\hline
+\textbf{Sub Classes} &  \\
+\hline
+\textbf{Description} & Đại diện cho một mối quan hệ gợi ý, lưu trữ điểm tương đồng (similarity) giữa một CV và một Job. \\
+\hline
+\textbf{Attributes} & \begin{tabular}{|p{3cm}|p{8cm}|}
+\hline
+\textbf{Name} & \textbf{Description} \\
+\hline
+id & Mã định danh duy nhất. \\
+\hline
+similarity & Điểm số (độ) tương đồng/phù hợp CV và Job. \\
+\hline
+createdAt & Thời điểm tạo. \\
+\hline
+updatedAt & Thời điểm cập nhật. \\
+\hline
+\end{tabular} \\
+\hline
+\textbf{Responsibilities} & \begin{tabular}{|p{5cm}|p{6cm}|}
+\hline
+\textbf{Name} & \textbf{Collaborator } \\
+\hline
+Tính toán độ tương đồng & CV, Job \\
+\hline
+Lấy danh sách Job gợi ý cho CV & CV \\
+\hline
+\end{tabular} \\
+\hline
+\end{tabular}
+\caption{Thẻ CRC: RecommendJobforCV}
+\label{tab:crc-recommendjobforcv}
+\end{table}

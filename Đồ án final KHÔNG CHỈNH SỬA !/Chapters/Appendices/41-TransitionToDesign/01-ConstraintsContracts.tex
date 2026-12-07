@@ -1,0 +1,583 @@
+% Appendix - Xác định Ràng buộc và Hợp đồng Chi tiết
+\section{Xác định Ràng buộc và Hợp đồng Chi tiết}
+\label{appendix:constraints-contracts}
+
+Hợp đồng định nghĩa các điều kiện mà đối tượng khách và đối tượng máy chủ phải tuân thủ khi tương tác. Mỗi hợp đồng bao gồm tiền điều kiện mô tả trạng thái cần thiết trước khi thực thi và hậu điều kiện mô tả trạng thái được đảm bảo sau khi thực thi thành công.
+
+\subsubsection{User}
+
+\paragraph{registerUser}
+
+\textbf{Tiền điều kiện:} Để đăng ký tài khoản mới, email phải không rỗng và có định dạng hợp lệ theo biểu thức chính quy \texttt{email.matches('^[a-zA-Z0-9.\_\%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]\{2,\}\$')}. Email này chưa tồn tại trong hệ thống, được kiểm tra qua \texttt{User.allInstances()->select(email = email)->isEmpty()}. Mật khẩu phải không rỗng và có độ dài tối thiểu 8 ký tự theo \texttt{rawPassword.size() >= 8}. Nếu cung cấp fullName, độ dài tối thiểu là 2 ký tự. Vai trò phải thuộc tập giá trị hợp lệ \texttt{role in UserRole::allInstances()}.
+
+\textbf{Hậu điều kiện:} Sau khi thực hiện thành công, hệ thống tạo một User mới được thể hiện qua \texttt{User.allInstances()->includes(result)} với id được sinh tự động \texttt{result.id->notEmpty()}. Email và fullName được gán từ tham số đầu vào. Mật khẩu được băm và lưu trữ trong \texttt{result.passwordHash = hashPassword(rawPassword)}. Vai trò được gán theo tham số, trạng thái mặc định là ACTIVE theo \texttt{result.status = ACTIVE}. Thời điểm tạo được ghi nhận trong \texttt{result.createdAt = DateTime::now()} và \texttt{result.updatedAt = DateTime::now()}.
+
+\paragraph{login}
+
+\textbf{Tiền điều kiện:} Để đăng nhập, email phải không rỗng và có định dạng hợp lệ. Mật khẩu phải không rỗng theo \texttt{rawPassword->notEmpty()}. Tài khoản với email này phải tồn tại trong hệ thống qua \texttt{User.allInstances()->select(email = email)->notEmpty()} và phải ở trạng thái ACTIVE theo \texttt{User.allInstances()->select(email = email).status = ACTIVE}.
+
+\textbf{Hậu điều kiện:} Nếu mật khẩu đúng, hệ thống trả về thông tin người dùng và cập nhật thời điểm đăng nhập \texttt{result.lastLoginAt = DateTime::now()}. Nếu mật khẩu sai (không khớp với hash đã lưu), kết quả trả về rỗng theo \texttt{result->isEmpty() implies hashPassword(rawPassword) <> User.allInstances()->select(email = email).passwordHash}.
+
+\paragraph{logout}
+
+\textbf{Tiền điều kiện:} Không có tiền điều kiện đặc biệt vì logout được xử lý ở phía client bằng cách xóa token xác thực.
+
+\textbf{Hậu điều kiện:} Không có hậu điều kiện đặc biệt vì logout được xử lý hoàn toàn ở phía client.
+
+\paragraph{getUserById}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống qua \texttt{User.allInstances()->select(id = userId)->notEmpty()}. Nếu có viewerUserId, người xem phải là chính người dùng đó, Admin hoặc Recruiter được thể hiện qua \texttt{viewerUserId = userId or viewerRole = ADMIN or viewerRole = RECRUITER}.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với userId theo \texttt{result.id = userId}. Thông tin nhạy cảm như companyMember chỉ được hiển thị cho người dùng chính, Admin hoặc Recruiter.
+
+\paragraph{getAllUsers}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100. Người gọi phải có vai trò Admin theo \texttt{caller.role = ADMIN}.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit theo \texttt{result->size() <= limit}. Nếu có filters, tất cả kết quả phải thỏa mãn điều kiện lọc.
+
+\paragraph{updateProfile}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. Nếu cung cấp newFullName, độ dài tối thiểu là 2 ký tự. Người gọi phải là chính người dùng đó hoặc Admin theo \texttt{caller.id = userId or caller.role = ADMIN}. Nếu cung cấp newPhoneNumber, định dạng phải hợp lệ theo \texttt{newPhoneNumber.matches('^[0-9]\{10,11\}\$')}.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với userId. Các thuộc tính được cập nhật tương ứng với tham số đầu vào và \texttt{result.updatedAt = DateTime::now()}.
+
+\paragraph{changePassword}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là chính người dùng đó theo \texttt{caller.id = userId}. Mật khẩu cũ phải không rỗng và khớp với mật khẩu đã lưu theo \texttt{hashPassword(oldPassword) = User.allInstances()->select(id = userId).passwordHash}. Mật khẩu mới phải không rỗng, có độ dài tối thiểu 8 ký tự và khác mật khẩu cũ.
+
+\textbf{Hậu điều kiện:} Mật khẩu được cập nhật theo \texttt{User.allInstances()->select(id = userId).passwordHash = hashPassword(newPassword)}. Hash mới phải khác hash cũ và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{lockAccount}
+
+\textbf{Tiền điều kiện:} Cả userId và adminId phải không rỗng. Admin phải có vai trò ADMIN theo \texttt{User.allInstances()->select(id = adminId).role = ADMIN}. User cần khóa phải tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Trạng thái tài khoản được cập nhật thành LOCKED theo \texttt{User.allInstances()->select(id = userId).status = LOCKED} và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{unlockAccount}
+
+\textbf{Tiền điều kiện:} Cả userId và adminId phải không rỗng. Admin phải có vai trò ADMIN. User cần mở khóa phải tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Trạng thái tài khoản được cập nhật thành ACTIVE theo \texttt{User.allInstances()->select(id = userId).status = ACTIVE} và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{updateStatus}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. Trạng thái mới phải thuộc tập giá trị hợp lệ theo \texttt{newStatus in Status::allInstances()}. Người gọi phải là Admin hoặc chính người dùng đó.
+
+\textbf{Hậu điều kiện:} Trạng thái được cập nhật theo \texttt{User.allInstances()->select(id = userId).status = newStatus} và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{deleteUser}
+
+\textbf{Tiền điều kiện:} Cả userId và adminId phải không rỗng. Admin phải có vai trò ADMIN và không thể tự xóa chính mình theo \texttt{adminId <> userId}. Không được có đơn ứng tuyển liên quan theo \texttt{Application.allInstances()->select(userId = userId)->isEmpty()}.
+
+\textbf{Hậu điều kiện:} Tài khoản bị xóa khỏi hệ thống theo \texttt{User.allInstances()->select(id = userId)->isEmpty()}. Các dữ liệu liên quan như CV, CompanyMember và SavedJob cũng bị xóa theo cơ chế cascade.
+
+\paragraph{getUserInfo}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Kết quả trả về không rỗng và có userId khớp.
+
+\paragraph{getAge}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. Người dùng phải có ngày sinh đã cung cấp theo \texttt{User.allInstances()->select(id = userId).dateOfBirth->notEmpty()}.
+
+\textbf{Hậu điều kiện:} Kết quả trả về là số tuổi được tính từ ngày sinh và phải là số không âm theo \texttt{result >= 0}.
+
+\paragraph{uploadAvatar}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. File ảnh phải không rỗng với định dạng hợp lệ (JPEG, PNG, JPG, WEBP) và kích thước không vượt quá 5MB. Người gọi phải là chính người dùng đó hoặc Admin.
+
+\textbf{Hậu điều kiện:} Kết quả trả về là URL hợp lệ theo \texttt{result.matches('^https?://.*\$')}. Avatar URL được cập nhật và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{createUser}
+
+\textbf{Tiền điều kiện:} Người gọi phải là Admin theo \texttt{caller.role = ADMIN}. Email phải không rỗng, có định dạng hợp lệ và chưa tồn tại trong hệ thống. Mật khẩu phải có độ dài tối thiểu 8 ký tự. Vai trò và trạng thái nếu cung cấp phải thuộc tập giá trị hợp lệ.
+
+\textbf{Hậu điều kiện:} Tài khoản mới được tạo với email và passwordHash được gán. Vai trò mặc định là CANDIDATE nếu không cung cấp, trạng thái mặc định là ACTIVE nếu không cung cấp.
+
+\paragraph{updateUser}
+
+\textbf{Tiền điều kiện:} Người gọi phải là Admin. Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. Nếu cập nhật email, email mới phải có định dạng hợp lệ và chưa được sử dụng bởi user khác.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với userId. Các thuộc tính được cập nhật theo updates và \texttt{updatedAt = DateTime::now()}.
+
+\subsubsection{CV}
+
+\paragraph{createCV}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. Dữ liệu CV phải không rỗng với fullName bắt buộc. Nếu cung cấp email trong CV, định dạng phải hợp lệ.
+
+\textbf{Hậu điều kiện:} CV mới được tạo trong hệ thống theo \texttt{CV.allInstances()->includes(result)} với liên kết đến user qua \texttt{result.userId = userId}. Nếu đây là CV đầu tiên của user hoặc được chỉ định là CV chính, thuộc tính isMain được thiết lập phù hợp, đảm bảo chỉ có tối đa một CV chính.
+
+\paragraph{getCVById}
+
+\textbf{Tiền điều kiện:} Thuộc tính cvId phải không rỗng.
+
+\textbf{Hậu điều kiện:} Nếu tìm thấy, kết quả trả về có id khớp với cvId theo \texttt{result.id = cvId}.
+
+\paragraph{getAllCVs}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit theo \texttt{result->size() <= limit}.
+
+\paragraph{getCVsByUser}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Tất cả CV trong kết quả đều thuộc về user được chỉ định theo \texttt{result->forAll(cv | cv.userId = userId)}.
+
+\paragraph{updateCV}
+
+\textbf{Tiền điều kiện:} Thuộc tính cvId phải không rỗng và tồn tại trong hệ thống. Dữ liệu updates phải không rỗng.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với cvId và \texttt{result.updatedAt = DateTime::now()}.
+
+\paragraph{deleteCV}
+
+\textbf{Tiền điều kiện:} Thuộc tính cvId phải không rỗng và tồn tại trong hệ thống. Không được có đơn ứng tuyển sử dụng CV này theo \texttt{Application.allInstances()->select(cvId = cvId)->isEmpty()}.
+
+\textbf{Hậu điều kiện:} CV bị xóa khỏi hệ thống theo \texttt{CV.allInstances()->select(id = cvId)->isEmpty()}.
+
+\paragraph{exportCV}
+
+\textbf{Tiền điều kiện:} Thuộc tính cvId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là chủ CV hoặc Admin. Nếu cung cấp templateId, template phải tồn tại và đang active. Nếu không cung cấp templateId, CV phải đã có templateId được gán. Template được sử dụng phải đang active.
+
+\textbf{Hậu điều kiện:} Kết quả trả về file PDF không rỗng. Nếu forceRegenerate là false và đã có pdfUrl, trả về file từ storage. Nếu forceRegenerate là true hoặc chưa có pdfUrl, tạo file mới và cập nhật pdfUrl.
+
+\paragraph{setAsMain}
+
+\textbf{Tiền điều kiện:} Thuộc tính cvId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} CV được đánh dấu là CV chính theo \texttt{CV.allInstances()->select(id = cvId).isMain = true}. Chỉ có duy nhất một CV chính cho mỗi user và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{saveCV}
+
+\textbf{Tiền điều kiện:} Cả userId và cvId phải không rỗng và tồn tại trong hệ thống. User phải là thành viên công ty (recruiter) theo \texttt{CompanyMember.allInstances()->select(userId = userId)->notEmpty()}. User không được lưu CV của chính mình. CV chưa được lưu trước đó theo \texttt{SavedCV.allInstances()->select(userId = userId and cvId = cvId)->isEmpty()}.
+
+\textbf{Hậu điều kiện:} SavedCV mới được tạo với liên kết đến user và cv. Nếu cung cấp notes, được gán cho bản ghi.
+
+\paragraph{unsaveCV}
+
+\textbf{Tiền điều kiện:} Cả userId và cvId phải không rỗng. Bản ghi SavedCV phải tồn tại theo \texttt{SavedCV.allInstances()->select(userId = userId and cvId = cvId)->notEmpty()}.
+
+\textbf{Hậu điều kiện:} Bản ghi SavedCV bị xóa khỏi hệ thống theo \texttt{SavedCV.allInstances()->select(userId = userId and cvId = cvId)->isEmpty()}.
+
+\paragraph{getSavedCVs}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. User phải là thành viên công ty. Tham số page phải lớn hơn 0 và limit phải lớn hơn 0.
+
+\textbf{Hậu điều kiện:} Tất cả SavedCV trong kết quả đều thuộc về user theo \texttt{result->forAll(savedCV | savedCV.userId = userId)} với số lượng không vượt quá limit.
+
+\paragraph{updateSavedCVNotes}
+
+\textbf{Tiền điều kiện:} Cả userId và cvId phải không rỗng. Bản ghi SavedCV phải tồn tại.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có userId và cvId khớp. Notes được cập nhật và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{checkCVSaved}
+
+\textbf{Tiền điều kiện:} Cả userId và cvId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Kết quả trả về true nếu bản ghi SavedCV tồn tại, false nếu không.
+
+\paragraph{searchCVs}
+
+\textbf{Tiền điều kiện:} Người gọi phải là Recruiter hoặc Admin. Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit. Tất cả CV trong kết quả đều có isOpenForJob là true theo \texttt{result->forAll(cv | cv.isOpenForJob = true)}.
+
+\paragraph{getRecommendedCVs}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là Recruiter hoặc Admin. Limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit. Tất cả CV trong kết quả đều có isOpenForJob là true.
+
+\subsubsection{Job}
+
+\paragraph{postJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính title và description phải không rỗng. Nếu cung cấp status, phải thuộc tập giá trị hợp lệ. Nếu status là ACTIVE, expiresAt phải không rỗng và sau thời điểm hiện tại. Người gọi phải là thành viên công ty với vai trò OWNER, MANAGER hoặc RECRUITER. Công ty phải đang có status ACTIVE.
+
+\textbf{Hậu điều kiện:} Job mới được tạo trong hệ thống với liên kết đến công ty của người gọi. Status mặc định là DRAFT nếu không cung cấp, applicationCount khởi tạo là 0. Nếu status là ACTIVE, thông báo JOB\_POSTED được tạo.
+
+\paragraph{getJobById}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng.
+
+\textbf{Hậu điều kiện:} Nếu tìm thấy, kết quả trả về có id khớp với jobId.
+
+\paragraph{getAllJobs}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit.
+
+\paragraph{getJobsByCompany}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Tất cả Job trong kết quả đều thuộc về company được chỉ định theo \texttt{result->forAll(job | job.companyId = companyId)}.
+
+\paragraph{updateJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống. Dữ liệu updates phải không rỗng.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với jobId và \texttt{result.updatedAt = DateTime::now()}.
+
+\paragraph{deleteJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Job bị xóa khỏi hệ thống cùng với tất cả Application liên quan theo cơ chế cascade.
+
+\paragraph{searchJobs}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit.
+
+\paragraph{approveJob}
+
+\textbf{Tiền điều kiện:} Cả jobId và adminId phải không rỗng. Admin phải có vai trò ADMIN. Job phải tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Status của Job được cập nhật thành ACTIVE và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{rejectJob}
+
+\textbf{Tiền điều kiện:} Cả jobId, adminId và reason phải không rỗng. Job phải tồn tại và đang ở trạng thái PENDING. Admin phải có vai trò ADMIN.
+
+\textbf{Hậu điều kiện:} Status của Job được cập nhật thành REJECTED với lý do từ chối được lưu và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{closeJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là thành viên công ty sở hữu Job với vai trò OWNER, MANAGER hoặc RECRUITER.
+
+\textbf{Hậu điều kiện:} Status của Job được cập nhật thành CLOSED và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{repostJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống. Job phải đang ở trạng thái CLOSED hoặc đã hết hạn. Nếu cung cấp expiresAt mới, phải sau thời điểm hiện tại. Người gọi phải là thành viên công ty sở hữu Job với vai trò phù hợp.
+
+\textbf{Hậu điều kiện:} Job được cập nhật với status ACTIVE và expiresAt mới. Thông báo JOB\_POSTED được tạo.
+
+\paragraph{saveJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống. Job chưa được lưu trước đó bởi user theo \texttt{SavedJob.allInstances()->select(userId = caller.id and jobId = jobId)->isEmpty()}.
+
+\textbf{Hậu điều kiện:} SavedJob mới được tạo với liên kết đến user và job cùng \texttt{createdAt = DateTime::now()}.
+
+\paragraph{unsaveJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng. Bản ghi SavedJob phải tồn tại.
+
+\textbf{Hậu điều kiện:} Bản ghi SavedJob bị xóa khỏi hệ thống.
+
+\paragraph{getSavedJobs}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Tất cả Job trong kết quả đều đã được user lưu với số lượng không vượt quá limit.
+
+\paragraph{getRecommendedJobs}
+
+\textbf{Tiền điều kiện:} Limit phải nằm trong khoảng từ 1 đến 100. Người gọi phải là Candidate.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit.
+
+\paragraph{getSimilarJobs}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống. Limit phải nằm trong khoảng từ 1 đến 100. minSimilarity phải nằm trong khoảng từ 0.0 đến 1.0.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit. Tất cả Job trong kết quả đều có similarity lớn hơn hoặc bằng minSimilarity. Kết quả được sắp xếp theo similarity giảm dần.
+
+\subsubsection{Company}
+
+\paragraph{registerCompany}
+
+\textbf{Tiền điều kiện:} Thuộc tính name phải không rỗng. Nếu cung cấp email, định dạng phải hợp lệ. documentFile bắt buộc phải không rỗng. Người gọi chưa có công ty (chưa là member của công ty nào).
+
+\textbf{Hậu điều kiện:} Company mới được tạo với status PENDING, documentUrl được gán từ file upload. Người gọi trở thành member với vai trò OWNER.
+
+\paragraph{getCompanyById}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với companyId. Thông tin nhạy cảm như members và documentUrl chỉ được hiển thị cho Admin hoặc thành viên công ty.
+
+\paragraph{getAllCompanies}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit.
+
+\paragraph{updateCompany}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống. Dữ liệu updates phải không rỗng.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với companyId và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{deleteCompany}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống. Không được có Job liên quan theo \texttt{Job.allInstances()->select(companyId = companyId)->isEmpty()}.
+
+\textbf{Hậu điều kiện:} Company bị xóa khỏi hệ thống cùng với tất cả CompanyMember liên quan.
+
+\paragraph{approveCompany}
+
+\textbf{Tiền điều kiện:} Cả companyId và adminId phải không rỗng. Admin phải có vai trò ADMIN. Company phải tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Status của Company được cập nhật thành ACTIVE và \texttt{updatedAt = DateTime::now()}. Thông báo COMPANY\_APPROVED được gửi đến owner.
+
+\paragraph{rejectCompany}
+
+\textbf{Tiền điều kiện:} Cả companyId, adminId và reason phải không rỗng. Company phải tồn tại và đang ở trạng thái PENDING. Admin phải có vai trò ADMIN.
+
+\textbf{Hậu điều kiện:} Status của Company được cập nhật thành REJECTED với lý do từ chối và \texttt{updatedAt = DateTime::now()}. Thông báo COMPANY\_REJECTED được gửi đến owner.
+
+\paragraph{getMembers}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Tất cả CompanyMember trong kết quả đều thuộc về company được chỉ định.
+
+\paragraph{inviteMember}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống. Email phải có định dạng hợp lệ. Role phải không rỗng. Người gọi phải có vai trò OWNER hoặc MANAGER trong công ty.
+
+\textbf{Hậu điều kiện:} CompanyMemberInvitation mới được tạo với status PENDING và expiresAt sau 7 ngày. Thông báo COMPANY\_INVITATION được gửi đến người được mời.
+
+\paragraph{acceptCompanyInvitation}
+
+\textbf{Tiền điều kiện:} Cả userId và invitationId phải không rỗng. Lời mời phải tồn tại và thuộc về user được chỉ định. Lời mời phải đang ở trạng thái PENDING và chưa hết hạn theo \texttt{expiresAt > DateTime::now()}.
+
+\textbf{Hậu điều kiện:} CompanyMember mới được tạo với role từ lời mời. Status của lời mời được cập nhật thành ACCEPTED. Thông báo MEMBER\_JOINED được gửi đến các member khác.
+
+\paragraph{listInvitations}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là member của công ty. Nếu cung cấp status, phải thuộc tập giá trị hợp lệ.
+
+\textbf{Hậu điều kiện:} Tất cả lời mời trong kết quả đều thuộc về company được chỉ định. Nếu có status filter, tất cả đều có status khớp.
+
+\paragraph{rejectInvitation}
+
+\textbf{Tiền điều kiện:} Cả userId và invitationId phải không rỗng. Lời mời phải tồn tại và thuộc về user được chỉ định. Lời mời phải đang ở trạng thái PENDING.
+
+\textbf{Hậu điều kiện:} Status của lời mời được cập nhật thành REJECTED. Thông báo INVITATION\_REJECTED được gửi đến người mời.
+
+\paragraph{cancelInvitation}
+
+\textbf{Tiền điều kiện:} Cả companyId và invitationId phải không rỗng. Lời mời phải tồn tại và thuộc về company được chỉ định. Người gọi phải có vai trò OWNER/MANAGER trong công ty hoặc là người được mời.
+
+\textbf{Hậu điều kiện:} Lời mời bị xóa khỏi hệ thống.
+
+\paragraph{uploadLogo}
+
+\textbf{Tiền điều kiện:} Thuộc tính companyId phải không rỗng và tồn tại trong hệ thống. File ảnh phải không rỗng với định dạng hợp lệ (JPEG, PNG, JPG, WEBP) và kích thước không vượt quá 5MB. Người gọi phải là member với vai trò OWNER, MANAGER hoặc RECRUITER.
+
+\textbf{Hậu điều kiện:} Kết quả trả về là URL hợp lệ. logoUrl của Company được cập nhật và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{uploadBanner}
+
+\textbf{Tiền điều kiện:} Tương tự uploadLogo.
+
+\textbf{Hậu điều kiện:} Kết quả trả về là URL hợp lệ. bannerUrl của Company được cập nhật và \texttt{updatedAt = DateTime::now()}.
+
+\subsubsection{Application}
+
+\paragraph{applyJob}
+
+\textbf{Tiền điều kiện:} Cả jobId và cvId phải không rỗng và tồn tại trong hệ thống. Job phải đang ở trạng thái ACTIVE và chưa hết hạn. CV phải thuộc về người gọi. Người gọi chưa có đơn ứng tuyển đang hoạt động (PENDING, REVIEWING hoặc ACCEPTED) cho Job này.
+
+\textbf{Hậu điều kiện:} Application mới được tạo với status PENDING. applicationCount của Job được tăng thêm 1. Thông báo APPLICATION\_RECEIVED được gửi đến recruiter.
+
+\paragraph{getApplicationById}
+
+\textbf{Tiền điều kiện:} Thuộc tính applicationId phải không rỗng.
+
+\textbf{Hậu điều kiện:} Nếu tìm thấy, kết quả trả về có id khớp với applicationId.
+
+\paragraph{getApplicationsByJob}
+
+\textbf{Tiền điều kiện:} Thuộc tính jobId phải không rỗng và tồn tại trong hệ thống. Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100. Người gọi phải là member của Company sở hữu Job hoặc là Admin.
+
+\textbf{Hậu điều kiện:} Tất cả Application trong kết quả đều thuộc về Job được chỉ định với số lượng không vượt quá limit.
+
+\paragraph{updateStatus}
+
+\textbf{Tiền điều kiện:} Thuộc tính applicationId phải không rỗng và tồn tại trong hệ thống. newStatus phải thuộc tập giá trị hợp lệ. Người gọi phải là member của Company sở hữu Job hoặc là Admin. Chuyển trạng thái phải hợp lệ: PENDING có thể chuyển sang REVIEWING hoặc REJECTED, REVIEWING có thể chuyển sang ACCEPTED hoặc REJECTED.
+
+\textbf{Hậu điều kiện:} Status được cập nhật thành newStatus. Nếu cung cấp notes, được gán cho Application. \texttt{updatedAt = DateTime::now()}. Thông báo APPLICATION\_STATUS\_CHANGED được gửi đến ứng viên.
+
+\paragraph{withdrawApplication}
+
+\textbf{Tiền điều kiện:} Thuộc tính applicationId phải không rỗng và tồn tại trong hệ thống. Application phải thuộc về người gọi. Status phải đang là PENDING hoặc REVIEWING.
+
+\textbf{Hậu điều kiện:} Status được cập nhật thành CANCELLED và \texttt{updatedAt = DateTime::now()}.
+
+\subsubsection{CompanyMember}
+
+\paragraph{updateRole}
+
+\textbf{Tiền điều kiện:} Thuộc tính memberId phải không rỗng và tồn tại trong hệ thống. newRole phải không rỗng. Người gọi phải có vai trò OWNER hoặc MANAGER trong cùng công ty.
+
+\textbf{Hậu điều kiện:} companyRole của member được cập nhật thành newRole.
+
+\paragraph{removeMember}
+
+\textbf{Tiền điều kiện:} Thuộc tính memberId phải không rỗng và tồn tại trong hệ thống. Người gọi phải có vai trò OWNER hoặc MANAGER trong cùng công ty. Không thể xóa OWNER nếu đây là owner duy nhất.
+
+\textbf{Hậu điều kiện:} CompanyMember bị xóa khỏi hệ thống. Thông báo MEMBER\_REMOVED được gửi đến member bị xóa.
+
+\paragraph{acceptInvitation}
+
+\textbf{Tiền điều kiện:} Cả userId và invitationId phải không rỗng. User phải tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} CompanyMember mới được tạo với liên kết đến user và company từ lời mời.
+
+\subsubsection{SavedJob}
+
+\paragraph{saveJob}
+
+\textbf{Tiền điều kiện:} Cả userId và jobId phải không rỗng và tồn tại trong hệ thống. Job chưa được lưu trước đó.
+
+\textbf{Hậu điều kiện:} SavedJob mới được tạo với liên kết đến user và job cùng \texttt{createdAt = DateTime::now()}.
+
+\paragraph{unsaveJob}
+
+\textbf{Tiền điều kiện:} Cả userId và jobId phải không rỗng. Bản ghi SavedJob phải tồn tại.
+
+\textbf{Hậu điều kiện:} Bản ghi SavedJob bị xóa khỏi hệ thống.
+
+\paragraph{getSavedJobs}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} Tất cả Job trong kết quả đều đã được user lưu.
+
+\subsubsection{Notification}
+
+\paragraph{createNotification}
+
+\textbf{Tiền điều kiện:} Thuộc tính userId phải không rỗng và tồn tại trong hệ thống. Type phải thuộc tập giá trị hợp lệ. Title và message phải không rỗng.
+
+\textbf{Hậu điều kiện:} Notification mới được tạo với isRead là false và \texttt{createdAt = DateTime::now()}. Notification được đẩy real-time đến client qua Firestore.
+
+\paragraph{getNotificationById}
+
+\textbf{Tiền điều kiện:} Thuộc tính notificationId phải không rỗng.
+
+\textbf{Hậu điều kiện:} Nếu tìm thấy, kết quả trả về có id khớp với notificationId.
+
+\paragraph{getNotificationsByUser}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải nằm trong khoảng từ 1 đến 100. Nếu cung cấp type, phải thuộc tập giá trị hợp lệ.
+
+\textbf{Hậu điều kiện:} Tất cả Notification trong kết quả đều thuộc về người gọi với số lượng không vượt quá limit. Nếu có type filter, tất cả đều có type khớp. Nếu có isRead filter, tất cả đều có isRead khớp.
+
+\paragraph{markAsRead}
+
+\textbf{Tiền điều kiện:} Thuộc tính notificationId phải không rỗng và tồn tại trong hệ thống. Notification phải thuộc về người gọi.
+
+\textbf{Hậu điều kiện:} isRead được cập nhật thành true và \texttt{updatedAt = DateTime::now()}. Firestore được cập nhật real-time.
+
+\paragraph{getUnreadCount}
+
+\textbf{Tiền điều kiện:} Không có tiền điều kiện đặc biệt.
+
+\textbf{Hậu điều kiện:} Kết quả trả về là số lượng Notification chưa đọc của người gọi, phải là số không âm.
+
+\paragraph{markAllAsRead}
+
+\textbf{Tiền điều kiện:} Không có tiền điều kiện đặc biệt.
+
+\textbf{Hậu điều kiện:} Tất cả Notification chưa đọc của người gọi được cập nhật thành đã đọc.
+
+\paragraph{deleteNotification}
+
+\textbf{Tiền điều kiện:} Thuộc tính notificationId phải không rỗng và tồn tại trong hệ thống. Notification phải thuộc về người gọi.
+
+\textbf{Hậu điều kiện:} Notification bị xóa khỏi hệ thống và Firestore.
+
+\paragraph{deleteAllRead}
+
+\textbf{Tiền điều kiện:} Không có tiền điều kiện đặc biệt.
+
+\textbf{Hậu điều kiện:} Kết quả trả về là số lượng Notification đã xóa. Tất cả Notification đã đọc của người gọi bị xóa khỏi hệ thống và Firestore.
+
+\subsubsection{CVTemplate}
+
+\paragraph{getTemplateById}
+
+\textbf{Tiền điều kiện:} Thuộc tính templateId phải không rỗng.
+
+\textbf{Hậu điều kiện:} Nếu tìm thấy, kết quả trả về có id khớp với templateId.
+
+\paragraph{getActiveTemplates}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải lớn hơn 0.
+
+\textbf{Hậu điều kiện:} Tất cả CVTemplate trong kết quả đều có isActive là true với số lượng không vượt quá limit.
+
+\paragraph{getAllTemplates}
+
+\textbf{Tiền điều kiện:} Tham số page phải lớn hơn 0 và limit phải lớn hơn 0.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit. Nếu có isActive filter, tất cả đều có isActive khớp.
+
+\paragraph{createTemplate}
+
+\textbf{Tiền điều kiện:} Thuộc tính name phải không rỗng. Người gọi phải là Admin. Phải cung cấp templateFile hoặc htmlUrl. Nếu templateFile, định dạng phải là HTML và kích thước không vượt quá 1MB. Nếu htmlUrl, phải là URL hợp lệ. Tên template chưa tồn tại.
+
+\textbf{Hậu điều kiện:} CVTemplate mới được tạo với htmlUrl được gán (từ upload hoặc URL cung cấp). isActive mặc định là true nếu không cung cấp.
+
+\paragraph{updateTemplate}
+
+\textbf{Tiền điều kiện:} Thuộc tính templateId phải không rỗng và tồn tại trong hệ thống. Dữ liệu updates phải không rỗng. Người gọi phải là Admin.
+
+\textbf{Hậu điều kiện:} Kết quả trả về có id khớp với templateId và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{activateTemplate}
+
+\textbf{Tiền điều kiện:} Thuộc tính templateId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là Admin.
+
+\textbf{Hậu điều kiện:} isActive được cập nhật thành true và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{deactivateTemplate}
+
+\textbf{Tiền điều kiện:} Thuộc tính templateId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là Admin.
+
+\textbf{Hậu điều kiện:} isActive được cập nhật thành false và \texttt{updatedAt = DateTime::now()}.
+
+\paragraph{deleteTemplate}
+
+\textbf{Tiền điều kiện:} Thuộc tính templateId phải không rỗng và tồn tại trong hệ thống. Người gọi phải là Admin. Không được có CV đang sử dụng template này theo \texttt{CV.allInstances()->select(templateId = templateId)->isEmpty()}.
+
+\textbf{Hậu điều kiện:} CVTemplate bị xóa khỏi hệ thống cùng với file HTML trên storage.
+
+\subsubsection{RecommendJobforCV}
+
+\paragraph{createRecommendation}
+
+\textbf{Tiền điều kiện:} Cả cvId và jobId phải không rỗng và tồn tại trong hệ thống. similarity phải nằm trong khoảng từ 0 đến 1. Chưa tồn tại gợi ý cho cặp CV-Job này.
+
+\textbf{Hậu điều kiện:} RecommendJobforCV mới được tạo với liên kết đến cv và job cùng similarity được gán.
+
+\paragraph{getRecommendationsByCV}
+
+\textbf{Tiền điều kiện:} Thuộc tính cvId phải không rỗng và tồn tại trong hệ thống. Limit phải nằm trong khoảng từ 1 đến 100.
+
+\textbf{Hậu điều kiện:} Số lượng kết quả không vượt quá limit. Tất cả gợi ý trong kết quả đều thuộc về CV được chỉ định. Kết quả được sắp xếp theo similarity giảm dần.
+
+\paragraph{updateSimilarity}
+
+\textbf{Tiền điều kiện:} Thuộc tính recommendationId phải không rỗng và tồn tại trong hệ thống. newSimilarity phải nằm trong khoảng từ 0 đến 1.
+
+\textbf{Hậu điều kiện:} similarity được cập nhật thành newSimilarity.
+
+\paragraph{deleteRecommendation}
+
+\textbf{Tiền điều kiện:} Thuộc tính recommendationId phải không rỗng và tồn tại trong hệ thống.
+
+\textbf{Hậu điều kiện:} RecommendJobforCV bị xóa khỏi hệ thống.

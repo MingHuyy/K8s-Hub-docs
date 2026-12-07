@@ -1,0 +1,53 @@
+\subsection{Biểu đồ tuần tự}
+\label{subsec:sequence-diagram}
+
+Biểu đồ tuần tự (Sequence Diagram) mô tả sự tương tác giữa các đối tượng trong hệ thống theo trình tự thời gian, thể hiện các thông điệp được trao đổi giữa Actor, các tầng giao diện, xử lý nghiệp vụ và cơ sở dữ liệu. Phần này trình bày biểu đồ tuần tự cho các usecase chính đã được đặc tả ở mục \ref{subsec:usecase-diagrams}.
+
+
+\textbf{a) Tạo CV}
+
+Biểu đồ mô tả luồng tương tác khi ứng viên tạo CV mới, bao gồm các bước gửi yêu cầu từ giao diện, xử lý tại backend và lưu trữ vào cơ sở dữ liệu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.04\linewidth]{Figures/Chương 3 Phân tích/34/CandidateCreateCV.png}
+    \caption{Biểu đồ tuần tự: Ứng viên tạo CV}
+\end{figure}
+
+\clearpage
+
+\textbf{b) Mời thành viên vào công ty}
+
+Biểu đồ mô tả luồng tương tác khi nhà tuyển dụng gửi lời mời cho thành viên mới tham gia quản lý công ty từ khi nhà tuyển dụng xem trang quản lý thành viên, chọn mời thành viên, nhập email thành viên muốn mời, chọn vai trò cho thành viên mới, chọn mời thành viên tới khi nhận được thông báo mời thành viên thành công hoặc thất bại từ hệ thống.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.1\linewidth]{Figures/Chương 3 Phân tích/34/RecruiterInvite.png}
+    \caption{Biểu đồ tuần tự: Nhà tuyển dụng mời thành viên công ty}
+\end{figure}
+
+\clearpage
+
+\textbf{c) Đăng tin tuyển dụng}
+
+Biểu đồ mô tả luồng tương tác khi nhà tuyển dụng tạo tin tuyển dụng mới, bao gồm các bước nhập thông tin công việc và lựa chọn lưu nháp/đăng ngay, nhận thông báo đăng tin/Lưu tin nháp thành công hoặc không thành công.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.1\linewidth]{Figures/Chương 3 Phân tích/34/RecruiterPostJob.png}
+    \caption{Biểu đồ tuần tự: Nhà tuyển dụng đăng tin tuyển dụng}
+\end{figure}
+
+\clearpage
+
+\textbf{d) Ứng tuyển việc làm}
+
+Biểu đồ mô tả luồng tương tác khi ứng viên ứng tuyển công việc, bao gồm việc chọn CV, gửi đơn và nhận thông báo khi ứng tuyển thành công/không thành công.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.02\linewidth]{Figures/Chương 3 Phân tích/34/CandidateApplyJob.png}
+    \caption{Biểu đồ tuần tự: Ứng viên ứng tuyển việc làm}
+\end{figure}
+
+

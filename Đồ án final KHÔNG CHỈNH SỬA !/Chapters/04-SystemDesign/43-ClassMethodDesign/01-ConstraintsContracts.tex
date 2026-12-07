@@ -1,0 +1,95 @@
+\subsection{Xác định ràng buộc và hợp đồng}
+\label{subsec:constraints-contracts}
+
+Hợp đồng định nghĩa tiền điều kiện và hậu điều kiện mà các đối tượng phải tuân thủ khi thực hiện các thao tác nghiệp vụ. Phần này trình bày các hợp đồng cho các thao tác quan trọng nhất của hệ thống.
+
+\subsubsection{Hợp đồng createCV}
+
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Người gọi có vai trò CANDIDATE
+    \item Số lượng CV hiện tại của người gọi < 5
+    \item Trường \texttt{fullName} không được để trống
+\end{itemize}
+
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+    \item CV mới được tạo và liên kết với người gọi qua \texttt{userId}
+    \item Nếu là CV đầu tiên, \texttt{isMain = true}
+    \item Các thành phần con (Education, WorkExperience, Skill...) được tạo và liên kết
+\end{itemize}
+
+\subsubsection{Hợp đồng applyJob}
+
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Job có \texttt{status = ACTIVE} và \texttt{expiresAt > now()}
+    \item CV được chọn thuộc về người gọi
+    \item Người gọi chưa có đơn ứng tuyển đang hoạt động cho Job này
+\end{itemize}
+
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Application mới được tạo với \texttt{status = PENDING}
+    \item \texttt{applicationCount} của Job tăng thêm 1
+    \item Thông báo \texttt{APPLICATION\_RECEIVED} được gửi đến Recruiter
+\end{itemize}
+
+\subsubsection{Hợp đồng updateApplicationStatus}
+
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Người gọi là thành viên của Company sở hữu Job
+    \item Chuyển trạng thái hợp lệ theo State Machine (xem mục \ref{subsec:state-machine-diagram})
+\end{itemize}
+
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+    \item \texttt{status} của Application được cập nhật
+    \item Thông báo \texttt{APPLICATION\_STATUS\_CHANGED} được gửi đến ứng viên
+\end{itemize}
+
+\subsubsection{Hợp đồng postJob}
+
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Người gọi là thành viên Company với vai trò OWNER, MANAGER hoặc RECRUITER
+    \item Company có \texttt{status = ACTIVE}
+    \item Nếu đăng trực tiếp (ACTIVE), \texttt{expiresAt > now()}
+\end{itemize}
+
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Job mới được tạo với \texttt{status = DRAFT} và \texttt{applicationCount = 0}
+    \item Nếu đăng trực tiếp, thông báo \texttt{JOB\_POSTED} được gửi đến người theo dõi Company
+\end{itemize}
+
+\subsubsection{Hợp đồng registerCompany}
+
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Người gọi chưa là thành viên của bất kỳ công ty nào
+    \item Tệp giấy tờ pháp lý (\texttt{documentFile}) được cung cấp
+\end{itemize}
+
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Company mới được tạo với \texttt{status = PENDING}
+    \item Người gọi trở thành thành viên với vai trò OWNER
+    \item Thông báo \texttt{COMPANY\_REGISTRATION} được gửi đến Admin
+\end{itemize}
+
+\subsubsection{Hợp đồng inviteMember}
+
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+    \item Người gọi là thành viên Company với vai trò OWNER hoặc MANAGER
+    \item Người được mời tồn tại trong hệ thống và chưa là thành viên Company
+\end{itemize}
+
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+    \item CompanyMemberInvitation được tạo với \texttt{status = PENDING}
+    \item \texttt{expiresAt} = thời điểm hiện tại + 7 ngày
+    \item Thông báo \texttt{COMPANY\_INVITATION} được gửi đến người được mời
+\end{itemize}

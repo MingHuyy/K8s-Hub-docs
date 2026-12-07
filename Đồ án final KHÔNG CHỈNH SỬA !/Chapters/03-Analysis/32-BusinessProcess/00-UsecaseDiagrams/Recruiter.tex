@@ -1,0 +1,586 @@
+\paragraph{1. Đăng nhập tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterLogin.png}
+	\caption{Sơ đồ Use Case Recruiter đăng nhập}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Đăng nhập tài khoản Nhà tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng \\
+        \hline
+        \textbf{Tiền điều kiện} & Người dùng có tài khoản Nhà tuyển dụng đã được Admin duyệt. Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & Nhà tuyển dụng đăng nhập thành công, được chuyển tới Dashboard dành cho NTD. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Nhà tuyển dụng truy cập trang \textbf{Đăng nhập}. \\
+        & 2. Hệ thống hiển thị form đăng nhập. Gồm các trường: Email, Mật khẩu. Có nút ``Đăng nhập'' và ``Đăng ký tài khoản''. \\
+        & 3. Nhà tuyển dụng nhập thông tin đăng nhập. \\
+        & 4. Nhà tuyển dụng ấn nút đăng nhập. \\
+        & 5. Hệ thống kiểm tra tính hợp lệ của dữ liệu nhập. \\
+        & 6. Nếu dữ liệu hợp lệ → bước 7. Nếu không hợp lệ → thông báo lỗi, quay lại bước 3. \\
+        & 7. Hệ thống xác thực thông tin tài khoản. \\
+        & 8. Hệ thống thông báo đăng nhập thành công, chuyển đến trang chủ của nhà tuyển dụng. \\
+        \hline
+        \textbf{Ngoại Lệ} & 6.1. Nếu thông tin đăng nhập sai, hiển thị sai email hoặc mật khẩu, quay trở lại bước 3. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Đăng nhập tài khoản Nhà tuyển dụng}
+    \label{tab:usecase-recruiter-01}
+\end{table}
+
+\paragraph{2. Đăng xuất tài khoản}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterLogout.png}
+	\caption{Sơ đồ Use Case Recruiter đăng xuất}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Đăng xuất tài khoản \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng \\
+        \hline
+        \textbf{Tiền điều kiện} & Người dùng có tài khoản Nhà tuyển dụng đã được Admin duyệt. Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & Nhà tuyển dụng đăng xuất khỏi hệ thống, trở về trang đăng nhập. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Nhà tuyển click \textbf{Đăng xuất trên thanh navigation}. \\
+        & 2. Hệ thống tiến hành: Xóa hoặc vô hiệu hóa phiên đăng nhập hiện tại. \\
+        & 3. Xóa token truy cập (access token / refresh token). \\
+        & 4. Hệ thống điều hướng ứng viên về \textbf{trang đăng nhập}. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Lỗi hệ thống khi đăng xuất → hiển thị ``Có lỗi xảy ra. Vui lòng thử lại sau.''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Đăng xuất tài khoản}
+    \label{tab:usecase-recruiter-02}
+\end{table}
+
+\paragraph{3. Chỉnh sửa thông tin cá nhân}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterViewProfile.png}
+	\caption{Sơ đồ Use Case Recruiter chỉnh sửa thông tin cá nhân}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng chỉnh sửa thông tin cá nhân \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Nhà tuyển dụng đã đăng nhập vào hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Thông tin cá nhân được cập nhật. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Nhà tuyển dụng chọn chức năng ``Xem hồ sơ'' từ giao diện. \\
+        & 2. Hệ thống hiển thị thông tin hiện tại: họ tên, email, số điện thoại, ảnh đại diện và button đổi mật khẩu. \\
+        & 3. Nhà tuyển dụng thực hiện chỉnh sửa các trường mong muốn. \\
+        & 4. Nhà tuyển dụng chỉnh sửa các trường hiển thị. \\
+        & 5. Nhà tuyển dụng chọn đổi mật khẩu. \\
+        & 6. Hệ thống hiển thị các trường Mật khẩu hiện tại, Mật khẩu mới, Nhập lại mật khẩu mới. \\
+        & 7. Nhà tuyển dụng nhập các thông tin. \\
+        & 8. Click \textbf{Lưu thông tin}. \\
+        & 9. Hệ thống kiểm tra: Email chưa tồn tại. \\
+        & 10. Mật khẩu hiện tại đúng \& Mật khẩu mới đủ độ dài và khác mật khẩu cũ. \\
+        & 11. Hệ thống hiển thị ``Cập nhật thông tin cá nhân thành công!''. \\
+        \hline
+        \textbf{Ngoại Lệ} & 6.1. Email đã tồn tại → hiển thị ``Email này đã được sử dụng''. \\
+        & 6.2. Thông tin bắt buộc chưa điền → highlight và hiển thị ``Bạn không được để trống các thông tin bắt buộc''. \\
+        & 6.3. Mật khẩu hiện tại sai → hiển thị ``Mật khẩu hiện tại không đúng''. \\
+        & 6.4. Mật khẩu yếu → hiển thị ``Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 ký tự số''. \\
+        & 6.5. Mật khẩu và xác nhận mật khẩu không khớp → thông báo ``Mật khẩu mới và mật khẩu xác nhận không giống nhau''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng chỉnh sửa thông tin cá nhân}
+    \label{tab:usecase-recruiter-03}
+\end{table}
+
+\paragraph{4. Chỉnh sửa thông tin công ty}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterEditCompany.png}
+	\caption{Sơ đồ Use Case Recruiter chỉnh sửa thông tin công ty}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng chỉnh sửa thông tin công ty \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng \\
+        \hline
+        \textbf{Tiền điều kiện} & Hệ thống hoạt động bình thường. Nhà tuyển dụng đã đăng nhập vào hệ thống. \\
+        \hline
+        \textbf{Hậu điều kiện} & Thông tin công ty được cập nhật. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Nhà tuyển dụng chọn chức năng ``Xem thông tin công ty'' từ giao diện. \\
+        & 2. Hệ thống hiển thị thông tin hiện tại: Tên công ty, email, địa chỉ, ảnh đại diện, quy mô, mô tả. \\
+        & 3. Nhà tuyển dụng thực hiện chỉnh sửa các trường mong muốn. \\
+        & 4. Click \textbf{Lưu thông tin}. \\
+        & 5. Hệ thống gửi thông tin tới admin. \\
+        & 6. Admin thực hiện kiểm duyệt lại thông tin. \\
+        & 7. Hệ thống thông báo tới nhà tuyển dụng và lưu thông tin vào CSDL. \\
+        \hline
+        \textbf{Ngoại Lệ} & 3.1. Nhà tuyển dụng nhập thiếu trường bắt buộc → Hệ thống hiển thị thông báo ``Vui lòng không để trống các trường bắt buộc''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng chỉnh sửa thông tin công ty}
+    \label{tab:usecase-recruiter-04}
+\end{table}
+
+\paragraph{5. Mời thành viên công ty}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterInviteMember.png}
+	\caption{Sơ đồ Use Case Recruiter mời thành viên tham gia công ty}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Mời HR vào công ty \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng \\
+        \hline
+        \textbf{Tiền điều kiện} & Người dùng có tài khoản Nhà tuyển dụng đã được Admin duyệt. Tài khoản có quyền là OWNER hoặc MANAGER Nhà tuyển dụng đã đăng nhập và đang ở trang dashboard Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & HR nhận được thông báo mời Cơ sở dữ liệu được cập nhật với trạng thái mời = pending \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Nhà tuyển dụng vào trang ``Quản lý thành viên'' của công ty. \\
+        & 2. Chọn ``Mời HR mới''. \\
+        & 3. Nhập email và chọn role mặc định (Recruiter/Viewer...). \\
+        & 4. Hệ thống kiểm tra email, tìm và hiển thị tên tài khoản tương ứng. \\
+        & 5. Hệ thống tạo 1 bản ghi lời mời vào cơ sở dữ liệu. \\
+        & 6. Hệ thống thông báo thành công. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Email không tồn tại → báo lỗi. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Mời HR vào công ty}
+    \label{tab:usecase-recruiter-05}
+\end{table}
+
+\paragraph{6. Phân quyền thành viên trong công ty}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterEditRole.png}
+	\caption{Sơ đồ Use Case Recruiter phân quyền thành viên}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng phân quyền thành viên trong công ty \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng \\
+        \hline
+        \textbf{Tiền điều kiện} & Người dùng có tài khoản Nhà tuyển dụng đã được Admin duyệt. Tài khoản có quyền là OWNER hoặc MANAGER Nhà tuyển dụng đã đăng nhập và đang ở trang dashboard HR mục tiêu đã tồn tại trong công ty Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & Cơ sở dữ liệu được cập nhật với vai trò của thành viên được thay đổi. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Actor mở \textbf{Trang ``Quản lý thành viên''} của công ty. \\
+        & 2. Hệ thống hiển thị danh sách HR: tên, email, vai trò hiện tại, trạng thái. \\
+        & 3. Actor chọn một HR cần thay đổi quyền. \\
+        & 4. Hệ thống hiển thị modal thông tin HR được chọn. \\
+        & 5. Actor nhấn nút \textbf{``Chỉnh sửa quyền''}. \\
+        & 6. Hệ thống hiển thị modal với thông tin vai trò hiện tại và danh sách vai trò có sẵn: Owner, Manager, Recruiter, Viewer. \\
+        & 7. Actor chọn một vai trò mới. \\
+        & 8. Actor nhấn \textbf{``Lưu''} để xác nhận. \\
+        & 9. Hệ thống kiểm tra điều kiện (Owner không tự chuyển quyền, không hạ quyền chính mình xuống mức thấp hơn…). \\
+        & 10. Hệ thống cập nhật role của HR trong CSDL. \\
+        & 11. Trang danh sách HR cập nhật ngay vai trò mới. \\
+        \hline
+        \textbf{Ngoại Lệ} & 8.1. Nếu manager đặt quyền thành OWNER, hệ thống thông báo ``Bạn không có quyền cấp Owner''. \\
+        & 8.2. Nếu OWNER/ MANAGER tự hạ quyền chính mình, hệ thống thông báo ``Không thể tự hạ quyền của bạn''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng phân quyền thành viên trong công ty}
+    \label{tab:usecase-recruiter-06}
+\end{table}
+
+\paragraph{7. Xóa thành viên khỏi công ty}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterDeleteMember.png}
+	\caption{Sơ đồ Use Case Recruiter xóa thành viên công ty}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng xóa thành viên khỏi công ty \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng \\
+        \hline
+        \textbf{Tiền điều kiện} & - Người dùng có tài khoản Nhà tuyển dụng đã được Admin duyệt. - Tài khoản có quyền là \textbf{OWNER} hoặc \textbf{MANAGER}. - Nhà tuyển dụng đã đăng nhập và đang ở trang Dashboard. - Thành viên (HR) mục tiêu đã tồn tại trong công ty. - Hệ thống hoạt động bình thường. \\
+        \hline
+        \textbf{Hậu điều kiện} & Thành viên bị xóa không còn thuộc danh sách nhân sự của công ty. Cơ sở dữ liệu cập nhật, gỡ bỏ liên kết giữa thành viên và công ty. Tài khoản HR vẫn tồn tại trên hệ thống nhưng không thuộc công ty này nữa. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Actor mở trang ``Quản lý thành viên'' của công ty. \\
+        & 2. Hệ thống hiển thị danh sách HR: tên, email, vai trò hiện tại, trạng thái. \\
+        & 3. Actor chọn một HR cần xóa khỏi công ty. \\
+        & 4. Hệ thống hiển thị modal thông tin HR được chọn. \\
+        & 5. Actor ấn nút xóa khỏi công ty. \\
+        & 6. Hệ thống hiển thị modal xác nhận: ``Bạn có chắc chắn muốn xóa [Tên HR] khỏi công ty?'' với nút ``Xác nhận'' và ``Hủy''. \\
+        & 7. Actor nhấn ``Xác nhận''. \\
+        & 8. Hệ thống kiểm tra điều kiện (ví dụ: OWNER không thể tự xóa mình, MANAGER không thể xóa OWNER…). \\
+        & 9. Hệ thống xóa liên kết thành viên khỏi công ty trong CSDL. \\
+        & 10. Hệ thống cập nhật lại danh sách HR và hiển thị thông báo ``Xóa thành công''. \\
+        \hline
+        \textbf{Ngoại Lệ} & 8.1. Nếu manager xóa thành viên có quyền OWNER, hệ thống thông báo ``Bạn không có quyền xóa Owner''. \\
+        & 8.2. Nếu OWNER/ MANAGER tự xóa chính mình, hệ thống thông báo ``Không thể xóa tài khoản chính mình khỏi công ty''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng xóa thành viên khỏi công ty}
+    \label{tab:usecase-recruiter-07}
+\end{table}
+
+\paragraph{8. Xem chi tiết tin tuyển dụng}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterViewJD.png}
+	\caption{Sơ đồ Use Case Recruiter xem chi tiết tin tuyển dụng}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng xem chi tiết tin tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập, có quyền tạo tin. - Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & - Nhà tuyển dụng xem được chi tiết tin tuyển dụng. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Actor truy cập trang quản lý tin tuyển dụng. \\
+        & 2. Hệ thống hiển thị giao diện trang quản lý tin tuyển dụng với danh sách các tin với nút chỉnh sửa, xóa, và 1 nút thêm tin mới. \\
+        & 3. Actor ấn vào 1 tin tuyển dụng. \\
+        & 4. Hệ thống hiển thị thông tin chi tiết của tin tuyển dụng và 2 button Edit và Repost. \\
+        & 5. Actor xem thông tin tin tuyển dụng và có thể thực hiện chỉnh sửa hoặc đăng lại tin. \\
+        \hline
+        \textbf{Ngoại Lệ} & \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng xem chi tiết tin tuyển dụng}
+    \label{tab:usecase-recruiter-08}
+\end{table}
+
+\paragraph{9. Tạo tin tuyển dụng}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterCreateJD.png}
+	\caption{Sơ đồ Use Case Recruiter tạo tin tuyển dụng}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng đăng tin tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập, có quyền tạo tin. - Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & - Tin mới được lưu vào CSDL ở trạng thái \textbf{Lưu nháp} hoặc \textbf{Đang hiển thị} tùy chọn của Actor. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Actor truy cập trang quản lý tin tuyển dụng. \\
+        & 2. Hệ thống hiển thị giao diện trang quản lý tin tuyển dụng với danh sách các tin với nút chỉnh sửa, xóa, và 1 nút thêm tin mới. \\
+        & 3. Actor ấn vào nút tạo tin mới. \\
+        & 4. Hệ thống mở modal ``Tạo tin tuyển dụng''. \\
+        & 5. Actor nhập các thông tin: tiêu đề, mô tả, vị trí, địa điểm, lương, hạn nộp… \\
+        & 6. Actor nhấn ``Lưu nháp'' hoặc ``Đăng ngay'' tùy nhu cầu. \\
+        & 7. Hệ thống lưu tin vào CSDL. \\
+        & 8. Hệ thống chuyển về trang danh sách tin và hiển thị tin mới. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Nếu actor nhập thiếu các trường bắt buộc, hệ thống hiển thị thông báo ``Vui lòng nhập đủ thông tin''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng đăng tin tuyển dụng}
+    \label{tab:usecase-recruiter-09}
+\end{table}
+
+\paragraph{10. Sửa tin tuyển dụng}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterEditJD.png}
+	\caption{Sơ đồ Use Case Recruiter chỉnh sửa tin tuyển dụng}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng sửa tin tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập, có quyền tạo tin. - Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & - Tin mới được lưu vào CSDL ở trạng thái \textbf{Lưu nháp} hoặc \textbf{Đang hiển thị} tùy chọn của Actor. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Actor truy cập trang quản lý tin tuyển dụng. \\
+        & 2. Hệ thống hiển thị giao diện trang quản lý tin tuyển dụng với danh sách các tin với nút chỉnh sửa, xóa, và 1 nút thêm tin mới. \\
+        & 3. Actor ấn vào nút sửa trên 1 tin tuyển dụng. \\
+        & 4. Hệ thống mở modal ``Chỉnh sửa tin tuyển dụng'', hiển thị thông tin chi tiết của tin tuyển dụng được chọn. \\
+        & 5. Actor sửa các thông tin: tiêu đề, mô tả, vị trí, địa điểm, lương, hạn nộp… \\
+        & 6. Actor nhấn ``Lưu thay đổi''. \\
+        & 7. Hệ thống lưu tin vào CSDL. \\
+        & 8. Hệ thống chuyển về trang danh sách tin. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Nếu tin đã hết hạn, các trường trong modal bị khóa, actor không thể chỉnh sửa. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng sửa tin tuyển dụng}
+    \label{tab:usecase-recruiter-10}
+\end{table}
+
+
+\paragraph{11. Đóng/Ẩn tin tuyển dụng}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterHideJD.png}
+	\caption{Sơ đồ Use Case Recruiter đóng / ẩn tin tuyển dụng}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng Đóng tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập và đang ở trang ``Quản lý Tin tuyển dụng''. - Tin tuyển dụng gốc đã ở trạng thái chưa hết hạn.. - Actor có quyền tạo tin mới. - Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & - Trạng thái tin mới: ``Đã đóng''. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. \textbf{Actor} mở trang ``Quản lý Tin tuyển dụng''. \\
+        & 2. \textbf{Hệ thống} hiển thị danh sách tin kèm trạng thái. \\
+        & 3. Hệ thống hiển thị modal thông tin chi tiết về tin tuyển dụng. \\
+        & 4. Actor chọn chức năng đóng tin tuyển dụng. \\
+        & 5. Hệ thống cập nhật trạng thái tin tuyển dụng. \\
+        & 6. Hệ thống hiển thị thông báo thành công và cập nhật lại danh sách. \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. Nếu tin ở trạng thái hết hạn/ lưu trữ → hệ thống không hiển thị nút đóng tin tuyển dụng. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng Đóng tuyển dụng}
+    \label{tab:usecase-recruiter-11}
+\end{table}
+
+\paragraph{12. Tái đăng tin tuyển dụng}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterRepostJD.png}
+	\caption{Sơ đồ Use Case Recruiter tái đăng tin tuyển dụng}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Nhà tuyển dụng Tái đăng tin tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập và đang ở trang ``Quản lý Tin tuyển dụng''. - Tin tuyển dụng gốc đã ở trạng thái Hết hạn hoặc Lưu trữ. - Actor có quyền tạo tin mới. - Hệ thống hoạt động bình thường \\
+        \hline
+        \textbf{Hậu điều kiện} & - Một bản tin tuyển dụng mới được tạo trong CSDL - Trạng thái tin mới: ``Đang hiển thị'' (hoặc ``Lưu nháp'' nếu Actor chọn). - Tin cũ vẫn được giữ nguyên trong hệ thống. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. \textbf{Actor} mở trang ``Quản lý Tin tuyển dụng''. \\
+        & 2. \textbf{Hệ thống} hiển thị danh sách tin kèm trạng thái. \\
+        & 3. \textbf{Actor} chọn một tin có trạng thái ``Hết hạn'' hoặc ``Lưu trữ''. \\
+        & 4. Hệ thống hiển thị modal thông tin chi tiết về tin tuyển dụng. \\
+        & 5. Actor chọn chức năng tái đăng tin. \\
+        & 6. \textbf{Hệ thống} mở trang ``Tái đăng tin'' (giống giao diện Tạo tin) với dữ liệu tin cũ đã được điền sẵn: tiêu đề, mô tả, yêu cầu, địa điểm, quyền lợi, hình ảnh,… \\
+        & 7. \textbf{Actor} có thể chỉnh sửa thông tin nếu cần (ví dụ cập nhật hạn nộp, lương, vị trí). \\
+        & 8. \textbf{Actor} nhấn nút ``Đăng ngay'' hoặc ``Lưu nháp''. \\
+        & 9. \textbf{Hệ thống} tạo bản ghi tin tuyển dụng mới trong CSDL. \\
+        & 10. \textbf{Hệ thống} hiển thị thông báo ``Tái đăng tin thành công'' và chuyển về danh sách tin. \\
+        & 11. \textbf{Danh sách tin} hiển thị tin mới ở đầu danh sách với trạng thái phù hợp. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Nếu tin không ở trạng thái hết hạn/ lưu trữ → hệ thống không hiển thị nút tái đăng. \\
+        & 6.1. Nếu tin đã hết hạn, các trường trong modal bị khóa, actor không thể chỉnh sửa. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Nhà tuyển dụng Tái đăng tin tuyển dụng}
+    \label{tab:usecase-recruiter-12}
+\end{table}
+
+\paragraph{13. Xem danh sách đơn ứng tuyển cho từng tin tuyển dụng.}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterViewApplications.png}
+	\caption{Sơ đồ Use Case Recruiter xem danh sách đơn ứng tuyển cho từng tin tuyển dụng}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Xem danh sách ứng viên cho từng tin tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền truy cập ứng viên) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập. - Actor có quyền xem hồ sơ ứng viên. - Tin tuyển dụng đã có ứng viên nộp hồ sơ. - Hệ thống hoạt động bình thường. \\
+        \hline
+        \textbf{Hậu điều kiện} & - Danh sách ứng viên được hiển thị đầy đủ và có thể thao tác (lọc, sắp xếp, xem chi tiết). \\
+        \hline
+        \textbf{Kịch bản chính} & 1. \textbf{Actor} mở trang ``Quản lý Đơn Ứng Tuyển''. \\
+        & 2. \textbf{Hệ thống} hiển thị danh sách tất cả tin tuyển dụng ở panel/trái: tiêu đề tin, trạng thái, số ứng viên. \\
+        & 3. \textbf{Actor} click vào tên tin tuyển dụng hoặc nút ``Xem ứng viên'' của tin. \\
+        & 4. \textbf{Hệ thống} chuyển hướng sang \textbf{trang riêng ``Danh sách ứng viên – [Tên tin tuyển dụng]''}. \\
+        & 5. \textbf{Hệ thống} hiển thị các thông tin sau trên trang: Tiêu đề tin tuyển dụng + trạng thái + số ứng viên. \\
+        & 6. Danh sách ứng viên: Tên, Email, SĐT, Ngày nộp, Trạng thái hồ sơ, Hành động. \\
+        & 7. Bộ lọc, sắp xếp, tìm kiếm. \\
+        \hline
+        \textbf{Ngoại Lệ} & 5.1. Nếu tin chưa có ứng viên, trang hiển thị thông báo ``Chưa có ứng viên nào nộp hồ sơ cho tin này'' + nút quay lại. \\
+        & 5.2. \textbf{Lỗi tải dữ liệu:} Hệ thống hiển thị ``Không thể tải danh sách ứng viên, vui lòng thử lại sau''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Xem danh sách ứng viên cho từng tin tuyển dụng}
+    \label{tab:usecase-recruiter-13}
+\end{table}
+
+\paragraph{14. Xem chi tiết 1 ứng viên}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterViewApplication.png}
+	\caption{Sơ đồ Use Case Recruiter xem chi tiết đơn ứng tuyển}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Xem danh sách ứng viên cho từng tin tuyển dụng \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền truy cập ứng viên) \\
+        \hline
+        \textbf{Tiền điều kiện} & Nhà tuyển dụng đã đăng nhập. - Actor đang ở trang ``Danh sách ứng viên – [Tên tin tuyển dụng]''. - Actor có quyền xem hồ sơ ứng viên. - Ứng viên tồn tại trong danh sách. - Hệ thống hoạt động bình thường. \\
+        \hline
+        \textbf{Hậu điều kiện} & - Hồ sơ ứng viên được hiển thị đầy đủ. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. \textbf{Actor} đang ở trang ``Danh sách ứng viên – [Tên tin tuyển dụng]''. \\
+        & 2. \textbf{Hệ thống} hiển thị danh sách ứng viên. \\
+        & 3. \textbf{Actor} nhấn vào tên ứng viên hoặc nút ``Xem chi tiết'' bên cạnh ứng viên. \\
+        & 4. \textbf{Hệ thống} mở trang ``Chi tiết ứng viên – [Tên ứng viên]''. \\
+        & 5. \textbf{Hệ thống} hiển thị các thông tin chi tiết của ứng viên: Thông tin cá nhân: Tên, Email, SĐT, Địa chỉ. \\
+        & 6. Hồ sơ/CV đính kèm (xem hoặc tải xuống). \\
+        & 7. Thư ứng tuyển (cover letter) nếu có. \\
+        & 8. Ngày nộp hồ sơ, trạng thái hiện tại. \\
+        & 9. Lịch sử trao đổi (nếu có). \\
+        \hline
+        \textbf{Ngoại Lệ} & 4.1. \textbf{Ứng viên không còn tồn tại (đã bị xóa hoặc rút hồ sơ):} Hệ thống hiển thị ``Ứng viên không tồn tại hoặc đã rút hồ sơ'' và nút quay lại danh sách. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Xem chi tiết 1 ứng viên}
+    \label{tab:usecase-recruiter-14}
+\end{table}
+
+\paragraph{15. Thêm ghi chú nội bộ / Đánh giá ứng viên}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterCreateNote.png}
+	\caption{Sơ đồ Use Case Recruiter tạo ghi chú / đánh giá ứng viên}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Thêm ghi chú nội bộ / Đánh giá ứng viên \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền truy cập ứng viên) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập. - Actor có quyền ghi chú/đánh giá ứng viên. - Đang ở trang ``Chi tiết ứng viên – [Tên ứng viên]''. - Hệ thống hoạt động bình thường. \\
+        \hline
+        \textbf{Hậu điều kiện} & - Ghi chú/đánh giá được lưu trong hệ thống - Có thể chỉnh sửa/xóa ghi chú sau này. \\
+        \hline
+        \textbf{Kịch bản chính} & 1. \textbf{Actor} đang ở trang ``Chi tiết ứng viên – [Tên ứng viên]''. \\
+        & 2. \textbf{Hệ thống} hiển thị phần ``Ghi chú nội bộ/Đánh giá'' ở dưới thông tin ứng viên. \\
+        & 3. \textbf{Actor} nhấn nút ``Thêm ghi chú'' hoặc ``Thêm đánh giá''. \\
+        & 4. \textbf{Hệ thống} hiển thị modal/khung nhập nội dung ghi chú. \\
+        & 5. \textbf{Actor} nhập ghi chú nội bộ và/hoặc chọn mức đánh giá. \\
+        & 6. \textbf{Actor} nhấn nút ``Lưu''. \\
+        & 7. \textbf{Hệ thống} kiểm tra hợp lệ (không để trống bắt buộc). \\
+        & 8. \textbf{Hệ thống} lưu ghi chú/đánh giá vào CSDL, gắn với đơn ứng tuyển vào công việc. \\
+        & 9. \textbf{Hệ thống} hiển thị lại danh sách ghi chú (theo thứ tự thời gian) cùng tên người ghi, thời gian tạo. \\
+        \hline
+        \textbf{Ngoại Lệ} & 7.1. Ghi chú rỗng, hệ thống hiển thị thông báo ``Ghi chú không được để trống''. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Thêm ghi chú nội bộ / Đánh giá ứng viên}
+    \label{tab:usecase-recruiter-15}
+\end{table}
+
+\paragraph{16. Duyệt đơn ứng tuyển}
+
+\noindent
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{Figures/Chương 3 Phân tích/32/RecruiterApprovedApplication.png}
+	\caption{Sơ đồ Use Case Recruiter duyệt đơn ứng tuyển}
+\end{figure}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{Tên Usecase} & Duyệt đơn ứng tuyển \\
+        \hline
+        \textbf{Actor} & Nhà tuyển dụng (Owner/Manager/Recruiter có quyền truy cập ứng viên) \\
+        \hline
+        \textbf{Tiền điều kiện} & - Nhà tuyển dụng đã đăng nhập. - Actor đang ở trang ``Danh sách ứng viên – [Tên tin tuyển dụng]'' hoặc ``Chi tiết ứng viên''. - Actor có quyền duyệt đơn. - Đơn ứng tuyển có trạng thái cho phép duyệt (ví dụ ``Mới nộp'' / ``Đang xem''). - Hệ thống hoạt động bình thường. \\
+        \hline
+        \textbf{Hậu điều kiện} & - Trạng thái hồ sơ ứng viên chuyển sang ``Đã duyệt'' \\
+        \hline
+        \textbf{Kịch bản chính} & 1. Actor mở trang ``Chi tiết ứng viên''. \\
+        & 2. Hệ thống hiển thị đầy đủ thông tin ứng viên, trạng thái hồ sơ hiện tại và các nút hành động (Duyệt / Từ chối / Ghi chú…). \\
+        & 3. \textbf{Actor} nhấn nút ``Duyệt đơn''. \\
+        & 4. \textbf{Hệ thống} hiển thị modal xác nhận:``Bạn có chắc muốn duyệt đơn ứng tuyển của [Tên ứng viên] không?''. \\
+        & 5. \textbf{Actor} nhấn ``Xác nhận''. \\
+        & 6. \textbf{Hệ thống} kiểm tra quyền và trạng thái hợp lệ. \\
+        & 7. \textbf{Hệ thống} cập nhật trạng thái hồ sơ ứng viên thành ``Đã duyệt''. \\
+        & 8. \textbf{Hệ thống} hiển thị thông báo ``Duyệt đơn thành công''. \\
+        & 9. \textbf{Hệ thống} cập nhật ngay trạng thái hiển thị trên trang Chi tiết ứng viên. \\
+        \hline
+        \textbf{Ngoại Lệ} & 2.1. Nếu actor không có quyền duyệt, hệ thống không hiển thị các nút hành động. \\
+        \hline
+    \end{tabular}
+    \caption{Usecase: Duyệt đơn ứng tuyển}
+    \label{tab:usecase-recruiter-16}
+\end{table}
+

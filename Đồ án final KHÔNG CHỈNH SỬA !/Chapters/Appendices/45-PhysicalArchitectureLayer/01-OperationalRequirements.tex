@@ -1,0 +1,30 @@
+% Subsubsection 4.5.2.1 - Nhóm yêu cầu vận hành
+\subsubsection{Nhóm yêu cầu vận hành}
+\label{subsubsec:operational-requirements}
+
+\begin{longtable}{|p{5cm}|p{10cm}|}
+\hline
+\textbf{Loại yêu cầu} & \textbf{Yêu cầu} \\
+\hline
+Yêu cầu về môi trường kỹ thuật & Hệ thống hoạt động trên môi trường Web, tương thích với các trình duyệt phổ biến như Chrome, Firefox, Edge. \\
+\cline{2-2}
+& Frontend hoạt động tốt trên cả PC và thiết bị di động (responsive UI). \\
+\cline{2-2}
+& Cơ sở dữ liệu sử dụng PostgreSQL, kết nối liên tục với backend. \\
+\cline{2-2}
+& Backend được triển khai trên nền tảng hỗ trợ Node.js (NestJS). \\
+\hline
+Yêu cầu tích hợp hệ thống & Hệ thống cần tích hợp thuật toán gợi ý AI để đề xuất việc làm phù hợp và gợi ý CV. \\
+\cline{2-2}
+& Hệ thống tích hợp với cơ chế lưu trữ file (Firebase Storage) để lưu CV, hình ảnh công ty, giấy phép kinh doanh. \\
+\hline
+Yêu cầu khả năng hoạt động trên nhiều môi trường & Hệ thống phải vận hành tốt trên nhiều trình duyệt và nền tảng khác nhau (Windows, macOS, Linux). \\
+\cline{2-2}
+& Giao diện phải tương thích với thiết bị di động (Android, iOS). \\
+\hline
+Yêu cầu bảo trì & Các module tách biệt: quản lý tài khoản, quản lý CV, quản lý công ty, quản trị hệ thống… giúp dễ cập nhật và nâng cấp. \\
+\cline{2-2}
+& Cho phép cập nhật thuật toán gợi ý việc làm mà không ảnh hưởng các module khác. \\
+\hline
+\end{longtable}
+
