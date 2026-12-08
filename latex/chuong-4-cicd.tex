@@ -1,6 +1,6 @@
 % FILE: chuong-4-cicd.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261207.001
+% VERSION: 20261208.001
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 2: images, GitOps repository, Jenkins CI, Argo CD CD,
@@ -127,7 +127,7 @@ Mỗi build chạy trong một Pod do plugin Kubernetes tạo từ manifest khai
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các container của agent Pod}\label{tab:agent-pod}
 \small
-\begin{tabularx}{\textwidth}{@{}lp{0.37\textwidth}Y@{}}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{0.37\textwidth}Y@{}}
 \toprule
 \textbf{Container} & \textbf{Image} & \textbf{Vai trò}\\
 \midrule
@@ -254,15 +254,16 @@ spec:
     syncOptions: [CreateNamespace=true, PruneLast=true]
   revisionHistoryLimit: 10
 \end{lstlisting}
-\subsection{Migration cơ sở dữ liệu bằng hook PreSync}
-Lược đồ cơ sở dữ liệu phải được nâng cấp trước khi Pod backend mới khởi động. Job \texttt{k8s-hub-migrate} mang annotation Helm \texttt{pre-install,pre-upgrade}; Argo CD ánh xạ hook này thành pha \texttt{PreSync} \cite{argocdhooks}. Job dùng image backend cùng tag, chạy \texttt{alembic upgrade head} với biến môi trường lấy từ Secret của ứng dụng. Job đặt \texttt{automountServiceAccountToken: false} vì không cần gọi Kubernetes API. Chính sách \texttt{before-hook-creation,hook-succeeded} xóa Job cũ trước khi tạo Job mới và xóa Job sau khi chạy xong.
-\subsection{Trình tự một lần triển khai}
-Hình \ref{fig:28-sequence-deploy} mô tả tuần tự từ khi lập trình viên merge đến khi Argo CD báo ứng dụng \texttt{Synced} và \texttt{Healthy}. Argo CD phát hiện revision mới của kho GitOps, render chart với tag mới và thấy sai khác so với cụm. Argo CD chạy Job migration trước, chờ Job thành công, rồi mới áp các tài nguyên còn lại. Kubelet kéo image mới từ GHCR và Pod mới chuyển sang trạng thái \texttt{Ready}.
+% Declared ahead of 4.9.3 so the tall diagram can open the next page instead of leaving half of it empty.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/28-sequence-deploy.pdf}
 \caption{Tuần tự triển khai một commit lên lab1}\label{fig:28-sequence-deploy}
 \end{figure}
+\subsection{Migration cơ sở dữ liệu bằng hook PreSync}
+Lược đồ cơ sở dữ liệu phải được nâng cấp trước khi Pod backend mới khởi động. Job \texttt{k8s-hub-migrate} mang annotation Helm \texttt{pre-install,pre-upgrade}; Argo CD ánh xạ hook này thành pha \texttt{PreSync} \cite{argocdhooks}. Job dùng image backend cùng tag, chạy \texttt{alembic upgrade head} với biến môi trường lấy từ Secret của ứng dụng. Job đặt \texttt{automountServiceAccountToken: false} vì không cần gọi Kubernetes API. Chính sách \texttt{before-hook-creation,hook-succeeded} xóa Job cũ trước khi tạo Job mới và xóa Job sau khi chạy xong.
+\subsection{Trình tự một lần triển khai}
+Hình \ref{fig:28-sequence-deploy} mô tả tuần tự từ khi lập trình viên merge đến khi Argo CD báo ứng dụng \texttt{Synced} và \texttt{Healthy}. Argo CD phát hiện revision mới của kho GitOps, render chart với tag mới và thấy sai khác so với cụm. Argo CD chạy Job migration trước, chờ Job thành công, rồi mới áp các tài nguyên còn lại. Kubelet kéo image mới từ GHCR và Pod mới chuyển sang trạng thái \texttt{Ready}.
 
 \section{Kết quả vận hành luồng CI/CD}
 \label{sec:ketqua}
@@ -341,21 +342,22 @@ Finished: SUCCESS
 \caption{Stage view của build số 6 trên Jenkins (ảnh chụp)}\label{fig:screen-jenkins}
 \end{figure}
 \subsection{Commit triển khai trong kho GitOps}
-Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps, đọc từ bản clone cục bộ đồng bộ đến commit \texttt{2e3f420}. Commit \texttt{0fd28bf} của build số 6 có cùng dạng và được xác nhận qua lịch sử của Argo CD ở Đoạn mã \ref{lst:argocd-history}. Mỗi commit chỉ thay một dòng; phần thân commit dẫn về commit mã nguồn và build đã tạo ra nó.
+Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps. Commit \texttt{0fd28bf} do build số 6 tạo và trùng với revision mà Argo CD đồng bộ ở Đoạn mã \ref{lst:argocd-history}. Mỗi commit chỉ thay một dòng; phần thân commit dẫn về commit mã nguồn và build Jenkins đã tạo ra nó.
 \begin{lstlisting}[language={},caption={Commit của Jenkins trong kho K8s-Hub-Gitops},label={lst:gitops-log}]
 $ git log --author=k8s-hub-ci --format='%h %ad %s' --date=short
+0fd28bf 2026-12-06 ci: deploy k8s-hub b9d406d to lab1
 2e3f420 2026-12-02 ci: deploy k8s-hub d4919eb to lab1
 44d5a6c 2026-12-01 ci: deploy k8s-hub 8d08305 to lab1
 627f40d 2026-11-30 ci: deploy k8s-hub 0d9f08a to lab1
 
-$ git show 2e3f420
-    ci: deploy k8s-hub d4919eb to lab1
+$ git show 0fd28bf
+    ci: deploy k8s-hub b9d406d to lab1
 
-    Source: https://github.com/<owner>/K8s-Hub/commit/d4919eb9ff58...
-    Build: <jenkins-build-url>
+    Source: https://github.com/<owner>/K8s-Hub/commit/b9d406df0058...
+    Build: http://<jenkins>/job/k8shub/job/main/6/
  environments/lab1/values.yaml | 2 +-
--  tag: "8d08305"
-+  tag: "d4919eb"
+-  tag: "d4919eb"
++  tag: "b9d406d"
 \end{lstlisting}
 \subsection{Đồng bộ trên cụm}
 Kết quả đồng bộ revision \texttt{0fd28bf} có pha \texttt{Succeeded} với thông điệp \texttt{successfully synced (all tasks run)}. Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên được đồng bộ: ServiceAccount, Secret, ConfigMap, ClusterRole, hai ClusterRoleBinding, hai Service, hai Deployment và ServiceMonitor.
@@ -413,7 +415,7 @@ k8s-hub-sandbox-6b4595cc4f-t2vnv   2/2     Running   4 (27d ago)   68d
 \caption{Giao diện K8s-Hub sau triển khai, truy cập qua NodePort 30800 (ảnh chụp)}\label{fig:screen-login}
 \end{figure}
 
-Hubble cho thấy các luồng mạng thật của ứng dụng. Hình \ref{fig:screen-hubble} là bản đồ dịch vụ của namespace \texttt{k8s-hub}. Lưu lượng từ bên ngoài vào frontend ở cổng 3000, frontend gọi backend ở cổng 8000, backend kết nối PostgreSQL trong namespace \texttt{database} ở cổng 5432, và Prometheus scrape backend ở cổng 8000. Bảng phía dưới ảnh liệt kê từng luồng với kết quả \texttt{forwarded}. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1} và với dữ liệu mà Beyla, Prometheus thu được.
+Hubble cho thấy các luồng mạng thật của ứng dụng. Hình \ref{fig:screen-hubble} là bản đồ dịch vụ của namespace \texttt{k8s-hub}. Bản đồ có ba luồng: từ bên ngoài vào frontend ở cổng 3000, Prometheus scrape backend ở cổng 8000, và backend kết nối PostgreSQL trong namespace \texttt{database} ở cổng 5432. Bảng phía dưới ảnh liệt kê các luồng gần nhất, tất cả có kết quả \texttt{forwarded}. Trong khoảng thời gian chụp, Hubble không ghi nhận lời gọi từ frontend tới backend. Metrics client của Beyla cho thấy lời gọi này có xảy ra: khoảng 886 request tới \texttt{k8s-hub-backend:8000} trong 7 ngày đến 08/12/2026, nhiều nhất trên các route \texttt{/api/v1/rca/runs} và \texttt{/api/v1/approvals}. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/hubble.png}

@@ -1,13 +1,15 @@
-BÁO CÁO K8S-HUB — RÀ SOÁT NỘI DUNG 02/12, HƯỚNG TRANG 06/12/2026
+BÁO CÁO K8S-HUB — RÀ SOÁT NỘI DUNG 02/12, HƯỚNG TRANG 06/12, CHƯƠNG 4 08/12/2026
 
-Mở main.pdf để review. Bản hiện tại có 68 trang, bao gồm 23 hình minh họa
-và 1 trang tài liệu tham khảo. Không thêm bìa. Bố cục chạy theo nội dung,
-không ngắt trang theo từng đề mục để đạt số trang cố định.
+Mở main.pdf để review. Bản hiện tại (biên dịch bằng Tectonic 0.17.0 ngày
+08/12/2026) có 104 trang, 35 hình, 53 bảng và 21 đoạn mã. Không thêm bìa.
+Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt số trang
+cố định.
 
 - Chương 1: trang 1–7.
 - Chương 2: trang 8–59.
 - Phần đầu Chương 3 (phương pháp): trang 60–67.
-- Tài liệu tham khảo: trang 68.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 68–102.
+- Tài liệu tham khảo: trang 103–104.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex.
 Biên dịch: tectonic --keep-logs main.tex, hoặc XeLaTeX hai lần.
@@ -62,13 +64,23 @@ Các bản nháp trước đây được giữ ở thư mục báo cáo gốc tr
 
 
 
-CHƯƠNG 4 (07/12/2026) — CHƯA BIÊN DỊCH LẠI
+CHƯƠNG 4 (07/12/2026), BIÊN DỊCH VÀ RÀ TRANG 08/12/2026
 Đã thêm chuong-4.tex (môi trường, dịch vụ nền, hệ thống quan sát cho RCA) và
 chuong-4-cicd.tex (image, GitOps, Jenkins, Argo CD, kết quả, hạn chế).
-main.pdf trong repo vẫn là bản 68 trang cũ: máy soạn không có tectonic/xelatex.
-Cần chạy lại: tectonic --keep-logs main.tex, rồi rà log (Overfull, tham chiếu).
 main.tex bổ sung gói listings (tên "Đoạn mã"), môi trường bang và macro
 chenhinh (khung giữ chỗ khi ảnh chưa có).
+Log cuối: không Overfull, không tham chiếu hay trích dẫn chưa xác định,
+không thiếu ký tự. Còn 1 Underfull nhẹ (badness 1043) ở đoạn cuối mục 4.8,
+không thấy giãn chữ khi xem trang.
+Văn bản trang 1–67 giống bản 06/12, trừ một câu dẫn sang Chương 4 thêm ở
+trang 7 (mục 1.8.2) và trang 63 (mục 3.5); chương 2, 3 vẫn bắt đầu ở trang 8, 60.
+Khi rà 08/12 đã sửa:
+- Đoạn mã là float (htbp): nằm tại chỗ nếu vừa trang, không còn tiêu đề và
+  khung rỗng ở cuối trang trong khi mã nằm ở trang sau.
+- Cột trái của bảng bang căn trái; danh mục tài liệu tham khảo căn trái.
+- URL được ngắt sau dấu gạch, không ngắt ngay sau "https:".
+- Hình 4.8 khai báo trước mục 4.9.2 để không để trống nửa trang 95.
+- Ảnh chụp được chụp lại ở khung 1000–1100 px (2x) để chữ đọc được trên A4.
 Hình 25–29 xuất từ Visual Paradigm (SVG -> Edge -> PDF), còn watermark bản
 dùng thử. Ảnh chụp thật nằm trong figures/screens/. Hai ảnh còn thiếu, đang
 hiện khung giữ chỗ: figures/screens/jenkins-build-6.png (stage view build #6)

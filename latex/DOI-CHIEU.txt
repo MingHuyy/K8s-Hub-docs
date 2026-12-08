@@ -93,9 +93,31 @@ Truy vấn API chỉ đọc qua NodePort: Prometheus (up, metrics Beyla),
 Ảnh chụp thật (figures/screens/): Alloy pipeline, Hubble namespace k8s-hub,
   Prometheus (Beyla, Target health), trang đăng nhập K8s-Hub. Chụp bằng
   Edge headless ngày 07/12/2026; không chứa token, mật khẩu, địa chỉ VPN.
+  Chụp lại ngày 08/12/2026 ở khung 1000–1100 px, tỉ lệ 2x, để chữ đọc được
+  trên A4. Lúc chụp, lab1 vẫn chạy GitOps 0fd28bf với hai Pod như Đoạn mã 4.21.
+  - Prometheus Beyla: cùng truy vấn, cửa sổ 1d kết thúc 2026-12-07 15:30 UTC
+    (đặt bằng tham số URL) như bản 07/12; backend 0,175–0,19 req/s, frontend
+    0,1 req/s.
+  - Target health: target serviceMonitor/k8s-hub/k8s-hub-backend/0 UP, lượt
+    scrape 19 ms (văn bản sửa từ 20 ms theo ảnh mới).
+  - Hubble: luồng sống ngày 08/12 (15:08 UTC+7). Bản đồ (cả bản 07/12 lẫn
+    08/12) có 3 cạnh: world→frontend:3000, prometheus→backend:8000,
+    backend→postgresql:5432; không có cạnh frontend→backend. Văn bản mục 4.10.5
+    đã sửa theo đúng ảnh (bản 07/12 ghi nhầm có luồng frontend→backend).
+    Lời gọi frontend→backend lấy từ metrics client của Beyla, truy vấn
+    Prometheus tại 2026-12-08T08:00:00Z:
+      sum(increase(http_client_request_duration_seconds_count{
+        k8s_namespace_name="k8s-hub", service_name="k8s-hub-frontend",
+        server_address="k8s-hub-backend", server_port="8000"}[7d])) = 885,6
+    Route nhiều nhất: /api/v1/rca/runs 285, /api/v1/approvals/* 167,
+    /api/v1/approvals/summary 100.
+  - Alloy: cắt bỏ phần canvas trống quanh đồ thị (React Flow không phóng to
+    quá 100%), không sửa nội dung.
 Kho mã (chỉ đọc): Jenkinsfile, backend/Dockerfile, frontend/Dockerfile,
   deploy/rca-lab/base.yaml, backend/rca_eval/.
-Kho GitOps (bản clone cục bộ tới 2e3f420): charts/k8s-hub (0.2.0),
+Kho GitOps (bản clone cục bộ tới 2e3f420; ngày 08/12 bản clone trên máy mới đã ở
+  0fd28bf nên Đoạn mã 4.19 hiện trực tiếp commit của build #6, phần thân trỏ
+  tới job/k8shub/job/main/6): charts/k8s-hub (0.2.0),
   environments/lab1/values.yaml (chỉ phần không bí mật), argocd/project.yaml,
   argocd/k8s-hub.yaml, secrets.example.env (chỉ tên khóa), git log.
 Chỉ trình bày luồng CI/CD thành công (quyết định của người dùng 07/12/2026).

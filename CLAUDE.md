@@ -6,7 +6,7 @@ sơ đồ nằm trong `uml/`. Repo không chứa mã ứng dụng.
 Đầu mỗi phiên: đọc file này, xem mục **Kế hoạch đang làm** rồi làm tiếp.
 Cuối mỗi phiên: ghi vào **Nhật ký thay đổi** và cập nhật cột trạng thái của kế hoạch.
 
-## Các thư mục liên quan (`d:/do-an/`)
+## Các thư mục liên quan (`d:/do-an/` trên máy cũ; `d:/a/New folder/` trên máy từ 08/12/2026)
 
 | Đường dẫn | Nội dung | Quyền |
 |---|---|---|
@@ -27,9 +27,9 @@ Nguồn để viết phần hạ tầng và CI/CD:
 - `K8s-Hub-Gitops/README.md`
 - trạng thái thật đọc qua SSH (mục **Dữ kiện lab1** bên dưới)
 
-**Hai bản clone cục bộ đã cũ.** `K8s-Hub` có HEAD `49410f6`, `K8s-Hub-Gitops` có HEAD `2e3f420`. Bản đang chạy
-trên lab1 là app `b9d406d`, do GitOps commit `0fd28bf` triển khai. Đừng tự `git pull`; nếu cần nội dung mới thì
-hỏi người dùng.
+**Bản clone cục bộ.** Trên máy cũ, `K8s-Hub` có HEAD `49410f6` và `K8s-Hub-Gitops` có HEAD `2e3f420`. Trên máy
+`d:/a/New folder/` (08/12/2026), hai bản clone đã ở đúng bản đang chạy trên lab1: app `b9d406d`, GitOps `0fd28bf`.
+Đừng tự `git pull`; nếu cần nội dung mới thì hỏi người dùng.
 
 Bố cục quyển mẫu gồm: Mở đầu · tổng quan và công nghệ · phân tích thiết kế · kỹ thuật · hệ thống (cài đặt,
 demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự nêu hạn chế "chưa triển khai CI/CD tự động". Đây là
@@ -84,6 +84,13 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   này hiện khung giữ chỗ để bản thảo vẫn biên dịch được.
 - Trích mã dùng `lstlisting` (style chung khai báo trong `main.tex`, tên "Đoạn mã"). Trong đoạn mã chỉ dùng
   ký tự ASCII; mỗi đoạn khoảng 25 dòng trở xuống.
+  - Đoạn mã là float `htbp` (`floatplacement=htbp,float=htbp,float=true` trong style; chỉ `float=tbp` thì bị đặt
+    lại ở mỗi đoạn). Vì đoạn mã có thể trôi sang trang sau, câu dẫn phải gọi số hiệu ("Đoạn mã \ref{…} là …"),
+    không kết thúc bằng dấu hai chấm.
+- URL chỉ ngắt sau `/`, `.`, `_`, `-` (`\UrlBigBreaks` đã bỏ `:`). Danh mục tài liệu tham khảo căn trái.
+- **Đừng thêm dòng vào Chương 2 từ trang 44 trở đi.** Các trang float ERD 2.18–2.23 (gồm trang xoay ngang Hình 2.21)
+  bị xếp lại chỉ vì một câu thêm ở mục thiết kế triển khai. Nếu buộc phải sửa, so văn bản từng trang với bản trước
+  (PyMuPDF) và xem lại trang xoay ngang.
 - Tài liệu tham khảo nằm trong `thebibliography` của `tai-lieu-tham-khao.tex`. Tài liệu web ghi
   "truy cập ngày dd/mm/yyyy" kèm `\url{}`.
 
@@ -109,7 +116,14 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   VP tương ứng đã có trong `K8s-Hub.vpp`. Chờ người dùng quyết định có xuất lại từ VP không.
 - Ảnh chụp màn hình (PNG) để trong `latex/figures/screens/`. Giao diện không cần đăng nhập (Prometheus 30090,
   Hubble 31235, Alloy 31245, trang /login của K8s-Hub) chụp được bằng Edge headless:
-  `msedge --headless=new --window-size=1600,1000 --virtual-time-budget=20000 --screenshot=<png> <url>`.
+  `msedge --headless=new --hide-scrollbars --user-data-dir=<scratch> --force-device-scale-factor=2
+  --window-size=1100,900 --virtual-time-budget=20000 --screenshot=<png> <url>`.
+  - Khung rộng 1000–1100 px: rộng hơn thì chữ quá nhỏ khi thu vào A4; hẹp hơn (820 px) thì Prometheus xếp dọc.
+  - Đồ thị Prometheus: cố định cửa sổ bằng tham số URL `g0.range_input=1d&g0.end_input=2026-12-07%2015%3A30%3A00`
+    (giờ UTC) để ảnh khớp với văn bản khi chụp lại.
+  - Alloy dùng React Flow, không phóng to quá 100%: chỉ cắt bỏ canvas trống.
+  - Bản đồ Hubble chỉ dựng từ các luồng gần nhất. Không viết là có luồng nếu ảnh không có cạnh đó (frontend→backend
+    không có trong ảnh; bằng chứng lấy từ `http_client_request_duration_seconds_count` của Beyla).
   Jenkins, Argo CD, Grafana cần đăng nhập: không tự đọc mật khẩu trong Secret; người dùng tự chụp.
 
 ## Biên dịch
@@ -120,27 +134,36 @@ Sau mỗi lần build:
 - kiểm log (Overfull, undefined reference);
 - cập nhật số trang và số hình trong `README.md` và `latex/HUONG-DAN.txt`.
 
-Máy dev (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML. Các công cụ đang có:
-- Java và `javac` trong `C:\Program Files\Visual Paradigm 18.1\jre\bin\`.
-- Bộ lệnh VP trong `...\Visual Paradigm 18.1\scripts\`.
-- Microsoft Edge.
-- PyMuPDF 1.28.6, cài bằng `pip --user` ngày 07/12/2026.
+Máy `d:/a/New folder/` (08/12/2026):
+- Tectonic 0.17.0 (bản zip `x86_64-pc-windows-msvc` từ GitHub releases) ở `%LOCALAPPDATA%\Programs\tectonic`, đã
+  thêm vào PATH người dùng; không cần quyền quản trị. Mỗi lần build in `Fontconfig error: Cannot load default config
+  file`: vô hại, font lấy từ `C:\Windows\Fonts`.
+- PyMuPDF cài bằng `pip --user`; dùng để render trang và so văn bản từng trang với bản PDF trước.
+- Microsoft Edge; `ssh lab1@lab1` dùng được.
+- **Không có Visual Paradigm và Java.** Sửa sơ đồ BC phải làm trên máy có VP 18.1.
 
-Bộ lệnh VP luôn in lỗi `Cannot run program "wmic"`. Lỗi này vô hại.
+Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML; có:
+- Java và `javac` trong `C:\Program Files\Visual Paradigm 18.1\jre\bin\`.
+- Bộ lệnh VP trong `...\Visual Paradigm 18.1\scripts\`. Bộ lệnh này luôn in lỗi `Cannot run program "wmic"`. Lỗi
+  này vô hại.
+- Microsoft Edge, PyMuPDF 1.28.6.
 
 ## Hiện trạng báo cáo
 
-Đến 07/12/2026, trước khi thêm Chương 4, báo cáo có 68 trang và 23 hình:
+Bản biên dịch ngày 08/12/2026 (Tectonic 0.17.0) có 104 trang, 35 hình, 53 bảng, 21 đoạn mã:
 - Chương 1, tổng quan: trang 1–7.
 - Chương 2, phân tích và thiết kế: trang 8–59.
 - Chương 3, kỹ thuật agent và RCA: trang 60–67.
-- Tài liệu tham khảo: trang 68.
+- Chương 4, môi trường và CI/CD: trang 68–102 (12 hình: BC 25–29, 5 ảnh chụp, 2 khung giữ chỗ).
+- Tài liệu tham khảo: trang 103–104.
+
+Log: không Overfull, không tham chiếu lỗi; còn 1 Underfull badness 1043 ở cuối mục 4.8 (không thấy trên trang).
 
 Còn thiếu: kết quả thực nghiệm RCA, kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt.
 
 ## Kế hoạch đang làm: Chương 4 — Xây dựng môi trường và triển khai theo quy trình DevOps
 
-Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex/chuong-4-cicd.tex` (4.6–4.12, CI/CD và kết quả). Chưa biên dịch: máy không có TeX (cài Tectonic bị chặn bởi quyền).
+Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex/chuong-4-cicd.tex` (4.6–4.12, CI/CD và kết quả). Đã biên dịch và rà từng trang ngày 08/12/2026.
 
 | # | Mục | Nguồn chính | Trạng thái |
 |---|---|---|---|
@@ -162,8 +185,10 @@ Sơ đồ của chương: BC 25 hạ tầng lab1 (deployment), BC 26 luồng CI/
 trong VP và xuất ra `latex/figures/25..29-*.pdf`; hiện các tệp này vẫn mang chữ chìm bản dùng thử.
 
 Việc sau Chương 4:
-- Thêm ảnh chụp màn hình; xuất lại BC 25–28 sau khi người dùng kích hoạt VP.
-- Chương 1: thêm mục lý thuyết DevOps/CI-CD/GitOps; sửa câu dẫn ở Chương 1 và 2 để trỏ sang Chương 4.
+- Thêm 2 ảnh `jenkins-build-6.png`, `argocd-k8s-hub.png` (người dùng chụp); xuất lại BC 25–29 sau khi người dùng
+  kích hoạt VP.
+- Chương 1: thêm mục lý thuyết DevOps/CI-CD/GitOps. Câu dẫn sang Chương 4 đã thêm ở 1.8.2 và 3.5 (08/12); bỏ ở
+  Chương 2 vì làm xếp lại các trang float ERD.
 - Thêm chương "Kết luận và hướng phát triển".
 - Cập nhật `DOI-CHIEU.txt`, `HUONG-DAN.txt`, `README.md`.
 
@@ -349,3 +374,14 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Còn thiếu: biên dịch lại `main.pdf`; ảnh Jenkins stage view và Argo CD (khung giữ chỗ).
 - **08/12/2026**: Theo yêu cầu người dùng, đưa thư mục quyển khóa trước `Đồ án final KHÔNG CHỈNH SỬA !/` vào repo nguyên trạng
   (bỏ 7 tệp `.aux` do `.gitignore` và `.claude/settings.local.json`). Thư mục vẫn **chỉ đọc**.
+- **08/12/2026 (máy `d:/a/New folder/`)**: Cài Tectonic 0.17.0 vào thư mục người dùng và biên dịch `main.pdf`
+  (104 trang).
+  - Rà từng trang Chương 4. Sửa trong `main.tex`: đoạn mã float `htbp`; cột trái `bang` căn trái; URL không ngắt
+    sau `https:`. Danh mục tham khảo căn trái. Hình 4.8 khai báo trước 4.9.2.
+  - Chụp lại 5 ảnh (khung 1000–1100 px, 2x), giữ cửa sổ Prometheus của ngày 07/12. Target health nay 19 ms nên
+    sửa văn bản.
+  - Sửa 4.10.5: bản đồ Hubble chỉ có 3 luồng, không có frontend→backend; thêm số liệu Beyla (khoảng 886 request
+    frontend→backend trong 7 ngày).
+  - Đoạn mã 4.19 hiện commit `0fd28bf` của build #6, vì bản clone GitOps trên máy này đã ở `0fd28bf`.
+  - Thêm câu dẫn sang Chương 4 ở 1.8.2 và 3.5. Văn bản trang 1–67 chỉ khác bản 06/12 ở hai câu này.
+  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`.

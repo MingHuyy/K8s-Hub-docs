@@ -1,6 +1,6 @@
 % FILE: chuong-1.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261202.002
+% VERSION: 20261208.001
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex
 % PURPOSE: Thesis content and verified system diagrams.
@@ -130,7 +130,7 @@ Frontend sử dụng Next.js để tổ chức các trang Chat, Approvals, RCA, 
 
 RCA và bộ quét định kỳ hiện hoạt động trong tiến trình backend. Trạng thái chạy và luồng SSE có phần được giữ trong bộ nhớ. Đặc điểm này dẫn tới cấu hình một worker và một replica backend trong phương án triển khai. Khi khởi động lại, các phiên bị gián đoạn cần được nhận diện và chuyển sang trạng thái kết thúc phù hợp.
 \subsection{Đóng gói và GitOps}
-Dockerfile đóng gói frontend và backend thành hai image. Jenkins chạy kiểm tra, build và đẩy image, sau đó cập nhật tag trong kho GitOps riêng. Argo CD lấy cấu hình từ kho GitOps để đồng bộ tài nguyên Kubernetes. Thứ tự chạy migration phải được xác định cùng phiên bản backend và cấu hình triển khai.
+Dockerfile đóng gói frontend và backend thành hai image. Jenkins chạy kiểm tra, build và đẩy image, sau đó cập nhật tag trong kho GitOps riêng. Argo CD lấy cấu hình từ kho GitOps để đồng bộ tài nguyên Kubernetes. Thứ tự chạy migration phải được xác định cùng phiên bản backend và cấu hình triển khai. Chương \ref{chap:trienkhai} trình bày cấu hình và kết quả chạy thật của chuỗi này trên \texttt{lab1}.
 
 Quy trình tạo liên hệ giữa phiên bản mã, image và cấu hình triển khai. Kết quả chạy thực tế cần được xác nhận bằng trạng thái build, đồng bộ ứng dụng và migration trong phần thực nghiệm. Các tệp hiện có cung cấp cơ sở mô tả thiết kế và đường đi của một phiên bản ứng dụng.
 \topic{Kết luận chương}

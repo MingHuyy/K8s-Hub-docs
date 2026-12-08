@@ -1,6 +1,6 @@
 % FILE: main.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261207.001
+% VERSION: 20261208.001
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
@@ -22,7 +22,10 @@
 \newcommand{\landscapefloatpage}{\special{pdf:put @thispage << /Rotate 90 >>}}
 \usepackage{placeins,caption,needspace} % Keep diagrams with their sections and number tables.
 \usepackage{listings} % Configuration and command excerpts (ASCII only) in Chapter 4.
-\lstdefinestyle{k8shub}{basicstyle=\linespread{1.0}\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,tabsize=2,upquote=true,frame=single,framerule=0.4pt,framesep=4pt,xleftmargin=4pt,xrightmargin=4pt,aboveskip=8pt,belowskip=6pt}
+% Listings float (htbp) by default: in place when they fit, otherwise moved whole, so a caption is never
+% left at a page foot with its code on the next page.
+% float=htbp selects the float environment, float=true makes it the default (float=htbp alone is reset per listing).
+\lstdefinestyle{k8shub}{basicstyle=\linespread{1.0}\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,tabsize=2,upquote=true,frame=single,framerule=0.4pt,framesep=4pt,xleftmargin=4pt,xrightmargin=4pt,aboveskip=8pt,belowskip=6pt,floatplacement=htbp,float=htbp,float=true}
 \lstset{style=k8shub}
 \captionsetup{font=small,labelfont=bf}\captionsetup[table]{skip=5pt,hypcap=false}
 
@@ -31,6 +34,8 @@
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\textfraction}{0.08}
 \usepackage[unicode,hidelinks]{hyperref}
+% Long URLs may also break after a hyphen, but never right after "https:".
+\def\UrlBigBreaks{\do\-}
 \renewcommand{\chaptername}{Chương}
 \renewcommand{\tablename}{Bảng}
 \renewcommand{\figurename}{Hình}
@@ -59,7 +64,8 @@
 \newenvironment{mapping}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.29\textwidth}Y@{}}\toprule\textbf{Thành phần}&\textbf{Trách nhiệm và ràng buộc}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
 \newenvironment{spec}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.22\textwidth}Y@{}}\toprule\textbf{Thuộc tính}&\textbf{Nội dung đặc tả}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
 % Two-column table with custom headers: \begin{bang}{left header}{right header} ... \end{bang}.
-\newenvironment{bang}[2]{\par\noindent\small\tabularx{\textwidth}{@{}p{0.29\textwidth}Y@{}}\toprule\textbf{#1}&\textbf{#2}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
+% Both columns are ragged right: short left-column phrases stretch badly when justified.
+\newenvironment{bang}[2]{\par\noindent\small\tabularx{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}Y@{}}\toprule\textbf{#1}&\textbf{#2}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
 % Image that may not exist yet (screenshots to be added): draws a placeholder box instead.
 \newcommand{\chenhinh}[2][width=\linewidth,height=0.8\textheight,keepaspectratio]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][4.5cm][c]{0.9\linewidth}{\centering\small Hình đang được bổ sung\\\texttt{\detokenize{#2}}}}}}
 \begin{document}

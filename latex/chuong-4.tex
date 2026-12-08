@@ -1,13 +1,15 @@
 % FILE: chuong-4.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261207.002
+% VERSION: 20261208.001
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 1: goals, kubeadm cluster on lab1, platform services,
 %   observability stack used by the agent and RCA (Alloy, Beyla, Loki, Tempo, Prometheus).
 % REQUIRES: main.tex (listings style, mapping/spec/bang environments); figures 25, 26, 29;
 %   screenshots in figures/screens/.
-% KNOWN WARNINGS: Facts read on lab1 with read-only commands on 07/12/2026.
+% KNOWN WARNINGS: Facts read on lab1 with read-only commands on 07/12/2026. Screenshots retaken
+%   on 08/12/2026 at 1000-1100 px width so the text stays legible on A4 (Prometheus graph keeps
+%   the 24 h window ending 07/12 15:30 UTC; Hubble and Target health show live data of 08/12).
 %   VPN names and LAN addresses are masked as <...> in listings.
 \chapter{Xây dựng môi trường và triển khai hệ thống theo quy trình DevOps}
 \label{chap:trienkhai}
@@ -127,7 +129,7 @@ apiServer:
     - <vpn-hostname>
 \end{lstlisting}
 
-Mặc định, nút control plane mang taint \nolinkurl{node-role.kubernetes.io/control-plane:NoSchedule} để không nhận workload thông thường. Vì cụm chỉ có một nút, taint này được gỡ để ứng dụng chạy được trên \texttt{lab1}. Kết quả \texttt{kubectl get nodes} tại thời điểm viết báo cáo:
+Mặc định, nút control plane mang taint \nolinkurl{node-role.kubernetes.io/control-plane:NoSchedule} để không nhận workload thông thường. Vì cụm chỉ có một nút, taint này được gỡ để ứng dụng chạy được trên \texttt{lab1}. Đoạn mã \ref{lst:get-nodes} là kết quả \texttt{kubectl get nodes} tại thời điểm viết báo cáo.
 \begin{lstlisting}[language={},caption={Trạng thái nút của cụm},label={lst:get-nodes}]
 $ kubectl get nodes -o custom-columns=NAME:...,VERSION:...,OS:...,RUNTIME:...
 NAME   STATUS   VERSION   OS                   RUNTIME
@@ -169,7 +171,7 @@ Sau khi mạng Pod hoạt động, các thành phần hệ thống còn lại đ
 \begin{mapping}
 CoreDNS v1.14.6 & Phân giải tên Service trong miền \texttt{cluster.local}, cài sẵn bởi kubeadm. Backend gọi Prometheus, Loki và Tempo bằng các tên này.\\
 metrics-server 0.9.0 & Cung cấp Metrics API cho \texttt{kubectl top}. Chạy với \texttt{--kubelet-insecure-tls} vì kubelet dùng chứng chỉ tự ký.\\
-local-path-provisioner v0.0.37 & StorageClass mặc định \texttt{local-path}; dữ liệu nằm dưới \nolinkurl{/opt/local-path-provisioner} trên ổ LVM.\\
+local-path-provisioner\newline v0.0.37 & StorageClass mặc định \texttt{local-path}; dữ liệu nằm dưới \nolinkurl{/opt/local-path-provisioner} trên ổ LVM.\\
 Hubble & Quan sát luồng mạng do Cilium ghi nhận, phục vụ chẩn đoán kết nối giữa các dịch vụ.
 \end{mapping}
 \end{minipage}\par\medskip
@@ -384,7 +386,7 @@ Alloy có giao diện web hiển thị pipeline đang chạy. Hình \ref{fig:scr
 \subsection{Traces và metrics HTTP bằng Beyla}
 Beyla gắn chương trình eBPF vào nhân Linux để quan sát lời gọi HTTP, gRPC và SQL của các tiến trình, rồi sinh span và metrics theo chuẩn OpenTelemetry \cite{beyla}. Cách này không yêu cầu sửa mã hay thêm thư viện vào backend và frontend. Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy.
 
-Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, để tránh tự đo chính nó và giảm khối lượng dữ liệu. Traces được lấy mẫu 20\% theo \texttt{parentbased\_traceidratio}, qua bộ gom lô \texttt{otelcol.processor.batch} rồi gửi sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla và đẩy vào Prometheus qua \texttt{remote\_write}. Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium. Hệ quả là mỗi trace chứa các span của một dịch vụ, chưa nối được qua nhiều dịch vụ.
+Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, để tránh tự đo chính nó và giảm khối lượng dữ liệu. Traces được lấy mẫu 20\% theo bộ lấy mẫu \texttt{parentbased\_traceidratio}. Sau đó, bộ gom lô \texttt{otelcol.processor.batch} gửi traces sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla và đẩy vào Prometheus qua \texttt{remote\_write}. Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium. Hệ quả là mỗi trace chứa các span của một dịch vụ, chưa nối được qua nhiều dịch vụ.
 \begin{lstlisting}[language={},caption={Cấu hình Beyla trong Alloy (trích)},label={lst:alloy-beyla}]
 beyla.ebpf "default" {
   attributes {
@@ -463,7 +465,7 @@ Grafana 13.2.2 & Dashboard cho người vận hành, có nguồn dữ liệu Pro
 \end{mapping}
 \end{minipage}\par\medskip
 
-Chart của ứng dụng khai báo một ServiceMonitor để Prometheus scrape endpoint \texttt{/metrics} của backend. Hình \ref{fig:screen-prom-targets} là ảnh chụp trang Target health của Prometheus: target \nolinkurl{serviceMonitor/k8s-hub/k8s-hub-backend/0} ở trạng thái UP, thời gian scrape 20 ms.
+Chart của ứng dụng khai báo một ServiceMonitor để Prometheus scrape endpoint \texttt{/metrics} của backend. Hình \ref{fig:screen-prom-targets} là ảnh chụp trang Target health của Prometheus: target \nolinkurl{serviceMonitor/k8s-hub/k8s-hub-backend/0} ở trạng thái UP, thời gian scrape 19 ms.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/prom-targets.png}
