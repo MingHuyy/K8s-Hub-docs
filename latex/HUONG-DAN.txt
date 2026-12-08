@@ -1,20 +1,21 @@
-BÁO CÁO K8S-HUB — RÀ SOÁT NỘI DUNG 02/12, HƯỚNG TRANG 06/12, CHƯƠNG 4 08/12/2026
+BÁO CÁO K8S-HUB — RÀ SOÁT NỘI DUNG 02/12, HƯỚNG TRANG 06/12, CHƯƠNG 4 VÀ
+RÀ LẠI CHƯƠNG 1–4 THEO BẢN b9d406d NGÀY 08/12/2026
 
 Mở main.pdf để review. Bản hiện tại (biên dịch bằng Tectonic 0.17.0 ngày
-08/12/2026) có 104 trang, 35 hình, 53 bảng và 21 đoạn mã. Không thêm bìa.
+08/12/2026) có 109 trang, 35 hình, 52 bảng và 17 đoạn mã. Không thêm bìa.
 Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt số trang
 cố định.
 
-- Chương 1: trang 1–7.
-- Chương 2: trang 8–59.
-- Phần đầu Chương 3 (phương pháp): trang 60–67.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 68–102.
-- Tài liệu tham khảo: trang 103–104.
+- Chương 1: trang 1–9.
+- Chương 2: trang 10–61.
+- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 62–70.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 71–106.
+- Tài liệu tham khảo: trang 107–109.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex.
 Biên dịch: tectonic --keep-logs main.tex, hoặc XeLaTeX hai lần.
 Cần font Times New Roman, Arial, Consolas.
-Trang 57 (Hình 2.21, danh mục công cụ/MCP) hiển thị ngang đúng chiều trong
+Trang 59 (Hình 2.21, danh mục công cụ/MCP) hiển thị ngang đúng chiều trong
 PDF viewer. Macro landscapefloatpage trong main.tex đặt hướng của đúng trang
 chứa sidewaysfigure khi biên dịch XeLaTeX/Tectonic; giữ nguyên vị trí float
 và phân trang. Không chỉ xoay thủ công bản PDF, nên build lại vẫn giữ hướng.
@@ -31,10 +32,10 @@ Các góc nhìn ERD BC ưu tiên PK/FK; thuộc tính đầy đủ vẫn ở mô
 đã có và các bảng mô tả cơ sở dữ liệu trong báo cáo.
 Các bản sao lưu cũ được giữ ở thư mục UML gốc trên máy, không đưa vào repo này.
 
-VP trên máy đang ở chế độ Evaluation, nên ảnh xuất từ VP có watermark.
-Báo cáo dùng bản render PlantUML độc lập từ cùng nội dung đã đối chiếu,
-không xóa hay sửa watermark từ ảnh xuất VP. Ảnh native có watermark được
-giữ riêng trong ../uml/BaoCao/NativeExports/ để kiểm tra bản VP.
+Hình 01–24 trong báo cáo là bản render PlantUML độc lập từ cùng nội dung đã
+đối chiếu. Hình 25–29 xuất từ Visual Paradigm Community Edition 18.1 (không
+còn chữ chìm bản dùng thử); SVG gốc của VP nằm trong
+../uml/BaoCao/NativeExports/.
 Project soa chỉ được đọc làm tham khảo, không chỉnh sửa.
 
 CÁC SỬA NỘI DUNG CHÍNH
@@ -81,8 +82,35 @@ Khi rà 08/12 đã sửa:
 - URL được ngắt sau dấu gạch, không ngắt ngay sau "https:".
 - Hình 4.8 khai báo trước mục 4.9.2 để không để trống nửa trang 95.
 - Ảnh chụp được chụp lại ở khung 1000–1100 px (2x) để chữ đọc được trên A4.
-Hình 25–29 xuất từ Visual Paradigm (SVG -> Edge -> PDF), còn watermark bản
-dùng thử. Ảnh chụp thật nằm trong figures/screens/. Hai ảnh còn thiếu, đang
-hiện khung giữ chỗ: figures/screens/jenkins-build-6.png (stage view build #6)
-và figures/screens/argocd-k8s-hub.png (cây Application k8s-hub); cần đăng nhập
-Jenkins/Argo CD để chụp, che token và địa chỉ VPN.
+Hình 25–29 xuất từ Visual Paradigm (SVG -> Edge -> PDF). Ảnh chụp thật nằm
+trong figures/screens/. Hai ảnh còn thiếu, đang hiện khung giữ chỗ:
+figures/screens/jenkins-build-6.png (stage view build #6) và
+figures/screens/argocd-k8s-hub.png (cây Application k8s-hub); cần đăng nhập
+Jenkins/Argo CD để chụp, che token và mật khẩu.
+
+
+
+RÀ LẠI CHƯƠNG 1–4 THEO BẢN ĐANG CHẠY (08/12/2026)
+Nội dung:
+- Chương 1–4 được viết lại theo văn phong báo cáo đồ án (đoạn văn nêu vai trò,
+  lý do và tác dụng), đối chiếu với app b9d406d. Chương 1 thêm mục DevOps,
+  CI/CD, GitOps và bảng công nghệ; Chương 3 thêm mục tự đề xuất bản sửa và
+  đánh giá ban đầu (Bảng 3.4); Chương 2 chỉ sửa các câu chưa khẳng định và bổ
+  sung tự đề xuất bản sửa.
+- Chương 4 liệt kê toàn bộ 24 namespace (Bảng 4.6), thêm cert-manager và
+  Rancher, hiện địa chỉ thật theo quyết định của người dùng; không có giá trị
+  bí mật. Bỏ bốn đoạn mã và bốn bảng để chương gọn hơn.
+- Thêm ba tài liệu tham khảo về DevOps và CI/CD; mục [4] trỏ tới b9d406d.
+- Hình 25–29 xuất lại bằng VP Community Edition. Dòng "Powered By Visual
+  Paradigm Community Edition" được giữ, dời xuống dải trống thêm dưới hình.
+  Hình 4.1 (BC 25) thêm máy chủ Rancher, cert-manager và Rancher agent.
+Kiểm tra:
+- Log: không Overfull, không tham chiếu hay trích dẫn chưa xác định, không
+  thiếu ký tự; còn 1 Underfull badness 1043 ở cuối mục 4.8 (không thấy trên trang).
+- Chương 2 giữ nguyên thứ tự và cách xếp các trang float (ERD 2.18–2.23, trang
+  xoay ngang Hình 2.21), chỉ dời xuống 2 trang do Chương 1 dài hơn.
+- Đã xem từng trang Chương 1, 3, 4 và trang 57–60.
+Độ dài so với quyển mẫu (số từ trong PDF): Chương 1 khoảng 3.600 (mẫu
+khoảng 3.900); Chương 2 khoảng 14.300 (mẫu khoảng 29.700 cho phân tích và
+thiết kế); Chương 3 khoảng 3.800 (mẫu khoảng 7.000); Chương 4 khoảng 9.600
+(chương hệ thống của mẫu khoảng 5.200).

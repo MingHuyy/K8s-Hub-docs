@@ -5,8 +5,8 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 104 trang, 35 hình, 53 bảng, 21 đoạn mã; biên dịch bằng Tectonic 0.17.0
-  ngày 08/12/2026. Chương 1–3 giữ nguyên bố cục đã rà soát ngày 06/12/2026.
+- [Báo cáo PDF](latex/main.pdf): 109 trang, 35 hình, 52 bảng, 17 đoạn mã; biên dịch bằng Tectonic 0.17.0
+  ngày 08/12/2026. Chương 1–4 đã được rà lại theo bản đang chạy trên `lab1` (app `b9d406d`).
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
 - [Project Visual Paradigm](uml/K8s-Hub.vpp): 31 sơ đồ, gồm 2 sơ đồ cũ, BC 01–BC 24 và BC 25–BC 29 của Chương 4.
 - [Nguồn PlantUML của báo cáo](uml/BaoCao/PlantUML/): 24 tệp `.puml`.
@@ -77,16 +77,17 @@ java -Djava.awt.headless=true -jar "<duong-dan-plantuml.jar>" -charset UTF-8 -ts
 Lệnh này chỉ cập nhật SVG. Khi thay đổi sơ đồ, cần tạo lại PDF vector tương ứng trong `latex/figures/` trước khi biên dịch báo cáo, vì LaTeX đang chèn các tệp PDF.
 Công cụ `uml/BaoCao/tools/build_native_vp.py` tạo lại XML trao đổi; XML dùng các định danh bảng của project VP đã có. Không dùng nó thay cho thao tác lưu thay đổi đang chỉnh sửa trong VP.
 
-VP trên máy dựng sơ đồ đang ở chế độ Evaluation, nên SVG trong `NativeExports/` có watermark.
-Hình 01–24 trong báo cáo được render độc lập từ PlantUML. Hình 25–29 của Chương 4 là bản xuất VP nên còn
-watermark; sau khi kích hoạt bản quyền, chạy `python uml/BaoCao/tools/vp_ch4.py --no-import` để xuất lại.
-Không chỉnh sửa watermark của bản xuất VP.
+Hình 01–24 trong báo cáo được render độc lập từ PlantUML. Hình 25–29 của Chương 4 được xuất bằng Visual
+Paradigm Community Edition 18.1 (`python uml/BaoCao/tools/vp_ch4.py`, thêm `--no-import` nếu chỉ xuất lại).
+Bản CE không có chữ chìm nhưng luôn in dòng "Powered By Visual Paradigm Community Edition" ở mép dưới; script
+giữ nguyên dòng này và dời nó xuống một dải trống thêm dưới hình để không đè lên sơ đồ. SVG gốc của VP nằm
+trong `uml/BaoCao/NativeExports/`.
 
 ## Phạm vi nội dung
 
-Chương 1–3 được đối chiếu với mã nguồn K8s-Hub tại commit `d4919eb` và quyển mẫu đã cung cấp.
-Chương 4 mô tả bản đang chạy trên `lab1` (app `b9d406d`, build Jenkins #6, GitOps `0fd28bf`) từ dữ kiện đọc
-bằng lệnh chỉ đọc; chỉ trình bày luồng CI/CD thành công.
-Chương 3 hiện trình bày phương pháp đánh giá; không khẳng định các kết quả thực nghiệm chưa chạy.
-Không bao gồm bìa, mã nguồn ứng dụng, giá trị bí mật hay địa chỉ mạng riêng của môi trường, bản sao lưu VP
-hay file build tạm.
+Chương 1–4 được đối chiếu với bản đang chạy trên `lab1` (app `b9d406d`, build Jenkins #6, GitOps `0fd28bf`);
+dữ kiện cụm được đọc bằng lệnh chỉ đọc. Chương 4 chỉ trình bày luồng CI/CD thành công.
+Chương 3 có kết quả đánh giá ban đầu lấy từ lần chạy `rca_eval` đã lưu ngày 08/10/2026; không chạy lại.
+Theo quyết định của người dùng ngày 08/12/2026, báo cáo hiện địa chỉ mạng và toàn bộ tài nguyên trên cụm.
+Không bao gồm bìa, mã nguồn ứng dụng, giá trị bí mật (mật khẩu, token, khóa API, nội dung Secret), bản sao
+lưu VP hay file build tạm.

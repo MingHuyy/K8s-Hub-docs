@@ -10,9 +10,9 @@ Steps, all with installed tools:
   3. Microsoft Edge (headless) prints each SVG to a one-page vector PDF with the
      system Arial font. VP's own PDF export (iText, WinAnsi) drops Vietnamese
      letters such as "ạ", "ề", "ữ", so it is not used.
-Close the project in Visual Paradigm before running. While VP runs as an
-evaluation copy, every export carries its watermark; after activating the
-licence, run with --no-import to refresh the figures.
+Close the project in Visual Paradigm before running. An evaluation copy stamps
+its watermark on every export; with a licensed or Community Edition install,
+run with --no-import to refresh the figures.
 """
 from pathlib import Path
 import argparse
@@ -28,7 +28,11 @@ HERE = Path(__file__).resolve().parent
 BAOCAO = HERE.parent                       # uml/BaoCao
 UML = BAOCAO.parent                        # uml
 DOCS = UML.parent                          # K8s-Hub-docs
-VP_SCRIPTS = Path(r"C:\Program Files\Visual Paradigm 18.1\scripts")
+# Licensed edition on the first machine, Community Edition (CE) on the second; VP_HOME overrides both.
+VP_SCRIPTS = next((p / "scripts" for p in (Path(os.environ.get("VP_HOME", "-")),
+                                            Path(r"C:\Program Files\Visual Paradigm 18.1"),
+                                            Path(r"C:\Program Files\Visual Paradigm CE 18.1"))
+                   if (p / "scripts").is_dir()), Path(r"C:\Program Files\Visual Paradigm 18.1\scripts"))
 EDGE = next((p for p in (Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
                          Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")) if p.exists()), None)
 XML = BAOCAO / "bao-cao-ch4-native.xml"
@@ -56,6 +60,26 @@ def vp(tool, *args, log):
         if line.strip() and not line.startswith(NOISE):
             print("   ", line)
     return r.returncode
+
+
+FOOTER_PAD = 18  # px added below the diagram for the Community Edition footer
+
+
+def move_footer_below(text):
+    """VP CE draws "Powered By Visual Paradigm Community Edition" (text + logo, one <g>) inside the
+    last 13 px of the canvas, where it can cross shapes. Keep the footer as it is, but grow the canvas
+    and move that group into the new empty strip. Returns the SVG unchanged if there is no footer."""
+    i = text.find("Powered By")
+    g = text.rfind("<g ", 0, i)
+    if i < 0 or g < 0:
+        return text
+    text = text[:g] + f'<g transform="translate(0,{FOOTER_PAD})" ' + text[g + 3:]
+    root = re.search(r"<svg\b[^>]*>", text).group(0)
+    h = float(re.search(r'\sheight="([\d.]+)"', root).group(1))
+    new = re.sub(r'(\sheight=")[\d.]+(")', lambda m: f"{m.group(1)}{h + FOOTER_PAD:g}{m.group(2)}", root, count=1)
+    new = re.sub(r'(viewbox="[\d.]+ [\d.]+ [\d.]+ )([\d.]+)"', lambda m: f'{m.group(1)}{float(m.group(2)) + FOOTER_PAD:g}"',
+                 new, count=1, flags=re.I)
+    return text.replace(root, new, 1)
 
 
 def svg_to_pdf(svg, pdf, work):
@@ -115,9 +139,10 @@ def main():
             if src is None:
                 print(f"!! not exported: {name}")
                 continue
-            shutil.copy2(src, native / src.name)
-            shutil.copy2(src, figures / (stem + ".svg"))
-            svg_to_pdf(src, figures / (stem + ".pdf"), work)
+            shutil.copy2(src, native / src.name)  # raw VP export
+            fig_svg = figures / (stem + ".svg")
+            fig_svg.write_text(move_footer_below(src.read_text(encoding="utf-8")), encoding="utf-8")
+            svg_to_pdf(fig_svg, figures / (stem + ".pdf"), work)
             print(f"-> {figures / (stem + '.pdf')}")
             if a.preview:
                 import pymupdf

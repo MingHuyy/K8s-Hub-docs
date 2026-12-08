@@ -1,4 +1,5 @@
-PHẠM VI ĐỐI CHIẾU VỚI CODE — K8S-HUB d4919eb
+PHẠM VI ĐỐI CHIẾU VỚI CODE — K8S-HUB b9d406d (đối chiếu lần đầu với d4919eb;
+rà lại Chương 1–4 theo b9d406d ngày 08/12/2026, xem mục cuối tệp)
 
 Quyển mẫu dùng để tham khảo cấu trúc phân tích/thiết kế và cách trình bày
 UML. Nội dung nghiệp vụ nha khoa, kiến trúc microservice và huấn luyện
@@ -49,6 +50,9 @@ backend/app/modules/rca/detectors/
 Báo cáo LLM và học từ phản hồi kỹ sư:
 backend/app/modules/rca/report.py
 backend/app/modules/rca/learning.py
+Tự đề xuất bản sửa sau báo cáo (từ b9d406d):
+backend/app/modules/rca/remediation.py (auto_pick, propose)
+backend/app/modules/rca/report.py (propose_ai_fix, trường auto_fix)
 
 19 bảng, các kiểu dữ liệu, khóa và nullability:
 backend/app/db/models/
@@ -71,8 +75,9 @@ Cấu hình GitOps sản phẩm ở kho riêng; báo cáo không coi các manife
 rca-lab hoặc dev-workspace là triển khai sản phẩm.
 
 GIỚI HẠN
-Các mô tả được đối chiếu tĩnh với phiên bản mã nêu trên. Mục kiểm thử và
-thực nghiệm cần bổ sung bằng các lượt chạy đã được nhóm xác nhận.
+Các mô tả được đối chiếu tĩnh với phiên bản mã nêu trên. Kết quả đánh giá
+RCA ở Chương 3 lấy nguyên từ lần chạy đã lưu (backend/rca_eval/results/
+20261008-073724.md); không chạy lại đánh giá.
 Các ví dụ trọng số ở Chương 3 là minh họa công thức, không phải số đo cụm.
 
 
@@ -94,7 +99,8 @@ Truy vấn API chỉ đọc qua NodePort: Prometheus (up, metrics Beyla),
   Prometheus (Beyla, Target health), trang đăng nhập K8s-Hub. Chụp bằng
   Edge headless ngày 07/12/2026; không chứa token, mật khẩu, địa chỉ VPN.
   Chụp lại ngày 08/12/2026 ở khung 1000–1100 px, tỉ lệ 2x, để chữ đọc được
-  trên A4. Lúc chụp, lab1 vẫn chạy GitOps 0fd28bf với hai Pod như Đoạn mã 4.21.
+  trên A4. Lúc chụp, lab1 vẫn chạy GitOps 0fd28bf với hai Pod như Đoạn mã 4.17
+  (số hiệu ở bản 08/12 sau khi bỏ bốn đoạn mã; bản 07/12 là 4.21).
   - Prometheus Beyla: cùng truy vấn, cửa sổ 1d kết thúc 2026-12-07 15:30 UTC
     (đặt bằng tham số URL) như bản 07/12; backend 0,175–0,19 req/s, frontend
     0,1 req/s.
@@ -116,8 +122,96 @@ Truy vấn API chỉ đọc qua NodePort: Prometheus (up, metrics Beyla),
 Kho mã (chỉ đọc): Jenkinsfile, backend/Dockerfile, frontend/Dockerfile,
   deploy/rca-lab/base.yaml, backend/rca_eval/.
 Kho GitOps (bản clone cục bộ tới 2e3f420; ngày 08/12 bản clone trên máy mới đã ở
-  0fd28bf nên Đoạn mã 4.19 hiện trực tiếp commit của build #6, phần thân trỏ
+  0fd28bf nên Đoạn mã 4.15 hiện trực tiếp commit của build #6, phần thân trỏ
   tới job/k8shub/job/main/6): charts/k8s-hub (0.2.0),
   environments/lab1/values.yaml (chỉ phần không bí mật), argocd/project.yaml,
   argocd/k8s-hub.yaml, secrets.example.env (chỉ tên khóa), git log.
 Chỉ trình bày luồng CI/CD thành công (quyết định của người dùng 07/12/2026).
+
+
+
+RÀ LẠI CHƯƠNG 1–4 THEO BẢN ĐANG CHẠY (08/12/2026, app b9d406d)
+Quyết định của người dùng 08/12/2026: đưa mọi tài nguyên trên cụm và địa chỉ
+thật (LAN, Tailscale, URL Jenkins và Rancher, chủ repo hoango277) vào báo cáo.
+Vẫn không đưa giá trị bí mật: khóa trong backend.secretEnv, token k8shub-cicd,
+nội dung Secret, mật khẩu admin.
+
+Mã: d4919eb..b9d406d gồm 79c8139, 49d7fc6 (bước tiến độ RCA, webhook lab),
+  fc0b2e3 (Beyla namespace "*"), 49410f6 (tự đề xuất bản sửa) và hai merge.
+  git diff d4919eb b9d406d không đổi backend/app/db/models hay migrations, nên
+  ERD và các bảng dữ liệu của Chương 2 giữ nguyên; api/v1/rca.py chỉ chuyển
+  propose_fix sang remediation.propose.
+Chương 1:
+  - Bảng công nghệ: frontend/package.json (next ^16.3.4, react ^19.2.8,
+    typescript ^5.9.3, tailwindcss ^4.3.3, @tanstack/react-query ^5.102.8,
+    zustand ^5.0.15); backend/requirements.lock (fastapi 0.141.1, uvicorn
+    0.53.0, pydantic 2.13.5, sqlalchemy 2.0.54, asyncpg 0.31.0, alembic
+    1.20.0, langgraph 1.2.12, langchain-core 1.6.4, mcp 2.2.0,
+    kubernetes-asyncio 36.1.0, langfuse 4.15.4).
+  - Một cụm tại một thời điểm: api/v1/clusters.py còn là TODO; client
+    Kubernetes nạp một cấu hình.
+  - Chế độ require_approval trên lab1: environments/lab1/values.yaml
+    (K8S_EXECUTION_MODE).
+Chương 2:
+  - Lỗi lưu kết quả chat được ghi log: api/v1/chat.py:482
+    logger.exception("Could not save the result for message %s", ...).
+  - bcrypt: core/security.py cắt mật khẩu về 72 byte UTF-8 tại
+    _truncate_to_72_bytes cho cả băm và kiểm tra; verify_password trả False
+    khi password_hash rỗng.
+  - Admin đặt lại mật khẩu: api/v1/users.py, POST /users/{id}/reset-password.
+    Không có giới hạn đăng nhập sai hay xác minh email (grep backend/app).
+  - Khóa mã hóa giá trị bí mật dẫn xuất từ JWT_SECRET: core/crypto.py.
+    Giao diện chỉ sửa các trường RUNTIME_EDITABLE(_SECRETS): core/config.py.
+  - Đường dẫn tệp skill: modules/skills/parser.py check_path (loại đường dẫn
+    tuyệt đối và "..").
+  - Khóa tài khoản có hiệu lực ngay: api/deps.py kiểm is_active ở mỗi request.
+  - Một tiến trình Uvicorn: backend/Dockerfile CMD (không có --workers).
+    Một bản sao, chiến lược Recreate: charts/k8s-hub/templates/backend.yaml.
+  - Job migration: charts/k8s-hub/templates/migrate-job.yaml (hook
+    pre-install,pre-upgrade; image k8s-hub-backend:<tag>; alembic upgrade head).
+  - approval_resolved, verify_result chỉ được khai báo trong schemas/events.py,
+    không phát ở luồng hiện tại.
+  - Bộ test: backend/tests/unit (28 tệp, 489 ca ở build #6); không có ca riêng
+    cho tải lại trang, ngắt kết nối hay khởi động lại backend.
+Chương 3:
+  - Điều kiện tự đề xuất: remediation.auto_pick. Vai trò "user", không tự thực
+    thi: remediation.propose. Trạng thái proposed/skipped/failed và không đề
+    xuất lại: report.propose_ai_fix; test_rca_engine.py
+    test_ai_fix_is_not_proposed_twice_and_a_refusal_keeps_the_report.
+  - Bảng 3.4: backend/rca_eval/results/20261008-073724.md (8 kịch bản; RCA
+    xếp nguyên nhân thật ở hạng 1 cả 8, trung bình khoảng 1,5 s; k8sgpt phát
+    hiện 6/8, không phát hiện bad-config và scale-zero).
+Chương 4 (đọc lab1 bằng lệnh chỉ đọc ngày 08/12/2026, 08:44 và 09:15 UTC):
+  - 24 namespace và ngày tạo: kubectl get ns. Pod theo namespace, không có Pod
+    lỗi: kubectl get pods -A. 70 CRD.
+  - Helm release thêm rancher-webhook 110.0.3+up0.11.3 (ứng dụng 0.11.3).
+  - Rancher: deployment cattle-system/cattle-cluster-agent replicas=0, image
+    rancher/rancher-agent:v2.15.2, CATTLE_SERVER
+    https://rancher.192.168.1.27.sslip.io; rancher-webhook 1 bản sao.
+  - cert-manager: chỉ có Issuer clickhouse-operator-selfsigned-issuer và chứng
+    chỉ của operator ClickHouse; không có cụm ClickHouse nào.
+  - langfuse: chỉ còn 2 PVC (20Gi, 5Gi). rca-lab: PrometheusRule rca-lab-fast,
+    AlertmanagerConfig k8s-hub-rca, Secret webhook; không có Pod. test:
+    Deployment nginx 2/2 (nginx:1.27-alpine). nginx, local,
+    cattle-impersonation-system: trống.
+  - Địa chỉ: node 192.168.1.28; certSANs 100.79.43.51, lab1,
+    lab1.taild5cf9f.ts.net; Cilium k8sServiceHost 192.168.1.28; jenkinsUrl
+    http://lab1.taild5cf9f.ts.net:30081.
+  - Tải nút (kubectl describe node, kubectl top node lúc 08:44 UTC): requests
+    2360m (59%) / 7606Mi (50%), limits 11400m / 24746Mi; dùng 946m (23%) /
+    7383Mi (48%). Allocatable 4 CPU, 15509108Ki.
+  - Pod jenkins/k8shub-main-5-h845c-61c18-kb45h (agent của build #5, tạo
+    2026-12-06T13:12:25Z, 7/7 Running): requests 500m / 2816Mi, limits 5 CPU /
+    8704Mi, dùng khoảng 6m CPU và 460Mi (kubectl top pod lúc 09:15 UTC). Không
+    tính Pod này: 1860m (46,5%) và 4790Mi (31,6%). Không xóa vì lab1 chỉ được
+    đọc.
+  - Đoạn mã 4.14 hiện sha đầy đủ, chủ repo hoango277, digest rút gọn
+    sha256:b03238145b3d... và sha256:0cef80a003b4....
+  - Bỏ bốn đoạn mã (get-nodes, tempo-search, kaniko, argocd-history) và bốn
+    bảng (build-order, node-load, pipeline-options, appproject) để chương gọn
+    hơn; nội dung chính chuyển vào văn bản.
+Hình 25–29: xuất lại bằng Visual Paradigm Community Edition 18.1 ngày 08/12/2026,
+  không còn chữ chìm bản dùng thử. Dòng "Powered By Visual Paradigm Community
+  Edition" của bản CE được giữ nguyên, dời xuống dải 18 px thêm dưới hình
+  (vp_ch4.py, move_footer_below). BC 25 thêm máy chủ Rancher (LAN),
+  cert-manager và Rancher agent/webhook.

@@ -237,32 +237,38 @@ def bc25():
     S("Node", "ghcr", "GHCR", 586, 10, 126, 90)
     S("Artifact", "images", "Image backend,\nfrontend", 594, 40, 110, 52, parent="ghcr")
     # The host and its layers
-    S("Node", "lab1", "Máy chủ lab1 · HP ProDesk 400 G4", 10, 150, 700, 460, align=0)
-    S("Node", "os", "Ubuntu 26.04 LTS · containerd 2.2", 25, 180, 670, 415, parent="lab1", align=0)
-    S("Node", "k8s", "Kubernetes v1.37 (kubeadm, một nút)", 40, 210, 640, 370, parent="os", align=0)
-    # Namespaces grouped by role
-    S("Package", "g-platform", "Nền tảng cụm", 55, 245, 300, 140, parent="k8s", align=0)
-    S("Component", "cp", "Control plane\n(kubeadm)", 67, 280, 135, 48, parent="g-platform", own=True)
-    S("Component", "cilium", "Cilium 1.20\n(CNI, Hubble)", 210, 280, 135, 48, parent="g-platform", own=True)
-    S("Component", "dns", "CoreDNS,\nmetrics-server", 67, 333, 135, 48, parent="g-platform", own=True)
-    S("Component", "storage", "local-path-\nprovisioner", 210, 333, 135, 48, parent="g-platform", own=True)
+    S("Node", "lab1", "Máy chủ lab1 · HP ProDesk 400 G4", 10, 150, 700, 515, align=0)
+    S("Node", "os", "Ubuntu 26.04 LTS · containerd 2.2", 25, 180, 670, 470, parent="lab1", align=0)
+    S("Node", "k8s", "Kubernetes v1.37 (kubeadm, một nút)", 40, 210, 640, 425, parent="os", align=0)
+    # Namespaces grouped by role. The platform group sits bottom-left so its Rancher agent
+    # can reach the Rancher server below without crossing another group.
+    S("Package", "g-data", "Dữ liệu và quan sát", 55, 245, 300, 140, parent="k8s", align=0)
+    S("Component", "pg", "PostgreSQL 18\n(CloudNativePG)", 67, 280, 135, 48, parent="g-data", own=True)
+    S("Component", "prom", "Prometheus,\nAlertmanager", 210, 280, 135, 48, parent="g-data", own=True)
+    S("Component", "lgt", "Grafana, Loki,\nTempo", 67, 333, 135, 48, parent="g-data", own=True)
+    S("Component", "alloy", "Alloy + Beyla\n(eBPF)", 210, 333, 135, 48, parent="g-data", own=True)
     S("Package", "g-cicd", "Chuỗi CI/CD", 365, 245, 300, 140, parent="k8s", align=0)
     S("Component", "jenkins", "Jenkins\n(controller)", 377, 280, 110, 48, parent="g-cicd", own=True)
     S("Component", "agent", "Pod agent\n(theo build)", 540, 280, 115, 48, parent="g-cicd", own=True)
     S("Component", "argocd", "Argo CD", 450, 333, 115, 48, parent="g-cicd", own=True)
-    S("Package", "g-data", "Dữ liệu và quan sát", 55, 425, 300, 140, parent="k8s", align=0)
-    S("Component", "pg", "PostgreSQL 18\n(CloudNativePG)", 67, 460, 135, 48, parent="g-data", own=True)
-    S("Component", "prom", "Prometheus,\nAlertmanager", 210, 460, 135, 48, parent="g-data", own=True)
-    S("Component", "lgt", "Grafana, Loki,\nTempo", 67, 513, 135, 48, parent="g-data", own=True)
-    S("Component", "alloy", "Alloy + Beyla\n(eBPF)", 210, 513, 135, 48, parent="g-data", own=True)
+    S("Package", "g-platform", "Nền tảng cụm", 55, 425, 300, 195, parent="k8s", align=0)
+    S("Component", "cp", "Control plane\n(kubeadm)", 67, 460, 135, 48, parent="g-platform", own=True)
+    S("Component", "cilium", "Cilium 1.20\n(CNI, Hubble)", 210, 460, 135, 48, parent="g-platform", own=True)
+    S("Component", "dns", "CoreDNS,\nmetrics-server", 67, 513, 135, 48, parent="g-platform", own=True)
+    S("Component", "storage", "local-path-\nprovisioner", 210, 513, 135, 48, parent="g-platform", own=True)
+    S("Component", "certm", "cert-manager", 67, 566, 135, 48, parent="g-platform", own=True)
+    S("Component", "ragent", "Rancher agent,\nwebhook", 210, 566, 135, 48, parent="g-platform", own=True)
     S("Package", "g-app", "Ứng dụng K8s-Hub", 365, 425, 300, 140, parent="k8s", align=0)
     S("Component", "fe", "Frontend\n(Next.js)", 377, 460, 105, 48, parent="g-app", own=True)
     S("Component", "be", "Backend\n(FastAPI)", 540, 460, 115, 48, parent="g-app", own=True)
     S("Component", "sb", "Sandbox\n(công cụ CLI)", 377, 513, 105, 48, parent="g-app", own=True)
-    # External AI services, bottom
-    S("Node", "ext", "Dịch vụ bên ngoài", 365, 650, 345, 90)
-    S("Component", "llm", "LLM API\n(Groq, Google)", 380, 682, 150, 48, parent="ext")
-    S("Component", "langfuse", "Langfuse Cloud", 545, 682, 150, 48, parent="ext")
+    # Bottom row, outside lab1. The Rancher node reaches lower than the external services, so the
+    # "Powered By" line of the Community Edition lands in empty space at the bottom right.
+    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 705, 300, 110)
+    S("Component", "rserver", "Rancher v2.15.2", 75, 745, 170, 48, parent="rancher")
+    S("Node", "ext", "Dịch vụ bên ngoài", 365, 705, 345, 90)
+    S("Component", "llm", "LLM API\n(Groq, Google)", 380, 737, 150, 48, parent="ext")
+    S("Component", "langfuse", "Langfuse Cloud", 545, 737, 150, 48, parent="ext")
 
     L = d.link
     L("Dependency", "ws", "lab1", [(210, 55), (300, 55), (300, 150)], "HTTP qua NodePort", label=(306, 112))
@@ -272,7 +278,8 @@ def bc25():
     L("Dependency", "argocd", "g-app", [(507, 381), (507, 425)], "đồng bộ", label=(513, 395))
     L("Dependency", "fe", "be", [(482, 484), (540, 484)], "HTTP/SSE", label=(483, 466))
     L("Dependency", "be", "sb", [(560, 508), (560, 537), (482, 537)], "exec", label=(500, 539))
-    L("Dependency", "be", "ext", [(630, 508), (630, 650)], "HTTPS", label=(636, 620))
+    L("Dependency", "be", "ext", [(630, 508), (630, 705)], "HTTPS", label=(636, 676))
+    L("Dependency", "ragent", "rancher", [(277, 614), (277, 705)], "đăng ký cụm", label=(283, 676))
     return d
 
 

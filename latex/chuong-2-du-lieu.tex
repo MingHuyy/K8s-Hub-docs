@@ -1,6 +1,6 @@
 % FILE: chuong-2-du-lieu.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261202.002
+% VERSION: 20261208.002 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex
 % PURPOSE: Thesis content and verified system diagrams.
@@ -61,7 +61,7 @@ User là gốc danh tính trong ứng dụng. Email có ràng buộc duy nhất.
 \nolinkurl{refresh_tokens} & \nolinkurl{expires_at} & timestamptz & Bắt buộc\\
 \nolinkurl{refresh_tokens} & \nolinkurl{revoked_at} & timestamptz & Cho phép NULL\\
 \bottomrule\end{longtable}
-Access token vẫn đi qua bước đọc tài khoản ở dependency, do đó thao tác khóa tài khoản có thể được phản ánh tại các yêu cầu tiếp theo. Việc có trường password\_hash tùy chọn cho phép biểu diễn tài khoản chưa có mật khẩu cục bộ. Luồng đăng nhập phải xử lý giá trị thiếu theo quy tắc xác thực, tránh suy luận rằng mọi bản ghi User đều đăng nhập được bằng mật khẩu.
+Access token vẫn đi qua bước đọc tài khoản ở dependency, do đó thao tác khóa tài khoản có hiệu lực ngay ở các yêu cầu tiếp theo. Trường password\_hash tùy chọn cho phép biểu diễn tài khoản chưa có mật khẩu cục bộ; với tài khoản này, hàm kiểm tra mật khẩu luôn trả về sai nên không thể đăng nhập bằng mật khẩu.
 
 \topic{b. Hội thoại và kết quả gọi công cụ}
 ChatThread thuộc về User. Message thuộc ChatThread và ToolCall thuộc Message. Các quan hệ cha--con này dùng CASCADE khi xóa bản ghi cha. Liên kết rca\_run\_id và approval\_id có thể để trống, phù hợp trường hợp hội thoại thông thường hoặc công cụ chỉ đọc.
@@ -171,7 +171,7 @@ Skills dùng name làm khóa chính. SkillFile có khóa ghép skill\_name, path
 \nolinkurl{skill_runs} & \nolinkurl{exit_code} & integer & Cho phép NULL\\
 \nolinkurl{skill_runs} & \nolinkurl{duration_ms} & integer & Bắt buộc\\
 \bottomrule\end{longtable}
-SkillRun lưu tên kỹ năng và danh tính qua chuỗi thay vì bắt buộc khóa ngoại đến SkillRecord. Thiết kế này giữ khả năng đọc lịch sử sau khi kỹ năng bị đổi hoặc xóa. Trigger phản ánh nguồn chạy. Kết quả cần phân biệt ok, exit\_code và output để giải thích lỗi chương trình, hết thời gian hoặc thực thi thành công. Các tệp trong skill phải tiếp tục đi qua kiểm tra đường dẫn khi nạp và thực thi.
+SkillRun lưu tên kỹ năng và danh tính qua chuỗi thay vì bắt buộc khóa ngoại đến SkillRecord. Thiết kế này giữ khả năng đọc lịch sử sau khi kỹ năng bị đổi hoặc xóa. Trigger phản ánh nguồn chạy. Các trường ok, exit\_code và output phân biệt lỗi chương trình, hết thời gian và thực thi thành công. Đường dẫn tệp trong skill được kiểm tra khi nhập, loại đường dẫn tuyệt đối và thành phần \texttt{..}.
 
 \topic{f. Danh mục công cụ, MCP và lịch sử chạy}
 ToolSetting giữ ghi đè bật/tắt theo tên công cụ. CustomTool giữ khai báo CLI. McpServer có UUID làm khóa và tên duy nhất, còn McpTool dùng cặp server\_id, name làm khóa ghép. Khi xóa server, các bản ghi tool thuộc server bị xóa theo.
@@ -200,7 +200,7 @@ ToolSetting giữ ghi đè bật/tắt theo tên công cụ. CustomTool giữ kh
 \nolinkurl{tool_runs} & \nolinkurl{actor_id} & UUID & FK, Cho phép NULL\\
 \nolinkurl{tool_runs} & \nolinkurl{ok} & boolean & Bắt buộc\\
 \bottomrule\end{longtable}
-ToolRun giữ tên tool và thông tin lần chạy. Tên tool có thể đến từ nguồn tích hợp sẵn hoặc mở rộng, nên quan hệ với danh mục được quản lý ở ứng dụng. Token\_enc là giá trị token đã mã hóa. Read\_only\_hint của MCP chỉ cung cấp gợi ý về tool, còn requires\_approval giữ chính sách đã chọn. ToolCall của hội thoại và ToolRun của đường chạy thủ công cần được tổng hợp đúng theo nguồn phát sinh.
+ToolRun giữ tên tool và thông tin lần chạy. Tên tool có thể đến từ nguồn tích hợp sẵn hoặc mở rộng, nên quan hệ với danh mục được quản lý ở ứng dụng. Token\_enc là giá trị token đã mã hóa. Read\_only\_hint của MCP chỉ cung cấp gợi ý về tool, còn requires\_approval giữ chính sách đã chọn. ToolCall của hội thoại và ToolRun của đường chạy thủ công thuộc hai nguồn phát sinh khác nhau nên được lưu ở hai bảng riêng.
 
 \topic{g. Cấu hình ghi đè và lịch sử thay đổi}
 SettingOverride có một bản ghi cho mỗi tên trường ghi đè. JSONB giữ được kiểu số, danh sách và đối tượng. Với trường bí mật, value chứa biểu diễn đã mã hóa. SettingChange ghi lịch sử thay đổi gồm người thao tác, hành động, trường và thời điểm.
@@ -223,4 +223,4 @@ SettingOverride có một bản ghi cho mỗi tên trường ghi đè. JSONB gi�
 \nolinkurl{settings_changes} & \nolinkurl{secret} & boolean & Bắt buộc\\
 \nolinkurl{settings_changes} & \nolinkurl{changed_at} & timestamptz & Bắt buộc\\
 \bottomrule\end{longtable}
-Lịch sử giá trị bí mật chỉ ghi nhận việc thay đổi và không giữ giá trị cũ/mới để hiển thị. Các khóa ngoại đến tài khoản dùng SET NULL để giữ cấu hình và lịch sử khi tài khoản tham chiếu không còn. Việc bảo vệ khóa mã hóa thuộc cấu hình triển khai. Thay đổi cấu hình đã lưu cần được nạp theo vòng đời ứng dụng và cơ chế cập nhật của từng tích hợp.
+Lịch sử giá trị bí mật chỉ ghi nhận việc thay đổi và không giữ giá trị cũ/mới để hiển thị. Các khóa ngoại đến tài khoản dùng SET NULL để giữ cấu hình và lịch sử khi tài khoản tham chiếu không còn. Khóa mã hóa được dẫn xuất từ \texttt{JWT\_SECRET}; đổi khóa này thì phải nhập lại các giá trị bí mật đã lưu. Giao diện chỉ sửa được các trường áp dụng khi đang chạy, còn chuỗi kết nối cơ sở dữ liệu và các giá trị tĩnh khác chỉ được đọc lúc khởi động.

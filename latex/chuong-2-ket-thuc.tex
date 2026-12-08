@@ -1,15 +1,15 @@
 % FILE: chuong-2-ket-thuc.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261202.002
+% VERSION: 20261208.002 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex
 % PURPOSE: Thesis content and verified system diagrams.
 % REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
 % KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
 \subsection{Migration và tính nhất quán dữ liệu}
-Mô hình ORM xác định các bảng, khóa và kiểu dữ liệu mà ứng dụng sử dụng. Alembic lưu lịch sử chuyển đổi schema theo revision. Thiết kế triển khai cần xác định revision của cơ sở dữ liệu trước khi chạy một phiên bản backend. Dùng image mới với schema cũ có thể làm API lỗi dù tiến trình vẫn khởi động.
+Mô hình ORM xác định các bảng, khóa và kiểu dữ liệu mà ứng dụng sử dụng. Alembic lưu lịch sử chuyển đổi schema theo revision. Image mới chạy trên schema cũ có thể làm API lỗi dù tiến trình vẫn khởi động, vì vậy Job migration chạy \texttt{alembic upgrade head} trước khi backend mới được triển khai.
 
-Các bảng lõi có tham chiếu chéo. Chẳng hạn, hội thoại có thể gắn run RCA, đề xuất có thể gắn hội thoại và run có thể gắn đề xuất. Những liên kết này tạo vòng phụ thuộc khi dựng thứ tự tạo bảng. Migration bổ sung khóa ngoại ở thời điểm phù hợp để PostgreSQL có thể tạo và duy trì schema. Lược đồ quan hệ trong báo cáo giữ tập khóa của mô hình hiện tại; khi triển khai cần đối chiếu revision Alembic thực sự đang áp dụng.
+Các bảng lõi có tham chiếu chéo. Chẳng hạn, hội thoại có thể gắn run RCA, đề xuất có thể gắn hội thoại và run có thể gắn đề xuất. Những liên kết này tạo vòng phụ thuộc khi dựng thứ tự tạo bảng. Migration bổ sung khóa ngoại ở thời điểm phù hợp để PostgreSQL có thể tạo và duy trì schema. Lược đồ quan hệ trong báo cáo ứng với mô hình ORM và revision Alembic mới nhất của phiên bản \texttt{b9d406d}.
 \topic{Giao dịch nội bộ}
 AsyncSession được cung cấp qua dependency cho các request. Đường xử lý thành công có thể commit theo dịch vụ hoặc vòng đời phiên, còn lỗi thoát khỏi dependency dẫn tới rollback phần chưa commit. Một số hành động, như thu hồi phiên khi phát hiện refresh token bị sử dụng lại, cần commit trước khi trả lỗi để quyết định bảo vệ vẫn được giữ.
 
@@ -17,7 +17,7 @@ AsyncSession được cung cấp qua dependency cho các request. Đường xử
 \topic{Mất kết nối và thử lại}
 Một request thất bại ở mạng có thể đã hoàn tất ghi dữ liệu tại backend. Client cần đọc trạng thái theo định danh trước khi gửi lại hành động có tác động. Đề xuất phê duyệt có trạng thái được kiểm tra ở server, trong khi việc tự phục hồi tác động ngoài sau một lỗi tiến trình cần chính sách bổ sung.
 
-Đọc health, readiness và lịch sử migration hỗ trợ phân biệt lỗi schema, lỗi kết nối và lỗi nghiệp vụ. Việc kiểm thử phải bao gồm tải lại trang, timeout, gọi quyết định lặp và khởi động lại backend khi có tác vụ đang chạy. Các ca này kiểm tra tính nhất quán theo vòng đời đối tượng, bổ sung cho kiểm thử riêng từng hàm.
+Health, readiness và lịch sử migration giúp phân biệt lỗi schema, lỗi kết nối và lỗi nghiệp vụ. Bộ kiểm thử đơn vị của backend (489 ca ở build \#6) bao phủ kế hoạch thay đổi, dry-run, hợp đồng sự kiện SSE và các bước RCA. Các tình huống tải lại trang, ngắt kết nối hay khởi động lại backend khi có tác vụ đang chạy chưa có kiểm thử tự động riêng.
 
 
 
@@ -28,8 +28,8 @@ Phần phân tích đã liên hệ hội thoại với tin nhắn và công cụ
 
 Phần thiết kế tổ chức ứng dụng theo các lớp và mô-đun trong backend FastAPI. Các tương tác HTTP, SSE và lời gọi tích hợp được mô tả cùng điều kiện xử lý lỗi. PostgreSQL lưu 19 bảng nghiệp vụ, dùng khóa ngoại cho quan hệ ổn định và JSONB cho kế hoạch, đồ thị cùng dữ liệu có cấu trúc biến đổi. Những quyết định này phù hợp với đặc điểm phải lưu đồng thời lịch sử và bằng chứng của hệ thống.
 \topic{Các quyết định ảnh hưởng trực tiếp tới vận hành}
-Thứ nhất, phê duyệt áp dụng trên kế hoạch đã lưu, có thời hạn và người quyết định. Thứ hai, phần phân tích RCA và báo cáo LLM có trạng thái riêng. Thứ ba, nội dung từ nguồn ngoài đi qua các bước giảm dữ liệu và kiểm tra trước khi sử dụng trong ngữ cảnh mô hình. Thứ tư, tác vụ nền hiện phụ thuộc tiến trình backend, cần được phản ánh trong cấu hình triển khai và kịch bản khôi phục.
+Thứ nhất, phê duyệt áp dụng trên kế hoạch đã lưu, có thời hạn và người quyết định. Thứ hai, phần phân tích RCA và báo cáo LLM có trạng thái riêng. Thứ ba, nội dung từ nguồn ngoài đi qua các bước giảm dữ liệu và kiểm tra trước khi sử dụng trong ngữ cảnh mô hình. Thứ tư, tác vụ nền chạy trong tiến trình backend, nên backend được triển khai một bản sao với chiến lược Recreate và các run dở dang được đánh dấu gián đoạn khi khởi động lại.
 
-Các điểm cần kiểm chứng ở chương thực nghiệm bao gồm quyền API, xử lý đề xuất đồng thời, khôi phục giao diện sau ngắt luồng, trạng thái run bị gián đoạn và chất lượng xếp hạng theo từng loại sự cố. Bằng chứng kiểm thử phải gắn với phiên bản mã và môi trường để xác định phạm vi có thể suy rộng của kết quả.
+Chất lượng xếp hạng của RCA trên các kịch bản lỗi được đánh giá ở Mục \ref{sec:danhgia-rca}, còn việc đưa thiết kế này lên cụm thật qua quy trình CI/CD được trình bày ở Chương \ref{chap:trienkhai}.
 
 Chương tiếp theo đi vào kỹ thuật điều phối agent và RCA. Trọng tâm là cách tổ chức dữ liệu quan sát thành sự kiện, tạo quan hệ giải thích và tính điểm ứng viên. Các thuật toán được mô tả theo hiện thực K8s-Hub để có thể đối chiếu trực tiếp với dữ liệu và kết quả đánh giá.

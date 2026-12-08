@@ -1,6 +1,6 @@
 % FILE: chuong-2.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261202.002
+% VERSION: 20261208.002 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex
 % PURPOSE: Thesis content and verified system diagrams.
@@ -47,7 +47,7 @@ Một tin nhắn đã bắt đầu xử lý cần có trạng thái kết thúc 
 Mỗi kết quả cần gắn được với đối tượng và thời điểm xử lý. Mã sự kiện trong SSE được dùng để duy trì thứ tự trong luồng. Khả năng phát lại sau mất kết nối phải được phân biệt với việc đọc lại tin nhắn và trạng thái đã lưu. Đối với luồng chat hiện tại, client có thể tải lại lịch sử để phục hồi giao diện. Dấu vết hội thoại liên hệ câu trả lời, lời gọi mô hình và công cụ. Đề xuất giữ kế hoạch, người đề xuất, người quyết định và kết quả. RCA giữ bằng chứng, cạnh nhân quả, giả thuyết và cảnh báo dữ liệu thiếu.
 
 \topic{Đánh giá phạm vi yêu cầu}
-Các yêu cầu về tính sẵn sàng và hiệu năng cần được kiểm chứng trên môi trường thử cụ thể. Cơ chế chạy trong tiến trình và phụ thuộc dịch vụ bên ngoài là điều kiện cần ghi nhận khi xây dựng kiểm thử. Những yêu cầu này định hướng cách tổ chức luồng xử lý và thông báo lỗi trong các ca sử dụng tiếp theo.
+Các yêu cầu về tính sẵn sàng và hiệu năng được đặt trong bối cảnh RCA chạy ngay trong tiến trình backend và hệ thống phụ thuộc vào các dịch vụ bên ngoài như nhà cung cấp LLM. Những đặc điểm này định hướng cách tổ chức luồng xử lý và thông báo lỗi trong các ca sử dụng tiếp theo.
 
 \subsection{Biểu đồ Use Case tổng quát}
 \label{sec:usecase}
@@ -61,7 +61,7 @@ UC-02 & Tra cứu cụm bằng hội thoại & Người dùng nhận câu trả 
 UC-03 & Đề xuất thay đổi tài nguyên & Người dùng nhận bản đề xuất hợp lệ hoặc lý do từ chối.\\
 UC-04 & Quyết định và thực thi thay đổi & Engineer/admin quyết định, hệ thống ghi kết quả và xác minh.\\
 UC-05 & Khởi tạo và xem chẩn đoán & Người dùng hoặc hệ thống nhận RCA với bằng chứng và giả thuyết.\\
-UC-06 & Tiếp tục xử lý từ RCA & Người dùng mở chat có ngữ cảnh hoặc gửi đề xuất sửa từ kết quả.\\
+UC-06 & Tiếp tục xử lý từ RCA & Người dùng mở chat có ngữ cảnh hoặc gửi đề xuất sửa; bản sửa do AI chọn được tự đề xuất khi đủ điều kiện.\\
 UC-07 & Đề xuất hoàn tác & Người dùng nhận đề xuất ngược liên kết thay đổi gốc.\\
 UC-08 & Sử dụng và quản lý kỹ năng & Người dùng đọc skill, engineer/admin quản lý hoặc chạy script thủ công.\\
 UC-09 & Quản lý công cụ và MCP & Engineer/admin cấu hình danh mục cùng chính sách thực thi.\\
@@ -96,7 +96,7 @@ Dữ liệu liên quan & ChatThread, Message, ToolCall và thông tin trace.
 \topic{Luồng thay thế và ngoại lệ}
 Nếu câu hỏi thiếu đối tượng, trợ lý có thể hỏi bổ sung hoặc sử dụng công cụ để tìm dữ liệu trong phạm vi được phép. Nếu không có quyền trên hội thoại, yêu cầu kết thúc tại bước kiểm tra. Khi công cụ lỗi, lỗi trở thành dữ liệu phản hồi để agent có thể giải thích hoặc thử công cụ phù hợp khác trong giới hạn.
 
-Nếu client ngắt kết nối, backend cố gắng lưu nội dung đã thu thập qua phiên lưu riêng. Người dùng tải lại sẽ nhận trạng thái đã lưu. Việc lưu thất bại do cơ sở dữ liệu cần được ghi log để điều tra. Trợ lý đạt giới hạn gọi công cụ phải kết thúc bằng kết quả có thể hiểu được.
+Nếu client ngắt kết nối, backend cố gắng lưu nội dung đã thu thập qua phiên lưu riêng. Người dùng tải lại sẽ nhận trạng thái đã lưu; nếu việc lưu thất bại do cơ sở dữ liệu, lỗi được ghi vào log ứng dụng để điều tra. Trợ lý đạt giới hạn gọi công cụ kết thúc bằng một câu trả lời tổng hợp từ bằng chứng đã có.
 \topic{Điều kiện kiểm tra}
 Đối chiếu lịch sử sau khi tải lại với nội dung đã hiển thị, kiểm tra quyền hội thoại của tài khoản khác và kiểm tra cách hiển thị khi một nguồn dữ liệu không sẵn sàng.
 
@@ -150,7 +150,7 @@ Người dùng chọn phạm vi và khoảng thời gian để điều tra sự 
 Tác nhân & User, engineer hoặc admin. Alertmanager là tác nhân kích hoạt tự động riêng.\\
 Tiền điều kiện & Yêu cầu hợp lệ. Backend có cấu hình truy cập Kubernetes. Phạm vi truy vấn thỏa chính sách hệ thống.\\
 Kích hoạt & Người dùng gửi yêu cầu chẩn đoán từ trang RCA hoặc công cụ hội thoại.\\
-Luồng chính & 1. Kiểm tra namespace, đích và cửa sổ thời gian. 2. Tạo RcaRun. 3. Khởi chạy tác vụ phân tích trong tiến trình. 4. Đọc snapshot, topology và phụ thuộc. 5. Thu thập sự kiện và các thay đổi đã ghi nhận. 6. Detector tạo sự kiện bất thường. 7. Mở rộng phạm vi phụ thuộc khi cần. 8. Dựng đồ thị nhân quả và xếp hạng giả thuyết. 9. Lưu đồ thị, giả thuyết và cảnh báo. 10. Tạo báo cáo LLM nếu được yêu cầu. 11. Hiển thị kết quả cho người có quyền.\\
+Luồng chính & 1. Kiểm tra namespace, đích và cửa sổ thời gian. 2. Tạo RcaRun. 3. Khởi chạy tác vụ phân tích trong tiến trình. 4. Đọc snapshot, topology và phụ thuộc. 5. Thu thập sự kiện và các thay đổi đã ghi nhận. 6. Detector tạo sự kiện bất thường. 7. Mở rộng phạm vi phụ thuộc khi cần. 8. Dựng đồ thị nhân quả và xếp hạng giả thuyết. 9. Lưu đồ thị, giả thuyết và cảnh báo. 10. Tạo báo cáo LLM nếu được yêu cầu; khi AI xác nhận nguyên nhân gốc và chọn được bản sửa hợp lệ, tự tạo đề xuất chờ duyệt. 11. Hiển thị kết quả cho người có quyền.\\
 Hậu điều kiện & RcaRun có trạng thái phân tích xác định. Báo cáo có trạng thái riêng.
 \end{spec}
 \end{minipage}\par\medskip
@@ -169,7 +169,7 @@ Người dùng thường chỉ được mở run của mình và các run do h�
 Mục tiêu UC-06 & Sử dụng kết quả RCA để tiếp tục điều tra hoặc đề xuất một bản sửa phù hợp.\\
 Tác nhân & Người dùng có quyền xem run.\\
 Tiền điều kiện & Run tồn tại. Với đề xuất sửa, bản sửa được hệ thống hỗ trợ và đủ điều kiện lập kế hoạch.\\
-Luồng chính & 1. Mở chi tiết chẩn đoán. 2. Xem giả thuyết, bằng chứng và cảnh báo. 3. Chọn Ask in chat hoặc một bản sửa. 4a. Khi mở chat, backend kiểm quyền và gắn rca\_run\_id vào hội thoại. 4b. Khi chọn sửa, backend dựng kế hoạch hợp lệ rồi chuyển sang dịch vụ đề xuất. 5. Giao diện hiển thị hội thoại có ngữ cảnh hoặc đề xuất chờ duyệt.\\
+Luồng chính & 1. Mở chi tiết chẩn đoán. 2. Xem giả thuyết, bằng chứng và cảnh báo. 3. Chọn Ask in chat hoặc một bản sửa. 4a. Khi mở chat, backend kiểm quyền và gắn rca\_run\_id vào hội thoại. 4b. Khi chọn sửa, backend dựng kế hoạch hợp lệ rồi chuyển sang dịch vụ đề xuất. 5. Giao diện hiển thị hội thoại có ngữ cảnh hoặc đề xuất chờ duyệt. Nếu bản sửa đã được tự đề xuất sau báo cáo, trang chẩn đoán hiển thị sẵn thẻ phê duyệt và đánh dấu bản sửa là đã đề xuất.\\
 Hậu điều kiện & Có liên hệ truy vết giữa RCA và bước xử lý tiếp theo.
 \end{spec}
 \end{minipage}\par\medskip
@@ -258,7 +258,7 @@ Dịch vụ phê duyệt là điểm thực hiện quyết định chung của c
 \caption{Phân rã thành phần và các đường phối hợp nghiệp vụ}\label{fig:03-component}
 \end{figure}
 \topic{Ranh giới hiện thực}
-Trong cấu trúc đang có, API, dịch vụ và mô-đun dùng chung tiến trình backend. Việc chia miền diễn tả cấu trúc logic, phục vụ phát triển và kiểm tra. Phân rã thành các dịch vụ triển khai độc lập trong tương lai cần xem xét dữ liệu, giao tiếp và cơ chế lưu tiến độ. Hiện tại, kiến trúc phải phản ánh đúng đặc điểm RCA chạy trong tiến trình và PostgreSQL lưu các nhóm dữ liệu nghiệp vụ.
+Trong cấu trúc hiện tại, API, dịch vụ và mô-đun dùng chung tiến trình backend; việc chia miền diễn tả cấu trúc logic, phục vụ phát triển và kiểm thử. RCA chạy ngay trong tiến trình này và PostgreSQL lưu toàn bộ các nhóm dữ liệu nghiệp vụ. Tách các miền thành dịch vụ triển khai độc lập là hướng mở rộng, khi đó cần bổ sung cơ chế giao tiếp và lưu tiến độ dùng chung.
 
 \subsection{Biểu đồ lớp chi tiết theo miền chức năng}
 \label{sec:detailclass}
@@ -277,7 +277,7 @@ Công cụ & \texttt{ToolSpec} gắn metadata với tool. \texttt{CustomTool}, \
 \topic{Phân biệt vòng đời đối tượng}
 ActionPlan và K8sOp được xây dựng khi lập kế hoạch, có thể tuần tự hóa thành dữ liệu lưu trong Approval. Chúng không đòi hỏi mỗi kiểu đều có bảng riêng. Tương tự, Event và CausalEdge tồn tại trong quá trình phân tích rồi được biểu diễn trong đồ thị JSON của run. Cách lưu này cho phép giữ cấu trúc bằng chứng cùng một lần chẩn đoán.
 
-RcaHypothesis lưu liên kết run, thứ hạng, định danh sự kiện, điểm, chuỗi và luật. Phản hồi của engineer được lưu bổ sung để cập nhật trọng số. Phần phản hồi người dùng và kết luận từ bước LLM có ý nghĩa khác nhau nên cần thể hiện bằng thuộc tính riêng.
+RcaHypothesis lưu liên kết run, thứ hạng, định danh sự kiện, điểm, chuỗi và luật. Phản hồi của engineer được lưu bổ sung để cập nhật trọng số. Phản hồi của kỹ sư và nhận định từ bước LLM có ý nghĩa khác nhau nên được lưu ở các thuộc tính riêng.
 
 \topic{Trách nhiệm xử lý}
 Các thao tác như propose, approve hoặc execute nằm trong dịch vụ và mô-đun tương ứng. Trong mô hình thiết kế, quan hệ phụ thuộc thể hiện lời gọi giữa các thành phần theo vị trí xử lý trong mã nguồn. Các mô hình lưu trữ chủ yếu giữ dữ liệu và quan hệ.
@@ -338,7 +338,7 @@ Nếu log hoặc trace cho thấy namespace phụ thuộc bổ sung, hệ thốn
 \topic{Lưu kết quả và tạo báo cáo}
 Sau khi phân tích thành công, run giữ đồ thị, giả thuyết và cảnh báo. Nếu người dùng yêu cầu báo cáo, hệ thống tiếp tục tạo ngữ cảnh LLM, cung cấp các công cụ kiểm chứng đọc phù hợp và xác thực kết quả trả về. Trạng thái báo cáo độc lập giúp giao diện biểu diễn trường hợp phân tích đã hoàn tất trong khi báo cáo đang tạo hoặc gặp lỗi.
 
-Người dùng xem kết quả và lựa chọn mở hội thoại, đề xuất sửa hoặc gửi phản hồi. Đề xuất sửa chuyển sang luồng phê duyệt. Phản hồi giả thuyết dành cho engineer/admin và được sử dụng để cập nhật dữ liệu học trọng số.
+Khi báo cáo xác nhận nguyên nhân gốc và chọn một bản sửa cụ thể thuộc chuỗi của nguyên nhân đó, hệ thống tự tạo đề xuất chờ duyệt; bản sửa không bao giờ tự thực thi. Người dùng xem kết quả và lựa chọn mở hội thoại, đề xuất sửa hoặc gửi phản hồi. Đề xuất sửa chuyển sang luồng phê duyệt. Phản hồi giả thuyết dành cho engineer/admin và được dùng để cập nhật dữ liệu học trọng số.
 \topic{Nhánh ngoại lệ}
 Nguồn quan sát thiếu dữ liệu tạo cảnh báo cụ thể. Lỗi phân tích phải kết thúc run với thông tin lỗi. Khi backend khởi động lại, các run bị bỏ dở được đánh dấu gián đoạn. Kết quả không có bất thường cần được trình bày theo tập bằng chứng thu được.
 Hình \ref{fig:09-activity-rca} phân biệt thời điểm tạo run theo nguồn kích hoạt. Các bước thu thập và suy luận dùng chung được tách ở Hình \ref{fig:20-activity-evidence}. Với nguồn quét, chỉ các triệu chứng critical chưa được ghi nhận trong khoảng chống trùng mới tạo run; báo cáo được khởi chạy sau khi lưu phân tích. Với nguồn thủ công, việc tạo báo cáo phụ thuộc lựa chọn của yêu cầu.
@@ -406,7 +406,7 @@ Phân tích tất định hoàn tất và lưu giả thuyết trước giai đo�
 \caption{Tuần tự khởi tạo và theo dõi RCA thủ công}\label{fig:13-sequence-rca}
 \end{figure}
 
-Hình \ref{fig:22-sequence-report} tách giai đoạn báo cáo khỏi vòng đời phân tích. Các trạng thái báo cáo trong code là none, running, done và failed. Bộ xác thực giới hạn tham chiếu của mô hình theo run đã lưu; nhận định của LLM được giữ riêng với phản hồi của engineer dùng để học trọng số.
+Hình \ref{fig:22-sequence-report} tách giai đoạn báo cáo khỏi vòng đời phân tích. Các trạng thái báo cáo trong code là none, running, done và failed. Bộ xác thực giới hạn tham chiếu của mô hình theo run đã lưu; nhận định của LLM được giữ riêng với phản hồi của engineer dùng để học trọng số. Từ phiên bản \texttt{b9d406d}, sau bước lưu báo cáo trong hình, hệ thống thêm bước tự đề xuất bản sửa của nguyên nhân gốc đã xác nhận và ghi kết quả vào trường \texttt{auto\_fix} của báo cáo (Mục \ref{sec:tu-de-xuat}).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/22-sequence-report.pdf}

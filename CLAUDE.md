@@ -42,6 +42,12 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   rollback, migration lỗi, selfHeal…). Mục tiêu là cho thấy luồng CI/CD đã được tích hợp và chạy thật.
 - **07/12/2026**: **mọi sơ đồ phải làm bằng Visual Paradigm** (đã cài 18.1 trên máy). Không dùng PlantUML cho sơ
   đồ mới. Được tự cài plugin hay công cụ cần thiết để vẽ.
+- **08/12/2026**: Chương 4 **đưa mọi tài nguyên trên cụm** (mọi namespace, Rancher, namespace thử nghiệm, tài nguyên
+  cũ) và **địa chỉ thật** (IP LAN, tên/IP Tailscale, URL Jenkins/Rancher, chủ repo `hoango277`). Giá trị bí mật vẫn
+  không đưa (xem quy tắc 5).
+- **08/12/2026**: văn phong **giống báo cáo đồ án** theo quyển mẫu; độ dài "vừa đủ", lấy quyển mẫu làm thước đo.
+  Rà lại và sửa cả Chương 1–3 cho khớp hệ thống đang chạy.
+- **08/12/2026**: người dùng đã cài **Visual Paradigm Community Edition**; xuất lại hình để bỏ chữ chìm bản dùng thử.
 
 ## Quy tắc thường trực
 
@@ -55,20 +61,22 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
    - `helm get values kps` có `adminPassword`: che trước khi in.
 4. **Chỉ viết điều có bằng chứng.** Mỗi khẳng định phải truy được về một tệp hoặc commit, hoặc về một lần chạy
    thật có ảnh, log hay commit. Không tự đặt ra số liệu. Ghi nguồn đối chiếu vào `latex/DOI-CHIEU.txt`.
-5. **Không đưa bí mật hay địa chỉ riêng vào báo cáo.** Không đưa:
+5. **Không đưa bí mật vào báo cáo.** Không đưa:
    - khoá trong `backend.secretEnv`;
    - token `k8shub-cicd`;
    - giá trị Secret;
-   - mật khẩu admin;
-   - tên miền hoặc IP Tailscale (`*.ts.net`, `100.x`);
-   - IP LAN.
+   - mật khẩu admin.
 
-   Gọi máy chủ là `lab1`. Ảnh chụp màn hình phải che token, mật khẩu và địa chỉ VPN.
-6. **Mốc mã nguồn.** Chương 1–3 đối chiếu với app `d4919eb`. Chương 4 mô tả bản đang chạy `b9d406d` (build
-   Jenkins #6, ngày 06/12/2026).
-7. **Văn phong.** Viết tiếng Việt học thuật, câu ngắn, không dùng ngôi thứ nhất, không phóng đại. Tên đối tượng
-   kỹ thuật giữ nguyên tiếng Anh trong `\texttt{}`. Phân biệt rõ ba mức: "thiết kế", "đã kiểm cục bộ" và
-   "đã chạy trên lab1".
+   Từ 08/12/2026 (quyết định của người dùng) **được** đưa địa chỉ: IP LAN (`192.168.1.28`, Rancher `192.168.1.27`),
+   tên/IP Tailscale (`lab1.taild5cf9f.ts.net`, `100.79.43.51`), URL Jenkins/Rancher, chủ repo `hoango277`. Ảnh chụp
+   màn hình vẫn phải che token và mật khẩu.
+6. **Mốc mã nguồn.** Chương 1–4 đối chiếu với bản đang chạy `b9d406d` (build Jenkins #6, ngày 06/12/2026). Từ
+   `d4919eb` tới `b9d406d` không đổi models/migrations nên ERD Chương 2 vẫn đúng.
+7. **Văn phong.** Viết như báo cáo đồ án (quyển mẫu): đoạn văn liền mạch nêu vai trò, lý do và tác dụng của thành
+   phần; không viết kiểu nhật ký lệnh hay liệt kê rời rạc; khẳng định điều đã có bằng chứng thay vì câu rào đón
+   ("cần được đánh giá", "có thể"). Không dùng ngôi thứ nhất, không phóng đại. Tên đối tượng kỹ thuật giữ nguyên
+   tiếng Anh trong `\texttt{}`. Phân biệt rõ "thiết kế", "đã kiểm cục bộ" và "đã chạy trên lab1". Độ dài vừa đủ:
+   ưu tiên văn xuôi thay cho bảng/đoạn mã khi nội dung ngắn.
 
 ## Quy ước LaTeX (theo `main.tex`)
 
@@ -109,9 +117,12 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   "ữ", "đ".
 - Tên sơ đồ không chứa `/`. Lệnh `cmd` của VP không nhận tên tiếng Việt nên script xuất `"*"` rồi lọc theo tên.
 - Lệnh gọi `.bat` phải có `.\` ở đầu, vì `cmd` ở môi trường này không tìm trong thư mục hiện hành.
-- **VP đang chạy bản dùng thử** (`state=Evaluating`): mọi ảnh xuất đều có chữ chìm "Visual Paradigm Enterprise
-  [evaluation copy]". Không được gỡ chữ chìm. Khi người dùng kích hoạt bản quyền, chạy
-  `vp_ch4.py --no-import` để xuất lại.
+- **Máy `d:/a/New folder/` có VP Community Edition 18.1** (`C:\Program Files\Visual Paradigm CE 18.1`, Java trong
+  `jre\bin`). `vp_ch4.py` tự tìm bản có bản quyền rồi tới bản CE (biến `VP_HOME` để ghi đè). Bản CE không có chữ
+  chìm nhưng luôn vẽ dòng "Powered By Visual Paradigm Community Edition" (chữ + logo trong một `<g>`) ở 13 px cuối
+  canvas, có thể đè lên hình. `vp_ch4.py` giữ nguyên dòng này, nới canvas thêm 18 px và dời nó xuống dải trống
+  (`move_footer_below`). Không xoá dòng này. Khi vẽ sơ đồ mới, để góc dưới phải trống.
+- Trước khi nạp XML vào `.vpp`, sao lưu sang `uml/_backup/` (bản gần nhất: `K8s-Hub.20261208-truoc-BC25-rancher.vpp`).
 - Hình 01–24 trong `latex/figures/` vẫn là bản render từ PlantUML (font lẫn Helvetica và Noto Serif). Bản
   VP tương ứng đã có trong `K8s-Hub.vpp`. Chờ người dùng quyết định có xuất lại từ VP không.
 - Ảnh chụp màn hình (PNG) để trong `latex/figures/screens/`. Giao diện không cần đăng nhập (Prometheus 30090,
@@ -140,7 +151,12 @@ Máy `d:/a/New folder/` (08/12/2026):
   file`: vô hại, font lấy từ `C:\Windows\Fonts`.
 - PyMuPDF cài bằng `pip --user`; dùng để render trang và so văn bản từng trang với bản PDF trước.
 - Microsoft Edge; `ssh lab1@lab1` dùng được.
-- **Không có Visual Paradigm và Java.** Sửa sơ đồ BC phải làm trên máy có VP 18.1.
+- Visual Paradigm Community Edition 18.1 (cài ngày 08/12/2026), có Java đi kèm.
+- Trong Git Bash của công cụ, `tectonic` có thể chưa có trong PATH: gọi
+  `"$(cygpath "$LOCALAPPDATA")/Programs/tectonic/tectonic.exe" --keep-logs main.tex`.
+- Heredoc trong Bash của công cụ làm `\\` thành `\` (nên `\\texttt` thành tab + `exttt`). Script Python có dấu `\`
+  phải ghi ra tệp bằng Write rồi chạy, không truyền qua heredoc. Sau khi sửa bằng script, tìm ký tự điều khiển:
+  `grep -nP "[\x00-\x08\x0b\x0c\x0e-\x1f]" latex/*.tex`.
 
 Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML; có:
 - Java và `javac` trong `C:\Program Files\Visual Paradigm 18.1\jre\bin\`.
@@ -150,16 +166,24 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Bản biên dịch ngày 08/12/2026 (Tectonic 0.17.0) có 104 trang, 35 hình, 53 bảng, 21 đoạn mã:
-- Chương 1, tổng quan: trang 1–7.
-- Chương 2, phân tích và thiết kế: trang 8–59.
-- Chương 3, kỹ thuật agent và RCA: trang 60–67.
-- Chương 4, môi trường và CI/CD: trang 68–102 (12 hình: BC 25–29, 5 ảnh chụp, 2 khung giữ chỗ).
-- Tài liệu tham khảo: trang 103–104.
+Bản biên dịch ngày 08/12/2026 (Tectonic 0.17.0, sau khi rà lại Chương 1–4) có 109 trang, 35 hình, 52 bảng,
+17 đoạn mã:
+- Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 1–9.
+- Chương 2, phân tích và thiết kế: trang 10–61. Các trang float ERD giữ nguyên thứ tự; Hình 2.21 xoay ngang ở trang 59.
+- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 62–70.
+- Chương 4, môi trường và CI/CD: trang 71–106 (12 hình: BC 25–29, 5 ảnh chụp, 2 khung giữ chỗ; Bảng 4.6 liệt kê
+  24 namespace).
+- Tài liệu tham khảo (31 mục): trang 107–109.
 
 Log: không Overfull, không tham chiếu lỗi; còn 1 Underfull badness 1043 ở cuối mục 4.8 (không thấy trên trang).
 
-Còn thiếu: kết quả thực nghiệm RCA, kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt.
+Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.300 (mẫu ~29.700 cho phân tích +
+thiết kế), Ch3 ~3.800 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
+
+Tiêu đề đầu trang cố định "Phân tích và thiết kế hệ thống" ở mọi chương (`main.tex`, `\fancyhead[R]`): đã báo người
+dùng, chờ quyết định có đổi theo tên chương không.
+
+Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt, 2 ảnh chụp Jenkins/Argo CD.
 
 ## Kế hoạch đang làm: Chương 4 — Xây dựng môi trường và triển khai theo quy trình DevOps
 
@@ -168,10 +192,10 @@ Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex
 | # | Mục | Nguồn chính | Trạng thái |
 |---|---|---|---|
 | 4.1 | Mục tiêu và mô hình triển khai tổng thể (hình 25, 26) | ci-cd.md, SSH | xong |
-| 4.2 | Dựng cụm Kubernetes bằng kubeadm: máy chủ, chuẩn bị nút, control plane, Cilium, lưu trữ, truy cập | SSH | xong |
-| 4.3 | Dịch vụ nền: PostgreSQL (CNPG), Argo CD, Jenkins | SSH, `helm get values` | xong |
+| 4.2 | Dựng cụm Kubernetes bằng kubeadm: máy chủ, chuẩn bị nút, control plane, Cilium, lưu trữ, truy cập; toàn bộ tài nguyên trên cụm (4.2.4) | SSH | xong |
+| 4.3 | Dịch vụ nền: PostgreSQL (CNPG), Argo CD, Jenkins, cert-manager và Rancher | SSH, `helm get values` | xong |
 | 4.4 | Hệ thống quan sát cho agent và RCA: Alloy, Beyla, Loki, Tempo, Prometheus, cảnh báo rca-lab (hình 29, ảnh thật) | ConfigMap alloy, API Prometheus/Loki/Tempo | xong |
-| 4.5 | Tài nguyên nút, các quyết định kỹ thuật | SSH | xong |
+| 4.5 | Các lựa chọn kỹ thuật khi dựng môi trường | SSH | xong |
 | 4.6 | Đóng gói image | Dockerfile | xong |
 | 4.7 | Cấu hình triển khai theo GitOps: hai repo, Helm chart | repo GitOps | xong |
 | 4.8 | Pipeline CI trên Jenkins (hình 27) | Jenkinsfile | xong |
@@ -180,17 +204,17 @@ Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex
 | 4.11 | Hạn chế và hướng phát triển | — | xong |
 | 4.12 | Kết luận chương | — | xong |
 
-Sơ đồ của chương: BC 25 hạ tầng lab1 (deployment), BC 26 luồng CI/CD (component), BC 27 pipeline Jenkins
-(activity), BC 28 tuần tự triển khai (sequence), BC 29 luồng dữ liệu quan sát cho RCA (component). Cả năm đã vẽ
-trong VP và xuất ra `latex/figures/25..29-*.pdf`; hiện các tệp này vẫn mang chữ chìm bản dùng thử.
+Sơ đồ của chương: BC 25 hạ tầng lab1 (deployment, có máy chủ Rancher, cert-manager, Rancher agent), BC 26 luồng
+CI/CD (component), BC 27 pipeline Jenkins (activity), BC 28 tuần tự triển khai (sequence), BC 29 luồng dữ liệu quan
+sát cho RCA (component). Cả năm đã xuất lại bằng VP CE ngày 08/12/2026, không còn chữ chìm.
 
-Việc sau Chương 4:
-- Thêm 2 ảnh `jenkins-build-6.png`, `argocd-k8s-hub.png` (người dùng chụp); xuất lại BC 25–29 sau khi người dùng
-  kích hoạt VP.
-- Chương 1: thêm mục lý thuyết DevOps/CI-CD/GitOps. Câu dẫn sang Chương 4 đã thêm ở 1.8.2 và 3.5 (08/12); bỏ ở
-  Chương 2 vì làm xếp lại các trang float ERD.
-- Thêm chương "Kết luận và hướng phát triển".
-- Cập nhật `DOI-CHIEU.txt`, `HUONG-DAN.txt`, `README.md`.
+Ngày 08/12 mục 4.2 có thêm 4.2.4 "Toàn bộ tài nguyên trên cụm" (Bảng 4.6, 24 namespace) và 4.3 có thêm 4.3.4
+"cert-manager và Rancher"; mục 4.5 chỉ còn các lựa chọn kỹ thuật.
+
+Việc còn lại:
+- Thêm 2 ảnh `jenkins-build-6.png`, `argocd-k8s-hub.png` (người dùng chụp).
+- Thêm chương "Kết luận và hướng phát triển", phần mở đầu, danh mục từ viết tắt.
+- Chờ người dùng quyết định tiêu đề đầu trang và việc xuất lại Hình 01–24 từ VP.
 
 ## Dữ kiện lab1 (đọc qua SSH ngày 07/12/2026)
 
@@ -214,7 +238,8 @@ Việc sau Chương 4:
 - ClusterConfiguration v1beta4: podSubnet `10.244.0.0/16`, serviceSubnet `10.96.0.0/12`, etcd local
   (static pod).
 - CA có hạn 10 năm, chứng chỉ có hạn 1 năm.
-- `certSANs` có thêm tên `lab1` và tên/IP Tailscale. Không ghi tên/IP Tailscale vào báo cáo.
+- `certSANs`: `100.79.43.51`, `lab1`, `lab1.taild5cf9f.ts.net` (được ghi vào báo cáo từ 08/12). Nút có IP LAN
+  `192.168.1.28` (Cilium `k8sServiceHost`).
 
 **Mạng (Cilium 1.20.1, cài bằng Helm, cilium-cli v0.20.0)**
 - `kubeProxyReplacement=true`, không có DaemonSet kube-proxy.
@@ -231,8 +256,9 @@ Việc sau Chương 4:
 **Truy cập**
 - Dùng NodePort, không có Ingress hay LoadBalancer.
 - Truy cập từ xa qua Tailscale (VPN WireGuard, có Tailscale SSH). Vì vậy Argo CD chạy HTTP (`server.insecure`).
-- Cụm được import vào Rancher v2.15.2 (namespace `cattle-system`) từ ngày 21/10/2026. Hỏi người dùng có muốn
-  đưa Rancher vào báo cáo không.
+- Cụm được import vào Rancher v2.15.2 (máy chủ `https://rancher.192.168.1.27.sslip.io`, namespace `cattle-system`)
+  ngày 21/10/2026. `cattle-cluster-agent` hiện đặt 0 bản sao nên cụm không kết nối Rancher; `rancher-webhook` vẫn
+  chạy. Đã đưa vào mục 4.3.4.
 
 **Thứ tự dựng** (suy ra từ thời điểm tạo namespace và helm release, giờ UTC)
 
@@ -303,9 +329,12 @@ Việc sau Chương 4:
 
 Langfuse không còn chạy trên cụm; ứng dụng dùng Langfuse Cloud.
 
-**Tải node**
-- requests: CPU 2360m (59%), RAM 7606Mi (50%).
-- Sử dụng thật: CPU 920m (23%), RAM 8126Mi (53%).
+**Tải node** (08/12/2026, 08:44 UTC; allocatable 4 CPU, 15509108Ki)
+- requests: CPU 2360m (59%), RAM 7606Mi (50%); limits 11400m / 24746Mi.
+- Sử dụng thật: CPU 946m (23%), RAM 7383Mi (48%). (Ngày 07/12: 920m, 8126Mi.)
+- Trong requests có Pod agent còn sót của build #5 `jenkins/k8shub-main-5-h845c-61c18-kb45h` (tạo 06/12 13:12Z,
+  7/7 Running): 500m / 2816Mi, gần như không dùng (6m, 460Mi). Không tính Pod này: 1860m (46,5%), 4790Mi (31,6%).
+  Không xoá vì lab1 chỉ được đọc; đã báo người dùng.
 
 **Lịch sử CI/CD thành công** (giờ UTC; báo cáo chỉ nêu các lần thành công)
 
@@ -352,7 +381,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - repo GitOps: danh sách commit `ci: deploy…`;
   - Grafana hoặc Prometheus;
   - giao diện K8s-Hub trên `lab1:30800`.
-- Có đưa Rancher vào báo cáo không.
 
 ## Nhật ký thay đổi
 
@@ -384,4 +412,18 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     frontend→backend trong 7 ngày).
   - Đoạn mã 4.19 hiện commit `0fd28bf` của build #6, vì bản clone GitOps trên máy này đã ở `0fd28bf`.
   - Thêm câu dẫn sang Chương 4 ở 1.8.2 và 3.5. Văn bản trang 1–67 chỉ khác bản 06/12 ở hai câu này.
+  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`.
+- **08/12/2026 (phiên 6)**: Người dùng cho đưa mọi tài nguyên và địa chỉ thật vào Chương 4, yêu cầu văn phong báo cáo
+  đồ án và độ dài vừa đủ theo quyển mẫu, xuất lại hình bằng VP CE, rà lại Chương 1–3 theo hệ thống hiện tại.
+  - Đọc lại lab1 (chỉ đọc): 24 namespace, Pod, Helm release, Rancher, cert-manager, tải nút, địa chỉ.
+  - Viết lại `chuong-4.tex`, `chuong-4-cicd.tex`: Bảng 4.6 toàn bộ namespace, mục 4.3.4 cert-manager và Rancher,
+    địa chỉ thật; bỏ 4 đoạn mã và 4 bảng, chuyển ý chính vào văn bản. Phát hiện Pod agent còn sót của build #5
+    chiếm 500m/2816Mi requests; ghi rõ trong 4.2.4 và bảng hạn chế.
+  - Viết lại `chuong-1.tex` (thêm mục DevOps/CI-CD/GitOps, bảng công nghệ theo `b9d406d`) và `chuong-3.tex` (mục tự
+    đề xuất bản sửa, đánh giá ban đầu từ `rca_eval`). Sửa có chọn lọc 4 tệp Chương 2 (tự đề xuất, bcrypt, đặt lại
+    mật khẩu, Job migration, bộ test); thứ tự float Chương 2 không đổi.
+  - Thêm 3 tài liệu tham khảo (DevOps Handbook, Continuous Delivery, Fowler CI); mục `code` trỏ `b9d406d`.
+  - VP CE: `vp_ch4.py` tìm bản CE và dời dòng "Powered By…" xuống dải trống dưới hình; BC 25 thêm Rancher,
+    cert-manager; xuất lại BC 25–29. Sao lưu `uml/_backup/K8s-Hub.20261208-truoc-BC25-rancher.vpp`.
+  - Biên dịch: 109 trang, 35 hình, 52 bảng, 17 đoạn mã; xem từng trang Chương 1, 3, 4.
   - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`.
