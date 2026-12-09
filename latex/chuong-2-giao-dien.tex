@@ -24,7 +24,7 @@ Thứ nhất là nguyên tắc dùng màu theo ý nghĩa. Màu cam là màu nh�
 
 Thứ hai là nguyên tắc nhất quán trong điều hướng và bố cục. Mọi trang dùng chung thanh điều hướng dọc bên trái, chia thành nhóm chức năng vận hành và nhóm quản trị. Các mục quản trị chỉ hiển thị với quản trị viên, và các nút phê duyệt chỉ hiển thị với kỹ sư và quản trị viên. Mỗi trang mở đầu bằng tiêu đề, một câu mô tả chức năng của trang và nút hành động chính ở góc phải.
 
-Thứ ba là nguyên tắc rõ ràng về trạng thái và an toàn khi thao tác. Mỗi vùng hiển thị dữ liệu đều có trạng thái đang tải, lỗi, trống và có dữ liệu; khi danh sách trống, giao diện hiển thị lời giải thích thay vì để trống. Các thao tác khó hoàn tác như xóa hội thoại hay từ chối phiếu đề xuất phải qua hộp thoại xác nhận, và sau mỗi thao tác giao diện đều thông báo kết quả cho người dùng.
+Thứ ba là nguyên tắc rõ ràng về trạng thái và an toàn khi thao tác. Mỗi vùng hiển thị dữ liệu đều có trạng thái đang tải, lỗi, trống và có dữ liệu. Khi danh sách trống, giao diện hiển thị lời giải thích thay vì để trống. Các thao tác khó hoàn tác như xóa hội thoại hay từ chối phiếu đề xuất phải qua hộp thoại xác nhận, và sau mỗi thao tác giao diện đều thông báo kết quả cho người dùng.
 
 Các nguyên tắc trên được áp dụng thống nhất cho mọi trang của hệ thống.
 
@@ -40,7 +40,7 @@ Trang đăng nhập gồm ô nhập email, mật khẩu và liên kết sang tra
 \end{figure}
 
 \subsubsection{Trang hội thoại}
-Giao diện hội thoại gồm danh sách các cuộc hội thoại ở cột bên trái và nội dung trao đổi ở cột bên phải. Mỗi câu trả lời của trợ lý đi kèm khối hiển thị các công cụ đã được gọi; người dùng có thể mở khối này để xem tham số và kết quả của từng công cụ. Khi trợ lý đề xuất thay đổi trên cụm, thẻ phê duyệt được hiển thị ngay trong hội thoại cùng kết quả chạy thử. Phía dưới là ô nhập câu hỏi, cho phép chọn nhà cung cấp và mô hình ngôn ngữ trước khi gửi.
+Giao diện hội thoại gồm danh sách các cuộc hội thoại ở cột bên trái và nội dung trao đổi ở cột bên phải. Mỗi câu trả lời của trợ lý đi kèm khối hiển thị các công cụ đã được gọi, người dùng có thể mở khối này để xem tham số và kết quả của từng công cụ. Khi trợ lý đề xuất thay đổi trên cụm, thẻ phê duyệt được hiển thị ngay trong hội thoại cùng kết quả chạy thử. Phía dưới là ô nhập câu hỏi, cho phép chọn nhà cung cấp và mô hình ngôn ngữ trước khi gửi.
 
 \begin{figure}[H]
 \centering
@@ -91,7 +91,7 @@ Kiến trúc vật lý mô tả cách các thành phần của hệ thống đư
 \subsection{Sơ đồ triển khai}
 Hệ thống được triển khai trên một cụm Kubernetes theo mô hình client-server, trong đó backend là một ứng dụng đơn khối được chia thành các mô-đun và kết nối với một số dịch vụ bên ngoài. Mô hình này phù hợp với quy mô hiện tại của hệ thống, đồng thời giúp việc triển khai và cập nhật đơn giản hơn.
 
-Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Backend chỉ chạy một bản sao vì các tác vụ nền như phân tích nguyên nhân gốc chạy ngay trong tiến trình của backend. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ của hệ thống. Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi; trên \texttt{lab1}, cụm đích cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
+Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Backend chỉ chạy một bản sao vì các tác vụ nền như phân tích nguyên nhân gốc chạy ngay trong tiến trình của backend. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ của hệ thống. Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi. Trên \texttt{lab1}, cụm đích cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
 
 \begin{figure}[H]
 \centering

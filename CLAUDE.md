@@ -651,3 +651,13 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Lời cảm ơn: bản viết lại gọi "thầy Nguyễn Văn Tiến" (commit `b844f43`); sau đó người dùng yêu cầu lấy nguyên văn
     của mẫu, chỉ đổi phần riêng. Đã so từng chữ với `Matter/03-Acknowledgements.tex`: chỉ khác tên thầy, năm, tên sinh
     viên. Ghi ngoại lệ này vào quy tắc 1.
+  - Người dùng yêu cầu Chương 2 theo **văn phong và câu chữ của quyển mẫu**, thiết kế giao diện mô tả như mẫu, "câu từ
+    quá AI". Đọc lại các mục tương ứng của mẫu (`31-RequirementDefinition`, `32-BusinessProcess`, `33`, `34`,
+    `41-Architecture`, `43-ClassMethodDesign`, `44-DataManagementLayer`, `45-HCILayer`, `46-PhysicalArchitectureLayer`)
+    rồi viết lại cả bốn tệp Chương 2: câu mở đầu theo công thức của mẫu, bảng yêu cầu là cụm động từ ngắn, bảng đặc tả
+    use case theo thao tác người dùng (bỏ mã HTTP, trạng thái nội bộ), mỗi tầng/package một đoạn, tích hợp mô hình viết
+    "Bước 1–3", chuẩn hóa "Sau khi phân tích…", giao diện mỗi trang một đoạn ngắn, kiến trúc vật lý thành đoạn văn;
+    bỏ câu nối bằng dấu chấm phẩy. Giữ nguyên hình, nhãn, bảng thuộc tính lớp và mọi dữ kiện. Quy tắc 7 nay bắt buộc.
+  - Kiểm thêm khi viết lại: mô-đun `observability` của backend chỉ gửi trace của mô hình lên Langfuse; báo cáo AI là
+    tùy chọn khi tạo chẩn đoán thủ công (`with_report`); tập trạng thái `report_status` none/running/done/failed.
+  - Commit `d35f04a` (phân tích, giao diện) và commit cuối phiên (thiết kế, dữ liệu). Bản biên dịch vẫn 147 trang.

@@ -250,3 +250,22 @@ Kiểm tra:
 - Log: không Overfull, không tham chiếu chưa xác định, không trùng neo trang.
   Còn 2 Underfull nhẹ như trước.
 - Đã xem bảng thu nhỏ các trang i–xv, 1–5 và 123–130, phóng to trang 125.
+
+VĂN PHONG CHƯƠNG 2 THEO QUYỂN MẪU (09/12/2026)
+Nội dung:
+- Theo yêu cầu người dùng (quy tắc bắt buộc): Chương 2 viết theo văn phong và
+  câu chữ của quyển mẫu, tránh câu kiểu "AI".
+- chuong-2.tex: tổng quan, yêu cầu chức năng (bảng là cụm động từ ngắn), yêu
+  cầu phi chức năng, use case ("Use case này mô tả quy trình cho phép..."),
+  bảng đặc tả theo thao tác người dùng, biểu đồ hoạt động, tuần tự ("Biểu đồ
+  mô tả luồng xử lý/tương tác khi..., bao gồm các bước..."), trạng thái (liệt
+  kê trạng thái), lớp ("Lớp X đại diện cho...").
+- chuong-2-thiet-ke.tex: lý do chọn kiến trúc, mỗi tầng và package một đoạn,
+  tích hợp mô hình ngôn ngữ theo "Bước 1–3", hợp đồng và phương thức viết gọn.
+- chuong-2-du-lieu.tex: mô tả ERD và chuẩn hóa theo "Sau khi phân tích...".
+- chuong-2-giao-dien.tex: thiết kế giao diện mỗi trang một đoạn ngắn như mẫu,
+  kiến trúc vật lý và luồng giao tiếp viết thành đoạn văn, kết luận chương.
+Kiểm tra:
+- Hình, nhãn, bảng thuộc tính lớp và dữ kiện giữ nguyên; không Overfull, không
+  tham chiếu chưa xác định; vẫn 147 trang, Chương 2 trang 13–77.
+- Đã xem bảng thu nhỏ trang 13–20, 68–75; tiêu đề bảng yêu cầu có Needspace.

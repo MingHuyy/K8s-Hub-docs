@@ -1,20 +1,21 @@
 % FILE: chuong-2-du-lieu.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.002 (aligned with app b9d406d)
+% VERSION: 20261209.003 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, database design: ERDs (BC 23, 24, 17-19) and normal forms.
 % REQUIRES: main.tex (float); figures 17-19, 23, 24 from uml/BaoCao/tools/build_vp_report.py.
-% KNOWN WARNINGS: none.
+% KNOWN WARNINGS: Rewritten on 09/12/2026 in the style and wording of the reference thesis
+%   (44-DataManagementLayer.tex): "Sau khi phân tích, ..." checks and the arrow conclusion per normal form.
 \section{Thiết kế cơ sở dữ liệu}
 \label{sec:database}
 
 \subsection{Lược đồ cơ sở dữ liệu}
-Cơ sở dữ liệu PostgreSQL gồm 19 bảng, ánh xạ từ các mô hình SQLAlchemy; schema được quản lý bằng migration Alembic, chạy trong Job \texttt{k8s-hub-migrate} trước mỗi lần triển khai (Chương \ref{chap:trienkhai}). Thiết kế dùng quan hệ có khóa ngoại cho các liên kết ổn định và JSONB cho dữ liệu có cấu trúc thay đổi theo từng bản ghi như kế hoạch thay đổi, đồ thị nhân quả, báo cáo và tham số công cụ.
+Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL, gồm 19 bảng được ánh xạ từ các mô hình SQLAlchemy. Lược đồ được quản lý bằng migration Alembic và được cập nhật trước mỗi lần triển khai (Chương \ref{chap:trienkhai}). Các liên kết ổn định giữa các bảng được biểu diễn bằng khóa ngoại, còn các dữ liệu có cấu trúc thay đổi theo từng bản ghi như kế hoạch thay đổi, đồ thị nhân quả, báo cáo và tham số công cụ được lưu bằng kiểu JSONB.
 
-Lược đồ được tách thành năm hình theo nhóm bảng để giữ cỡ chữ đọc được. Mỗi bảng được vẽ đủ cột với kiểu dữ liệu PostgreSQL: biểu tượng chìa khóa đánh dấu khóa chính, mũi tên xanh đánh dấu khóa ngoại, chữ N đánh dấu cột cho phép NULL. Trên đường nối, phía bảng con là vòng tròn kèm chân chim (không hoặc nhiều bản ghi); phía bảng cha là một vạch khi khóa ngoại bắt buộc và vạch kèm vòng tròn khi khóa ngoại cho phép NULL. Đường nối chỉ biểu diễn khóa ngoại có trong mô hình; các cột lưu tên kỹ năng hay công cụ để giữ lịch sử là cột văn bản, không có ràng buộc quan hệ.
+Sơ đồ ERD thể hiện chi tiết các bảng dữ liệu, cột, kiểu dữ liệu, khóa chính, khóa ngoại và quan hệ giữa các bảng. Để chữ trên hình đủ lớn, lược đồ được chia thành năm sơ đồ theo nhóm bảng. Trên sơ đồ, biểu tượng chìa khóa đánh dấu khóa chính, mũi tên xanh đánh dấu khóa ngoại và chữ N đánh dấu cột cho phép giá trị rỗng. Ở mỗi đường nối, phía bảng con là vòng tròn kèm chân chim (không hoặc nhiều bản ghi), phía bảng cha là một vạch khi khóa ngoại bắt buộc và vạch kèm vòng tròn khi khóa ngoại cho phép giá trị rỗng. Các cột lưu tên kỹ năng hoặc tên công cụ trong bảng lịch sử là cột văn bản, không có khóa ngoại nên không có đường nối trên sơ đồ.
 
-Hình \ref{fig:23-erd-chat} gồm tài khoản, phiên đăng nhập, hội thoại, tin nhắn và lời gọi công cụ. Hình \ref{fig:24-erd-rca} gồm phiếu đề xuất, lượt chẩn đoán và giả thuyết; các khóa \texttt{requested\_by}, \texttt{decided\_by} và \texttt{thread\_id} trỏ sang các bảng ở hình trước.
+Hình \ref{fig:23-erd-chat} gồm các bảng tài khoản, phiên đăng nhập, hội thoại, tin nhắn và lời gọi công cụ. Hình \ref{fig:24-erd-rca} gồm các bảng phiếu đề xuất, lượt chẩn đoán và nguyên nhân. Các khóa \texttt{requested\_by}, \texttt{decided\_by} và \texttt{thread\_id} trỏ sang các bảng ở Hình \ref{fig:23-erd-chat}.
 
 \begin{figure}[H]
 \centering
@@ -28,7 +29,7 @@ Hình \ref{fig:23-erd-chat} gồm tài khoản, phiên đăng nhập, hội tho�
 \caption{Sơ đồ ERD: phê duyệt và chẩn đoán}\label{fig:24-erd-rca}
 \end{figure}
 
-Ba hình còn lại là các nhóm bảng phụ trợ: danh mục công cụ, máy chủ MCP và lịch sử chạy công cụ (Hình \ref{fig:17-erd-tools}); kỹ năng, tệp và lịch sử chạy script (Hình \ref{fig:18-erd-skills}); cấu hình ghi đè, lịch sử cấu hình và trọng số học từ đánh giá của kỹ sư (Hình \ref{fig:19-erd-settings}).
+Ba sơ đồ còn lại thể hiện các nhóm bảng phụ trợ: danh mục công cụ, máy chủ MCP và lịch sử chạy công cụ (Hình \ref{fig:17-erd-tools}); kỹ năng, tệp và lịch sử chạy script (Hình \ref{fig:18-erd-skills}); cấu hình, lịch sử cấu hình và trọng số học từ đánh giá của kỹ sư (Hình \ref{fig:19-erd-settings}).
 
 \begin{figure}[H]
 \centering
@@ -61,8 +62,8 @@ Ba hình còn lại là các nhóm bảng phụ trợ: danh mục công cụ, m�
 
 \textbf{Kiểm tra}
 \begin{itemize}[noitemsep]
-  \item Các cột kiểu số, chuỗi, thời gian và UUID của cả 19 bảng đều đơn trị. Danh sách có thể lặp được tách thành bảng riêng: tin nhắn của hội thoại (\texttt{messages}), lời gọi công cụ của tin nhắn (\texttt{tool\_calls}), giả thuyết của lượt chẩn đoán (\texttt{rca\_hypotheses}), tệp của kỹ năng (\texttt{skill\_files}), công cụ của máy chủ MCP (\texttt{mcp\_tools}).
-  \item Các cột JSONB, ví dụ kế hoạch của phiếu đề xuất, đồ thị và báo cáo của lượt chẩn đoán hay tham số của lời gọi công cụ, lưu một tài liệu hoàn chỉnh. Mã nguồn luôn đọc và ghi trọn giá trị, không truy vấn, lọc hay ràng buộc theo phần tử bên trong, nên mỗi giá trị JSONB là một giá trị nguyên tử của miền ``tài liệu''.
+  \item Sau khi phân tích, các cột kiểu số, chuỗi, thời gian và UUID của cả 19 bảng đều chỉ chứa một giá trị. Các danh sách có thể lặp được tách thành bảng riêng như tin nhắn của hội thoại, lời gọi công cụ của tin nhắn, nguyên nhân của lượt chẩn đoán, tệp của kỹ năng và công cụ của máy chủ MCP.
+  \item Các cột JSONB như kế hoạch của phiếu đề xuất, đồ thị và báo cáo của lượt chẩn đoán hay tham số của lời gọi công cụ lưu một tài liệu hoàn chỉnh. Hệ thống luôn đọc và ghi toàn bộ giá trị, không truy vấn theo từng phần tử bên trong, nên mỗi giá trị JSONB được xem là một giá trị nguyên tử.
 \end{itemize}
 $\rightarrow$ Các bảng đều tuân thủ 1NF.
 
@@ -76,9 +77,8 @@ $\rightarrow$ Các bảng đều tuân thủ 1NF.
 
 \textbf{Kiểm tra}
 \begin{itemize}[noitemsep]
-  \item 17 bảng có khóa chính một cột (UUID, hoặc tên với \texttt{skills}, \texttt{tool\_settings}, \texttt{custom\_tools}, \texttt{settings\_overrides}, \texttt{rca\_weights}), nên không thể có phụ thuộc bộ phận.
-  \item Hai bảng có khóa ghép: \texttt{skill\_files} (\texttt{skill\_name}, \texttt{path}) và \texttt{mcp\_tools} (\texttt{server\_id}, \texttt{name}). Nội dung tệp chỉ xác định được khi biết cả kỹ năng lẫn đường dẫn; mô tả, schema tham số và chính sách của một công cụ MCP chỉ xác định được khi biết cả máy chủ lẫn tên công cụ.
-  \item Các khóa ứng viên ghép (\texttt{thread\_id}, \texttt{position}) của \texttt{messages}, (\texttt{message\_id}, \texttt{call\_id}) của \texttt{tool\_calls} và (\texttt{run\_id}, \texttt{rank}) của \texttt{rca\_hypotheses} được giữ bằng ràng buộc duy nhất; thuộc tính còn lại phụ thuộc vào cả cặp.
+  \item Sau khi phân tích, 17 bảng sử dụng khóa chính một cột (UUID, hoặc tên đối với \texttt{skills}, \texttt{tool\_settings}, \texttt{custom\_tools}, \texttt{settings\_overrides}, \texttt{rca\_weights}) nên không có phụ thuộc bộ phận.
+  \item Hai bảng \texttt{skill\_files} và \texttt{mcp\_tools} dùng khóa chính ghép. Nội dung của một tệp chỉ xác định được khi biết cả kỹ năng và đường dẫn, còn thông tin của một công cụ MCP chỉ xác định được khi biết cả máy chủ và tên công cụ, nên hai bảng này cũng tuân thủ 2NF.
 \end{itemize}
 $\rightarrow$ Các bảng đều tuân thủ 2NF.
 
@@ -92,20 +92,20 @@ $\rightarrow$ Các bảng đều tuân thủ 2NF.
 
 \textbf{Kiểm tra}
 \begin{itemize}[noitemsep]
-  \item Thông tin của thực thể được tham chiếu không bị chép sang bảng tham chiếu: hội thoại chỉ giữ \texttt{user\_id}, tin nhắn chỉ giữ \texttt{thread\_id}, giả thuyết chỉ giữ \texttt{run\_id}.
-  \item Các cột email đi kèm khóa ngoại (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}, \texttt{feedback\_by\_email}) là bản ghi lịch sử có chủ đích: chúng lưu email tại thời điểm hành động, không được cập nhật theo tài khoản và vẫn đọc được khi khóa ngoại bị đặt NULL. Lượt chẩn đoán từ cảnh báo không có tài khoản, chỉ có email đánh dấu nguồn. Vì không phải giá trị suy ra từ khóa ngoại hiện tại nên chúng không gây dị thường cập nhật.
-  \item \texttt{approvals.title}, \texttt{namespace} và \texttt{target} được tách từ kế hoạch lúc tạo phiếu để lọc và đánh chỉ mục. Kế hoạch không thay đổi sau khi lưu, nên bản sao này không thể lệch với kế hoạch.
+  \item Sau khi phân tích, thông tin của đối tượng được tham chiếu không bị chép sang bảng tham chiếu: hội thoại chỉ lưu \texttt{user\_id}, tin nhắn chỉ lưu \texttt{thread\_id}, nguyên nhân chỉ lưu \texttt{run\_id}.
+  \item Các bảng phiếu đề xuất, lượt chẩn đoán và lịch sử chạy có lưu thêm email của người thực hiện (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}, \texttt{feedback\_by\_email}) bên cạnh khóa ngoại tới tài khoản. Theo lý thuyết chuẩn hóa, đây là dữ liệu dư thừa. Tuy nhiên, hệ thống cần lưu lại email tại thời điểm thực hiện để lịch sử vẫn đọc được khi tài khoản thay đổi hoặc liên kết bị đặt rỗng. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nên chỉ có email đánh dấu nguồn. Đây là cách lưu phù hợp với yêu cầu truy vết của hệ thống.
+  \item Bảng \texttt{approvals} lưu thêm tiêu đề, namespace và đối tượng được tách từ kế hoạch để lọc và đánh chỉ mục. Kế hoạch không thay đổi sau khi lưu nên các cột này không bị lệch với kế hoạch.
 \end{itemize}
-$\rightarrow$ Các bảng tuân thủ 3NF; các cột chụp lại nêu trên là phi chuẩn hóa có chủ đích để giữ lịch sử và phục vụ truy vấn.
+$\rightarrow$ Các bảng tuân thủ 3NF, trừ các cột được lưu lại có chủ đích nêu trên để giữ lịch sử và phục vụ truy vấn.
 
 \subsubsection{d. Chỉ mục và ràng buộc toàn vẹn}
-Chỉ mục được đặt theo các truy vấn thực tế của ứng dụng:
+Các chỉ mục được tạo theo những truy vấn thường dùng của hệ thống:
 \begin{itemize}[noitemsep]
-  \item \texttt{chat\_threads}: chỉ mục ghép (\texttt{user\_id}, \texttt{last\_message\_at}) cho danh sách hội thoại mới nhất của một người.
-  \item \texttt{approvals}: chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{reverts\_id}, phục vụ trang phê duyệt và việc tìm phiếu hoàn tác.
-  \item \texttt{rca\_runs}: chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{alert\_fingerprint}, phục vụ danh sách chẩn đoán và việc chống chẩn đoán trùng một cảnh báo.
-  \item Lịch sử: chỉ mục trên định danh trace của tin nhắn, tên công cụ của lời gọi, tên kỹ năng và tên công cụ của các lượt chạy.
-  \item Ràng buộc duy nhất: email tài khoản, giá trị băm của refresh token, tên máy chủ MCP.
+  \item Bảng \texttt{chat\_threads} có chỉ mục ghép (\texttt{user\_id}, \texttt{last\_message\_at}) để lấy danh sách hội thoại mới nhất của một người dùng.
+  \item Bảng \texttt{approvals} có chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{reverts\_id}, phục vụ trang phê duyệt và việc tìm phiếu hoàn tác.
+  \item Bảng \texttt{rca\_runs} có chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{alert\_fingerprint}, phục vụ danh sách chẩn đoán và việc bỏ qua cảnh báo trùng lặp.
+  \item Các bảng lịch sử có chỉ mục trên mã trace của tin nhắn, tên công cụ và tên kỹ năng của các lượt chạy.
+  \item Email tài khoản, giá trị băm của refresh token và tên máy chủ MCP có ràng buộc duy nhất.
 \end{itemize}
 
-Toàn vẹn được giữ ở cơ sở dữ liệu chứ không chỉ ở mã: các cột trạng thái và vai trò có ràng buộc \texttt{CHECK}; khóa ngoại của quan hệ hợp thành xóa theo bảng cha (\texttt{ON DELETE CASCADE}), còn khóa ngoại tham chiếu tới tài khoản, hội thoại, phiếu hay lượt chẩn đoán được đặt NULL (\texttt{ON DELETE SET NULL}) để lịch sử còn nguyên khi đối tượng được tham chiếu không còn.
+Tính toàn vẹn dữ liệu được đảm bảo ngay trong cơ sở dữ liệu. Các cột trạng thái và vai trò có ràng buộc \texttt{CHECK}. Khóa ngoại của quan hệ hợp thành được xóa theo bảng cha (\texttt{ON DELETE CASCADE}), còn khóa ngoại tham chiếu tới tài khoản, hội thoại, phiếu đề xuất hay lượt chẩn đoán được đặt rỗng (\texttt{ON DELETE SET NULL}) để lịch sử vẫn còn khi đối tượng được tham chiếu bị xóa.

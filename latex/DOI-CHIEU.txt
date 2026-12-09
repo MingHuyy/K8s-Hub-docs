@@ -497,3 +497,15 @@ Mở đầu, kết luận và các phần theo quyển mẫu (09/12/2026)
   - Hướng phát triển: suy ra từ các hạn chế trên và cột "Hướng phát triển" của Bảng 4.19.
   Danh mục từ viết tắt: quét chuong-*.tex ngày 09/12/2026 (bỏ đoạn mã khi đếm, nhưng giữ VPN vì có
   trong một đoạn mã); bỏ tên sản phẩm, kiểu tài nguyên Kubernetes và từ khóa SQL.
+
+Chương 2 viết lại theo văn phong quyển mẫu (09/12/2026)
+  Chỉ đổi câu chữ, không thêm dữ kiện mới ngoài các điểm sau (đã kiểm trong mã b9d406d):
+  - Nguyên tắc giao diện (một màu nhấn cam, ô liu thành công, mù tạt cần chú ý, đỏ thẫm lỗi, trung tính
+    tương phản cao; tiêu đề trang, câu mô tả và nút chính; bốn trạng thái tải/lỗi/trống/có dữ liệu; hộp
+    thoại xác nhận): K8s-Hub/CLAUDE.md mục "Quy chuẩn giao diện (UI/UX)" và
+    K8s-Hub/docs/ke-hoach/he-mau-giao-dien.md (cả hai có trong kho mã).
+  - Mô-đun observability chỉ gửi trace của mô hình lên Langfuse: backend/app/modules/observability/README.md.
+  - Báo cáo AI là tùy chọn khi tạo chẩn đoán thủ công: frontend/src/components/rca/new-diagnosis-dialog.tsx
+    (with_report). Tập trạng thái: backend/app/db/models/rca.py (status, report_status), approval.py (status).
+  Các câu đã bỏ (chi tiết cài đặt trong phần mô tả: số bước 1.1.2, khóa dòng, commit, import trễ, router
+  clusters chưa có endpoint, các kiểu sự kiện SSE chưa phát) vẫn đúng nhưng không còn trong báo cáo.
