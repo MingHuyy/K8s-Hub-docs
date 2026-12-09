@@ -95,11 +95,19 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
    màn hình vẫn phải che token và mật khẩu.
 6. **Mốc mã nguồn.** Chương 1–4 đối chiếu với bản đang chạy `b9d406d` (build Jenkins #6, ngày 06/12/2026). Từ
    `d4919eb` tới `b9d406d` không đổi models/migrations nên ERD Chương 2 vẫn đúng.
-7. **Văn phong.** Viết như báo cáo đồ án (quyển mẫu): đoạn văn liền mạch nêu vai trò, lý do và tác dụng của thành
-   phần; không viết kiểu nhật ký lệnh hay liệt kê rời rạc; khẳng định điều đã có bằng chứng thay vì câu rào đón
-   ("cần được đánh giá", "có thể"). Không dùng ngôi thứ nhất, không phóng đại. Tên đối tượng kỹ thuật giữ nguyên
-   tiếng Anh trong `\texttt{}`. Phân biệt rõ "thiết kế", "đã kiểm cục bộ" và "đã chạy trên lab1". Độ dài vừa đủ:
-   ưu tiên văn xuôi thay cho bảng/đoạn mã khi nội dung ngắn.
+7. **Văn phong và câu chữ theo quyển mẫu (bắt buộc, người dùng yêu cầu 09/12/2026).** Mọi phần viết theo văn phong
+   và cách dùng từ của quyển mẫu; **không tự đổi văn phong**. Trước khi viết một mục, đọc mục tương ứng của mẫu.
+   - Câu ngắn, tự nhiên, dùng các cách mở đầu quen thuộc của mẫu: "Use case này mô tả quy trình cho phép…", "Thông
+     qua chức năng này, … có thể…", "Biểu đồ mô tả luồng xử lý/luồng tương tác khi…, bao gồm các bước…", "Biểu đồ mô
+     tả vòng đời của… từ khi… đến khi…", "Lớp X đại diện cho…", "Phần này trình bày…", "Hình … minh họa/thể hiện…",
+     "Bảng dưới đây tổng hợp…", "Thứ nhất…, Thứ hai…".
+   - Mô tả theo góc nhìn chức năng và người dùng. Không đưa chi tiết cài đặt (tên tệp, tên hàm nội bộ, số bước trong
+     sơ đồ, hằng số cấu hình) vào phần mô tả khi mẫu không làm vậy; chi tiết đó để trong bảng đặc tả, hợp đồng, phương
+     thức như mẫu.
+   - Tránh câu chữ kiểu "AI": chuỗi mệnh đề nối bằng dấu chấm phẩy và dấu hai chấm, cấu trúc ba vế đối xứng, từ ngữ
+     hoa mỹ hoặc lạ ("gom", "khép lại"), "nhờ đó/nhờ vậy" dày đặc, câu rào đón.
+   - Vẫn giữ: chỉ viết điều có bằng chứng, không phóng đại; tên kỹ thuật tiếng Anh trong `\texttt{}` khi cần; có thể
+     dùng "nhóm" như mẫu. Phân biệt rõ "thiết kế", "đã kiểm cục bộ" và "đã chạy trên lab1".
 
 ## Quy ước LaTeX (theo `main.tex`)
 
