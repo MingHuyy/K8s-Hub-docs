@@ -218,11 +218,11 @@ Nội dung:
   (figures/cover/ptit-logo.png) chép nguyên từ thư mục quyển mẫu; thư mục mẫu
   không bị sửa. Thông tin trên bìa do người dùng cung cấp.
 - Tên đề tài ngắt dòng bằng tay theo cụm từ để không tách "hỗ trợ", "sự cố".
-- loi-cam-on.tex: lời cảm ơn viết riêng cho đồ án này (không chép quyển mẫu),
-  ngôi "chúng em", ký tên nhóm ba sinh viên. Bản đầu gọi giảng viên bằng học vị
-  và họ tên; cùng ngày được viết lại theo yêu cầu người dùng cho mượt hơn và gọi
-  "thầy Nguyễn Văn Tiến" (bìa vẫn ghi "ThS. Nguyễn Văn Tiến" như bìa mẫu ghi học
-  vị). Trang đánh số i.
+- loi-cam-on.tex: sau hai bản tự viết, người dùng yêu cầu dùng nguyên văn lời
+  cảm ơn của quyển mẫu, chỉ đổi tên thầy ("thầy Nguyễn Văn Tiến"), năm 2026 và
+  tên ba sinh viên; trang cảm ơn của mẫu không nêu tên đề tài. Bố cục như mẫu:
+  ba đoạn không thụt đầu dòng, khối "Một lần nữa..." và chữ ký căn phải. Bìa vẫn
+  ghi "ThS. Nguyễn Văn Tiến" như bìa mẫu ghi học vị. Trang đánh số i.
 - main.tex thêm gói tikz; hai trang bìa đánh số Alph (không in) để neo trang
   PDF không trùng với trang La Mã và trang Ả Rập.
 Kiểm tra:

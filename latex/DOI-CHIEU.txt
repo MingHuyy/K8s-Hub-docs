@@ -463,8 +463,10 @@ Bìa và lời cảm ơn (09/12/2026)
   Bố cục bìa theo Matter/00-Cover.tex của quyển mẫu (vị trí: tiêu đề cơ quan 2,5 cm từ mép trên,
   logo 4,8 cm, tên đồ án 11,5 cm, khối thông tin cách mép trái 4 cm và mép trên 18,3 cm, dòng nơi và
   năm 1,7 cm từ mép dưới); khung bìa.pdf và logo ptit_logo_1.png chép nguyên sang figures/cover/.
-  Lời cảm ơn chỉ theo cấu trúc của Matter/03-Acknowledgements.tex (tiêu đề, các đoạn, khối ký tên);
-  văn bản viết mới. Câu về phạm vi hệ thống (hội thoại, phê duyệt, RCA, CI/CD trên cụm thật) tóm
+  Lời cảm ơn (bản cuối, theo yêu cầu người dùng): nguyên văn Matter/03-Acknowledgements.tex của mẫu,
+  đã so từng chữ; chỉ khác tên thầy (Trần Đình Quế -> Nguyễn Văn Tiến), năm (2025 -> 2026) và tên ba
+  sinh viên; đoạn về gia đình bị comment trong mẫu nên không có. Hai bản tự viết trước đó (câu về
+  phạm vi hệ thống: hội thoại, phê duyệt, RCA, CI/CD trên cụm thật) đã bỏ. Ghi chú cũ: câu đó tóm
   tắt Chương 2–4.
 
 Mở đầu, kết luận và các phần theo quyển mẫu (09/12/2026)

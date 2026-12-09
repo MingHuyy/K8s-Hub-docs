@@ -66,14 +66,16 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - đề tài "Xây dựng hệ thống AIOps hỗ trợ vận hành và xử lý sự cố tự động trên nền tảng Kubernetes";
   - nhóm ba sinh viên Ngô Xuân Hòa (B22DCCN326), Lô Minh Huy (B22DCCN383), Đỗ Văn An (B22DCCN002);
   - giảng viên hướng dẫn ThS. Nguyễn Văn Tiến; niên khóa 2022–2027; Hà Nội, 2026; hệ đại học chính quy.
-  - Lời cảm ơn gọi **"thầy Nguyễn Văn Tiến"** (người dùng yêu cầu), văn phong tự nhiên, ngôi "chúng em"; bìa vẫn ghi
+  - **Lời cảm ơn lấy nguyên văn lời cảm ơn của quyển mẫu** (người dùng yêu cầu sau hai bản tự viết), chỉ đổi tên thầy
+    thành "thầy Nguyễn Văn Tiến", năm 2026 và tên ba sinh viên; trang cảm ơn của mẫu không nêu tên đề tài. Bìa vẫn ghi
     học vị "ThS.".
 
 ## Quy tắc thường trực
 
 1. **Không sửa, đổi tên hay xoá** bất cứ gì trong `Đồ án final KHÔNG CHỈNH SỬA !/`. Không chép văn bản của
    quyển đó. Khung bìa (`bìa.pdf`) và logo (`ptit_logo_1.png`) đã được chép nguyên sang `latex/figures/cover/`
-   để làm bìa giống mẫu (09/12/2026); bản gốc vẫn ở nguyên chỗ.
+   để làm bìa giống mẫu (09/12/2026); bản gốc vẫn ở nguyên chỗ. **Ngoại lệ duy nhất về văn bản** (người dùng yêu cầu
+   09/12/2026): lời cảm ơn theo nguyên văn của mẫu, chỉ đổi tên thầy, năm và tên sinh viên.
 2. **Không sửa hai repo mã** `K8s-Hub` và `K8s-Hub-Gitops`. Chỉ đọc.
 3. **Trên lab1 chỉ chạy lệnh đọc** (`kubectl get/describe`, `helm list/get values`, đọc tệp). Không `apply`,
    `delete`, `exec`, `rollout` hay sửa tệp.
@@ -110,7 +112,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - Phần đầu và cách trình bày theo quyển mẫu:
   - bìa `bia.tex` (khung `figures/cover/khung-bia.pdf`, logo, chữ đặt bằng TikZ overlay theo toạ độ của
     `Matter/00-Cover.tex` mẫu) rồi một trang trắng; hai trang này đánh số Alph và không in số;
-  - lời cảm ơn `loi-cam-on.tex` (`\chapter*`, trang i, có bookmark, không vào mục lục), viết riêng, không chép mẫu;
+  - lời cảm ơn `loi-cam-on.tex` (`\chapter*`, trang i, có bookmark, không vào mục lục), nguyên văn của mẫu theo yêu
+    cầu người dùng (chỉ đổi tên thầy, năm, tên sinh viên); đoạn không thụt đầu dòng, cách nhau 1em, khối cuối căn phải;
   - hai trang nhận xét `nhan-xet.tex` (giảng viên hướng dẫn, phản biện: 21 dòng chấm và khối ký tên), không vào mục lục;
   - mục lục, danh sách hình vẽ và danh sách bảng biểu, đánh số trang La Mã;
   - danh mục từ viết tắt `tu-viet-tat.tex` (longtable không chú thích, có trong mục lục); thêm từ viết tắt mới vào
@@ -636,4 +639,7 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     hạn chế, hướng phát triển), `bia-sau.tex`; thêm hai tài liệu AIOps (Dang 2019, Notaro 2021; DOI đã kiểm). Sửa câu
     "mọi thay đổi được chạy thử" thành đúng phạm vi (CLI, MCP không có dry-run) và chỉ nói về chế độ require_approval.
   - Biên dịch: 147 trang (2 + 15 La Mã + 129 + trang trắng cuối), 34 tài liệu tham khảo; không Overfull. Đã xem bảng
-    thu nhỏ trang i–xv, 1–5, 123–130 và phóng to trang 125.
+    thu nhỏ trang i–xv, 1–5, 123–130 và phóng to trang 125. Commit `67cac22`.
+  - Lời cảm ơn: bản viết lại gọi "thầy Nguyễn Văn Tiến" (commit `b844f43`); sau đó người dùng yêu cầu lấy nguyên văn
+    của mẫu, chỉ đổi phần riêng. Đã so từng chữ với `Matter/03-Acknowledgements.tex`: chỉ khác tên thầy, năm, tên sinh
+    viên. Ghi ngoại lệ này vào quy tắc 1.
