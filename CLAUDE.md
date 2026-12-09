@@ -66,6 +66,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - đề tài "Xây dựng hệ thống AIOps hỗ trợ vận hành và xử lý sự cố tự động trên nền tảng Kubernetes";
   - nhóm ba sinh viên Ngô Xuân Hòa (B22DCCN326), Lô Minh Huy (B22DCCN383), Đỗ Văn An (B22DCCN002);
   - giảng viên hướng dẫn ThS. Nguyễn Văn Tiến; niên khóa 2022–2027; Hà Nội, 2026; hệ đại học chính quy.
+  - Lời cảm ơn gọi **"thầy Nguyễn Văn Tiến"** (người dùng yêu cầu), văn phong tự nhiên, ngôi "chúng em"; bìa vẫn ghi
+    học vị "ThS.".
 
 ## Quy tắc thường trực
 
