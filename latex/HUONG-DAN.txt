@@ -2,15 +2,16 @@ BÁO CÁO K8S-HUB — HƯỚNG DẪN XEM VÀ BIÊN DỊCH
 (rà soát nội dung 02/12, hướng trang 06/12, Chương 4 và rà lại Chương 1–4
 theo bản b9d406d ngày 08/12, dựng lại sơ đồ trong VP và trình bày theo quyển
 mẫu ngày 09/12, viết lại Chương 2 theo khung quyển mẫu chiều 09/12/2026,
-chụp ảnh K8s-Hub, Jenkins và Argo CD ngày 09/12/2026)
+chụp ảnh K8s-Hub, Jenkins và Argo CD ngày 09/12/2026, viết lại toàn bộ văn bản
+theo văn phong quyển mẫu tối 09/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-09/12/2026 và có 147 trang, đủ các phần như quyển mẫu:
+09/12/2026 và có 148 trang, đủ các phần như quyển mẫu:
 - bìa (bia.tex) và một trang trắng, không in số trang;
 - 15 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), nhận xét của giảng
   viên hướng dẫn và giảng viên phản biện (nhan-xet.tex), mục lục, danh sách
   hình vẽ, danh sách bảng biểu, danh mục từ viết tắt (tu-viet-tat.tex);
-- 129 trang nội dung đánh số Ả Rập;
+- 130 trang nội dung đánh số Ả Rập;
 - một trang trắng cuối quyển (bia-sau.tex).
 Báo cáo có 50 hình, 45 bảng, 16 đoạn mã và 34 tài liệu tham khảo; mọi hình đều
 có tệp thật. Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt
@@ -19,10 +20,10 @@ số trang cố định.
 - Mở đầu (mo-dau.tex): trang 1–3.
 - Chương 1: trang 4–12.
 - Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 13–77.
-- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 78–86.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 87–124.
-- Kết luận và hướng phát triển (ket-luan.tex): trang 125–126.
-- Tài liệu tham khảo: trang 127–129.
+- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 78–87.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 88–125.
+- Kết luận và hướng phát triển (ket-luan.tex): trang 126–127.
+- Tài liệu tham khảo: trang 128–130.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex. Chương 2 gồm bốn tệp:
 chuong-2.tex (phân tích), chuong-2-thiet-ke.tex (kiến trúc, package, hợp
@@ -269,3 +270,36 @@ Kiểm tra:
 - Hình, nhãn, bảng thuộc tính lớp và dữ kiện giữ nguyên; không Overfull, không
   tham chiếu chưa xác định; vẫn 147 trang, Chương 2 trang 13–77.
 - Đã xem bảng thu nhỏ trang 13–20, 68–75; tiêu đề bảng yêu cầu có Needspace.
+
+VĂN PHONG TOÀN BỘ BÁO CÁO THEO QUYỂN MẪU (tối 09/12/2026)
+Nội dung:
+- Theo yêu cầu người dùng, Mở đầu, Kết luận, Chương 1, 3 và 4 được viết lại
+  theo văn phong và câu chữ của quyển mẫu (quy tắc 7 trong CLAUDE.md): câu
+  ngắn, dùng các câu mở đầu quen thuộc của mẫu, không nối mệnh đề bằng dấu
+  chấm phẩy, không dùng các từ lạ như "gom", "tiêm lỗi".
+- mo-dau.tex, ket-luan.tex: theo Chapters/01-Introduction và 07-FutureWork.
+- chuong-1.tex: theo Chapters/02-Overview. Bốn nguyên tắc OpenGitOps thành
+  danh sách.
+- chuong-3.tex: theo Chapters/05-RecommendationTechniques. Luồng thu thập và
+  luồng tạo báo cáo viết theo "Đầu tiên... Tiếp theo... Cuối cùng". Mục 3.9
+  tách "Phương pháp đánh giá" và "Kết quả đánh giá", nêu cách chấm k8sgpt.
+- chuong-4.tex, chuong-4-cicd.tex: theo Chapters/06-IntegratedSystem. Bốn
+  nhóm thành phần của Hình 4.1 thành danh sách in đậm, bảy bước triển khai
+  thành danh sách đánh số (khớp số trên Hình 4.2).
+- Dò chuỗi 8 từ trở lên trùng với quyển mẫu trong mọi tệp .tex. Các câu chép
+  gần nguyên văn ở Chương 1 và Chương 2 đã được viết lại (câu mở chương, câu
+  dẫn yêu cầu phi chức năng, lựa chọn kiến trúc, nguyên tắc giao diện, kiến
+  trúc vật lý, kết luận chương). Phần trùng còn lại là tiêu đề mục, tiêu đề cột
+  và các câu công thức ngắn của mẫu.
+- Sửa nội dung cho đúng: Mở đầu không còn nói "mọi thay đổi cần được chạy
+  thử"; Mục 4.3 không còn nói mọi Helm release đều cài trước Argo CD; kết luận
+  Chương 4 nói Argo CD là thành phần duy nhất cập nhật tài nguyên của ứng dụng
+  (backend vẫn thực thi trên cụm các thay đổi đã được duyệt).
+Kiểm tra:
+- Số liệu, nhãn, trích dẫn, bảng, hình và đoạn mã giữ nguyên (so bằng script
+  giữa bản commit và bản sửa).
+- 148 trang (Chương 3 dài thêm một trang); 50 hình, 45 bảng, 16 đoạn mã, 34
+  tài liệu tham khảo; không Overfull, không tham chiếu chưa xác định; còn 1
+  Underfull nhẹ ở bảng yêu cầu phi chức năng Chương 2.
+- Đã xem bảng thu nhỏ trang 1–12, 78–87 và 88–127; đo khoảng trống cuối trang
+  81, 89 và 91.

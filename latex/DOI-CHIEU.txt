@@ -509,3 +509,32 @@ Chương 2 viết lại theo văn phong quyển mẫu (09/12/2026)
     (with_report). Tập trạng thái: backend/app/db/models/rca.py (status, report_status), approval.py (status).
   Các câu đã bỏ (chi tiết cài đặt trong phần mô tả: số bước 1.1.2, khóa dòng, commit, import trễ, router
   clusters chưa có endpoint, các kiểu sự kiện SSE chưa phát) vẫn đúng nhưng không còn trong báo cáo.
+
+Văn phong Mở đầu, Kết luận, Chương 1, 3, 4 (tối 09/12/2026)
+  Chỉ đổi câu chữ. Các dữ kiện được nói rõ hơn hoặc được sửa đều đã kiểm trong mã b9d406d:
+  - Mục 3.2: danh mục OpenRouter chỉ gồm mô hình hỗ trợ gọi công cụ và có giá không vượt mức tối đa:
+    backend/app/integrations/llm/catalog.py (lọc "tools" trong supported_parameters, hàm
+    _within_openrouter_budget), backend/app/core/config.py (OPENROUTER_MAX_INPUT_PRICE 0.20 và
+    OPENROUTER_MAX_OUTPUT_PRICE 1.0 USD mỗi triệu token).
+  - Mục 3.3.1: Entity giữ loại workload thật (Deployment/StatefulSet/DaemonSet) trong "sub", chỉ để
+    hiển thị; năm nhóm sự kiện change/resource/state/symptom/dependency, OOMKilled thuộc state:
+    backend/app/modules/rca/model.py (Entity, Category, EventType, Event).
+  - Mục 3.8.3: bản sửa phải gắn với một trong ba sự kiện đầu của chuỗi của nguyên nhân gốc:
+    backend/app/modules/rca/remediation.py dòng 205 (chains.get(root, [])[:3]).
+  - Mục 3.9: cách chấm k8sgpt (analyzer có sẵn, không dùng AI; tính là có phát hiện khi ít nhất một
+    kết quả nhắc tới nguyên nhân thật, cách chấm thoáng hơn Top-1 của RCA): backend/rca_eval/run.py,
+    hàm run_k8sgpt; backend/rca_eval/results/20261008-073724.md (Top-1 8/8, k8sgpt 6/8 "any finding").
+  - Mở đầu: lượt RCA mở từ cảnh báo luôn chạy kèm báo cáo: backend/app/modules/rca/triggers.py dòng 178
+    (with_report=True). k8sgpt bỏ sót thay đổi ConfigMap và scale về không: Bảng 3.4.
+  - Hình 4.1: bốn nhóm thành phần (Nền tảng cụm, Dữ liệu và quan sát, Chuỗi CI/CD, Ứng dụng K8s-Hub)
+    lấy từ uml/BaoCao/tools/build_vp_ch4.py, hàm bc25 (g-platform, g-data, g-cicd, g-app).
+  - Mục 4.3: bỏ câu "các thành phần cài trước khi có Argo CD"; theo thứ tự dựng (CLAUDE.md, Dữ kiện
+    lab1), Jenkins được cài 3 phút sau Argo CD (22/09) và rancher-webhook được cài khi import Rancher
+    (21/10).
+  - Kết luận Chương 4: Argo CD là thành phần duy nhất cập nhật tài nguyên của ứng dụng (Bảng 4.1);
+    backend K8s-Hub vẫn thực thi trên cụm các thay đổi đã được duyệt (Chương 1, Mục 1.5).
+  - Đầu Chương 4: số liệu đọc từ 07 đến 09/12/2026 (nguyên nhân build Jenkins và initiatedBy của
+    Argo CD đọc ngày 09/12/2026, xem mục ảnh chụp Jenkins và Argo CD ở trên).
+  - Rà trùng với quyển mẫu: chuỗi 8 từ trở lên; các câu Chương 1 (công nghệ) và Chương 2 (mở chương,
+    yêu cầu phi chức năng, lựa chọn kiến trúc, nguyên tắc giao diện, kiến trúc vật lý, kết luận) đã
+    viết lại để không chép văn bản của mẫu (quy tắc 1).

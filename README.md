@@ -5,13 +5,14 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 147 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
+- [Báo cáo PDF](latex/main.pdf): 148 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
   (lời cảm ơn, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
-  biểu, danh mục từ viết tắt); 129 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
+  biểu, danh mục từ viết tắt); 130 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
   khảo) và một trang trắng cuối quyển; 50 hình, 45 bảng, 16 đoạn mã, 34 tài liệu tham khảo. Bìa theo mẫu của Học
   viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
   được rà theo bản đang chạy trên `lab1` (app `b9d406d`). Chương 2 viết lại theo đúng khung chương phân tích và
-  thiết kế của quyển mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
+  thiết kế của quyển mẫu. Toàn bộ văn bản (mở đầu, bốn chương, kết luận) viết theo văn phong và câu chữ của quyển
+  mẫu nhưng không chép văn bản của mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
 - [Project Visual Paradigm](uml/K8s-Hub.vpp): 37 sơ đồ, gồm 2 sơ đồ cũ, BC 14, 16–19, 23–24 (triển khai và ERD),
   BC 30–52 (Chương 2) và BC 25–29 (Chương 4).

@@ -108,6 +108,10 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
      hoa mỹ hoặc lạ ("gom", "khép lại"), "nhờ đó/nhờ vậy" dày đặc, câu rào đón.
    - Vẫn giữ: chỉ viết điều có bằng chứng, không phóng đại; tên kỹ thuật tiếng Anh trong `\texttt{}` khi cần; có thể
      dùng "nhóm" như mẫu. Phân biệt rõ "thiết kế", "đã kiểm cục bộ" và "đã chạy trên lab1".
+   - Theo văn phong không có nghĩa là chép (quy tắc 1). Được dùng lại tiêu đề mục và câu công thức ngắn của mẫu
+     (khoảng 8 từ trở xuống, ví dụ "Biểu đồ mô tả vòng đời của… từ khi được tạo đến khi kết thúc"), không chép cả câu
+     hay mệnh đề dài. Sau khi viết, dò các chuỗi 8 từ trở lên trùng với tệp `.tex` của mẫu (bỏ qua `loi-cam-on.tex`)
+     và viết lại những câu trùng. Ngày 09/12/2026 đã dò toàn bộ báo cáo theo cách này.
 
 ## Quy ước LaTeX (theo `main.tex`)
 
@@ -287,6 +291,11 @@ Máy `d:/a/New folder/` (08/12/2026):
   thật). Lệnh `sed` trong Bash cũng bị như vậy (`\\begin` thành `\begin`, không khớp). Script Python có dấu `\`
   phải ghi ra tệp bằng Write rồi chạy, hoặc sửa bằng công cụ Edit. Sau khi sửa bằng script, tìm ký tự điều khiển:
   `grep -nP "[\x00-\x08\x0b\x0c\x0e-\x1f]" latex/*.tex`.
+- Python trên Windows: `Path.write_text` và `open(..., "w")` tự đổi `\n` thành CRLF. Các tệp `.tex`, `README.md`,
+  `CLAUDE.md` dùng LF, nên script phải ghi bằng `write_bytes` hoặc `newline="\n"`. `HUONG-DAN.txt` và `DOI-CHIEU.txt`
+  dùng CRLF: đọc bytes, đổi về `\n` để sửa, rồi ghi lại với `\r\n`.
+- Trên bảng thu nhỏ, lề dưới và số trang làm cuối trang trông trống nhiều hơn thực tế. Muốn biết còn bao nhiêu dòng
+  trống thì đo vị trí khối chữ cuối bằng PyMuPDF (vùng chữ kết thúc khoảng y = 778 pt trên trang A4).
 - Dự án VP nháp để thử sơ đồ trước khi dựng thật: `scratchpad/t/run.py TÊN tệp.xml` (nạp vào dự án nháp, xuất PNG);
   scratchpad có thể bị xoá giữa các phiên.
 
@@ -298,25 +307,26 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu) có 147 trang: bìa và một trang trắng
-(Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục lục, danh sách hình vẽ, danh sách bảng
-biểu, danh mục từ viết tắt), 129 trang nội dung và một trang trắng cuối (trang 130). Báo cáo có 50 hình, 45 bảng, 16
-đoạn mã, 34 tài liệu tham khảo; không còn khung giữ chỗ:
+Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
+có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
+lục, danh sách hình vẽ, danh sách bảng biểu, danh mục từ viết tắt), 130 trang nội dung và một trang trắng cuối (trang
+131). Báo cáo có 50 hình, 45 bảng, 16 đoạn mã, 34 tài liệu tham khảo; không còn khung giữ chỗ:
 - Mở đầu (`mo-dau.tex`, không đánh số chương): trang 1–3.
 - Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 4–12.
 - Chương 2, phân tích và thiết kế theo khung quyển mẫu: trang 13–77, 35 hình (BC 30–52, ERD BC 23, 24, 17–19,
   triển khai BC 14, 6 ảnh giao diện K8s-Hub) và 18 bảng.
-- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 78–86.
-- Chương 4, môi trường và CI/CD: trang 87–124. Chương có 15 hình: BC 25–29 và 10 ảnh chụp (4 ảnh Grafana, Alloy,
+- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 78–87.
+- Chương 4, môi trường và CI/CD: trang 88–125. Chương có 15 hình: BC 25–29 và 10 ảnh chụp (4 ảnh Grafana, Alloy,
   Hubble, Prometheus Target health, stage view Jenkins build #6, cây tài nguyên và lịch sử đồng bộ Argo CD).
-- Kết luận và hướng phát triển (`ket-luan.tex`, không đánh số chương): trang 125–126.
-- Tài liệu tham khảo (34 mục): trang 127–129.
+- Kết luận và hướng phát triển (`ket-luan.tex`, không đánh số chương): trang 126–127.
+- Tài liệu tham khảo (34 mục): trang 128–130.
 
-Log: không Overfull, không tham chiếu lỗi; còn 2 Underfull nhẹ (badness 1057 ở bảng yêu cầu phi chức năng Chương 2,
-1043 ở cuối mục 4.8), không thấy trên trang.
+Log: không Overfull, không tham chiếu lỗi; còn 1 Underfull nhẹ (badness 1057 ở bảng yêu cầu phi chức năng Chương 2),
+không thấy trên trang.
 
-Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.100 trên 62 trang (mẫu ~29.700 cho
-phân tích + thiết kế), Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
+Độ dài so với quyển mẫu: Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.100 trên 62 trang (mẫu ~29.700 cho phân tích + thiết kế),
+Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200). Đếm lại tối 09/12/2026 theo trang của mục lục,
+kể cả chữ trong bảng và đoạn mã: Mở đầu ~1.200, Ch1 ~3.800, Ch2 ~14.600, Ch3 ~4.400, Ch4 ~11.000, Kết luận ~650.
 
 Đã đủ các phần của quyển mẫu (theo `TopicDetail.tex` của mẫu): bìa, lời cảm ơn, nhận xét giảng viên hướng dẫn và
 phản biện, mục lục, danh sách hình vẽ và bảng biểu, danh mục từ viết tắt, mở đầu, bốn chương, kết luận và hướng phát
@@ -661,3 +671,30 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Kiểm thêm khi viết lại: mô-đun `observability` của backend chỉ gửi trace của mô hình lên Langfuse; báo cáo AI là
     tùy chọn khi tạo chẩn đoán thủ công (`with_report`); tập trạng thái `report_status` none/running/done/failed.
   - Commit `d35f04a` (phân tích, giao diện) và commit cuối phiên (thiết kế, dữ liệu). Bản biên dịch vẫn 147 trang.
+- **09/12/2026 (phiên 10, tối)**: Người dùng yêu cầu rà mọi phần còn lại theo văn phong quyển mẫu, câu chữ không "AI";
+  làm xong thì commit và push không cần hỏi.
+  - Viết lại toàn bộ `mo-dau.tex`, `ket-luan.tex`, `chuong-1.tex`, `chuong-3.tex`. Sửa từng đoạn văn của
+    `chuong-4.tex`, `chuong-4-cicd.tex` (đoạn mã và bảng giữ nguyên). Mẫu tham khảo: `01-Introduction`,
+    `02-Overview`, `05-RecommendationTechniques`, `06-IntegratedSystem`, `07-FutureWork`.
+  - Dò chuỗi 8 từ trùng với mẫu trên mọi tệp `.tex`. Viết lại các câu chép gần nguyên văn ở Chương 1 (câu công nghệ)
+    và Chương 2 (câu mở chương, yêu cầu phi chức năng, lựa chọn kiến trúc, nguyên tắc giao diện, kiến trúc vật lý,
+    kết luận chương). Thêm cách kiểm này vào quy tắc 7.
+  - Sửa nội dung cho đúng:
+    - Mở đầu: bỏ "mọi thay đổi cần được chạy thử" và "luôn do kỹ sư quyết định" (CLI, MCP không có dry-run; chỉ bản
+      sửa do RCA đề xuất mới luôn cần kỹ sư duyệt).
+    - Mục 4.3: bỏ câu "các thành phần cài trước khi có Argo CD" (Jenkins cài sau Argo CD 3 phút, rancher-webhook ngày
+      21/10).
+    - Kết luận Chương 4: "Argo CD là thành phần duy nhất thay đổi cụm" thành "cập nhật tài nguyên của ứng dụng", vì
+      backend vẫn thực thi trên cụm các thay đổi đã được duyệt.
+  - Dữ kiện nói rõ hơn, đã kiểm trong mã:
+    - cách chấm k8sgpt (`rca_eval/run.py`);
+    - danh mục OpenRouter lọc theo khả năng gọi công cụ và giá (`integrations/llm/catalog.py`);
+    - điều kiện ba sự kiện đầu của bản sửa (`rca/remediation.py:205`);
+    - `Entity.sub` (`rca/model.py`);
+    - bốn nhóm thành phần của Hình 4.1 (`build_vp_ch4.py`, hàm `bc25`).
+  - Bố cục: danh sách bảy bước triển khai có `\Needspace` để không bị trang hình 4.1 cắt ngang. Thử dời Bảng 3.3
+    nhưng đo lại thì cuối trang 81 chỉ trống khoảng 2 dòng, nên trả bảng về chỗ cũ.
+  - Biên dịch: 148 trang (Chương 3 dài thêm một trang), 50 hình, 45 bảng, 16 đoạn mã; không Overfull, 1 Underfull
+    nhẹ. Đã xem bảng thu nhỏ trang 1–12, 78–87, 88–127.
+  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`. Commit `eb8280e` (Mở đầu, Kết luận, Chương 1, câu trùng
+    Chương 2), `685e1c5` (Chương 3) và commit cuối phiên (Chương 4, tài liệu).
