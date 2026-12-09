@@ -18,7 +18,8 @@ NOTE_FILL = "Cr:255,255,255,255"
 CONTAINERS = {"Node", "Package", "System"}
 HEADED = {"Class", "DBTable"}  # name in a header compartment, the rest drawn by VP
 HIDDEN_CAPTION = {"ForkNode", "JoinNode", "MergeNode", "InitialNode", "ActivityFinalNode",
-                  "InitialPseudoState", "FinalState2"}
+                  "InitialPseudoState", "FinalState2", "Activation", "ActivitySwimlane2",
+                  "ActivitySwimlane2Compartment"}
 COMPOSITE = {"MessageEnd", "AssociationEnd", "Attribute", "Operation"}
 DEFAULT_FILL = {"InteractionLifeLine": BLUE, "Class": BLUE, "UseCase": BLUE, "DBTable": BLUE,
                 "Package": CLEAR, "System": CLEAR, "CombinedFragment": CLEAR, "InteractionOperand": CLEAR,
@@ -121,7 +122,10 @@ class Project:
 
 
 class Diagram:
-    def __init__(self, project, key, title, kind, diagram_id=None, doc=None):
+    def __init__(self, project, key, title, kind, diagram_id=None, doc=None, robustness=False):
+        """robustness: a sequence diagram drawn as in the analysis chapter: lifelines with the stereotypes
+        boundary / control / entity shown as robustness icons, and the hierarchical message numbers
+        ("1", "1.1", "3.1.2") given by the caller (msg seq=...) shown before each message name."""
         self.P, self.key, self.kind = project, key, kind
         self.scope = project.model("Package", title, key + "/scope", project.models)
         self.e = E.SubElement(project.diagrams, "Diagram", {
@@ -130,24 +134,37 @@ class Diagram:
             "imageWidth": "0", "imageHeight": "0", "imageScale": "1.0",
             "trimmedHeight": "0", "trimmedWidth": "0"})
         props = E.SubElement(self.e, "DiagramProperties")
-        prop(props, "showSequenceNumbers", False, "BooleanProperty")
+        self.show_numbers = robustness
+        prop(props, "showSequenceNumbers", robustness, "BooleanProperty")
+        if robustness:
+            # IInteractionDiagramUIModel: DISPLAY_LIFELINE_AS_ROBUSTNESS_ANALYSIS_ICON_YES = 0;
+            # sequenceNumberHandling MANUAL = 1 keeps the numbers written here.
+            prop(props, "displayLifeLinesAsRobustnessAnalysisIcon", 0, "IntegerProperty")
+            prop(props, "sequenceNumberHandling", 1, "IntegerProperty")
+            prop(props, "sequenceNumbering", 0, "IntegerProperty")
         self.shapes = E.SubElement(self.e, "Shapes")
         self.connectors = E.SubElement(self.e, "Connectors")
         self.items = {}
+        self.lanes = {}
         self.z = 10
         self.nlinks = 0
         self.nmsg = 0
+        # VP clips a connector, arrowheads included, to the box stored with it: a vertical line ending in a
+        # triangle loses the half of the triangle outside a box only as wide as the line. A margin keeps it.
+        self.link_pad = 0
+        self.caption_pad = 16  # room VP keeps round a connector caption; a smaller value keeps labels off bars
 
     def model(self, kind, name, key, parent=None):
         return self.P.model(kind, name, self.key + "/" + key, sub(parent if parent is not None else self.scope, "ChildModels"))
 
     # ---- shapes -------------------------------------------------------
     def shape(self, kind, key, name, x, y, w, h, parent=None, own=False, fill=None, align=None,
-              model_id=None, caption=None, props=None, font=12, z=None):
+              model_id=None, caption=None, props=None, font=12, z=None, bold=False, weight=None):
         """parent: key of the container shape. own: the container's model also owns this model.
         model_id: show an existing model of the project (no new model is written).
         caption: (x, y, w, h) in canvas coordinates, for a label placed outside the shape.
-        props: extra DiagramElementProperties as {name: (value, type)}."""
+        props: extra DiagramElementProperties as {name: (value, type)}.
+        bold: bold caption font. weight: border line width (0.75 by default)."""
         if model_id is None:
             owner = self.items[parent]["model"] if (parent and own) else self.scope
             m = self.model(kind, name, key, owner)
@@ -179,8 +196,8 @@ class Diagram:
             prop(p, "showClassifier", False, "BooleanProperty")
         for k, (v, t) in (props or {}).items():
             prop(p, k, v, t)
-        E.SubElement(s, "ElementFont", {"color": BLACK, "name": "Arial", "size": str(font), "style": "0"})
-        E.SubElement(E.SubElement(s, "Line", {"color": BLACK, "weight": "0.75", "transparency": "0", "cap": "0"}), "Stroke")
+        E.SubElement(s, "ElementFont", {"color": BLACK, "name": "Arial", "size": str(font), "style": "1" if bold else "0"})
+        E.SubElement(E.SubElement(s, "Line", {"color": BLACK, "weight": str(weight or 0.75), "transparency": "0", "cap": "0"}), "Stroke")
         cap = {"internalWidth": "-2147483648", "internalHeight": "-2147483648"}
         if kind in ("InteractionActor", "InteractionLifeLine"):
             cap = None  # VP lays out lifeline heads itself
@@ -238,6 +255,62 @@ class Diagram:
             op = self.model("Operation", o.replace("()", "").strip(), f"{key}/op{i}", m)
             prop(op.find("ModelProperties"), "visibility", "public")
 
+    def stereotype(self, key, name, base):
+        """Apply stereotype `name` (base type `base`, e.g. "InteractionLifeLine") to the model of shape `key`."""
+        mp = self.items[key]["model"].find("ModelProperties")
+        refs = mp.find("ModelRefsProperty[@name='stereotypes']")
+        if refs is None:
+            refs = prop(mp, "stereotypes", typ="ModelRefsProperty")
+        E.SubElement(refs, "ModelRef", {"id": self.P.stereotype(name, base)})
+
+    def enumeration(self, key, literals):
+        """Make the Class shape `key` an «enumeration» with these literals (the shape needs the
+        property showEnumerationLiteralType = 1, set by the caller)."""
+        self.stereotype(key, "enumeration", "Class")
+        m = self.items[key]["model"]
+        for i, lit in enumerate(literals):
+            self.model("EnumerationLiteral", lit, f"{key}/lit{i}", m)
+
+    def swimlane(self, key, x, y, lanes, height, head=22, weight=2.0, font=11):
+        """A vertical swimlane: lanes = [(name, width)], left to right. Each lane is an ActivityPartition
+        (model) with a header shape and a compartment shape; returns the left x of every lane.
+        Put nodes in a lane with lane_add(key, index, node keys)."""
+        total = sum(w for _, w in lanes)
+        s = self.shape("ActivitySwimlane2", key, "", x, y, total, height, fill=CLEAR, weight=weight)
+        lm = self.items[key]["model"]
+        vp = prop(lm.find("ModelProperties"), "verticalPartitions", typ="ModelsProperty")
+        parts = [self.P.model("ActivityPartition", n, f"{self.key}/{key}/p{i}", vp) for i, (n, _) in enumerate(lanes)]
+        sp = s.find("DiagramElementProperties")
+        vids = prop(sp, "verticalPartitionIds", typ="StringArrayProperty")
+        for pm in parts:
+            E.SubElement(vids, "Value", {"value": pm.get("id")})
+        prop(sp, "horizontalPartitionIds", typ="StringArrayProperty")
+        cids = prop(sp, "compartmentIds", typ="StringArrayProperty")
+        xs, cx = [], x
+        for (n, w), pm in zip(lanes, parts):
+            xs.append(cx)
+            cx += w
+        for i, ((n, w), pm) in enumerate(zip(lanes, parts)):
+            h = self.shape("ActivityPartitionHeader", f"{key}/h{i}", n, xs[i], y, w, head, parent=key,
+                           model_id=pm.get("id"), fill=CLEAR, font=font, weight=weight)
+            prop(h.find("DiagramElementProperties"), "horizontal", False, "BooleanProperty")
+        for i, ((n, w), pm) in enumerate(zip(lanes, parts)):
+            c = self.shape("ActivitySwimlane2Compartment", f"{key}/c{i}", "", xs[i], y + head, w, height - head,
+                           parent=key, model_id=lm.get("id"), fill=CLEAR, weight=weight)
+            prop(c.find("DiagramElementProperties"), "verticalPartitionId", pm.get("id"))
+            E.SubElement(cids, "Value", {"value": c.get("id")})
+        self.lanes[key] = parts
+        return xs
+
+    def lane_add(self, key, index, nodes):
+        """Record the nodes (shape keys) drawn in lane `index` of swimlane `key`."""
+        pp = self.lanes[key][index].find("ModelProperties")
+        refs = pp.find("ModelRefsProperty[@name='containedElements']")
+        if refs is None:
+            refs = prop(pp, "containedElements", typ="ModelRefsProperty")
+        for k in nodes:
+            E.SubElement(refs, "ModelRef", {"id": self.items[k]["mid"]})
+
     def documentation(self, key, text):
         m = self.items[key]["model"]
         html = "<HTML><BODY>" + "".join(f'<p style="margin-top: 0">{line}</p>' for line in text.split("\n")) + "</BODY></HTML>"
@@ -246,11 +319,14 @@ class Diagram:
 
     # ---- connectors ---------------------------------------------------
     def link(self, kind, a, b, pts, name="", label=None, returning=False, ends=None, guard=None,
-             model_id=None, show_name=None, dashed=False, props=None):
+             model_id=None, show_name=None, dashed=False, props=None, seq=None, extension_point=None):
         """pts: absolute polyline. label: (x, y) top-left of the caption, or None for the default.
         ends: for an Association, ((multiplicity, aggregation), (multiplicity, aggregation)) of the
         from and to ends. guard: guard text of a ControlFlow or Transition2 (drawn in brackets).
-        model_id: draw an existing relationship of the project (no new model is written)."""
+        model_id: draw an existing relationship of the project (no new model is written).
+        seq: sequence number of a Message ("3.1.2"); by default 1, 2, 3 in drawing order.
+        extension_point: for an Extend (a = the extended use case), the extension point it uses;
+        VP lists it in the "extension points" compartment of the extended use case."""
         self.nlinks += 1
         key = f"link{self.nlinks}"
         A, B = self.items[a], self.items[b]
@@ -278,11 +354,14 @@ class Diagram:
                     prop(p, "asynchronous", False, "BooleanProperty")
                     if returning:
                         self.P.model("ActionTypeReturn", "", self.key + "/" + key + "/return", prop(p, "actionType", typ="ModelProperty"))
-                    prop(p, "sequenceNumber", str(self.nmsg))
+                    prop(p, "sequenceNumber", seq or str(self.nmsg))
                 cat = "End"
             else:
                 ref(p, "from", am)
                 ref(p, "to", bm)
+                if extension_point:
+                    self.P.model("ExtensionPoint", extension_point, self.key + "/" + key + "/ep",
+                                 prop(p, "extensionPoint", typ="ModelProperty"))
                 if guard:
                     if kind == "Transition2":
                         g = self.P.model("Constraint", "", self.key + "/" + key + "/guard", prop(p, "guard", typ="ModelProperty"))
@@ -297,12 +376,14 @@ class Diagram:
             mid = model_id
         xs = [q[0] for q in pts]
         ys = [q[1] for q in pts]
+        pad = self.link_pad
         c = E.SubElement(self.connectors, "Connector", {
             "shapeType": kind, "connectorStyle": "Follow Diagram",
             "from": A["shape"].get("id"), "to": B["shape"].get("id"), "name": name,
             "id": self.P.new_id(self.key + "/connector/" + key), "model": mid,
-            "x": str(round(min(xs))), "y": str(round(min(ys))),
-            "width": str(max(1, round(max(xs) - min(xs)))), "height": str(max(1, round(max(ys) - min(ys)))), "zorder": "500"})
+            "x": str(round(min(xs) - pad)), "y": str(round(min(ys) - pad)),
+            "width": str(max(1, round(max(xs) - min(xs) + 2 * pad))),
+            "height": str(max(1, round(max(ys) - min(ys) + 2 * pad))), "zorder": "500"})
         cp = E.SubElement(c, "DiagramElementProperties")
         ref(cp, "metaModelElement", mid)
         for k in ("x", "y", "width", "height"):
@@ -323,8 +404,10 @@ class Diagram:
         if returning or dashed:
             stroke.set("dash", "5.0,5.0")
         text = name or (f"[{guard}]" if guard else "")
+        if kind == "Message" and self.show_numbers and model_id is None:
+            text = f"{seq or self.nmsg}: {text}"  # VP writes the number before the name
         lines = text.count("\n") + 1
-        lw, lh = text_width(text), 15 * lines + 2
+        lw, lh = text_width(text, pad=self.caption_pad), 15 * lines + 2
         if label is None:  # centred above the first segment
             lx = (pts[0][0] + pts[1][0]) / 2 - lw / 2
             ly = min(pts[0][1], pts[1][1]) - lh - 3

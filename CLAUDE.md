@@ -11,9 +11,9 @@ Cuối mỗi phiên: ghi vào **Nhật ký thay đổi** và cập nhật cột 
 | Đường dẫn | Nội dung | Quyền |
 |---|---|---|
 | `K8s-Hub-docs/latex/` | `main.tex`, `chuong-*.tex`, `tai-lieu-tham-khao.tex`, `figures/` (PDF vector + SVG) | sửa |
-| `K8s-Hub-docs/uml/K8s-Hub.vpp` | dự án Visual Paradigm, **nguồn gốc của mọi sơ đồ** (BC 01–29), định dạng VP 18.1 | sửa bằng VP hoặc `tools/` |
-| `K8s-Hub-docs/uml/BaoCao/tools/` | `vpxml.py` (thư viện chung ghi XML của VP), `build_vp_report.py` (sinh XML cho BC 01–24), `build_vp_ch4.py` (sinh XML cho BC 25–29), `vp_ch4.py` (nạp XML vào VP, `--rebuild`, xuất hình), `reference-project.xml` (mô hình gốc, có các bảng vật lý dùng cho ERD) | sửa |
-| `K8s-Hub-docs/uml/BaoCao/PlantUML/` | nguồn PlantUML cũ của BC 01–24, không còn dùng để làm hình; **không thêm sơ đồ PlantUML mới** | chỉ đọc |
+| `K8s-Hub-docs/uml/K8s-Hub.vpp` | dự án Visual Paradigm, **nguồn gốc của mọi sơ đồ** (BC 14, 16–19, 23–52), định dạng VP 18.1 | sửa bằng VP hoặc `tools/` |
+| `K8s-Hub-docs/uml/BaoCao/tools/` | `vpxml.py` (thư viện chung ghi XML của VP), `build_vp_report.py` (sinh XML cho BC 14, 16–19, 23–24), `build_vp_ch2.py` (sinh XML cho BC 30–52 của Chương 2), `build_vp_ch4.py` (sinh XML cho BC 25–29), `vp_ch4.py` (nạp XML vào VP, `--rebuild`, xuất hình), `reference-project.xml` (mô hình gốc, có các bảng vật lý dùng cho ERD) | sửa |
+| `K8s-Hub-docs/uml/BaoCao/PlantUML/` | nguồn PlantUML cũ của BC 01–24 (bản Chương 2 cũ), không còn dùng để làm hình; **không thêm sơ đồ PlantUML mới** | chỉ đọc |
 | `K8s-Hub-docs/uml/_backup/` | bản sao `K8s-Hub.vpp` trước khi thêm BC 25–28, BC 29 và trước mỗi lần `vp_ch4.py --rebuild`; các tệp sao lưu VP tự tạo. **Không commit** (đã có trong `.gitignore`) | giữ nguyên |
 | `K8s-Hub-docs/Đồ án final KHÔNG CHỈNH SỬA !/` | quyển của khóa trước (đề tài tuyển dụng, lớp `IPLeiriaThesis`), chỉ để tham khảo bố cục | **chỉ đọc** |
 | `K8s-Hub/` | mã app: `backend/`, `frontend/`, `Jenkinsfile`, hai `Dockerfile`, `deploy/`, `docs/` | chỉ đọc |
@@ -112,10 +112,18 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     lại ở mỗi đoạn). Vì đoạn mã có thể trôi sang trang sau, câu dẫn phải gọi số hiệu ("Đoạn mã \ref{…} là …"),
     không kết thúc bằng dấu hai chấm.
 - URL chỉ ngắt sau `/`, `.`, `_`, `-` (`\UrlBigBreaks` đã bỏ `:`). Danh mục tài liệu tham khảo căn trái.
-- **Sửa Chương 2 thì xem lại các trang float.** Các trang ERD (Hình 2.19–2.23, trang 48–52) dễ bị xếp lại khi
-  thêm một câu ở phía trước. Sau khi sửa, xem bảng thu nhỏ các trang (PyMuPDF) để chắc thứ tự hình và bảng
-  không đảo. Mỗi bảng dài (`longtable`) của mục dữ liệu có `\needspace{8\baselineskip}` đứng trước để không còn
-  một dòng bảng lẻ ở cuối trang.
+- **Chương 2 theo khung quyển mẫu** (từ chiều 09/12/2026), bốn tệp `chuong-2.tex` (phân tích),
+  `chuong-2-thiet-ke.tex`, `chuong-2-du-lieu.tex`, `chuong-2-giao-dien.tex`:
+  - `\markboth{\textit{2. Phân tích hệ thống}}{}` ngay sau `\chapter`, `\markboth{\textit{2. Thiết kế hệ thống}}{}`
+    ở đầu phần thiết kế (như quyển mẫu).
+  - Hình đặt bằng `[H]` (gói `float`), giữa các mục a), b)… có `\clearpage`. Sơ đồ ngang (use case tổng quan, sơ
+    đồ lớp, package `backend.modules`) xoay bằng `\rotatebox{-90}{\includegraphics[width=0.9\textheight]…}`.
+  - Bảng dạng lưới (`longtable` có `|` và `\hline`) như quyển mẫu: yêu cầu chức năng `{|p{4cm}|p{10.5cm}|}`,
+    đặc tả use case `{|p{3cm}|p{11.5cm}|}` (hàng Tên Usecase, Actor, Tiền/Hậu điều kiện, Kịch bản chính, Ngoại lệ
+    "5a. \textbf{Nguồn ngoại lệ:} … → …"), thuộc tính lớp `{|L{3.6cm}|L{2.4cm}|L{3.6cm}|L{4.4cm}|}`. Cột `L{…}`
+    (căn trái, khai báo trong `main.tex`) dùng cho cột hẹp chứa tên định danh dài để không Overfull/Underfull.
+  - Ảnh giao diện chưa có dùng `\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-<trang>.png}`.
+  - Sau khi sửa, xem bảng thu nhỏ các trang (PyMuPDF) và tính cỡ chữ in của từng sơ đồ.
 - Tài liệu tham khảo nằm trong `thebibliography` của `tai-lieu-tham-khao.tex`, trình bày như quyển mẫu:
   - xếp theo tác giả, năm, tên;
   - dạng "Tác giả. \emph{Tên}. Nguồn, năm. URL: \url{…}";
@@ -124,16 +132,18 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 
 ## Quy ước sơ đồ (Visual Paradigm)
 
-- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **30**.
-- Cả 29 hình (BC 01–29) đều vẽ trong VP theo cùng một cách (từ 09/12/2026):
-  1. Khai báo hình, toạ độ, đường nối và vị trí nhãn bằng Python: BC 01–24 trong
-     `uml/BaoCao/tools/build_vp_report.py`, BC 25–29 trong `build_vp_ch4.py`. Cả hai dùng `vpxml.py`. Chạy script để
-     sinh `uml/BaoCao/bao-cao-native.xml` (kèm `diagram-index.json`, `diagram-list.txt`) và
-     `uml/BaoCao/bao-cao-ch4-native.xml`. Không có gì được dàn tự động: mọi toạ độ do script đặt.
+- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **53**. BC 01–13,
+  15, 20–22 (Chương 2 cũ) đã bỏ ngày 09/12/2026; số của chúng không dùng lại.
+- Cả 35 hình (BC 14, 16–19, 23–52) đều vẽ trong VP theo cùng một cách:
+  1. Khai báo hình, toạ độ, đường nối và vị trí nhãn bằng Python: BC 14, 16–19, 23–24 trong
+     `uml/BaoCao/tools/build_vp_report.py`, BC 30–52 trong `build_vp_ch2.py`, BC 25–29 trong `build_vp_ch4.py`. Cả ba
+     dùng `vpxml.py`. Chạy script để sinh `uml/BaoCao/bao-cao-native.xml` (kèm `diagram-index.json`,
+     `diagram-list.txt`), `bao-cao-ch2-native.xml` và `bao-cao-ch4-native.xml`. Không có gì được dàn tự động: mọi
+     toạ độ do script đặt.
   2. Đóng dự án trong VP rồi chạy `python uml/BaoCao/tools/vp_ch4.py --rebuild`. Script:
      - dời `K8s-Hub.vpp` sang `uml/_backup/K8s-Hub.<yyyymmdd-hhmmss>-truoc-dung-lai.vpp`;
      - gọi `ImportXML.bat` của VP để nạp lần lượt `reference-project.xml`, `bao-cao-native.xml`,
-       `bao-cao-ch4-native.xml` vào một dự án mới;
+       `bao-cao-ch2-native.xml`, `bao-cao-ch4-native.xml` vào một dự án mới;
      - gọi `ExportDiagramImage.bat -type svg`, rồi Edge headless in SVG ra PDF vector font Arial vào
        `latex/figures/NN-ten.pdf`, chép SVG vào `latex/figures/` và `uml/BaoCao/NativeExports/`.
      Phải dựng lại, vì nạp lại XML vào dự án đã có chỉ cập nhật phần tử cùng id mà vẫn giữ hình và đường nối cũ
@@ -158,9 +168,28 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - Ký hiệu ERD: chìa khóa = PK, mũi tên xanh = FK, N = cho phép NULL. Phía bảng con là vòng tròn kèm chân
     chim. Phía bảng cha là một vạch khi FK bắt buộc, vạch kèm vòng tròn khi FK cho phép NULL. Đường nối nét đứt.
   - VP tự tạo tệp `.bak_*` cạnh `.vpp` khi nạp; `.gitignore` đã bỏ qua các tệp này.
+- Kiểu hình của quyển mẫu (dựng BC 30–52, các công thức đã thử trong VP CE 18.1):
+  - **Tuần tự kiểu robustness**: sơ đồ có `showSequenceNumbers=true`, `displayLifeLinesAsRobustnessAnalysisIcon=0`,
+    `sequenceNumberHandling=1` (đánh số tay), `sequenceNumbering=0`; lifeline gắn stereotype boundary/control/entity
+    (base `InteractionLifeLine`). Thanh kích hoạt là hình con `Activation` của lifeline (model trong ChildModels
+    của lifeline); thông điệp nối giữa các thanh. Số phân cấp ghi ở thuộc tính `sequenceNumber` ("3.1.2").
+  - **Khối alt/opt/loop**: VP giữ đúng toạ độ khối; chữ điều kiện `[…]` nằm ở mép trên + khoảng 22 px, sát trái.
+    Nếu nhãn thông điệp đầu tiên trùng cột với chữ điều kiện thì đặt thông điệp đó thấp hơn mép khối ≥ 56 px.
+  - **Làn (swimlane)**: model `ActivitySwimlane2` với `verticalPartitions` → `ActivityPartition`; hình có
+    `ActivityPartitionHeader` và `ActivitySwimlane2Compartment` (xem `Diagram.swimlane` trong `vpxml.py`).
+  - **Extension point**: model `ExtensionPoint` đặt trong thuộc tính `extensionPoint` của model **Extend**; use case
+    gốc cần `showExtensionPoint=true`. Extend from = use case gốc (mũi tên vẽ ở đó).
+  - **Enumeration**: lớp có stereotype `enumeration` và các `EnumerationLiteral`; hình cần
+    `showEnumerationLiteralType=1`; chiều rộng phải đủ cho chữ «enumeration».
+  - Use case nhiều liên kết từ một tác nhân: xếp đầu gần của use case trên cung tròn quanh tay tác nhân
+    (`arc()` trong `build_vp_ch2.py`) để đường nối không cắt use case khác.
+  - VP cắt nét vẽ của đường nối (cả đầu mũi tên) theo khung bao ghi trong XML: sơ đồ Chương 2 đặt
+    `link_pad = 12` để tam giác kế thừa không mất nửa. Không đặt `caption_pad` (lề khung nhãn) dưới 16: VP sẽ cắt
+    chữ thành "…".
+  - Package: loại sơ đồ `PackageDiagram`, package tô xanh lồng nhau, ô lá cao ≥ 40 px; phụ thuộc nét đứt.
 - Cỡ chữ trên trang: chữ trong sơ đồ là 9 pt nhân với tỉ lệ thu hình vào vùng chữ A4 (khoảng 448 × 708 pt). Hiện
-  BC 01–24 ở 7,5–10,5 pt, BC 25–29 ở 7,2–7,6 pt. Sơ đồ mới nên giữ từ khoảng 7,5 pt trở lên: sơ đồ quá cao thì dời
-  ghi chú vào chỗ trống hoặc tách góc nhìn.
+  BC 30–52 ở 7,5–8,5 pt (package chữ 11 px: 7,2–7,5 pt), ERD 8,5–10,4 pt, BC 25–29 ở 7,2–7,6 pt. Sơ đồ mới nên
+  giữ từ khoảng 7,5 pt trở lên: sơ đồ quá cao thì dời ghi chú vào chỗ trống hoặc tách góc nhìn.
 - **Không dùng PDF do VP xuất trực tiếp.** iText trong VP dùng WinAnsi nên làm mất các chữ như "ạ", "ề",
   "ữ", "đ".
 - Tên sơ đồ không chứa `/`. Lệnh `cmd` của VP không nhận tên tiếng Việt nên script xuất `"*"` rồi lọc theo tên.
@@ -211,9 +240,12 @@ Máy `d:/a/New folder/` (08/12/2026):
 - Visual Paradigm Community Edition 18.1 (cài ngày 08/12/2026), có Java đi kèm.
 - Trong Git Bash của công cụ, `tectonic` có thể chưa có trong PATH: gọi
   `"$(cygpath "$LOCALAPPDATA")/Programs/tectonic/tectonic.exe" --keep-logs main.tex`.
-- Heredoc trong Bash của công cụ làm `\\` thành `\` (nên `\\texttt` thành tab + `exttt`). Script Python có dấu `\`
-  phải ghi ra tệp bằng Write rồi chạy, không truyền qua heredoc. Sau khi sửa bằng script, tìm ký tự điều khiển:
+- Heredoc trong Bash của công cụ làm `\\` thành `\` (nên `\\texttt` thành tab + `exttt`, `"\\n"` thành xuống dòng
+  thật). Lệnh `sed` trong Bash cũng bị như vậy (`\\begin` thành `\begin`, không khớp). Script Python có dấu `\`
+  phải ghi ra tệp bằng Write rồi chạy, hoặc sửa bằng công cụ Edit. Sau khi sửa bằng script, tìm ký tự điều khiển:
   `grep -nP "[\x00-\x08\x0b\x0c\x0e-\x1f]" latex/*.tex`.
+- Dự án VP nháp để thử sơ đồ trước khi dựng thật: `scratchpad/t/run.py TÊN tệp.xml` (nạp vào dự án nháp, xuất PNG);
+  scratchpad có thể bị xoá giữa các phiên.
 
 Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML; có:
 - Java và `javac` trong `C:\Program Files\Visual Paradigm 18.1\jre\bin\`.
@@ -223,22 +255,38 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0) có 116 trang: 8 trang đầu đánh số La Mã (mục lục, danh sách hình
-vẽ, danh sách bảng biểu) và 108 trang nội dung. Báo cáo có 38 hình, 51 bảng, 16 đoạn mã:
+Bản biên dịch chiều 09/12/2026 (Tectonic 0.17.0) có 129 trang: 10 trang đầu đánh số La Mã (mục lục, danh sách
+hình vẽ, danh sách bảng biểu) và 119 trang nội dung. Báo cáo có 49 hình, 45 bảng, 16 đoạn mã:
 - Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 1–9.
-- Chương 2, phân tích và thiết kế (23 hình BC 01–24, trừ BC 16): trang 10–60. Các ERD là Hình 2.19–2.23, trang
-  48–52, đều đặt đứng.
-- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 61–69.
-- Chương 4, môi trường và CI/CD: trang 70–105. Chương có 15 hình: BC 25–29, 8 ảnh chụp (4 ảnh Grafana, Alloy,
-  Hubble, Prometheus Target health, trang đăng nhập) và 2 khung giữ chỗ.
-- Tài liệu tham khảo (31 mục): trang 106–108.
+- Chương 2, phân tích và thiết kế theo khung quyển mẫu: trang 10–71, 35 hình (BC 30–52, ERD BC 23, 24, 17–19,
+  triển khai BC 14, ảnh trang đăng nhập, 5 khung giữ chỗ ảnh giao diện) và 18 bảng.
+- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 72–80.
+- Chương 4, môi trường và CI/CD: trang 81–116. Chương có 14 hình: BC 25–29, 7 ảnh chụp (4 ảnh Grafana, Alloy,
+  Hubble, Prometheus Target health) và 2 khung giữ chỗ. Ảnh trang đăng nhập nay ở mục giao diện Chương 2.
+- Tài liệu tham khảo (32 mục): trang 117–119.
 
-Log: không Overfull, không tham chiếu lỗi; còn 1 Underfull badness 1043 ở cuối mục 4.8 (không thấy trên trang).
+Log: không Overfull, không tham chiếu lỗi; còn 2 Underfull nhẹ (badness 1057 ở bảng yêu cầu phi chức năng Chương 2,
+1043 ở cuối mục 4.8), không thấy trên trang.
 
-Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.500 (mẫu ~29.700 cho phân tích +
-thiết kế), Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
+Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.100 trên 62 trang (mẫu ~29.700 cho
+phân tích + thiết kế), Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
 
-Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt, 2 ảnh chụp Jenkins/Argo CD.
+Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt, 2 ảnh chụp Jenkins/Argo CD,
+5 ảnh giao diện K8s-Hub cho mục 2.8.4.
+
+## Chương 2 viết lại theo khung quyển mẫu (xong chiều 09/12/2026)
+
+| Mục | Nội dung | Trạng thái |
+|---|---|---|
+| 2.1 | Định nghĩa yêu cầu: tổng quan, yêu cầu chức năng theo Người dùng / Kỹ sư / Quản trị viên / Alertmanager, phi chức năng | xong |
+| 2.2 | Mô hình chức năng: use case tổng quan (BC 30) và 6 use case a)–f) có đặc tả (BC 31–36); 4 biểu đồ hoạt động có làn (BC 37–40) | xong |
+| 2.3 | Mô hình hóa cấu trúc: 6 bảng thuộc tính lớp, lớp phụ trợ, sơ đồ lớp pha phân tích (BC 41) | xong |
+| 2.4 | Mô hình hóa hành vi: 4 biểu đồ tuần tự kiểu robustness (BC 42–45), 3 biểu đồ trạng thái (BC 46–48) | xong |
+| 2.5 | Kiến trúc tổng thể: lựa chọn, phân tầng, package (BC 49–52), tích hợp mô hình ngôn ngữ và SSE | xong |
+| 2.6 | Thiết kế lớp và phương thức: hợp đồng, đặc tả phương thức | xong |
+| 2.7 | Thiết kế cơ sở dữ liệu: 5 ERD, 1NF–3NF, chỉ mục và ràng buộc | xong |
+| 2.8 | Thiết kế giao diện: ảnh trang đăng nhập + 5 khung giữ chỗ | thiếu 5 ảnh (người dùng chụp) |
+| 2.9–2.10 | Kiến trúc vật lý (BC 14, luồng giao tiếp), kết luận | xong |
 
 ## Kế hoạch đang làm: Chương 4 — Xây dựng môi trường và triển khai theo quy trình DevOps
 
@@ -435,7 +483,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Argo CD: cây ứng dụng `k8s-hub` và tab History;
   - GHCR: hai package;
   - repo GitOps: danh sách commit `ci: deploy…`;
-  - giao diện K8s-Hub trên `lab1:30800`.
+  - giao diện K8s-Hub trên `lab1:30800` sau khi đăng nhập, đặt đúng tên tệp để thay khung giữ chỗ ở mục 2.8.4:
+    `latex/figures/screens/k8shub-chat.png` (Chat có câu trả lời, khối công cụ và thẻ phê duyệt),
+    `k8shub-approvals.png` (Approvals), `k8shub-rca.png` (chi tiết một lượt chẩn đoán), `k8shub-skills.png`
+    (Skills), `k8shub-settings.png` (Settings). Không có quyền tự đăng nhập K8s-Hub bằng Secret.
 - Ảnh Grafana và Prometheus đã có (chụp ngày 07–08/12/2026).
 
 ## Nhật ký thay đổi
@@ -503,4 +554,23 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     - Chương 2: câu giải thích ký hiệu ERD, câu tự đề xuất ở BC 09 và BC 22, `\needspace` trước các longtable.
     - Sao lưu `uml/_backup/K8s-Hub.20261209-094406-truoc-dung-lai.vpp`.
   - Biên dịch: 116 trang (8 trang La Mã + 108), 38 hình, 51 bảng, 16 đoạn mã. Đã xem bảng thu nhỏ các trang Chương 2.
+  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`, `uml/BaoCao/README.txt`.
+- **09/12/2026 (phiên 8, chiều)**: Người dùng yêu cầu làm lại Chương 2 với "form y hệt" quyển mẫu, sơ đồ tuần tự
+  như hình mẫu (actor, boundary Web, control System, entity Database, số phân cấp, khối alt, thanh kích hoạt), các
+  sơ đồ khác cũng vẽ theo mẫu; đối chiếu luồng với hệ thống trước khi làm.
+  - Đối chiếu luồng với app `b9d406d`: một agent Explore dò route, quyền, luồng, trạng thái; các điểm chính đọc lại
+    trực tiếp. Phát hiện và ghi đúng: GET /chat/providers, /models, /tools không cần đăng nhập; giao diện chưa có
+    đổi tên hội thoại; MCP không có dry-run; `approvals.kind` có 8 giá trị, không có CHECK; recharts và xterm không
+    được dùng; hết hạn phiếu là lười (khi đọc).
+  - `vpxml.py`: thêm stereotype, enumeration, swimlane, extension point, số thông điệp tay, `robustness`,
+    `link_pad`, `caption_pad` (mặc định giữ nguyên nên XML BC 01–29 không đổi).
+  - `build_vp_ch2.py` mới: BC 30–52 (7 use case, 4 hoạt động, 1 lớp, 4 tuần tự, 3 trạng thái, 4 package). Bỏ
+    BC 01–13, 15, 20–22 khỏi `build_vp_report.py`, `vp_ch4.py` và repo (51 tệp hình). BC 14 đổi nhãn HTTPS thành HTTP.
+  - Viết lại `chuong-2.tex`, `chuong-2-thiet-ke.tex`, `chuong-2-du-lieu.tex`; thêm `chuong-2-giao-dien.tex`, bỏ
+    `chuong-2-ket-thuc.tex`. `main.tex` thêm gói `float` và cột `L{}`. Ảnh trang đăng nhập chuyển từ Chương 4 sang
+    mục 2.8.4 (giữ nhãn). Thêm tài liệu tham khảo Dennis, Wixom, Tegarden (2015).
+  - Dựng lại VP hai lần (`--rebuild`); sao lưu `uml/_backup/K8s-Hub.20261209-111721-truoc-dung-lai.vpp` và
+    `K8s-Hub.20261209-113601-truoc-dung-lai.vpp`. Lấy lại bản commit của BC 16–19, 23–29.
+  - Biên dịch: 129 trang (10 La Mã + 119), 49 hình, 45 bảng, 16 đoạn mã; không Overfull. Đã xem bảng thu nhỏ mọi
+    trang Chương 2 và từng sơ đồ mới; tính cỡ chữ in của từng hình.
   - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`, `uml/BaoCao/README.txt`.

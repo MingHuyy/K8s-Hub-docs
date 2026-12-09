@@ -1,108 +1,10 @@
 [
   {
-    "key": "01-use-case",
-    "name": "BC 01 - Use case tổng quát",
-    "id": "28b5ccdf743d66a9",
-    "shapes": 15,
-    "connectors": 15
-  },
-  {
-    "key": "02-domain",
-    "name": "BC 02 - Lớp phân tích",
-    "id": "cb7c18bd3b483680",
-    "shapes": 8,
-    "connectors": 11
-  },
-  {
-    "key": "03-component",
-    "name": "BC 03 - Kiến trúc thành phần",
-    "id": "e4a638efb42bf59a",
-    "shapes": 11,
-    "connectors": 14
-  },
-  {
-    "key": "04-class-chat",
-    "name": "BC 04 - Lớp Chat",
-    "id": "4873ea73cea724bf",
-    "shapes": 7,
-    "connectors": 6
-  },
-  {
-    "key": "05-class-approval",
-    "name": "BC 05 - Lớp phê duyệt",
-    "id": "09c1942e5530f403",
-    "shapes": 6,
-    "connectors": 7
-  },
-  {
-    "key": "06-class-rca",
-    "name": "BC 06 - Lớp RCA",
-    "id": "6dce190d4d4df8e6",
-    "shapes": 8,
-    "connectors": 8
-  },
-  {
-    "key": "07-activity-chat",
-    "name": "BC 07 - Hoạt động Chat",
-    "id": "7420975128e8b75f",
-    "shapes": 19,
-    "connectors": 20
-  },
-  {
-    "key": "08-activity-approval",
-    "name": "BC 08 - Hoạt động phê duyệt",
-    "id": "2a97825ef7764c62",
-    "shapes": 21,
-    "connectors": 23
-  },
-  {
-    "key": "09-activity-rca",
-    "name": "BC 09 - Vòng đời RCA",
-    "id": "31675c22e28502ac",
-    "shapes": 22,
-    "connectors": 23
-  },
-  {
-    "key": "10-sequence-chat",
-    "name": "BC 10 - Tuần tự Chat",
-    "id": "f0062336eda5376b",
-    "shapes": 9,
-    "connectors": 12
-  },
-  {
-    "key": "11-sequence-proposal",
-    "name": "BC 11 - Tuần tự tạo đề xuất",
-    "id": "3900da2dfe2a4c73",
-    "shapes": 15,
-    "connectors": 11
-  },
-  {
-    "key": "12-sequence-decision",
-    "name": "BC 12 - Tuần tự quyết định",
-    "id": "46f04f9b94fe7767",
-    "shapes": 13,
-    "connectors": 18
-  },
-  {
-    "key": "13-sequence-rca",
-    "name": "BC 13 - Tuần tự RCA",
-    "id": "130414f618a29300",
-    "shapes": 10,
-    "connectors": 14
-  },
-  {
     "key": "14-deployment",
     "name": "BC 14 - Triển khai",
     "id": "fa4f51be1c384031",
     "shapes": 14,
     "connectors": 9
-  },
-  {
-    "key": "15-state-approval",
-    "name": "BC 15 - Trạng thái phê duyệt",
-    "id": "96146799dec58a03",
-    "shapes": 12,
-    "connectors": 11
   },
   {
     "key": "16-erd-core",
@@ -131,27 +33,6 @@
     "id": "7e6707711ca2572c",
     "shapes": 5,
     "connectors": 3
-  },
-  {
-    "key": "20-activity-evidence",
-    "name": "BC 20 - Thu thập bằng chứng RCA",
-    "id": "b328236ab4595b27",
-    "shapes": 17,
-    "connectors": 19
-  },
-  {
-    "key": "21-sequence-agent",
-    "name": "BC 21 - Tuần tự vòng Agent",
-    "id": "7942a3a6789f2a46",
-    "shapes": 11,
-    "connectors": 11
-  },
-  {
-    "key": "22-sequence-report",
-    "name": "BC 22 - Tuần tự báo cáo RCA",
-    "id": "046d7ab5595c1458",
-    "shapes": 15,
-    "connectors": 12
   },
   {
     "key": "23-erd-chat",

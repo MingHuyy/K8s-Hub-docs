@@ -1,7 +1,7 @@
 BỘ SƠ ĐỒ BÁO CÁO K8S-HUB
 
 Mở ..\K8s-Hub.vpp bằng Visual Paradigm 18.1 (dự án đã nâng định dạng ngày 07/12/2026).
-Các sơ đồ BC 01–BC 29 là đối tượng UML/ERD gốc: sửa được lớp, thuộc tính, tác nhân, nút và đường nối.
+Các sơ đồ BC là đối tượng UML/ERD gốc: sửa được lớp, thuộc tính, tác nhân, nút và đường nối.
 Hai sơ đồ cũ được giữ trong K8s-Hub.vpp.
 Không sửa project soa.
 
@@ -14,9 +14,13 @@ Từ 09/12/2026, mọi hình trong báo cáo đều xuất từ Visual Paradigm.
 
 tools/vpxml.py
   Thư viện chung ghi XML theo định dạng ImportXML của VP. Id là hàm băm của khoá nên ổn định giữa các lần chạy.
-  Id trùng sẽ báo lỗi.
+  Id trùng sẽ báo lỗi. Hỗ trợ: sơ đồ tuần tự kiểu robustness (stereotype boundary/control/entity, thanh kích
+  hoạt, số thông điệp đặt tay), làn (swimlane), extension point của «Extend», lớp «enumeration».
 tools/build_vp_report.py
-  Khai báo BC 01–24. Sinh bao-cao-native.xml, diagram-index.json và diagram-list.txt.
+  Khai báo BC 14 (triển khai) và BC 16–19, 23–24 (ERD). Sinh bao-cao-native.xml, diagram-index.json và
+  diagram-list.txt.
+tools/build_vp_ch2.py
+  Khai báo BC 30–52 của Chương 2 theo kiểu hình của quyển mẫu. Sinh bao-cao-ch2-native.xml.
 tools/build_vp_ch4.py
   Khai báo BC 25–29 của Chương 4. Sinh bao-cao-ch4-native.xml.
 tools/reference-project.xml
@@ -24,25 +28,29 @@ tools/reference-project.xml
 tools/vp_ch4.py
   Nạp XML vào VP và xuất hình (xem đầu tệp). Lệnh thường dùng:
     python tools/build_vp_report.py
+    python tools/build_vp_ch2.py
     python tools/build_vp_ch4.py
     python tools/vp_ch4.py --rebuild    (đóng project trong VP trước)
   --rebuild làm như sau:
     - dời K8s-Hub.vpp sang ../_backup/;
-    - nạp reference-project.xml, bao-cao-native.xml và bao-cao-ch4-native.xml vào project mới;
-    - xuất 29 hình.
+    - nạp reference-project.xml, bao-cao-native.xml, bao-cao-ch2-native.xml và bao-cao-ch4-native.xml vào
+      project mới;
+    - xuất 35 hình.
   Sửa tay trong VP thì không chạy --rebuild, mà chỉ xuất bằng --no-import.
+  Mỗi lần xuất, SVG/PDF của mọi hình đổi id clipPath ngẫu nhiên: hình nào không sửa thì lấy lại bản đã commit.
 ../../latex/figures/
   Hình dùng trong báo cáo: SVG của VP, Edge in ra PDF vector font Arial.
 NativeExports/
   SVG xuất trực tiếp từ VP Community Edition, không có chữ chìm. Dòng "Powered By Visual Paradigm Community
   Edition" được dời xuống dải trống dưới hình.
 PlantUML/
-  24 nguồn .puml cũ của BC 01–24, chỉ để tham khảo. Không thêm sơ đồ PlantUML mới.
+  24 nguồn .puml cũ của BC 01–24 (bản Chương 2 trước 09/12), chỉ để tham khảo. Không thêm sơ đồ PlantUML mới.
 ../_backup/
   Các bản K8s-Hub.vpp trước mỗi lần thêm sơ đồ hoặc dựng lại. Chỉ có trên máy, không commit.
 
-Chương 1–3 dùng 23 hình (BC 01–24). ERD lõi BC 16 không đưa vào báo cáo; thay vào đó là hai góc nhìn
-BC 23 và BC 24. Chương 4 dùng BC 25–29.
+Chương 2 dùng BC 30–52, các ERD BC 23, 24, 17–19 và sơ đồ triển khai BC 14. ERD lõi BC 16 không đưa vào báo
+cáo; thay vào đó là hai góc nhìn BC 23 và BC 24. Chương 4 dùng BC 25–29.
+BC 01–13, 15, 20–22 (bản Chương 2 cũ) đã bỏ khỏi project và báo cáo ngày 09/12/2026.
 Các ERD vẽ đủ cột với kiểu PostgreSQL:
   - chìa khóa: khóa chính;
   - mũi tên xanh: khóa ngoại;
@@ -53,28 +61,11 @@ Trên đường nối:
 Nội dung đối chiếu với mã nguồn b9d406d (bản đang chạy trên lab1).
 
 DANH MỤC
-BC 01 - Use case tổng quát
-BC 02 - Lớp phân tích
-BC 03 - Kiến trúc thành phần
-BC 04 - Lớp Chat
-BC 05 - Lớp phê duyệt
-BC 06 - Lớp RCA
-BC 07 - Hoạt động Chat
-BC 08 - Hoạt động phê duyệt
-BC 09 - Vòng đời RCA
-BC 10 - Tuần tự Chat
-BC 11 - Tuần tự tạo đề xuất
-BC 12 - Tuần tự quyết định
-BC 13 - Tuần tự RCA
 BC 14 - Triển khai
-BC 15 - Trạng thái phê duyệt
 BC 16 - ERD nghiệp vụ lõi
 BC 17 - ERD công cụ MCP
 BC 18 - ERD kỹ năng
 BC 19 - ERD cấu hình trọng số
-BC 20 - Thu thập bằng chứng RCA
-BC 21 - Tuần tự vòng Agent
-BC 22 - Tuần tự báo cáo RCA
 BC 23 - ERD tài khoản hội thoại
 BC 24 - ERD phê duyệt RCA
 BC 25 - Hạ tầng lab1
@@ -82,3 +73,27 @@ BC 26 - Luồng tích hợp và triển khai
 BC 27 - Hoạt động pipeline Jenkins
 BC 28 - Tuần tự triển khai
 BC 29 - Luồng dữ liệu quan sát cho RCA
+BC 30 - Use case tổng quan
+BC 31 - UC Tra cứu cụm qua hội thoại
+BC 32 - UC Đề xuất thay đổi tài nguyên
+BC 33 - UC Phê duyệt và thực thi thay đổi
+BC 34 - UC Chẩn đoán nguyên nhân gốc
+BC 35 - UC Quản lý kỹ năng và công cụ
+BC 36 - UC Quản trị người dùng và cấu hình
+BC 37 - HĐ Tra cứu cụm qua hội thoại
+BC 38 - HĐ Đề xuất và phê duyệt thay đổi
+BC 39 - HĐ Chẩn đoán nguyên nhân gốc
+BC 40 - HĐ Chạy kịch bản kỹ năng
+BC 41 - Sơ đồ lớp pha phân tích
+BC 42 - TT Tra cứu cụm qua hội thoại
+BC 43 - TT Đề xuất thay đổi tài nguyên
+BC 44 - TT Phê duyệt và thực thi thay đổi
+BC 45 - TT Chẩn đoán nguyên nhân gốc
+BC 46 - TTh Phiếu đề xuất thay đổi
+BC 47 - TTh Lượt chẩn đoán
+BC 48 - TTh Báo cáo chẩn đoán
+BC 49 - Package tổng quan
+BC 50 - Package modules
+BC 51 - Package api và services
+BC 52 - Package frontend
+(UC: use case, HĐ: hoạt động, TT: tuần tự, TTh: trạng thái.)

@@ -21,6 +21,9 @@
 % Keep the float placement unchanged so later pages do not move.
 \newcommand{\landscapefloatpage}{\special{pdf:put @thispage << /Rotate 90 >>}}
 \usepackage{placeins,caption,needspace} % Keep diagrams with their sections and number tables.
+\usepackage{float} % [H]: Chapter 2 places figures where they are written, as the reference thesis does.
+% Ragged-right paragraph column for the grid tables of Chapter 2 (attribute names do not hyphenate).
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{listings} % Configuration and command excerpts (ASCII only) in Chapter 4.
 % Listings float (htbp) by default: in place when they fit, otherwise moved whole, so a caption is never
 % left at a page foot with its code on the next page.
@@ -98,7 +101,7 @@
 \input{chuong-2}
 \input{chuong-2-thiet-ke}
 \input{chuong-2-du-lieu}
-\input{chuong-2-ket-thuc}
+\input{chuong-2-giao-dien}
 \input{chuong-3}
 \input{chuong-4}
 \input{chuong-4-cicd}

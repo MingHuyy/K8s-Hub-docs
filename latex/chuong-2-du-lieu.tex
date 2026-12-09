@@ -1,232 +1,111 @@
 % FILE: chuong-2-du-lieu.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.001 (aligned with app b9d406d)
+% VERSION: 20261209.002 (aligned with app b9d406d)
 % CREATED: 20261202
-% AUTHOR: K8s-Hub project team; edited with Codex
-% PURPOSE: Thesis content and verified system diagrams.
-% REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
-% KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
-\subsection{Thiết kế cơ sở dữ liệu}
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Chapter 2, database design: ERDs (BC 23, 24, 17-19) and normal forms.
+% REQUIRES: main.tex (float); figures 17-19, 23, 24 from uml/BaoCao/tools/build_vp_report.py.
+% KNOWN WARNINGS: none.
+\section{Thiết kế cơ sở dữ liệu}
 \label{sec:database}
-Cơ sở dữ liệu gồm 19 bảng nghiệp vụ được ánh xạ bằng SQLAlchemy và quản lý thay đổi schema qua Alembic. Thiết kế kết hợp quan hệ có ràng buộc khóa với JSONB cho dữ liệu kế hoạch, đồ thị và kết quả có cấu trúc biến đổi. Ký hiệu PK chỉ khóa chính và FK chỉ khóa ngoại. Các bảng sau liệt kê thuộc tính trọng yếu, còn các trường thời gian, metadata và kết quả chi tiết được giữ theo mô hình tương ứng.
-Các lược đồ quan hệ ở Hình \ref{fig:16-erd-core}, \ref{fig:24-erd-rca} và \ref{fig:17-erd-tools}--\ref{fig:19-erd-settings} được tách theo nhóm để giữ khả năng đọc. Đường nối chỉ biểu diễn khóa ngoại đang có trong ORM. Giá trị lưu tên skill/tool phục vụ lịch sử được giữ như thuộc tính văn bản, không tự thêm ràng buộc quan hệ. Mỗi bảng được vẽ đủ cột theo mô hình vật lý với kiểu dữ liệu PostgreSQL: biểu tượng chìa khóa đánh dấu khóa chính, biểu tượng mũi tên xanh đánh dấu khóa ngoại và chữ N đánh dấu cột cho phép NULL. Trên đường nối, phía bảng con là vòng tròn kèm chân chim (không hoặc nhiều bản ghi); phía bảng cha là một vạch khi khóa ngoại bắt buộc và vạch kèm vòng tròn khi khóa ngoại cho phép NULL.
 
-\begin{figure}[htbp]
+\subsection{Lược đồ cơ sở dữ liệu}
+Cơ sở dữ liệu PostgreSQL gồm 19 bảng, ánh xạ từ các mô hình SQLAlchemy; schema được quản lý bằng migration Alembic, chạy trong Job \texttt{k8s-hub-migrate} trước mỗi lần triển khai (Chương \ref{chap:trienkhai}). Thiết kế dùng quan hệ có khóa ngoại cho các liên kết ổn định và JSONB cho dữ liệu có cấu trúc thay đổi theo từng bản ghi như kế hoạch thay đổi, đồ thị nhân quả, báo cáo và tham số công cụ.
+
+Lược đồ được tách thành năm hình theo nhóm bảng để giữ cỡ chữ đọc được. Mỗi bảng được vẽ đủ cột với kiểu dữ liệu PostgreSQL: biểu tượng chìa khóa đánh dấu khóa chính, mũi tên xanh đánh dấu khóa ngoại, chữ N đánh dấu cột cho phép NULL. Trên đường nối, phía bảng con là vòng tròn kèm chân chim (không hoặc nhiều bản ghi); phía bảng cha là một vạch khi khóa ngoại bắt buộc và vạch kèm vòng tròn khi khóa ngoại cho phép NULL. Đường nối chỉ biểu diễn khóa ngoại có trong mô hình; các cột lưu tên kỹ năng hay công cụ để giữ lịch sử là cột văn bản, không có ràng buộc quan hệ.
+
+Hình \ref{fig:23-erd-chat} gồm tài khoản, phiên đăng nhập, hội thoại, tin nhắn và lời gọi công cụ. Hình \ref{fig:24-erd-rca} gồm phiếu đề xuất, lượt chẩn đoán và giả thuyết; các khóa \texttt{requested\_by}, \texttt{decided\_by} và \texttt{thread\_id} trỏ sang các bảng ở hình trước.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/23-erd-chat.pdf}
-\caption{Lược đồ quan hệ của tài khoản và hội thoại}\label{fig:16-erd-core}
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{figures/23-erd-chat.pdf}
+\caption{Sơ đồ ERD: tài khoản và hội thoại}\label{fig:23-erd-chat}
 \end{figure}
 
-Hình \ref{fig:24-erd-rca} bổ sung quan hệ giữa phê duyệt và RCA. Các khóa requested\_by, decided\_by và thread\_id tham chiếu nhóm danh tính, hội thoại ở hình trước. Việc tách góc nhìn giữ nguyên các liên kết này trong mô hình tổng thể.
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/24-erd-rca.pdf}
-\caption{Lược đồ quan hệ của phê duyệt và RCA}\label{fig:24-erd-rca}
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{figures/24-erd-rca.pdf}
+\caption{Sơ đồ ERD: phê duyệt và chẩn đoán}\label{fig:24-erd-rca}
 \end{figure}
 
-\begin{figure}[htbp]
+Ba hình còn lại là các nhóm bảng phụ trợ: danh mục công cụ, máy chủ MCP và lịch sử chạy công cụ (Hình \ref{fig:17-erd-tools}); kỹ năng, tệp và lịch sử chạy script (Hình \ref{fig:18-erd-skills}); cấu hình ghi đè, lịch sử cấu hình và trọng số học từ đánh giá của kỹ sư (Hình \ref{fig:19-erd-settings}).
+
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/17-erd-tools.pdf}
-\caption{Lược đồ danh mục công cụ, MCP và lịch sử chạy}\label{fig:17-erd-tools}
+\caption{Sơ đồ ERD: công cụ, MCP và lịch sử chạy}\label{fig:17-erd-tools}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/18-erd-skills.pdf}
-\caption{Lược đồ kỹ năng, tệp và lịch sử thực thi}\label{fig:18-erd-skills}
+\caption{Sơ đồ ERD: kỹ năng, tệp và lịch sử chạy}\label{fig:18-erd-skills}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/19-erd-settings.pdf}
-\caption{Lược đồ cấu hình và trọng số học từ phản hồi}\label{fig:19-erd-settings}
+\caption{Sơ đồ ERD: cấu hình và trọng số}\label{fig:19-erd-settings}
 \end{figure}
-\topic{a. Danh tính và phiên truy cập}
-User là gốc danh tính trong ứng dụng. Email có ràng buộc duy nhất. RefreshToken tham chiếu người dùng và bị xóa theo người dùng qua CASCADE. TokenHash hỗ trợ đối chiếu token mà không cần lưu chuỗi token gốc. Thuộc tính revoked\_at thể hiện thu hồi độc lập với thời hạn expires\_at.
 
-\needspace{8\baselineskip}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
-\caption{Thuộc tính chính của tài khoản và phiên truy cập}\\
-\toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
-\nolinkurl{users} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{users} & \nolinkurl{email} & varchar(255) & Bắt buộc\\
-\nolinkurl{users} & \nolinkurl{display_name} & varchar(120) & Bắt buộc\\
-\nolinkurl{users} & \nolinkurl{role} & varchar(32) & Bắt buộc\\
-\nolinkurl{users} & \nolinkurl{is_active} & boolean & Bắt buộc\\
-\nolinkurl{users} & \nolinkurl{password_hash} & varchar(255) & Cho phép NULL\\
-\nolinkurl{users} & \nolinkurl{last_login_at} & timestamptz & Cho phép NULL\\
-\nolinkurl{refresh_tokens} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{refresh_tokens} & \nolinkurl{user_id} & UUID & FK, Bắt buộc\\
-\nolinkurl{refresh_tokens} & \nolinkurl{token_hash} & varchar(64) & Bắt buộc\\
-\nolinkurl{refresh_tokens} & \nolinkurl{expires_at} & timestamptz & Bắt buộc\\
-\nolinkurl{refresh_tokens} & \nolinkurl{revoked_at} & timestamptz & Cho phép NULL\\
-\bottomrule\end{longtable}
-Access token vẫn đi qua bước đọc tài khoản ở dependency, do đó thao tác khóa tài khoản có hiệu lực ngay ở các yêu cầu tiếp theo. Trường password\_hash tùy chọn cho phép biểu diễn tài khoản chưa có mật khẩu cục bộ; với tài khoản này, hàm kiểm tra mật khẩu luôn trả về sai nên không thể đăng nhập bằng mật khẩu.
+\subsection{Tối ưu hóa hiệu suất lưu trữ}
+\label{subsec:chuanhoa}
 
-\topic{b. Hội thoại và kết quả gọi công cụ}
-ChatThread thuộc về User. Message thuộc ChatThread và ToolCall thuộc Message. Các quan hệ cha--con này dùng CASCADE khi xóa bản ghi cha. Liên kết rca\_run\_id và approval\_id có thể để trống, phù hợp trường hợp hội thoại thông thường hoặc công cụ chỉ đọc.
+\subsubsection{a. Dạng chuẩn hóa thứ 1 (1NF)}
 
-\needspace{8\baselineskip}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
-\caption{Thuộc tính chính của hội thoại và công cụ}\\
-\toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
-\nolinkurl{chat_threads} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{chat_threads} & \nolinkurl{user_id} & UUID & FK, Bắt buộc\\
-\nolinkurl{chat_threads} & \nolinkurl{rca_run_id} & UUID & FK, Cho phép NULL\\
-\nolinkurl{chat_threads} & \nolinkurl{archived} & boolean & Bắt buộc\\
-\nolinkurl{messages} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{messages} & \nolinkurl{thread_id} & UUID & FK, Bắt buộc\\
-\nolinkurl{messages} & \nolinkurl{role} & varchar(16) & Bắt buộc\\
-\nolinkurl{messages} & \nolinkurl{position} & integer & Bắt buộc\\
-\nolinkurl{messages} & \nolinkurl{status} & varchar(16) & Bắt buộc\\
-\nolinkurl{messages} & \nolinkurl{content} & TEXT & Bắt buộc\\
-\nolinkurl{messages} & \nolinkurl{reasoning_steps} & JSONB & Cho phép NULL\\
-\nolinkurl{messages} & \nolinkurl{trace_id} & varchar(64) & Cho phép NULL\\
-\nolinkurl{tool_calls} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{tool_calls} & \nolinkurl{message_id} & UUID & FK, Bắt buộc\\
-\nolinkurl{tool_calls} & \nolinkurl{call_id} & varchar(64) & Bắt buộc\\
-\nolinkurl{tool_calls} & \nolinkurl{name} & varchar(120) & Bắt buộc\\
-\nolinkurl{tool_calls} & \nolinkurl{args} & JSONB & Bắt buộc\\
-\nolinkurl{tool_calls} & \nolinkurl{status} & varchar(16) & Bắt buộc\\
-\nolinkurl{tool_calls} & \nolinkurl{approval_id} & UUID & FK, Cho phép NULL\\
-\bottomrule\end{longtable}
-Call\_id là định danh lời gọi của provider, khác với khóa chính UUID của ToolCall. Position xác định thứ tự tin nhắn trong hội thoại. Trace\_id là tham chiếu truy vết ngoài, không phải khóa ngoại tới một bảng trace trong PostgreSQL. Dữ liệu reasoning\_steps giữ diễn biến tổng hợp của lượt để giao diện dựng lại phần hoạt động.
+\textbf{Tiêu chí}
+\begin{itemize}[noitemsep]
+  \item Không có thuộc tính đa trị, không có nhóm lặp.
+  \item Mỗi ô chứa đúng một giá trị nguyên tử của miền dữ liệu.
+\end{itemize}
 
-\topic{c. Đề xuất, quyết định và hoàn tác}
-Approval lưu cả yêu cầu và nhật ký xử lý. requested\_by, decided\_by và thread\_id là liên kết tùy chọn có chính sách SET NULL, giúp giữ bản ghi thay đổi khi đối tượng tham chiếu không còn. Email được chụp tại thời điểm thao tác để tiếp tục giải thích lịch sử.
+\textbf{Kiểm tra}
+\begin{itemize}[noitemsep]
+  \item Các cột kiểu số, chuỗi, thời gian và UUID của cả 19 bảng đều đơn trị. Danh sách có thể lặp được tách thành bảng riêng: tin nhắn của hội thoại (\texttt{messages}), lời gọi công cụ của tin nhắn (\texttt{tool\_calls}), giả thuyết của lượt chẩn đoán (\texttt{rca\_hypotheses}), tệp của kỹ năng (\texttt{skill\_files}), công cụ của máy chủ MCP (\texttt{mcp\_tools}).
+  \item Các cột JSONB, ví dụ kế hoạch của phiếu đề xuất, đồ thị và báo cáo của lượt chẩn đoán hay tham số của lời gọi công cụ, lưu một tài liệu hoàn chỉnh. Mã nguồn luôn đọc và ghi trọn giá trị, không truy vấn, lọc hay ràng buộc theo phần tử bên trong, nên mỗi giá trị JSONB là một giá trị nguyên tử của miền ``tài liệu''.
+\end{itemize}
+$\rightarrow$ Các bảng đều tuân thủ 1NF.
 
-\needspace{8\baselineskip}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
-\caption{Thuộc tính chính của đề xuất thay đổi}\\
-\toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
-\nolinkurl{approvals} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{approvals} & \nolinkurl{kind} & varchar(32) & Bắt buộc\\
-\nolinkurl{approvals} & \nolinkurl{namespace} & varchar(63) & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{target} & varchar(300) & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{plan} & JSONB & Bắt buộc\\
-\nolinkurl{approvals} & \nolinkurl{diff} & TEXT & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{status} & varchar(16) & Bắt buộc\\
-\nolinkurl{approvals} & \nolinkurl{requested_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{decided_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{thread_id} & UUID & FK, Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{tool_call_id} & varchar(64) & Cho phép NULL\\
+\subsubsection{b. Dạng chuẩn hóa thứ 2 (2NF)}
 
-\nolinkurl{approvals} & \nolinkurl{request_text} & TEXT & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{risk_flags} & JSONB & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{before_state} & JSONB & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{reverts_id} & UUID & FK, Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{verify_ok} & boolean & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{result} & TEXT & Cho phép NULL\\
-\nolinkurl{approvals} & \nolinkurl{expires_at} & timestamptz & Bắt buộc\\
-\bottomrule\end{longtable}
-Reverts\_id tạo quan hệ tự tham chiếu từ đề xuất hoàn tác về thay đổi gốc. Tool\_call\_id ở Approval là chuỗi định danh của lời gọi trong ngữ cảnh đề xuất, còn ToolCall.approval\_id là khóa ngoại đến Approval. Plan, risk\_flags và before\_state là JSONB có vai trò nghiệp vụ riêng. Verify\_ok thể hiện xác minh hậu điều kiện, trong khi status executed phản ánh executor đã báo thành công.
+\textbf{Tiêu chí}
+\begin{itemize}[noitemsep]
+  \item Đạt 1NF.
+  \item Mọi thuộc tính không khóa phụ thuộc hoàn toàn vào khóa chính, không phụ thuộc vào một phần của khóa.
+\end{itemize}
 
-\topic{d. Run RCA, giả thuyết và trọng số}
-Thuộc tính Python trigger của RcaRun ánh xạ vào cột trig. Giả thuyết có khóa ngoại run\_id và ràng buộc duy nhất trên cặp run\_id, rank. Xóa run kéo theo các giả thuyết. Trọng số dùng khóa chuỗi biểu diễn loại sự kiện hoặc định danh luật để tích lũy phản hồi.
+\textbf{Kiểm tra}
+\begin{itemize}[noitemsep]
+  \item 17 bảng có khóa chính một cột (UUID, hoặc tên với \texttt{skills}, \texttt{tool\_settings}, \texttt{custom\_tools}, \texttt{settings\_overrides}, \texttt{rca\_weights}), nên không thể có phụ thuộc bộ phận.
+  \item Hai bảng có khóa ghép: \texttt{skill\_files} (\texttt{skill\_name}, \texttt{path}) và \texttt{mcp\_tools} (\texttt{server\_id}, \texttt{name}). Nội dung tệp chỉ xác định được khi biết cả kỹ năng lẫn đường dẫn; mô tả, schema tham số và chính sách của một công cụ MCP chỉ xác định được khi biết cả máy chủ lẫn tên công cụ.
+  \item Các khóa ứng viên ghép (\texttt{thread\_id}, \texttt{position}) của \texttt{messages}, (\texttt{message\_id}, \texttt{call\_id}) của \texttt{tool\_calls} và (\texttt{run\_id}, \texttt{rank}) của \texttt{rca\_hypotheses} được giữ bằng ràng buộc duy nhất; thuộc tính còn lại phụ thuộc vào cả cặp.
+\end{itemize}
+$\rightarrow$ Các bảng đều tuân thủ 2NF.
 
-\needspace{8\baselineskip}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
-\caption{Thuộc tính chính của kết quả RCA}\\
-\toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
-\nolinkurl{rca_runs} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{rca_runs} & \nolinkurl{trig} & varchar(16) & Bắt buộc\\
-\nolinkurl{rca_runs} & \nolinkurl{requested_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{rca_runs} & \nolinkurl{namespace} & varchar(63) & Bắt buộc\\
-\nolinkurl{rca_runs} & \nolinkurl{window_start} & timestamptz & Bắt buộc\\
-\nolinkurl{rca_runs} & \nolinkurl{window_end} & timestamptz & Bắt buộc\\
-\nolinkurl{rca_runs} & \nolinkurl{status} & varchar(16) & Bắt buộc\\
-\nolinkurl{rca_runs} & \nolinkurl{graph} & JSONB & Cho phép NULL\\
-\nolinkurl{rca_runs} & \nolinkurl{report_status} & varchar(16) & Bắt buộc\\
-\nolinkurl{rca_runs} & \nolinkurl{approval_id} & UUID & FK, Cho phép NULL\\
-\nolinkurl{rca_hypotheses} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{rca_hypotheses} & \nolinkurl{run_id} & UUID & FK, Bắt buộc\\
-\nolinkurl{rca_hypotheses} & \nolinkurl{rank} & integer & Bắt buộc\\
-\nolinkurl{rca_hypotheses} & \nolinkurl{event_id} & varchar(400) & Bắt buộc\\
-\nolinkurl{rca_hypotheses} & \nolinkurl{score} & FLOAT & Bắt buộc\\
-\nolinkurl{rca_hypotheses} & \nolinkurl{feedback} & varchar(16) & Cho phép NULL\\
-\nolinkurl{rca_hypotheses} & \nolinkurl{verdict} & varchar(16) & Cho phép NULL\\
-\nolinkurl{rca_weights} & \nolinkurl{key} & varchar(120) & PK, Bắt buộc\\
-\nolinkurl{rca_weights} & \nolinkurl{positive} & integer & Bắt buộc\\
-\nolinkurl{rca_weights} & \nolinkurl{negative} & integer & Bắt buộc\\
-\bottomrule\end{longtable}
-Đồ thị giữ các sự kiện và cạnh trong JSONB. Event\_id của giả thuyết tham chiếu một sự kiện theo cấu trúc đồ thị, không được ràng buộc bằng khóa ngoại SQL riêng. Verdict dành cho đánh giá ở bước báo cáo và feedback dành cho nhận định đúng/sai của người đánh giá. Report\_status được tách khỏi status để lưu trường hợp phân tích hoàn tất nhưng báo cáo chưa sẵn sàng.
+\subsubsection{c. Dạng chuẩn hóa thứ 3 (3NF)}
 
-\topic{e. Thư viện kỹ năng và kết quả thực thi}
-Skills dùng name làm khóa chính. SkillFile có khóa ghép skill\_name, path, nhờ đó một đường dẫn chỉ xuất hiện một lần trong từng kỹ năng. Khóa ngoại của tệp được cấu hình CASCADE khi xóa và khi đổi tên kỹ năng. Content lưu dữ liệu byte của tệp.
+\textbf{Tiêu chí}
+\begin{itemize}[noitemsep]
+  \item Đạt 2NF.
+  \item Không có thuộc tính không khóa phụ thuộc bắc cầu vào khóa chính qua một thuộc tính không khóa khác.
+\end{itemize}
 
-\needspace{8\baselineskip}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
-\caption{Thuộc tính chính của kỹ năng}\\
-\toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
-\nolinkurl{skills} & \nolinkurl{name} & varchar(64) & PK, Bắt buộc\\
-\nolinkurl{skills} & \nolinkurl{source} & varchar(16) & Bắt buộc\\
-\nolinkurl{skills} & \nolinkurl{enabled} & boolean & Bắt buộc\\
-\nolinkurl{skills} & \nolinkurl{created_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{skills} & \nolinkurl{updated_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{skill_files} & \nolinkurl{skill_name} & varchar(64) & PK, FK, Bắt buộc\\
-\nolinkurl{skill_files} & \nolinkurl{path} & varchar(200) & PK, Bắt buộc\\
-\nolinkurl{skill_files} & \nolinkurl{content} & BYTEA & Bắt buộc\\
-\nolinkurl{skill_runs} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{skill_runs} & \nolinkurl{skill} & varchar(64) & Bắt buộc\\
-\nolinkurl{skill_runs} & \nolinkurl{script} & varchar(200) & Bắt buộc\\
-\nolinkurl{skill_runs} & \nolinkurl{trigger} & varchar(16) & Bắt buộc\\
-\nolinkurl{skill_runs} & \nolinkurl{actor_email} & varchar(320) & Bắt buộc\\
-\nolinkurl{skill_runs} & \nolinkurl{ok} & boolean & Bắt buộc\\
-\nolinkurl{skill_runs} & \nolinkurl{exit_code} & integer & Cho phép NULL\\
-\nolinkurl{skill_runs} & \nolinkurl{duration_ms} & integer & Bắt buộc\\
-\bottomrule\end{longtable}
-SkillRun lưu tên kỹ năng và danh tính qua chuỗi thay vì bắt buộc khóa ngoại đến SkillRecord. Thiết kế này giữ khả năng đọc lịch sử sau khi kỹ năng bị đổi hoặc xóa. Trigger phản ánh nguồn chạy. Các trường ok, exit\_code và output phân biệt lỗi chương trình, hết thời gian và thực thi thành công. Đường dẫn tệp trong skill được kiểm tra khi nhập, loại đường dẫn tuyệt đối và thành phần \texttt{..}.
+\textbf{Kiểm tra}
+\begin{itemize}[noitemsep]
+  \item Thông tin của thực thể được tham chiếu không bị chép sang bảng tham chiếu: hội thoại chỉ giữ \texttt{user\_id}, tin nhắn chỉ giữ \texttt{thread\_id}, giả thuyết chỉ giữ \texttt{run\_id}.
+  \item Các cột email đi kèm khóa ngoại (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}, \texttt{feedback\_by\_email}) là bản ghi lịch sử có chủ đích: chúng lưu email tại thời điểm hành động, không được cập nhật theo tài khoản và vẫn đọc được khi khóa ngoại bị đặt NULL. Lượt chẩn đoán từ cảnh báo không có tài khoản, chỉ có email đánh dấu nguồn. Vì không phải giá trị suy ra từ khóa ngoại hiện tại nên chúng không gây dị thường cập nhật.
+  \item \texttt{approvals.title}, \texttt{namespace} và \texttt{target} được tách từ kế hoạch lúc tạo phiếu để lọc và đánh chỉ mục. Kế hoạch không thay đổi sau khi lưu, nên bản sao này không thể lệch với kế hoạch.
+\end{itemize}
+$\rightarrow$ Các bảng tuân thủ 3NF; các cột chụp lại nêu trên là phi chuẩn hóa có chủ đích để giữ lịch sử và phục vụ truy vấn.
 
-\topic{f. Danh mục công cụ, MCP và lịch sử chạy}
-ToolSetting giữ ghi đè bật/tắt theo tên công cụ. CustomTool giữ khai báo CLI. McpServer có UUID làm khóa và tên duy nhất, còn McpTool dùng cặp server\_id, name làm khóa ghép. Khi xóa server, các bản ghi tool thuộc server bị xóa theo.
+\subsubsection{d. Chỉ mục và ràng buộc toàn vẹn}
+Chỉ mục được đặt theo các truy vấn thực tế của ứng dụng:
+\begin{itemize}[noitemsep]
+  \item \texttt{chat\_threads}: chỉ mục ghép (\texttt{user\_id}, \texttt{last\_message\_at}) cho danh sách hội thoại mới nhất của một người.
+  \item \texttt{approvals}: chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{reverts\_id}, phục vụ trang phê duyệt và việc tìm phiếu hoàn tác.
+  \item \texttt{rca\_runs}: chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{alert\_fingerprint}, phục vụ danh sách chẩn đoán và việc chống chẩn đoán trùng một cảnh báo.
+  \item Lịch sử: chỉ mục trên định danh trace của tin nhắn, tên công cụ của lời gọi, tên kỹ năng và tên công cụ của các lượt chạy.
+  \item Ràng buộc duy nhất: email tài khoản, giá trị băm của refresh token, tên máy chủ MCP.
+\end{itemize}
 
-\needspace{8\baselineskip}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
-\caption{Thuộc tính chính của công cụ mở rộng}\\
-\toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
-\nolinkurl{tool_settings} & \nolinkurl{name} & varchar(64) & PK, Bắt buộc\\
-\nolinkurl{tool_settings} & \nolinkurl{enabled} & boolean & Bắt buộc\\
-\nolinkurl{tool_settings} & \nolinkurl{updated_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{custom_tools} & \nolinkurl{name} & varchar(64) & PK, Bắt buộc\\
-\nolinkurl{custom_tools} & \nolinkurl{command} & varchar(64) & Bắt buộc\\
-\nolinkurl{custom_tools} & \nolinkurl{read_only_prefixes} & JSONB & Bắt buộc\\
-\nolinkurl{custom_tools} & \nolinkurl{timeout_seconds} & integer & Bắt buộc\\
-\nolinkurl{mcp_servers} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{mcp_servers} & \nolinkurl{name} & varchar(32) & Bắt buộc\\
-\nolinkurl{mcp_servers} & \nolinkurl{url} & varchar(500) & Bắt buộc\\
-\nolinkurl{mcp_servers} & \nolinkurl{token_enc} & TEXT & Cho phép NULL\\
-\nolinkurl{mcp_tools} & \nolinkurl{server_id} & UUID & PK, FK, Bắt buộc\\
-\nolinkurl{mcp_tools} & \nolinkurl{name} & varchar(128) & PK, Bắt buộc\\
-\nolinkurl{mcp_tools} & \nolinkurl{enabled} & boolean & Bắt buộc\\
-\nolinkurl{mcp_tools} & \nolinkurl{requires_approval} & boolean & Bắt buộc\\
-\nolinkurl{mcp_tools} & \nolinkurl{policy_updated_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{tool_runs} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{tool_runs} & \nolinkurl{tool} & varchar(64) & Bắt buộc\\
-\nolinkurl{tool_runs} & \nolinkurl{actor_id} & UUID & FK, Cho phép NULL\\
-\nolinkurl{tool_runs} & \nolinkurl{ok} & boolean & Bắt buộc\\
-\bottomrule\end{longtable}
-ToolRun giữ tên tool và thông tin lần chạy. Tên tool có thể đến từ nguồn tích hợp sẵn hoặc mở rộng, nên quan hệ với danh mục được quản lý ở ứng dụng. Token\_enc là giá trị token đã mã hóa. Read\_only\_hint của MCP chỉ cung cấp gợi ý về tool, còn requires\_approval giữ chính sách đã chọn. ToolCall của hội thoại và ToolRun của đường chạy thủ công thuộc hai nguồn phát sinh khác nhau nên được lưu ở hai bảng riêng.
-
-\topic{g. Cấu hình ghi đè và lịch sử thay đổi}
-SettingOverride có một bản ghi cho mỗi tên trường ghi đè. JSONB giữ được kiểu số, danh sách và đối tượng. Với trường bí mật, value chứa biểu diễn đã mã hóa. SettingChange ghi lịch sử thay đổi gồm người thao tác, hành động, trường và thời điểm.
-
-\needspace{8\baselineskip}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
-\caption{Thuộc tính chính của cấu hình}\\
-\toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
-\nolinkurl{settings_overrides} & \nolinkurl{name} & varchar(64) & PK, Bắt buộc\\
-\nolinkurl{settings_overrides} & \nolinkurl{value} & JSONB & Bắt buộc\\
-\nolinkurl{settings_overrides} & \nolinkurl{secret} & boolean & Bắt buộc\\
-\nolinkurl{settings_overrides} & \nolinkurl{updated_by} & UUID & FK, Cho phép NULL\\
-\nolinkurl{settings_overrides} & \nolinkurl{updated_at} & timestamptz & Bắt buộc\\
-\nolinkurl{settings_changes} & \nolinkurl{id} & UUID & PK, Bắt buộc\\
-\nolinkurl{settings_changes} & \nolinkurl{actor_id} & UUID & FK, Cho phép NULL\\
-\nolinkurl{settings_changes} & \nolinkurl{actor_email} & varchar(320) & Bắt buộc\\
-\nolinkurl{settings_changes} & \nolinkurl{action} & varchar(20) & Bắt buộc\\
-\nolinkurl{settings_changes} & \nolinkurl{field} & varchar(64) & Cho phép NULL\\
-\nolinkurl{settings_changes} & \nolinkurl{old_value} & JSONB & Cho phép NULL\\
-\nolinkurl{settings_changes} & \nolinkurl{new_value} & JSONB & Cho phép NULL\\
-\nolinkurl{settings_changes} & \nolinkurl{secret} & boolean & Bắt buộc\\
-\nolinkurl{settings_changes} & \nolinkurl{changed_at} & timestamptz & Bắt buộc\\
-\bottomrule\end{longtable}
-Lịch sử giá trị bí mật chỉ ghi nhận việc thay đổi và không giữ giá trị cũ/mới để hiển thị. Các khóa ngoại đến tài khoản dùng SET NULL để giữ cấu hình và lịch sử khi tài khoản tham chiếu không còn. Khóa mã hóa được dẫn xuất từ \texttt{JWT\_SECRET}; đổi khóa này thì phải nhập lại các giá trị bí mật đã lưu. Giao diện chỉ sửa được các trường áp dụng khi đang chạy, còn chuỗi kết nối cơ sở dữ liệu và các giá trị tĩnh khác chỉ được đọc lúc khởi động.
+Toàn vẹn được giữ ở cơ sở dữ liệu chứ không chỉ ở mã: các cột trạng thái và vai trò có ràng buộc \texttt{CHECK}; khóa ngoại của quan hệ hợp thành xóa theo bảng cha (\texttt{ON DELETE CASCADE}), còn khóa ngoại tham chiếu tới tài khoản, hội thoại, phiếu hay lượt chẩn đoán được đặt NULL (\texttt{ON DELETE SET NULL}) để lịch sử còn nguyên khi đối tượng được tham chiếu không còn.

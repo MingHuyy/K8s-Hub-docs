@@ -1,161 +1,258 @@
 % FILE: chuong-2-thiet-ke.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002 (aligned with app b9d406d)
+% VERSION: 20261209.002 (aligned with app b9d406d)
 % CREATED: 20261202
-% AUTHOR: K8s-Hub project team; edited with Codex
-% PURPOSE: Thesis content and verified system diagrams.
-% REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
-% KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
-\section{Thiết kế hệ thống}
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Chapter 2, design part: architecture, layers, packages, LLM integration, contracts and methods.
+% REQUIRES: main.tex (float, rotating); figures 49-52 from uml/BaoCao/tools/build_vp_ch2.py.
+% KNOWN WARNINGS: none.
+\markboth{\textit{2. Thiết kế hệ thống}}{}
+\section{Kiến trúc tổng thể}
 \label{sec:thietke}
-\subsection{Kiến trúc tổng thể và phân lớp xử lý}
-Kiến trúc thành phần ở Hình \ref{fig:03-component} được triển khai dưới dạng backend nguyên khối phân mô-đun. Các miền Chat, Approval và RCA gọi hàm nội bộ, dùng chung PostgreSQL; chúng chưa phải các microservice triển khai độc lập.
-Kiến trúc K8s-Hub được tổ chức theo các lớp giao diện, API, dịch vụ nghiệp vụ, tích hợp và lưu trữ. Giao diện Next.js quản lý trạng thái tương tác và hiển thị tiến độ. FastAPI tiếp nhận yêu cầu, kiểm tra danh tính và chuyển tới dịch vụ tương ứng. Các mô-đun nghiệp vụ thực hiện vòng hội thoại, quản lý đề xuất và phân tích RCA. Tầng tích hợp đóng gói giao tiếp với Kubernetes, nhà cung cấp LLM và các hệ thống quan sát.
 
-Thiết kế tập trung backend trong một đơn vị triển khai, đồng thời phân tách trách nhiệm theo mô-đun. Chẳng hạn, router phê duyệt chuyển yêu cầu đến dịch vụ quản lý vòng đời. Dịch vụ nạp kế hoạch và gọi executor, còn chi tiết truy cập Kubernetes được thực hiện qua tầng tích hợp. Việc tách này giúp thay đổi giao thức truy cập mà vẫn giữ quy tắc nghiệp vụ tại một điểm kiểm soát.
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Trách nhiệm của các lớp kiến trúc}
-\begin{mapping}
-Giao diện & Thu thập đầu vào, hiển thị kết quả, cập nhật trạng thái và cung cấp thao tác theo vai trò.\\
-API & Xác thực, kiểm schema, mã HTTP và định dạng phản hồi.\\
-Dịch vụ nghiệp vụ & Kiểm tra điều kiện, điều phối các bước, quản lý phiên dữ liệu và vòng đời đối tượng.\\
-Mô-đun chuyên biệt & Điều phối agent, lập kế hoạch thay đổi, dựng đồ thị và xếp hạng RCA.\\
-Tích hợp & Chuyển yêu cầu sang API Kubernetes, Prometheus, Loki, Tempo, LLM hoặc sandbox.\\
-Lưu trữ & Ánh xạ mô hình, ràng buộc khóa và giao dịch PostgreSQL.
-\end{mapping}
-\end{minipage}\par\medskip
-\topic{Ranh giới tiến trình}
-Agent, bộ quét và tác vụ RCA dùng tài nguyên của backend. Cách tổ chức này đơn giản hóa việc truyền ngữ cảnh và cập nhật tiến độ nhưng gắn vòng đời tác vụ với tiến trình. Vì trạng thái được giữ trong bộ nhớ, backend chạy một tiến trình Uvicorn và một bản sao. Muốn đưa tác vụ ra worker riêng, hệ thống cần thêm cơ chế giao việc, phục hồi và lưu tiến độ dùng chung.
+\subsection{Lựa chọn kiến trúc}
+K8s-Hub theo mô hình khách -- chủ với ba thành phần chạy: frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL. Backend là một khối triển khai duy nhất nhưng chia mô-đun theo miền nghiệp vụ (modular monolith), không tách thành các dịch vụ độc lập. Lựa chọn này xuất phát từ cách các miền dùng lẫn nhau: chẩn đoán tạo phiếu đề xuất, hội thoại mở chẩn đoán và đọc kết quả chẩn đoán, phê duyệt ghi kết quả ngược vào hội thoại. Khi cùng chạy trong một tiến trình và dùng chung một cơ sở dữ liệu, các lời gọi này là lời gọi hàm và giao dịch cục bộ, không cần giao thức giữa dịch vụ hay cơ chế nhất quán phân tán.
 
-Một request HTTP có thể kết thúc trước tác vụ RCA. API tạo định danh run để frontend theo dõi bằng các yêu cầu tiếp theo. Đối với thay đổi tài nguyên, thời điểm tạo đề xuất và quyết định cũng được tách thành các request khác nhau, kết nối bằng định danh Approval.
+Các tác vụ chạy nền như phân tích RCA, lưu câu trả lời sau khi luồng đóng và bộ quét định kỳ đều là tác vụ \texttt{asyncio} trong tiến trình backend; gói \texttt{workers} và Redis mới là khung dự kiến, chưa được dùng. Hệ quả là backend chạy một bản sao, triển khai theo chiến lược \texttt{Recreate} (Chương \ref{chap:trienkhai}). Muốn chạy nhiều bản sao, các tác vụ này phải được chuyển sang một hàng đợi dùng chung.
 
-\subsection{Thiết kế giao tiếp HTTP và hợp đồng sự kiện}
-\label{sec:api}
-Hợp đồng giao tiếp được xây dựng từ các schema đầu vào, đầu ra và sự kiện. HTTP phù hợp cho thao tác đọc trạng thái, tạo đối tượng hoặc quyết định phê duyệt. SSE dùng cho nội dung được sinh dần và tiến độ của quá trình có nhiều bước. Frontend gọi backend qua route proxy, qua đó duy trì cùng điểm truy cập cho trình duyệt.
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Các kiểu giao tiếp của hệ thống}
-\begin{mapping}
-Hội thoại & Tạo hoặc đọc hội thoại, gửi câu hỏi tới endpoint stream và tải lại lịch sử tin nhắn.\\
-Phê duyệt & Đọc danh sách, chi tiết và gọi các thao tác approve, reject, reverify hoặc revert theo quyền.\\
-RCA & Tạo run bằng HTTP 202, đọc chi tiết, theo dõi stream, tạo lại báo cáo và gửi phản hồi.\\
-Danh mục & Đọc kỹ năng, công cụ, trạng thái kết nối và lịch sử chạy. Các thao tác quản lý được kiểm quyền riêng.
-\end{mapping}
-\end{minipage}\par\medskip
-Mỗi sự kiện SSE có kiểu xác định và số thứ tự trong luồng. Sự kiện token mang nội dung câu trả lời, tool\_call\_start đánh dấu lời gọi và tool\_call\_end mang trạng thái cùng thời lượng. Trường id cho phép ghép hai đầu của một lần gọi. Sự kiện step cập nhật tiến độ theo khóa ổn định. Frontend cần cập nhật bước có cùng khóa thay vì tạo một bước mới mỗi lần nhận trạng thái.
+Trình duyệt chỉ giao tiếp với frontend. Route \texttt{/api/backend/[...path]} của Next.js chuyển tiếp mọi yêu cầu tới \texttt{/api/v1} của backend, giữ nguyên header \texttt{Authorization}, tắt bộ đệm cho luồng SSE và trả 502 khi backend không phản hồi. Nhờ đó trình duyệt chỉ cần biết một địa chỉ, và backend không phải mở cổng ra ngoài cụm.
 
-Sự kiện approval\_required biểu diễn đề xuất đang chờ xử lý. Quyết định về sau được đọc từ API trạng thái của đề xuất. Một số kiểu sự kiện đã được khai báo để mở rộng nhưng chưa phát sinh trong luồng hiện tại, như approval\_resolved và verify\_result. Vì vậy, giao diện dựa trên những sự kiện đang phát và dữ liệu trả về từ endpoint phê duyệt.
-\topic{Xử lý lỗi qua hai kênh}
-Lỗi trước khi mở stream có thể được biểu diễn bằng mã HTTP. Khi stream đã bắt đầu, backend cần phát sự kiện lỗi và hoàn tất việc lưu trạng thái. Client phải xử lý cả hai dạng để không để giao diện ở trạng thái chờ vô hạn. SSE truyền tiến độ theo thời gian thực, còn dữ liệu lưu trong PostgreSQL cung cấp cơ sở tái tạo giao diện sau khi tải lại.
+\subsection{Phân tầng hệ thống}
+Mã nguồn backend chia thành các tầng có hướng phụ thuộc từ trên xuống: tầng trên gọi tầng dưới, tầng dưới không biết tầng trên. Frontend là một tầng riêng, giao tiếp với backend qua HTTP.
 
-\subsection{Thiết kế mô-đun hội thoại và điều phối agent}
-ChatThread xác định chủ sở hữu, tiêu đề và ngữ cảnh. Message lưu nội dung theo vai trò và vị trí. ToolCall lưu các lời gọi phát sinh trong quá trình tạo một tin nhắn. Ba mức đối tượng này cho phép giao diện dựng lại lịch sử mà vẫn giữ chi tiết hoạt động của từng lượt.
+\subsubsection{Tầng giao diện}
+Tầng giao diện là ứng dụng Next.js 16 dùng App Router và React 19. Thư mục \texttt{app} chứa các trang, \texttt{components} chứa thành phần giao diện theo chức năng, \texttt{hooks} bọc các lời gọi API bằng TanStack Query, còn \texttt{lib} chứa client HTTP, bộ đọc SSE và nơi lưu token. Token được giữ trong \texttt{localStorage}; client tự làm mới access token 20 giây trước khi hết hạn và xóa token khi nhận lỗi 401.
 
-Trước khi mở SSE, Chat API ghi câu hỏi và bản ghi trợ lý ban đầu. Commit ở thời điểm này giúp request giải phóng kết nối cơ sở dữ liệu và giúp các request đọc lịch sử nhìn thấy lượt đang xử lý. Trong khi chạy, bộ thu thập kết quả nhận nội dung, lần gọi công cụ và metadata. Khi kết thúc hoặc bị hủy, một phiên lưu riêng cố gắng hoàn tất dữ liệu.
-\topic{Tổ chức vòng lặp}
-Trạng thái agent giữ tập thông điệp của lượt xử lý. Mô hình được gắn tập tool theo cấu hình và mức quyền. Phản hồi có tool call chuyển tới ToolNode. Guard kiểm tra trước và sau khi gọi, đánh dấu dữ liệu ngoài là không đáng tin cậy và tổng hợp cờ rủi ro. Kết quả được đưa trở lại lịch sử của lượt hiện tại để mô hình tiếp tục.
+\subsubsection{Tầng API}
+Tầng API là các router FastAPI trong \texttt{api/v1}, mỗi router một nhóm chức năng. Router chỉ làm ba việc: kiểm tra danh tính và vai trò qua các dependency \texttt{get\_current\_user} và \texttt{require\_role} trong \texttt{api/deps.py}, kiểm tra dữ liệu vào ra bằng schema Pydantic trong \texttt{schemas}, và chuyển lỗi nghiệp vụ thành mã HTTP (400, 403, 404, 409, 422).
 
-Giới hạn số bước ngăn một lượt tiêu thụ tài nguyên không kiểm soát. Khi mô hình không trả văn bản lẫn tool call, agent có cơ chế nhắc lại có giới hạn. Khi mô hình mô tả hành động ghi mà chưa gọi công cụ đề xuất, hệ thống cũng có thể yêu cầu mô hình tạo lời gọi phù hợp. Các bước xử lý này hỗ trợ tính nhất quán giữa nội dung trả lời và hoạt động thực tế.
-\topic{Lịch sử và dữ liệu đã cũ}
-Hàm dựng thông điệp cho lượt sau sử dụng lịch sử đã lưu theo chính sách của ứng dụng. Kết quả tool ở lượt cũ có thể đã lỗi thời hoặc không còn đủ cặp thông điệp mà provider yêu cầu. Vì vậy, việc tra lại trạng thái cụm là một phần cần thiết khi câu hỏi liên quan hiện trạng. Ghi chú hệ thống về quyết định phê duyệt vẫn cung cấp ngữ cảnh về các thay đổi đã chạy.
+\subsubsection{Tầng dịch vụ}
+Tầng dịch vụ (\texttt{services}) giữ quy tắc nghiệp vụ và ranh giới giao dịch: \texttt{approval\_service} quản lý vòng đời phiếu đề xuất, \texttt{thread\_service} quản lý hội thoại và tin nhắn, \texttt{auth\_service} và \texttt{user\_service} quản lý tài khoản, phiên, \texttt{skill\_service}, \texttt{tool\_service} và \texttt{settings\_service} quản lý kỹ năng, công cụ, cấu hình.
 
-Bước lưu cuối lượt vẫn chạy khi client ngắt kết nối giữa chừng. Nếu chính bước này gặp lỗi cơ sở dữ liệu, lịch sử của lượt đó có thể thiếu; lỗi được ghi vào log ứng dụng kèm định danh tin nhắn để điều tra.
+\subsubsection{Tầng mô-đun nghiệp vụ}
+Tầng mô-đun (\texttt{modules}) hiện thực các thuật toán chuyên biệt: \texttt{nl\_command} (agent, lập kế hoạch, kiểm tra an toàn, chạy thử, thực thi, xác minh, hoàn tác), \texttt{rca} (thu thập, phát hiện, suy luận nhân quả, xếp hạng, báo cáo), \texttt{tools} (danh mục công cụ, công cụ tích hợp sẵn, công cụ tùy chỉnh, MCP), \texttt{skills}, \texttt{sandbox} và \texttt{observability}.
 
-\subsection{Thiết kế mô-đun phê duyệt và quản lý trạng thái}
+\subsubsection{Tầng tích hợp}
+Tầng tích hợp (\texttt{integrations}) đóng gói giao tiếp với hệ thống bên ngoài: Kubernetes API qua \texttt{kubernetes\_asyncio} (ServiceAccount trong cụm hoặc kubeconfig khi phát triển), nhà cung cấp mô hình ngôn ngữ, Prometheus, Loki và Tempo. Thay đổi cách kết nối một hệ thống chỉ ảnh hưởng tới gói tương ứng.
 
-Approval là điểm kết nối giữa ý định thay đổi và tác động thực tế. Bản ghi giữ kế hoạch đã kiểm tra cùng thông tin người yêu cầu. Dữ liệu kế hoạch được tuần tự hóa vào JSONB để giữ danh sách thao tác, tham số và quy tắc xác minh.
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Trạng thái của đề xuất thay đổi}
-\begin{mapping}
-pending & Đề xuất đã lưu, còn chờ quyết định và có thời hạn.\\
-expired & Đề xuất quá thời hạn được xác định khi đọc hoặc xử lý theo đường tương ứng.\\
-rejected & Người có quyền từ chối và lưu lý do.\\
-executing & Quyết định đã ghi, executor đang xử lý kế hoạch.\\
-executed & Executor báo thành công. Kết quả xác minh được đọc ở thuộc tính riêng.\\
-failed & Executor báo lỗi hoặc phát sinh ngoại lệ được dịch vụ xử lý.
-\end{mapping}
-\end{minipage}\par\medskip
-Hình \ref{fig:15-state-approval} mô tả vòng đời đề xuất. Reverify chỉ cập nhật thuộc tính xác minh, còn Revert tạo đối tượng mới. Các trạng thái kết thúc giữ được lịch sử quyết định và kết quả thực thi.
+\subsubsection{Tầng dữ liệu}
+Tầng dữ liệu (\texttt{db}) gồm các mô hình SQLAlchemy 2 chạy bất đồng bộ, \texttt{AsyncSession} cấp cho mỗi yêu cầu và lịch sử migration Alembic. Gói \texttt{core} nằm ngoài các tầng và được mọi tầng dùng: cấu hình (\texttt{config}), JWT và bcrypt (\texttt{security}), mã hóa giá trị bí mật (\texttt{crypto}), metrics (\texttt{telemetry}) và trình tự khởi động (\texttt{lifespan}: tạo quản trị viên đầu tiên, áp dụng cấu hình đã lưu, đánh dấu chẩn đoán dở dang).
 
-\begin{figure}[htbp]
+\subsection{Tổ chức package}
+Hình \ref{fig:49-pk-tong-quan} là sơ đồ package tổng quan. Ở frontend, trang (\texttt{app}) dùng thành phần (\texttt{components}), thành phần dùng \texttt{hooks} và \texttt{lib}. Ở backend, \texttt{api} phụ thuộc \texttt{services}, \texttt{schemas} và gọi thẳng một số mô-đun (khởi chạy RCA, danh mục công cụ); \texttt{services} và \texttt{modules} dùng \texttt{db}; \texttt{modules} dùng \texttt{integrations}. Gói \texttt{lib} của frontend chỉ gặp backend tại \texttt{api}.
+
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/15-state-approval.pdf}
-\caption{Vòng đời của một đề xuất thay đổi}\label{fig:15-state-approval}
+\includegraphics[width=0.95\linewidth]{figures/49-pk-tong-quan.pdf}
+\caption{Sơ đồ package tổng quan hệ thống}\label{fig:49-pk-tong-quan}
 \end{figure}
 
-\topic{Phạm vi của dry-run}
-Với các K8sOp, dry-run gọi API server với tham số dryRun=All và đối chiếu đối tượng trước với phản hồi mô phỏng. Lệnh CLI chỉ nhận cờ mô phỏng khi chương trình và lệnh con hỗ trợ. Khi CLI không hỗ trợ, đầu ra nêu rõ rằng người duyệt phải đánh giá lệnh. MCP không cung cấp một giao thức dry-run chung, nên phần xem trước thể hiện server, tool và tham số dự kiến.
+\subsubsection{Package backend.modules}
+Hình \ref{fig:50-pk-modules} chi tiết gói \texttt{modules}, mỗi package con hiển thị các mô-đun chính. Phụ thuộc giữa \texttt{nl\_command} và \texttt{tools} là hai chiều: agent lấy danh mục công cụ, còn các công cụ ghi gọi bộ lập kế hoạch và kiểm tra an toàn của \texttt{nl\_command}. Vòng này được tách bằng import trễ bên trong hàm. \texttt{rca} dùng \texttt{nl\_command} để dựng kế hoạch bản sửa và dùng \texttt{tools} cho các lời gọi kiểm chứng của báo cáo; \texttt{skills} và các công cụ dòng lệnh chạy mã qua \texttt{sandbox}.
 
-Ngay cả khi dry-run thành công, môi trường vẫn có thể thay đổi trước lúc duyệt. Thời hạn giảm khoảng cách giữa kiểm tra và thực thi, trong khi cơ chế resourceVersion ở thao tác hỗ trợ giúp phát hiện một số xung đột cập nhật.
-\topic{Giao dịch và tác động bên ngoài}
-Dịch vụ khóa bản ghi khi quyết định, ghi executing rồi commit để các request khác thấy tiến độ. Sau đó mới thực thi tác động bên ngoài. PostgreSQL và Kubernetes có hai vòng đời giao dịch độc lập. Vì thế, thiết kế hiện tại chưa cung cấp bảo đảm exactly-once xuyên suốt hai hệ thống khi tiến trình bị dừng đúng giữa các bước. Một trạng thái executing kéo dài cần được điều tra trước khi thử lại.
-
-Kế hoạch gồm nhiều thao tác cũng có thể thành công một phần. Kết quả và before-state hỗ trợ đánh giá hậu quả và xây dựng hoàn tác cho loại thao tác được hỗ trợ. Hoàn tác là đề xuất mới có liên kết lịch sử, được quyết định theo luồng riêng.
-
-\subsection{Thiết kế mô-đun chẩn đoán RCA}
-Mô-đun RCA có ba nhóm đối tượng. Nhóm thu thập biểu diễn snapshot, topology và phụ thuộc. Nhóm suy luận biểu diễn sự kiện, cạnh và giả thuyết. Nhóm lưu trữ giữ RcaRun, RcaHypothesis và trọng số. Phân tách này cho phép thay đổi cách thu thập mà vẫn giữ giao diện phân tích ổn định.
-
-API kiểm tra rằng target\_kind và target\_name cùng có hoặc cùng vắng. Chẩn đoán toàn cụm được biểu diễn với namespace đặc biệt trong dữ liệu lưu. Nếu chọn một đối tượng, phạm vi cần phù hợp namespace đã cho. Các lời gọi đọc và thao tác tiếp tục từ run đều sử dụng quy tắc khả kiến chung.
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Trách nhiệm các thành phần RCA}
-\begin{mapping}
-Pipeline & Điều phối các bước, cập nhật tiến độ, xử lý lỗi và lưu kết quả.\\
-Topology & Biểu diễn quan hệ tài nguyên và dịch vụ phụ thuộc để xác định phạm vi.\\
-Detectors & Chuyển dấu hiệu trạng thái, thay đổi và telemetry thành sự kiện.\\
-Causality & Áp luật, kiểm tra quan hệ và tạo cạnh nhân quả có trọng số.\\
-Ranking & Tính điểm, sắp xếp và trích chuỗi giải thích cho các ứng viên.\\
-Report & Xây ngữ cảnh, gọi LLM kiểm chứng, xác thực báo cáo và tự đề xuất bản sửa khi đủ điều kiện.\\
-Learning & Ghi phản hồi và cung cấp hệ số điều chỉnh cho các lần phân tích sau.
-\end{mapping}
-\end{minipage}\par\medskip
-\topic{Tiến độ và độ bền}
-Các bước phân tích cập nhật trạng thái run. Stream RCA có thể đọc tiến độ từ dữ liệu đã lưu để cung cấp cho UI. Hàm spawn giữ tham chiếu mạnh tới tác vụ để tránh tác vụ bị thu hồi ngoài dự kiến. Khi backend khởi động, run đang phân tích và báo cáo đang tạo được cập nhật thành trạng thái gián đoạn theo pipeline, tránh tiếp tục hiển thị một tác vụ không còn tồn tại.
-
-Webhook Alertmanager dùng bearer token cấu hình riêng, kiểm tra bằng so sánh an toàn. Nếu chưa cấu hình token, endpoint báo chưa sẵn sàng. Những cảnh báo bị bỏ qua được trả về trong danh sách skipped, tránh buộc Alertmanager lặp lại nguyên lô khi mọi cảnh báo đều không cần tạo run mới.
-
-\subsection{Thiết kế Skills, công cụ mở rộng và sandbox}
-Skill được lưu và đọc theo cấu trúc hướng dẫn cùng tập tệp. Khi nhập kỹ năng, backend xác thực tên, đường dẫn, số lượng tệp và kích thước. Đường dẫn hợp lệ phải nằm trong không gian tương đối của skill, tránh ghi hoặc đọc ra ngoài vùng nội dung dự kiến.
-
-Danh mục ToolSpec gắn một tool với tiêu đề, nhóm chức năng, mức tác động và nguồn. Tool tích hợp sẵn có thể phục vụ cả agent và biểu mẫu chạy trên giao diện. Custom tool khai báo chương trình CLI, hướng dẫn sử dụng và các tiền tố được đánh giá là chỉ đọc. MCP server cung cấp tập tool từ dịch vụ ngoài, có cấu hình bật và yêu cầu phê duyệt theo từng tool.
-\topic{Ranh giới thực thi}
-Sandbox local thực thi trong môi trường của backend với các giới hạn được lập trình. Sandbox Kubernetes chuyển script hoặc lệnh tới các container được cấu hình trong pod sandbox. Container runner nhận nội dung kỹ năng và thực thi script trong vùng tạm. Container CLI có môi trường phục vụ các chương trình vận hành.
-
-Hai phương án có mức cô lập và quyền hệ điều hành khác nhau. Quyền tạo/sửa skill hoặc custom tool có thể dẫn tới quyền chạy mã trong môi trường thực thi tương ứng. Vì vậy, API quản lý và chạy script thủ công dành cho engineer/admin, đi kèm giới hạn thời gian và dữ liệu đầu ra.
-\topic{Lưu vết và giới hạn ngữ nghĩa}
-SkillRun giữ tên skill, script, đầu vào, mã thoát, đầu ra và thời lượng. ToolRun ghi lịch sử chạy công cụ theo đường thủ công. ToolCall phản ánh hoạt động công cụ trong hội thoại. Ba tập dữ liệu phục vụ ba điểm phát sinh và cần được giải thích đúng khi tổng hợp lịch sử.
-
-Một tiền tố CLI do người quản lý khai báo có thể bị phân loại sai về tác động. Do đó, chính sách custom tool cần được kiểm tra với hành vi thực tế của chương trình. Đối với MCP, thông tin chỉ đọc do server gợi ý là đầu vào cho cấu hình chính sách của ứng dụng. Engineer chịu trách nhiệm lựa chọn tool được phép và điều kiện duyệt.
-
-\subsection{Thiết kế xác thực, phân quyền và dữ liệu cấu hình}
-Thiết kế xác thực sử dụng cặp access token và refresh token. Access token mang định danh, vai trò và loại token. API xác minh token đồng thời đọc tài khoản để biết trạng thái hoạt động và dữ liệu người dùng hiện hành. Refresh token có thời hạn dài hơn và được lưu dưới dạng băm để kiểm tra thu hồi.
-
-Khi làm mới phiên, refresh token cũ bị thu hồi và cặp mới được phát hành. Nếu phát hiện token đã thu hồi bị sử dụng lại, dịch vụ thu hồi các phiên của người dùng theo cơ chế hiện tại. Mật khẩu được băm bằng bcrypt; do bcrypt chỉ dùng 72 byte đầu, cả bước băm và bước kiểm tra cùng cắt mật khẩu về 72 byte UTF-8 tại một hàm chung.
-\topic{Hai lớp quyền}
-Quyền ứng dụng xác định ai có thể gọi chức năng như approve hay chỉnh Settings. Quyền Kubernetes của backend hoặc sandbox xác định lời gọi cụm được API server chấp nhận. Hai lớp này cần cùng phù hợp với tác động mong muốn. Việc có vai trò engineer trong ứng dụng không tự tạo một danh tính Kubernetes riêng cho người đó.
-
-Danh sách namespace cho phép giới hạn phạm vi thao tác. Các namespace hệ thống và sandbox được bảo vệ ở đường ghi tương ứng. Các trường Secret được xử lý theo chính sách riêng, nội dung dữ liệu nhạy cảm không được đưa vào ngữ cảnh như một nguồn tra cứu thông thường.
-\topic{Cấu hình và truy vết}
-SettingOverride lưu giá trị ghi đè của từng trường. Giá trị bí mật được mã hóa khi lưu, còn SettingChange giữ lịch sử ai đổi trường nào và khi nào. Với trường bí mật, lịch sử ghi nhận hành động thay đổi mà không lưu giá trị cũ/mới ở dạng có thể hiển thị.
-
-Lịch sử thay đổi chế độ thực thi đặc biệt quan trọng vì chế độ này quyết định điều kiện tự chạy của thay đổi. Phiên bản hiện tại chưa giới hạn số lần đăng nhập sai và chưa xác minh email; khi người dùng quên mật khẩu, admin đặt lại qua \texttt{POST /users/\{id\}/reset-password}.
-
-\subsection{Thiết kế triển khai, cấu hình và khả năng quan sát}
-Frontend và backend được đóng gói thành hai image, chạy bằng tài khoản không phải root trong các Dockerfile tương ứng. Backend chứa mã ứng dụng, migration và kỹ năng tích hợp sẵn. Đóng gói kỹ năng cùng image là điều kiện để thư viện kỹ năng ban đầu có nội dung sau triển khai.
-
-Jenkins kiểm tra mã, build và đẩy image, rồi cập nhật tag trong kho GitOps riêng. Argo CD đọc chart và values để đối chiếu trạng thái mong muốn với cụm. Migration Alembic chạy trong Job \texttt{k8s-hub-migrate} bằng chính image backend của phiên bản mới, trước bước đồng bộ, nên schema luôn được nâng trước khi pod mới khởi động.
-\topic{Phụ thuộc khởi động}
-Backend nạp cấu hình, kiểm tra cơ sở dữ liệu và khởi tạo các tích hợp theo vòng đời ứng dụng. Endpoint health cung cấp thông tin tiến trình, còn readiness phản ánh khả năng phục vụ theo các kiểm tra được thực hiện. Một dịch vụ chỉ khởi động được tiến trình chưa đủ để xác nhận toàn bộ luồng chat, đọc cụm hoặc RCA đã hoạt động.
-
-Các giá trị bí mật được nạp từ Secret \texttt{k8s-hub-secrets} tạo riêng, không nằm trong Git. Trong cụm, backend gọi Prometheus, Loki và Tempo bằng tên dịch vụ nội bộ thay cho địa chỉ dùng khi phát triển, còn webhook của Alertmanager trỏ tới endpoint \texttt{/api/v1/rca/alerts} của backend.
-\topic{Đường dữ liệu quan sát}
-Metrics và log của chính K8s-Hub hỗ trợ đánh giá thời gian, lỗi và khả năng sẵn sàng. Langfuse cung cấp trace cho hoạt động LLM và tool khi được bật. Trong khi đó, Prometheus, Loki và Tempo của cụm đích cung cấp bằng chứng cho RCA. Khi đánh giá sự cố cần phân biệt dữ liệu quan sát ứng dụng quản lý với dữ liệu mà ứng dụng đang đọc.
-
-Việc dựng các thành phần này trên cụm lab1 và luồng triển khai tự động được trình bày ở Chương \ref{chap:trienkhai}.
-
-Hình \ref{fig:14-deployment} mô tả các nút chạy và kết nối của phương án triển khai. Sandbox Kubernetes là lựa chọn cấu hình; khi dùng sandbox local, tác vụ chạy trong môi trường backend. PostgreSQL và các hệ thống quan sát được biểu diễn theo vai trò kết nối vì vị trí cài đặt phụ thuộc môi trường. Các thành phần CI/CD nằm ngoài đường phục vụ yêu cầu và không được nhầm với thành phần runtime.
-
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/14-deployment.pdf}
-\caption{Mô hình triển khai và kết nối các thành phần}\label{fig:14-deployment}
+\rotatebox{-90}{\includegraphics[width=0.92\textheight]{figures/50-pk-modules.pdf}}
+\caption{Sơ đồ package backend.modules}\label{fig:50-pk-modules}
 \end{figure}
 
+\subsubsection{Package api.v1 và services}
+Hình \ref{fig:51-pk-api-services} đối chiếu router với dịch vụ: mỗi router có một dịch vụ tương ứng, trừ \texttt{rca} gọi thẳng \texttt{modules.rca} và \texttt{health} chỉ kiểm tra cơ sở dữ liệu. Router \texttt{clusters} đã được gắn nhưng chưa có endpoint, nên không xuất hiện trên sơ đồ.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{figures/51-pk-api-services.pdf}
+\caption{Sơ đồ package api.v1 và services}\label{fig:51-pk-api-services}
+\end{figure}
+
+\subsubsection{Package frontend}
+Hình \ref{fig:52-pk-frontend} là cấu trúc frontend. Các trang trong nhóm \texttt{(app)} dùng chung bố cục có thanh điều hướng và chỉ hiển thị sau khi đăng nhập; \texttt{login} và \texttt{register} nằm ngoài nhóm này. \texttt{api/backend} là route proxy tới backend. Thư mục \texttt{components} chia theo đúng các trang, riêng \texttt{ui} chứa thành phần dùng chung như nút, hộp thoại, huy hiệu và thông báo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/52-pk-frontend.pdf}
+\caption{Sơ đồ package frontend}\label{fig:52-pk-frontend}
+\end{figure}
+
+\subsection{Tích hợp mô hình ngôn ngữ vào luồng xử lý}
+
+\subsubsection{Cơ chế hoạt động}
+Agent hội thoại là một đồ thị LangGraph \cite{langgraph} gồm hai nút: nút trợ lý gọi mô hình ngôn ngữ đã gắn danh sách công cụ, và nút công cụ chạy các lời gọi mô hình yêu cầu. Nút công cụ được bọc bởi một lớp kiểm soát: lời gọi vi phạm phạm vi bị từ chối trước khi chạy, kết quả trả về được đánh dấu là dữ liệu bên ngoài không đáng tin, và nội dung có dấu hiệu chèn lệnh được ghi thành cờ rủi ro đi kèm phiếu đề xuất. Danh sách công cụ của một lượt gồm công cụ lõi, công cụ của các kỹ năng đang bật và công cụ trong danh mục (tích hợp sẵn, dòng lệnh tùy chỉnh, MCP). Một lượt có tối đa 10 vòng gọi công cụ.
+
+Báo cáo RCA dùng cùng lớp gọi mô hình nhưng ở chế độ hẹp hơn: mô hình nhận ngữ cảnh gồm giả thuyết, bằng chứng và danh sách bản sửa ứng viên, được gọi tối đa 4 công cụ chỉ đọc để kiểm chứng, và phải trả về JSON đúng cấu trúc. Hệ thống kiểm tra lại JSON đó (bằng chứng được dẫn phải có thật, bản sửa phải thuộc danh sách ứng viên) trước khi lưu. Cả hai luồng gửi trace lên Langfuse với định danh trace được sinh trước, để định danh lưu trong cơ sở dữ liệu trùng với trace.
+
+\subsubsection{Xử lý API và sự kiện SSE}
+Câu trả lời được trả qua \texttt{POST /api/v1/chat/threads/\{id\}/stream} dưới dạng luồng Server-Sent Events. Frontend đọc luồng bằng \texttt{fetch} và \texttt{ReadableStream} vì \texttt{EventSource} chỉ gửi được yêu cầu GET, không mang được câu hỏi. Bảng \ref{tab:sse} liệt kê các sự kiện đang được phát; luồng gửi ping mỗi 15 giây để giữ kết nối qua proxy.
+
+\begin{longtable}{|L{3.4cm}|L{11.1cm}|}
+\caption{Các sự kiện SSE của luồng trả lời}\label{tab:sse} \\
+\hline
+\textbf{Sự kiện} & \textbf{Ý nghĩa} \\
+\hline
+\endfirsthead
+\hline
+\textbf{Sự kiện} & \textbf{Ý nghĩa} \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{thinking} & Phần suy luận của mô hình, nếu nhà cung cấp trả về. \\
+\hline
+\texttt{token} & Một đoạn nội dung câu trả lời. \\
+\hline
+\texttt{tool\_call\_start}, \texttt{tool\_call\_end} & Bắt đầu và kết thúc một lời gọi công cụ, mang tên, tham số, trạng thái và thời lượng; hai sự kiện được ghép theo định danh lời gọi. \\
+\hline
+\texttt{approval\_required} & Một phiếu đề xuất vừa được tạo; giao diện hiển thị thẻ phê duyệt. \\
+\hline
+\texttt{error} & Lỗi sau khi luồng đã mở, có mã (\texttt{llm\_timeout}, \texttt{llm\_rate\_limit}, \texttt{llm\_auth}, \texttt{llm\_config}, \texttt{agent\_loop}, \texttt{agent\_error}) và cờ cho biết có nên thử lại. \\
+\hline
+\texttt{done} & Sự kiện cuối, mang định danh tin nhắn và trace; giao diện tải lại hội thoại đã lưu. \\
+\hline
+\end{longtable}
+
+Lỗi xảy ra trước khi luồng mở được trả bằng mã HTTP; lỗi sau đó chỉ có thể báo bằng sự kiện \texttt{error}, nên giao diện xử lý cả hai kênh. Các kiểu \texttt{plan}, \texttt{approval\_resolved}, \texttt{verify\_result} và \texttt{heartbeat} đã được khai báo trong schema nhưng chưa được phát. Tiến độ chẩn đoán không dùng SSE: trang chi tiết đọc lại lượt chẩn đoán mỗi 1,5 giây khi lượt còn chạy.
+
+\section{Thiết kế lớp và phương thức}
+\label{sec:lop-phuongthuc}
+
+\subsection{Xác định ràng buộc và hợp đồng}
+Hợp đồng xác định tiền điều kiện mà bên gọi phải bảo đảm và hậu điều kiện mà phương thức cam kết khi kết thúc thành công. Phần này trình bày hợp đồng của các phương thức thực hiện những use case có tác động lớn nhất; tên phương thức giữ đúng tên trong mã nguồn.
+
+\subsubsection{Hợp đồng stream\_reply}
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Người gọi đã xác thực và tài khoản đang hoạt động.
+  \item Hội thoại tồn tại và thuộc người gọi; câu hỏi dài từ 1 đến 8.000 ký tự.
+  \item Nhà cung cấp mô hình được chọn có trong cấu hình.
+  \item Nếu hội thoại gắn một lượt chẩn đoán, người gọi vẫn còn quyền xem lượt đó.
+\end{itemize}
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Câu hỏi được lưu với trạng thái \texttt{complete}; tin nhắn trợ lý được lưu với trạng thái \texttt{complete} hoặc \texttt{error}, kèm các \texttt{ToolCall}.
+  \item Sự kiện \texttt{done} là sự kiện cuối cùng của luồng và chỉ được phát sau khi lưu xong.
+\end{itemize}
+
+\subsubsection{Hợp đồng propose}
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Chế độ thực thi khác \texttt{read\_only}.
+  \item Kế hoạch đã qua kiểm tra phạm vi: namespace được phép, không phải namespace được bảo vệ, không phải tài nguyên toàn cụm hay RBAC.
+  \item Bản chạy thử trên cụm thành công.
+\end{itemize}
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Một \texttt{Approval} mới ở trạng thái \texttt{pending}, với \texttt{expires\_at} bằng thời điểm tạo cộng thời hạn cấu hình.
+  \item Nếu chế độ là \texttt{auto}, người yêu cầu là kỹ sư hoặc quản trị viên và phiếu không có cờ rủi ro, phiếu đã được thực thi (\texttt{executed} hoặc \texttt{failed}).
+  \item Khi một tiền điều kiện không thỏa, không có bản ghi nào được lưu.
+\end{itemize}
+
+\subsubsection{Hợp đồng approve}
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Người gọi có vai trò \texttt{engineer} hoặc \texttt{admin}.
+  \item Phiếu tồn tại, ở trạng thái \texttt{pending} và chưa quá \texttt{expires\_at}.
+\end{itemize}
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Phiếu ở trạng thái \texttt{executed} hoặc \texttt{failed}, không bao giờ dừng ở \texttt{executing} khi tiến trình còn chạy.
+  \item Người quyết định, thời điểm quyết định, thời điểm thực thi và kết quả được ghi; trạng thái trước thay đổi (\texttt{before\_state}) được ghi nếu chụp được.
+  \item Nếu thực thi thành công, \texttt{verify\_ok} và \texttt{verify\_message} được ghi.
+  \item Hội thoại gốc có một tin nhắn hệ thống về kết quả.
+\end{itemize}
+
+\subsubsection{Hợp đồng reject}
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Người gọi có vai trò \texttt{engineer} hoặc \texttt{admin}; phiếu ở trạng thái \texttt{pending}.
+  \item Lý do dài tối đa 1.000 ký tự.
+\end{itemize}
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Phiếu ở trạng thái \texttt{rejected} kèm lý do và người quyết định; hội thoại gốc nhận ghi chú.
+\end{itemize}
+
+\subsubsection{Hợp đồng propose\_revert}
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Phiếu gốc ở trạng thái \texttt{executed} và thuộc loại hoàn tác được: \texttt{scale}, \texttt{set\_image}, \texttt{apply}, \texttt{delete} hoặc \texttt{delete\_pod}.
+  \item Trạng thái trước thay đổi đã được lưu đầy đủ; đối tượng đã tồn tại khi thay đổi chạy.
+  \item Chưa có phiếu hoàn tác nào của phiếu gốc đang chờ hoặc đang chạy.
+\end{itemize}
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Một phiếu mới ở trạng thái \texttt{pending} với \texttt{reverts\_id} trỏ về phiếu gốc; phiếu gốc giữ nguyên.
+  \item Phiếu mới được đề xuất với vai trò \texttt{user} nên không bao giờ tự thực thi.
+\end{itemize}
+
+\subsubsection{Hợp đồng start\_run}
+\textbf{Tiền điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Namespace hợp lệ, hoặc để trống để chẩn đoán toàn cụm.
+  \item \texttt{target\_kind} và \texttt{target\_name} cùng có hoặc cùng vắng; khoảng nhìn lại từ 15 đến 1.440 phút.
+\end{itemize}
+\textbf{Hậu điều kiện:}
+\begin{itemize}[noitemsep]
+  \item Một \texttt{RcaRun} ở trạng thái \texttt{pending} với cửa sổ kết thúc tại thời điểm tạo; tác vụ phân tích nền đã được khởi chạy.
+  \item Phản hồi có mã 202 trước khi phân tích kết thúc.
+\end{itemize}
+
+\subsection{Đặc tả phương thức}
+\label{subsec:dactaphuongthuc}
+
+\subsubsection{Phương thức stream\_reply}
+\begin{enumerate}[noitemsep]
+  \item Tìm hội thoại của người gọi; trả 404 nếu không có.
+  \item Kiểm tra nhà cung cấp; trả 400 nếu không hợp lệ.
+  \item Nếu hội thoại gắn lượt chẩn đoán, kiểm tra lại quyền xem và dựng ngữ cảnh ngắn gồm định danh lượt và đối tượng.
+  \item Sinh định danh trace, lưu câu hỏi và tin nhắn trợ lý \texttt{streaming}, đọc 40 tin nhắn gần nhất rồi commit.
+  \item Mở luồng SSE; dựng đồ thị agent, phát \texttt{error} với mã \texttt{llm\_config} nếu không dựng được.
+  \item Chạy đồ thị, chuyển từng sự kiện của mô hình và công cụ thành sự kiện SSE; dừng sớm khi người dùng ngắt kết nối.
+  \item Trong khối \texttt{finally}, lưu nội dung, trạng thái và các \texttt{ToolCall} bằng một tác vụ riêng có phiên cơ sở dữ liệu riêng, được bảo vệ khỏi việc hủy.
+  \item Phát sự kiện \texttt{done}.
+\end{enumerate}
+
+\subsubsection{Phương thức propose}
+\begin{enumerate}[noitemsep]
+  \item Kiểm tra chế độ thực thi cho phép đề xuất.
+  \item Chạy thử kế hoạch: thay đổi qua API gửi với \texttt{dryRun=All} và tính diff giữa đối tượng hiện tại với kết quả mô phỏng; lệnh CLI chạy với \texttt{--dry-run=server}.
+  \item Nếu chạy thử lỗi, dừng và trả lý do; không lưu gì.
+  \item Lưu \texttt{Approval} gồm kế hoạch, diff, câu hỏi gốc, cờ rủi ro, người yêu cầu và \texttt{expires\_at}; commit.
+  \item Nếu chế độ là \texttt{auto}, người yêu cầu là kỹ sư hoặc quản trị viên và không có cờ rủi ro, gọi \texttt{\_decide\_and\_run}.
+\end{enumerate}
+
+\subsubsection{Phương thức \_decide\_and\_run}
+\begin{enumerate}[noitemsep]
+  \item Ghi \texttt{executing} cùng người quyết định và thời điểm; commit để yêu cầu khác thấy phiếu đang chạy.
+  \item Chụp trạng thái hiện tại của các đối tượng sẽ bị thay đổi (bỏ qua Secret); lỗi chụp không chặn thay đổi đã được duyệt, chỉ làm phiếu không hoàn tác được.
+  \item Thực thi kế hoạch: thay đổi qua API gửi tới Kubernetes API, lệnh CLI chạy trong sandbox, lời gọi MCP dùng token đã giải mã lúc chạy. Mọi ngoại lệ được chuyển thành kết quả thất bại.
+  \item Ghi \texttt{executed} hoặc \texttt{failed}, kết quả và trạng thái trước thay đổi.
+  \item Nếu thành công, chờ rollout và xác minh hậu điều kiện tối đa 45 giây; commit.
+  \item Ghi tin nhắn hệ thống về kết quả vào hội thoại gốc.
+\end{enumerate}
+
+\subsubsection{Phương thức propose\_revert}
+\begin{enumerate}[noitemsep]
+  \item Tìm phiếu gốc; từ chối nếu đã có phiếu hoàn tác đang chờ (chưa hết hạn) hoặc đang chạy.
+  \item Kiểm tra loại thao tác và trạng thái trước thay đổi của phiếu gốc.
+  \item Đọc trạng thái hiện tại của đối tượng và dựng kế hoạch đưa đối tượng về bản chụp trước thay đổi.
+  \item Gọi \texttt{propose} với vai trò \texttt{user} và \texttt{reverts\_id} trỏ về phiếu gốc.
+\end{enumerate}
+
+\subsubsection{Phương thức execute\_run}
+\begin{enumerate}[noitemsep]
+  \item Đọc lượt chẩn đoán, ghi \texttt{running} và thời điểm bắt đầu.
+  \item Đọc snapshot cụm, tìm quan hệ phụ thuộc giữa dịch vụ và mở rộng phạm vi sang namespace phụ thuộc.
+  \item Thu thập sự kiện Kubernetes và các thay đổi đã thực thi qua phiếu trong cửa sổ thời gian.
+  \item Chạy các detector trạng thái tuần tự, các detector metrics, log, trace song song; ghi tiến độ từng bước vào \texttt{steps}.
+  \item Dựng đồ thị nhân quả từ luật và trọng số đã học, xếp hạng và giữ ba giả thuyết đầu.
+  \item Lưu đồ thị, giả thuyết, cảnh báo và ghi \texttt{completed}; khi có ngoại lệ, ghi \texttt{failed} kèm lỗi.
+\end{enumerate}
+
+\subsubsection{Phương thức write\_report}
+\begin{enumerate}[noitemsep]
+  \item Chỉ chạy với lượt đã \texttt{completed}; ghi \texttt{report\_status} là \texttt{running}.
+  \item Nếu không có giả thuyết, lưu báo cáo nêu không tìm được nguyên nhân và gợi ý mở rộng cửa sổ.
+  \item Gọi mô hình với ngữ cảnh giả thuyết và bản sửa ứng viên; mô hình dùng tối đa 4 công cụ chỉ đọc; thử lại một lần nếu JSON sai.
+  \item Kiểm tra báo cáo; nếu mô hình xác nhận nguyên nhân và chọn một bản sửa hợp lệ trong ba sự kiện đầu của chuỗi, tạo phiếu đề xuất với vai trò \texttt{user}.
+  \item Lưu báo cáo, kết luận cho từng giả thuyết và \texttt{report\_status} là \texttt{done}; khi lỗi, lưu \texttt{failed} kèm thông báo.
+\end{enumerate}

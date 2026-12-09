@@ -346,12 +346,7 @@ k8s-hub-backend-75d6f44b58-bppgp    1/1     Running   0          25h
 k8s-hub-frontend-556b4d4b75-2s7gh   1/1     Running   0          25h
 \end{lstlisting}
 
-Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 931 request HTTP tới backend trong 24 giờ. Hình \ref{fig:screen-login} là giao diện đăng nhập của K8s-Hub truy cập qua \texttt{lab1:30800}.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\linewidth]{figures/screens/k8shub-login.png}
-\caption{Giao diện K8s-Hub sau triển khai, truy cập qua NodePort 30800 (ảnh chụp)}\label{fig:screen-login}
-\end{figure}
+Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 931 request HTTP tới backend trong 24 giờ. Giao diện đăng nhập truy cập qua \texttt{lab1:30800} là Hình \ref{fig:screen-login} ở Mục \ref{sec:giaodien}.
 
 Hubble cho thấy các luồng mạng thật của ứng dụng. Hình \ref{fig:screen-hubble} là bản đồ dịch vụ của namespace \texttt{k8s-hub}, gồm ba luồng: từ bên ngoài vào frontend ở cổng 3000, Prometheus scrape backend ở cổng 8000, và backend kết nối PostgreSQL trong namespace \texttt{database} ở cổng 5432. Bảng phía dưới ảnh liệt kê các luồng gần nhất, tất cả có kết quả \texttt{forwarded}. Bản đồ chỉ dựng từ các luồng trong khoảng thời gian chụp, nên không có lời gọi từ frontend tới backend. Metrics client của Beyla cho thấy lời gọi này vẫn diễn ra thường xuyên: khoảng 886 request tới \texttt{k8s-hub-backend:8000} trong 7 ngày đến 08/12/2026, nhiều nhất trên các route \texttt{/api/v1/rca/runs} và \texttt{/api/v1/approvals}. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
 \begin{figure}[htbp]

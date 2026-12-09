@@ -1,6 +1,6 @@
-"""Import report diagrams into the VP project and export them for LaTeX (BC 01-29).
+"""Import report diagrams into the VP project and export them for LaTeX (BC 14, 16-19, 23-52).
 
-  python vp_ch4.py --rebuild        # back up ../../K8s-Hub.vpp, build it again from the three XML sources, export all
+  python vp_ch4.py --rebuild        # back up ../../K8s-Hub.vpp, build it again from the four XML sources, export all
   python vp_ch4.py                  # import bao-cao-ch4-native.xml into ../../K8s-Hub.vpp, export all
   python vp_ch4.py --no-import      # export only
   python vp_ch4.py --xml A.xml --xml B.xml --only 09 13 22   # import these files, write three figures
@@ -9,7 +9,8 @@
 Importing a file again updates the elements with the same ids but keeps shapes and
 connectors that the new file no longer has, so after removing or re-keying anything
 use --rebuild (the sources are reference-project.xml, bao-cao-native.xml from
-build_vp_report.py and bao-cao-ch4-native.xml from build_vp_ch4.py).
+build_vp_report.py, bao-cao-ch2-native.xml from build_vp_ch2.py and bao-cao-ch4-native.xml
+from build_vp_ch4.py).
 
 Steps, all with installed tools:
   1. Visual Paradigm ImportXML  : the XML files -> K8s-Hub.vpp (native UML diagrams).
@@ -45,31 +46,14 @@ EDGE = next((p for p in (Path(r"C:\Program Files (x86)\Microsoft\Edge\Applicatio
                          Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")) if p.exists()), None)
 XML = BAOCAO / "bao-cao-ch4-native.xml"
 # Every source of K8s-Hub.vpp, in import order: the reference model (physical tables used by the ERDs),
-# BC 01-24 (build_vp_report.py) and BC 25-29 (build_vp_ch4.py).
-REBUILD_FROM = (HERE / "reference-project.xml", BAOCAO / "bao-cao-native.xml", XML)
+# BC 14, 16-19, 23-24 (build_vp_report.py), BC 30-52 (build_vp_ch2.py) and BC 25-29 (build_vp_ch4.py).
+REBUILD_FROM = (HERE / "reference-project.xml", BAOCAO / "bao-cao-native.xml", BAOCAO / "bao-cao-ch2-native.xml", XML)
 FIGURES = {  # VP diagram name -> file name used by the LaTeX sources (BC 16 is kept but not used)
-    "BC 01 - Use case tổng quát": "01-use-case",
-    "BC 02 - Lớp phân tích": "02-domain",
-    "BC 03 - Kiến trúc thành phần": "03-component",
-    "BC 04 - Lớp Chat": "04-class-chat",
-    "BC 05 - Lớp phê duyệt": "05-class-approval",
-    "BC 06 - Lớp RCA": "06-class-rca",
-    "BC 07 - Hoạt động Chat": "07-activity-chat",
-    "BC 08 - Hoạt động phê duyệt": "08-activity-approval",
-    "BC 09 - Vòng đời RCA": "09-activity-rca",
-    "BC 10 - Tuần tự Chat": "10-sequence-chat",
-    "BC 11 - Tuần tự tạo đề xuất": "11-sequence-proposal",
-    "BC 12 - Tuần tự quyết định": "12-sequence-decision",
-    "BC 13 - Tuần tự RCA": "13-sequence-rca",
     "BC 14 - Triển khai": "14-deployment",
-    "BC 15 - Trạng thái phê duyệt": "15-state-approval",
     "BC 16 - ERD nghiệp vụ lõi": "16-erd-core",
     "BC 17 - ERD công cụ MCP": "17-erd-tools",
     "BC 18 - ERD kỹ năng": "18-erd-skills",
     "BC 19 - ERD cấu hình trọng số": "19-erd-settings",
-    "BC 20 - Thu thập bằng chứng RCA": "20-activity-evidence",
-    "BC 21 - Tuần tự vòng Agent": "21-sequence-agent",
-    "BC 22 - Tuần tự báo cáo RCA": "22-sequence-report",
     "BC 23 - ERD tài khoản hội thoại": "23-erd-chat",
     "BC 24 - ERD phê duyệt RCA": "24-erd-rca",
     "BC 25 - Hạ tầng lab1": "25-infra-lab1",
@@ -77,6 +61,29 @@ FIGURES = {  # VP diagram name -> file name used by the LaTeX sources (BC 16 is 
     "BC 27 - Hoạt động pipeline Jenkins": "27-activity-pipeline",
     "BC 28 - Tuần tự triển khai": "28-sequence-deploy",
     "BC 29 - Luồng dữ liệu quan sát cho RCA": "29-telemetry-flow",
+    "BC 30 - Use case tổng quan": "30-uc-tong-quan",
+    "BC 31 - UC Tra cứu cụm qua hội thoại": "31-uc-hoi-thoai",
+    "BC 32 - UC Đề xuất thay đổi tài nguyên": "32-uc-de-xuat",
+    "BC 33 - UC Phê duyệt và thực thi thay đổi": "33-uc-phe-duyet",
+    "BC 34 - UC Chẩn đoán nguyên nhân gốc": "34-uc-chan-doan",
+    "BC 35 - UC Quản lý kỹ năng và công cụ": "35-uc-ky-nang",
+    "BC 36 - UC Quản trị người dùng và cấu hình": "36-uc-quan-tri",
+    "BC 37 - HĐ Tra cứu cụm qua hội thoại": "37-hd-hoi-thoai",
+    "BC 38 - HĐ Đề xuất và phê duyệt thay đổi": "38-hd-phe-duyet",
+    "BC 39 - HĐ Chẩn đoán nguyên nhân gốc": "39-hd-chan-doan",
+    "BC 40 - HĐ Chạy kịch bản kỹ năng": "40-hd-ky-nang",
+    "BC 41 - Sơ đồ lớp pha phân tích": "41-lop-phan-tich",
+    "BC 42 - TT Tra cứu cụm qua hội thoại": "42-tt-hoi-thoai",
+    "BC 43 - TT Đề xuất thay đổi tài nguyên": "43-tt-de-xuat",
+    "BC 44 - TT Phê duyệt và thực thi thay đổi": "44-tt-phe-duyet",
+    "BC 45 - TT Chẩn đoán nguyên nhân gốc": "45-tt-chan-doan",
+    "BC 46 - TTh Phiếu đề xuất thay đổi": "46-st-phieu",
+    "BC 47 - TTh Lượt chẩn đoán": "47-st-chan-doan",
+    "BC 48 - TTh Báo cáo chẩn đoán": "48-st-bao-cao",
+    "BC 49 - Package tổng quan": "49-pk-tong-quan",
+    "BC 50 - Package modules": "50-pk-modules",
+    "BC 51 - Package api và services": "51-pk-api-services",
+    "BC 52 - Package frontend": "52-pk-frontend",
 }
 NOISE = ("\tat ", "Caused by", "java.io.IOException: Cannot run program \"wmic\"", "OpenJDK", "WARNING:",
          "start startup", "getLicenseKey", "finish startup", "\t...", "[Key-Mapping]")

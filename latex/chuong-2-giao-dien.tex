@@ -1,0 +1,110 @@
+% FILE: chuong-2-giao-dien.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261209.001 (aligned with app b9d406d)
+% CREATED: 20261209
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Chapter 2, user interface design, physical architecture and chapter conclusion.
+% REQUIRES: main.tex (float, \chenhinh); figure 14 (build_vp_report.py); screenshots in figures/screens/.
+% KNOWN WARNINGS: five screenshots of the logged-in pages are placeholders until they are captured.
+\section{Thiết kế giao diện}
+\label{sec:giaodien}
+
+\subsection{Phân tích đối tượng người dùng}
+Người dùng K8s-Hub là những người làm việc hằng ngày với Kubernetes: lập trình viên cần kiểm tra nhanh ứng dụng của mình, kỹ sư vận hành chịu trách nhiệm thay đổi và sự cố, quản trị viên quản lý tài khoản và cấu hình. Họ quen các khái niệm namespace, Deployment, Pod, log và metrics nhưng không muốn mở nhiều công cụ cho một câu hỏi. Mặt khác, họ cần kiểm chứng được điều trợ lý nói trước khi tin và trước khi cho phép thay đổi cụm. Vì vậy giao diện luôn đặt bằng chứng thô (công cụ đã gọi, tham số, kết quả, diff, log) cạnh kết luận của trợ lý, và trình bày rõ người, thời điểm, kết quả của từng quyết định.
+
+\subsection{Cơ sở thiết kế}
+Giao diện được xây dựng bằng Next.js 16 với React 19 và Tailwind CSS 4. Thành phần cơ sở như nút, hộp thoại, hộp chọn, công tắc, huy hiệu và thông báo nằm trong \texttt{components/ui}, dựng trên Radix UI và bộ biểu tượng Lucide. Câu trả lời của trợ lý được hiển thị bằng \texttt{react-markdown} (có bảng theo GitHub Flavored Markdown), diff của phiếu đề xuất bằng \texttt{react-diff-viewer-continued}. Dữ liệu từ API được quản lý bằng TanStack Query: bộ nhớ đệm, làm mới sau thao tác và đọc lại theo chu kỳ khi chẩn đoán còn chạy. Nhãn trên giao diện dùng tiếng Anh.
+
+\subsection{Nguyên tắc thiết kế}
+\begin{itemize}[noitemsep]
+  \item \textbf{Hiển thị theo vai trò:} thanh điều hướng chỉ hiện mục Users và Settings với quản trị viên; nút Approve, Reject chỉ hiện với kỹ sư và quản trị viên. Kiểm tra quyền vẫn nằm ở backend; giao diện chỉ tránh dẫn người dùng tới thao tác bị từ chối.
+  \item \textbf{Cho thấy tiến trình:} câu trả lời hiện dần; mỗi lời gọi công cụ hiện thành một khối có trạng thái và thời lượng; chẩn đoán hiện các bước đang chạy.
+  \item \textbf{Làm rõ rủi ro trước khi quyết định:} thẻ phê duyệt hiện câu hỏi gốc, đối tượng, mức nguy hiểm, diff và cảnh báo khi phát hiện dấu hiệu chèn lệnh.
+  \item \textbf{Xác nhận thao tác không hoàn tác được:} xóa hội thoại và từ chối phiếu đi qua hộp thoại xác nhận.
+  \item \textbf{Nhất quán:} cùng một trạng thái dùng cùng màu và nhãn ở mọi trang; danh sách trống có thông báo giải thích thay vì để trắng.
+\end{itemize}
+
+\subsection{Thiết kế giao diện}
+
+\subsubsection{Trang đăng nhập}
+Trang đăng nhập gồm ô email, mật khẩu và liên kết sang trang đăng ký. Đăng nhập thành công đưa người dùng về trang đang định mở trước đó hoặc trang Chat. Mọi trang khác yêu cầu đăng nhập và chuyển về trang này khi phiên hết hạn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/screens/k8shub-login.png}
+\caption{Giao diện trang đăng nhập (ảnh chụp trên \texttt{lab1}, NodePort 30800)}\label{fig:screen-login}
+\end{figure}
+
+\subsubsection{Trang hội thoại}
+Trang Chat chia hai cột: bên trái là danh sách hội thoại của người dùng và nút \textbf{New chat}; bên phải là nội dung hội thoại. Mỗi câu trả lời hiện kèm khối hoạt động liệt kê các công cụ đã gọi, có thể mở để xem tham số và kết quả. Khi trợ lý đề xuất thay đổi, thẻ phê duyệt xuất hiện ngay trong hội thoại. Người dùng chọn nhà cung cấp và mô hình bằng hộp chọn của trang; nút gửi chuyển thành nút \textbf{Stop responding} khi câu trả lời đang sinh. Hội thoại mở từ một chẩn đoán có dải ngữ cảnh nêu lượt chẩn đoán liên quan.
+
+\begin{figure}[H]
+\centering
+\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-chat.png}
+\caption{Giao diện trang hội thoại}\label{fig:screen-chat}
+\end{figure}
+
+\subsubsection{Trang phê duyệt}
+Trang Approvals liệt kê phiếu đề xuất theo bộ lọc trạng thái, mặc định là các phiếu đang chờ; số phiếu đang chờ cũng hiện cạnh mục Approvals trên thanh điều hướng. Mỗi phiếu là một thẻ giống thẻ trong hội thoại, có các nút quyết định cho kỹ sư, nút \textbf{Revert} cho thay đổi đã thực thi và trạng thái của phiếu hoàn tác nếu có.
+
+\begin{figure}[H]
+\centering
+\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-approvals.png}
+\caption{Giao diện trang phê duyệt}\label{fig:screen-approvals}
+\end{figure}
+
+\subsubsection{Trang chẩn đoán}
+Trang Diagnosis liệt kê các lượt chẩn đoán, lọc theo nguồn kích hoạt, và có hộp thoại \textbf{New diagnosis} để chọn namespace, đối tượng và khoảng nhìn lại. Trang chi tiết của một lượt hiện tiến độ các bước, đồ thị nhân quả, các giả thuyết kèm bằng chứng và chuỗi giải thích, báo cáo AI với các bước tiếp theo, bản sửa đề xuất, cùng các nút \textbf{Ask in chat} và \textbf{Run again}.
+
+\begin{figure}[H]
+\centering
+\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-rca.png}
+\caption{Giao diện trang chi tiết chẩn đoán}\label{fig:screen-rca}
+\end{figure}
+
+\subsubsection{Trang kỹ năng và công cụ}
+Trang Skills có bốn thẻ: Skills, Tools, MCP servers và lịch sử chạy. Trang chi tiết của một kỹ năng hiện danh sách tệp, nội dung tệp, công tắc bật tắt và biểu mẫu chạy script; sau mỗi lần chạy, mã thoát, thời lượng và đầu ra hiện ngay dưới biểu mẫu. Các nút tạo, nhập, sửa và chạy chỉ hiện với kỹ sư và quản trị viên.
+
+\begin{figure}[H]
+\centering
+\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-skills.png}
+\caption{Giao diện trang kỹ năng và công cụ}\label{fig:screen-skills}
+\end{figure}
+
+\subsubsection{Trang quản trị}
+Trang Users cho quản trị viên tạo tài khoản, đổi vai trò, khóa tài khoản và đặt lại mật khẩu. Trang Settings chia theo mục: mô hình, khóa API, cụm, kết nối và lịch sử; thay đổi chưa lưu được đánh dấu cho tới khi quản trị viên lưu hoặc bỏ. Trang Account, dành cho mọi người dùng, cho sửa tên hiển thị, đổi mật khẩu và đăng xuất.
+
+\begin{figure}[H]
+\centering
+\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-settings.png}
+\caption{Giao diện trang cấu hình hệ thống}\label{fig:screen-settings}
+\end{figure}
+
+\section{Kiến trúc vật lý}
+\label{sec:kientrucvatly}
+
+\subsection{Sơ đồ triển khai}
+Hình \ref{fig:14-deployment} là sơ đồ triển khai của K8s-Hub. Frontend và backend chạy thành hai Pod trên cụm; backend chỉ có một bản sao vì tác vụ nền nằm trong tiến trình. Pod sandbox là lựa chọn cấu hình: khi dùng sandbox cục bộ, script chạy trong môi trường của backend. Cụm đích là cụm mà K8s-Hub đọc và thay đổi; trên \texttt{lab1}, đó cũng chính là cụm chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/14-deployment.pdf}
+\caption{Sơ đồ triển khai hệ thống}\label{fig:14-deployment}
+\end{figure}
+
+\subsection{Luồng giao tiếp giữa các thành phần}
+\begin{itemize}[noitemsep]
+  \item \textbf{Trình duyệt → frontend:} HTTP tới NodePort 30800 của Service frontend, vào Pod Next.js ở cổng 3000.
+  \item \textbf{Frontend → backend:} route proxy chuyển yêu cầu và luồng SSE tới Service ClusterIP của backend ở cổng 8000; backend không mở cổng ra ngoài cụm.
+  \item \textbf{Backend → PostgreSQL:} kết nối SQL tới cụm PostgreSQL do CloudNativePG quản lý trong namespace \texttt{database}, cổng 5432.
+  \item \textbf{Backend → Kubernetes API:} dùng ServiceAccount của backend để đọc tài nguyên, chạy thử và thực thi thay đổi, và để chạy lệnh trong Pod sandbox.
+  \item \textbf{Backend → Prometheus, Loki, Tempo:} HTTP tới tên dịch vụ nội bộ của cụm để lấy metrics, log và trace cho trợ lý và cho RCA.
+  \item \textbf{Backend → dịch vụ bên ngoài:} HTTPS tới nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud.
+  \item \textbf{Alertmanager → backend:} webhook tới \texttt{/api/v1/rca/alerts} kèm bearer token để mở chẩn đoán từ cảnh báo.
+\end{itemize}
+
+\section{Kết luận}
+\label{sec:ketluan-ch2}
+Chương 2 đã phân tích và thiết kế K8s-Hub theo trình tự của phương pháp hướng đối tượng. Phần phân tích xác định ba vai trò người dùng cùng Alertmanager, đặc tả sáu nhóm chức năng bằng use case, mô tả luồng xử lý bằng biểu đồ hoạt động và biểu đồ tuần tự, xác định chín lớp chính và vòng đời của phiếu đề xuất, lượt chẩn đoán, báo cáo chẩn đoán. Hai quyết định xuyên suốt phần phân tích là: thay đổi tài nguyên luôn đi qua phiếu đã chạy thử và có thời hạn, và kết quả chẩn đoán luôn kèm bằng chứng để con người kiểm chứng.
+
+Phần thiết kế tổ chức hệ thống thành frontend Next.js, backend FastAPI dạng một khối chia mô-đun và PostgreSQL, với các tầng API, dịch vụ, mô-đun nghiệp vụ, tích hợp và dữ liệu. Hợp đồng và đặc tả phương thức cụ thể hóa các quy tắc an toàn ở mã nguồn; cơ sở dữ liệu 19 bảng đạt dạng chuẩn 3, trừ các cột chụp lại có chủ đích để giữ lịch sử. Kỹ thuật điều phối agent và phân tích nguyên nhân gốc được trình bày ở Chương \ref{chap:kythuat}, kết quả đánh giá RCA ở Mục \ref{sec:danhgia-rca}, còn việc triển khai thiết kế này lên cụm thật bằng quy trình CI/CD ở Chương \ref{chap:trienkhai}.

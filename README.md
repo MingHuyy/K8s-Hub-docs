@@ -5,12 +5,13 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 116 trang, gồm 8 trang đầu (mục lục, danh sách hình vẽ, danh sách bảng biểu) và
-  108 trang nội dung; 38 hình, 51 bảng, 16 đoạn mã. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
-  được rà theo bản đang chạy trên `lab1` (app `b9d406d`).
+- [Báo cáo PDF](latex/main.pdf): 129 trang, gồm 10 trang đầu (mục lục, danh sách hình vẽ, danh sách bảng biểu) và
+  119 trang nội dung; 49 hình, 45 bảng, 16 đoạn mã. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
+  được rà theo bản đang chạy trên `lab1` (app `b9d406d`). Chương 2 viết lại theo đúng khung chương phân tích và
+  thiết kế của quyển mẫu.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
-- [Project Visual Paradigm](uml/K8s-Hub.vpp): 31 sơ đồ, gồm 2 sơ đồ cũ, BC 01–BC 24 (Chương 1–3) và BC 25–BC 29
-  (Chương 4).
+- [Project Visual Paradigm](uml/K8s-Hub.vpp): 37 sơ đồ, gồm 2 sơ đồ cũ, BC 14, 16–19, 23–24 (triển khai và ERD),
+  BC 30–52 (Chương 2) và BC 25–29 (Chương 4).
 - [Danh mục sơ đồ](uml/BaoCao/diagram-index.json).
 - [Đối chiếu nghiệp vụ và mã nguồn](latex/DOI-CHIEU.txt).
 
@@ -21,17 +22,19 @@ latex/
   main.tex, chuong-*.tex       Nguồn báo cáo
   main.pdf                    Bản PDF để review
   figures/                    Hình PDF vector và SVG dùng trong báo cáo (xuất từ VP)
-  figures/screens/            Ảnh chụp màn hình thật của lab1 và Grafana (Chương 4)
+  figures/screens/            Ảnh chụp màn hình thật của lab1, Grafana và trang đăng nhập K8s-Hub
   schema-reference.json       Metadata lược đồ cơ sở dữ liệu
   DOI-CHIEU.txt, HUONG-DAN.txt Ghi chú đối chiếu và biên dịch
 uml/
   K8s-Hub.vpp                 Project VP chính, chỉnh sửa được
   BaoCao/
-    bao-cao-native.xml        XML của VP cho BC 01–24, sinh bởi tools/build_vp_report.py
+    bao-cao-native.xml        XML của VP cho BC 14, 16–19, 23–24, sinh bởi tools/build_vp_report.py
+    bao-cao-ch2-native.xml    XML của VP cho BC 30–52, sinh bởi tools/build_vp_ch2.py
     bao-cao-ch4-native.xml    XML của VP cho BC 25–29, sinh bởi tools/build_vp_ch4.py
     NativeExports/            SVG xuất trực tiếp từ VP
-    tools/                    vpxml.py, build_vp_report.py, build_vp_ch4.py, vp_ch4.py, reference-project.xml
-    PlantUML/                 Nguồn PlantUML cũ của BC 01–24, chỉ để tham khảo
+    tools/                    vpxml.py, build_vp_report.py, build_vp_ch2.py, build_vp_ch4.py, vp_ch4.py,
+                              reference-project.xml
+    PlantUML/                 Nguồn PlantUML cũ của BC 01–24 (đã bỏ khỏi báo cáo), chỉ để tham khảo
   K8s-Hub-6-diagrams.vpp      Bộ 6 sơ đồ ở giai đoạn trước
   PlantUML/                   Nguồn và SVG của bộ 6 sơ đồ giai đoạn trước
 Đồ án final KHÔNG CHỈNH SỬA !/ Quyển của khóa trước, chỉ để tham khảo bố cục (không sửa)
@@ -64,24 +67,25 @@ xelatex -interaction=nonstopmode -halt-on-error main.tex
 
 ## Sửa sơ đồ
 
-Mọi sơ đồ của báo cáo (BC 01–29) là phần tử UML/ERD gốc trong `uml/K8s-Hub.vpp`, mở được bằng Visual Paradigm
-18.1. Hình, toạ độ, đường nối và vị trí nhãn được khai báo bằng Python: BC 01–24 trong
-`uml/BaoCao/tools/build_vp_report.py`, BC 25–29 trong `build_vp_ch4.py`. Hai script dùng chung `vpxml.py`.
-Các ERD lấy bảng và kiểu cột PostgreSQL từ mô hình vật lý trong `tools/reference-project.xml`.
+Mọi sơ đồ của báo cáo là phần tử UML/ERD gốc trong `uml/K8s-Hub.vpp`, mở được bằng Visual Paradigm 18.1. Hình,
+toạ độ, đường nối và vị trí nhãn được khai báo bằng Python: BC 14, 16–19, 23–24 trong
+`uml/BaoCao/tools/build_vp_report.py`, BC 30–52 trong `build_vp_ch2.py`, BC 25–29 trong `build_vp_ch4.py`. Ba script
+dùng chung `vpxml.py`. Các ERD lấy bảng và kiểu cột PostgreSQL từ mô hình vật lý trong `tools/reference-project.xml`.
 
 Quy trình sửa một sơ đồ:
 
 ```powershell
-python uml/BaoCao/tools/build_vp_report.py   # sinh bao-cao-native.xml (BC 01–24)
+python uml/BaoCao/tools/build_vp_report.py   # sinh bao-cao-native.xml (BC 14, 16–19, 23–24)
+python uml/BaoCao/tools/build_vp_ch2.py      # sinh bao-cao-ch2-native.xml (BC 30–52)
 python uml/BaoCao/tools/build_vp_ch4.py      # sinh bao-cao-ch4-native.xml (BC 25–29)
 # đóng project trong Visual Paradigm, rồi:
 python uml/BaoCao/tools/vp_ch4.py --rebuild
 ```
 
 `--rebuild` dời `K8s-Hub.vpp` sang `uml/_backup/` (không commit). Sau đó script nạp lần lượt
-`reference-project.xml`, `bao-cao-native.xml` và `bao-cao-ch4-native.xml` vào một project mới, rồi xuất 29 hình.
-Nên luôn dựng lại như vậy. Nếu nạp lại vào project cũ, VP chỉ cập nhật phần tử cùng id và vẫn giữ hình cũ không
-còn trong XML.
+`reference-project.xml`, `bao-cao-native.xml`, `bao-cao-ch2-native.xml` và `bao-cao-ch4-native.xml` vào một project
+mới, rồi xuất 35 hình. Nên luôn dựng lại như vậy. Nếu nạp lại vào project cũ, VP chỉ cập nhật phần tử cùng id và vẫn
+giữ hình cũ không còn trong XML.
 
 Nếu sửa tay trong VP thì không chạy `--rebuild`, vì lệnh này dựng lại từ XML và làm mất thay đổi tay. Khi đó
 chỉ xuất lại hình bằng `--no-import`.
@@ -92,10 +96,16 @@ PDF do VP xuất trực tiếp, vì PDF đó làm mất chữ tiếng Việt có
 Visual Paradigm Community Edition luôn in dòng "Powered By Visual Paradigm Community Edition" ở mép dưới. Script
 giữ nguyên dòng này và dời nó xuống một dải trống thêm dưới hình để không đè lên sơ đồ.
 
-Chương 1–3 dùng 23 hình (BC 01–24). ERD lõi tổng thể BC 16 không đưa vào báo cáo; thay vào đó là hai góc nhìn
-BC 23 và BC 24 để dễ đọc. Chương 4 dùng 15 hình:
+Chương 2 dùng 35 hình theo khung của quyển mẫu:
+- 7 sơ đồ use case (tổng quan và 6 nhóm chức năng), 4 sơ đồ hoạt động có làn, 1 sơ đồ lớp pha phân tích;
+- 4 sơ đồ tuần tự kiểu robustness (actor, boundary Web, control Hệ thống, entity Cơ sở dữ liệu; số thông điệp
+  phân cấp, khối alt/opt/loop), 3 sơ đồ trạng thái, 4 sơ đồ package;
+- 5 ERD (BC 23, 24, 17–19) và sơ đồ triển khai BC 14; ERD lõi tổng thể BC 16 không đưa vào báo cáo;
+- 6 hình giao diện: ảnh trang đăng nhập và 5 khung giữ chỗ cho các trang cần đăng nhập (người dùng tự chụp).
+
+Chương 4 dùng 14 hình:
 - 5 sơ đồ BC 25–29;
-- 8 ảnh chụp thật trong `latex/figures/screens/`, trong đó 4 ảnh Grafana (logs, metrics, trace, sự kiện triển khai);
+- 7 ảnh chụp thật trong `latex/figures/screens/`, trong đó 4 ảnh Grafana (logs, metrics, trace, sự kiện triển khai);
 - 2 khung giữ chỗ cho ảnh Jenkins và Argo CD (người dùng tự chụp).
 
 ## Phạm vi nội dung

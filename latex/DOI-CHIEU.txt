@@ -153,7 +153,7 @@ Chương 1:
     Kubernetes nạp một cấu hình.
   - Chế độ require_approval trên lab1: environments/lab1/values.yaml
     (K8S_EXECUTION_MODE).
-Chương 2:
+Chương 2 (bản trước khi viết lại chiều 09/12; vẫn đúng với b9d406d):
   - Lỗi lưu kết quả chat được ghi log: api/v1/chat.py:482
     logger.exception("Could not save the result for message %s", ...).
   - bcrypt: core/security.py cắt mật khẩu về 72 byte UTF-8 tại
@@ -312,3 +312,89 @@ Sơ đồ BC 01–24 dựng lại trong VP (09/12/2026):
   - Hình 2.21 (BC 17) đặt đứng, không còn trang xoay ngang. Trước mỗi bảng dài
     (longtable) của mục dữ liệu Chương 2 có \needspace, để không còn một dòng
     bảng lẻ ở cuối trang.
+
+Chương 2 viết lại theo khung quyển mẫu (chiều 09/12/2026, app b9d406d):
+  Đường dẫn dưới đây tính từ K8s-Hub/backend/app (backend) và K8s-Hub/frontend/src
+  (frontend). Luồng được rà bằng đọc mã và một lượt dò toàn bộ route, luồng, trạng
+  thái của agent Explore; các điểm chính đã đọc lại trực tiếp.
+  Vai trò và quyền:
+    - ROLES admin/engineer/user, CHECK và mặc định user: db/models/user.py.
+    - admin qua mọi kiểm tra: api/deps.py:86 (role == "admin" or role in roles).
+    - Quyền từng route: api/v1/*.py (CurrentUser, Engineer, Admin); router users
+      chỉ cho admin: api/v1/users.py:26. GET /chat/providers, /chat/models,
+      /chat/tools không cần đăng nhập: api/v1/chat.py:182-254.
+    - Tự đăng ký luôn role user, đăng nhập ngay: services/auth_service.py:52-67.
+  Yêu cầu chức năng (Bảng 2.1-2.3):
+    - Chat: api/v1/chat.py (threads, stream); chưa có giao diện đổi tên hội thoại:
+      hooks/use-threads.ts:60 ("NO UI for renaming threads YET"); xóa hội thoại:
+      components/chat/chat-panel.tsx; nút "Stop responding": components/chat/composer.tsx.
+    - Approvals: api/v1/approvals.py (approve, reject, verify cần engineer; revert
+      cho mọi người dùng); nút Revert: components/chat/approval-card.tsx:253.
+    - RCA: api/v1/rca.py (start_run 208, report 325, feedback 345, fixes 366).
+    - Skills/tools: api/v1/skills.py, api/v1/tools.py; chạy thử công cụ:
+      services/tool_service.py:370 (run_tool, ghi ToolRun).
+    - Users/settings: api/v1/users.py, api/v1/settings.py; user_service.py:61-136
+      (không tự hạ quyền hay tự khóa, giữ ít nhất một admin, khóa thu hồi phiên).
+  Alertmanager: modules/rca/triggers.py (chỉ cảnh báo firing có namespace;
+    DEDUP_MINUTES=60, SUBJECT_DEDUP_MINUTES=10, MAX_RUNS_PER_NOTIFICATION=5,
+    run_with_report with_report=True); api/v1/rca.py:186-205 (503, 401).
+  Yêu cầu phi chức năng (Bảng 2.4):
+    - core/config.py: JWT_EXPIRE_MINUTES=60, JWT_REFRESH_EXPIRE_DAYS=30,
+      K8S_EXECUTION_MODE (mặc định require_approval), APPROVAL_TTL_MINUTES 60
+      (5-1440), RCA_LOOKBACK_MINUTES 120, RCA_LLM_TOOL_BUDGET 4,
+      RCA_SCAN_INTERVAL_MINUTES 0.
+    - lab1: K8s-Hub-Gitops/environments/lab1/values.yaml (K8S_EXECUTION_MODE:
+      require_approval; không đặt RCA_SCAN_INTERVAL_MINUTES).
+    - services/thread_service.py:32 HISTORY_LIMIT=40; modules/nl_command/agent.py:47
+      MAX_TOOL_ROUNDS=10; api/v1/chat.py:80 PING_SECONDS=15; schemas/chat.py:128
+      (1-8000 ký tự); modules/rca/ranking.py:33 TOP_K=3; modules/skills/scripts.py:21
+      TIMEOUT_SECONDS=60; services/skill_service.py:37 MAX_ZIP_BYTES=10_000_000;
+      modules/nl_command/verifier.py:17 WAIT_SECONDS=45.
+    - Dry-run: modules/nl_command/dry_run.py:107-144 (dryRun=All, --dry-run=server,
+      MCP không chạy thử).
+    - Không root: backend/Dockerfile USER 10001, frontend/Dockerfile USER 1000.
+  Use case a-f và luồng (Bảng 2.5-2.10, Hình 2.2-2.11, 2.13-2.16):
+    - stream_reply: api/v1/chat.py:262-441 (lưu câu hỏi và tin nhắn streaming,
+      commit trước SSE, lưu cuối bằng tác vụ riêng có shield).
+    - propose: services/approval_service.py:92-158; _decide_and_run 194-237;
+      approve/reject 240-267; reverify 329-338; get/list đánh dấu expired 346-367;
+      propose_revert 268-305 (role "user"); modules/nl_command/revert.py:35
+      REVERTIBLE, blocker(); các loại thao tác: modules/nl_command/planner.py.
+    - RCA: modules/rca/pipeline.py:154-256 (analyze), 266-307 (create_run),
+      323-375 (execute_run, run_with_report), 430-446 (mark_interrupted);
+      modules/rca/report.py:360-487 (write_report, propose_ai_fix).
+    - Kết nối kiểm tra ở Settings: services/settings_service.py check_connections
+      (PostgreSQL, Langfuse, Prometheus, Loki, Tempo).
+    - Kỹ năng: modules/skills/parser.py:24 SKILL_FILE="SKILL.md";
+      services/skill_service.py:256-273 (run_manual).
+  Thuộc tính lớp (Bảng 2.11-2.16): db/models/user.py, thread.py, message.py,
+    approval.py (kind không có CHECK; status, danger có CHECK), rca.py
+    (CHECK trig/status/report_status; UniqueConstraint run_id, rank), db/base.py
+    (created_at, updated_at). Sơ đồ lớp BC 41: khóa ngoại và ondelete trong các model.
+  Trạng thái (Hình 2.17-2.19): approval_service.py:136, 185, 197, 225, 254, 349, 365;
+    pipeline.py:298, 329, 386, 409, 418, 437, 443; report.py:381, 389, 403-418;
+    api/v1/rca.py:336.
+  Package (Hình 2.20-2.23): import thật, đếm ngày 09/12 bằng script (from/import
+    app.*). Phụ thuộc chính giữa modules: nl_command->tools 10, tools->nl_command 7,
+    rca->tools 7, rca->nl_command 3, nl_command->sandbox 2, nl_command->skills 2,
+    skills->sandbox 2, rca->observability 2, tools->sandbox 1. Frontend: components
+    dùng lib ở 57 tệp, hooks ở 40 tệp; app dùng components ở 12 tệp; hooks dùng lib
+    ở 11 tệp. Router clusters chưa có endpoint: api/v1/clusters.py.
+  SSE (Bảng 2.18): integrations/llm/streaming.py:222-338, 383-442; schemas/events.py.
+  Cơ sở dữ liệu: khóa ghép skill_files, mcp_tools (db/models/skill.py, tool.py);
+    cột email chụp lại có chủ đích (db/models/setting.py: "Copied, not only joined").
+  Giao diện: app/(app)/*, components/* (sidebar.tsx:47-57 roles; layout/role-gate.tsx;
+    chat/approval-card.tsx RejectDialog; chat/model-picker.tsx; rca/run-detail.tsx;
+    hooks/use-rca.ts:35 refetchInterval 1.5 s; skills/skill-run-form.tsx mã thoát,
+    đầu ra; settings/settings-page.tsx). recharts và @xterm/xterm có trong
+    package.json nhưng không được dùng (LogTerminal không được import) nên không
+    nêu trong báo cáo.
+  Kiến trúc vật lý: K8s-Hub-Gitops/charts/k8s-hub/templates/frontend.yaml (NodePort
+    30800), backend.yaml (Service không đặt type, tức ClusterIP).
+  BC 14: nhãn trình duyệt -> frontend đổi từ "HTTPS" thành "HTTP" vì lab1 mở
+    frontend qua http://lab1:30800 (Chương 4).
+  Ảnh giao diện: chỉ có figures/screens/k8shub-login.png (chụp không cần đăng nhập).
+    Năm ảnh còn lại là khung giữ chỗ vì không được đăng nhập K8s-Hub bằng Secret.
+  Tài liệu tham khảo thêm: Dennis, Wixom, Tegarden, Systems Analysis and Design: An
+    Object-Oriented Approach with UML, Wiley 2015 (phương pháp của chương, như quyển mẫu).
+

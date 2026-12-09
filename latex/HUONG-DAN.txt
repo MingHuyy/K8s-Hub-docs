@@ -1,35 +1,41 @@
 BÁO CÁO K8S-HUB — HƯỚNG DẪN XEM VÀ BIÊN DỊCH
 (rà soát nội dung 02/12, hướng trang 06/12, Chương 4 và rà lại Chương 1–4
 theo bản b9d406d ngày 08/12, dựng lại sơ đồ trong VP và trình bày theo quyển
-mẫu ngày 09/12/2026)
+mẫu ngày 09/12, viết lại Chương 2 theo khung quyển mẫu chiều 09/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-09/12/2026 và có 116 trang:
-- 8 trang đầu đánh số La Mã: mục lục, danh sách hình vẽ, danh sách bảng biểu;
-- 108 trang nội dung.
-Báo cáo có 38 hình, 51 bảng và 16 đoạn mã. Không thêm bìa. Bố cục chạy theo
+09/12/2026 và có 129 trang:
+- 10 trang đầu đánh số La Mã: mục lục, danh sách hình vẽ, danh sách bảng biểu;
+- 119 trang nội dung.
+Báo cáo có 49 hình, 45 bảng và 16 đoạn mã. Không thêm bìa. Bố cục chạy theo
 nội dung, không ngắt trang theo từng đề mục để đạt số trang cố định.
 
 - Chương 1: trang 1–9.
-- Chương 2: trang 10–60.
-- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 61–69.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 70–105.
-- Tài liệu tham khảo: trang 106–108.
+- Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 10–71.
+- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 72–80.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 81–116.
+- Tài liệu tham khảo: trang 117–119.
 
-Mã nguồn chính: main.tex và các tệp chuong-*.tex.
+Mã nguồn chính: main.tex và các tệp chuong-*.tex. Chương 2 gồm bốn tệp:
+chuong-2.tex (phân tích), chuong-2-thiet-ke.tex (kiến trúc, package, hợp
+đồng, phương thức), chuong-2-du-lieu.tex (cơ sở dữ liệu), chuong-2-giao-dien.tex
+(giao diện, kiến trúc vật lý, kết luận).
 Biên dịch: tectonic --keep-logs main.tex, hoặc XeLaTeX hai lần.
 Cần font Times New Roman, Arial, Consolas.
-Mọi trang đều đặt đứng. Hình 2.21, trước đây là trang xoay ngang, nay đặt đứng.
+Chương 2 đặt hình bằng [H] (gói float) như quyển mẫu; sơ đồ use case tổng
+quan, sơ đồ lớp và sơ đồ package backend.modules xoay -90 độ trong trang đứng.
 Hình trong figures/ là PDF vector, được tham chiếu tương đối trong LaTeX.
-Mọi sơ đồ (Hình 01–29) xuất từ Visual Paradigm. Nguồn và cách dựng lại ghi
-trong ../uml/BaoCao/README.txt.
+Mọi sơ đồ xuất từ Visual Paradigm. Nguồn và cách dựng lại ghi trong
+../uml/BaoCao/README.txt.
 
 PROJECT VISUAL PARADIGM
-../uml/K8s-Hub.vpp có 31 sơ đồ: hai sơ đồ có trước và BC 01–BC 29.
-Tất cả là phần tử UML/ERD chỉnh sửa được; không đặt ảnh vào canvas VP.
+../uml/K8s-Hub.vpp có 37 sơ đồ: hai sơ đồ có trước, BC 14, 16–19, 23–24, BC 25–29
+và BC 30–52. Tất cả là phần tử UML/ERD chỉnh sửa được; không đặt ảnh vào canvas VP.
 Các sơ đồ được khai báo bằng Python:
-- BC 01–24 trong ../uml/BaoCao/tools/build_vp_report.py;
-- BC 25–29 trong build_vp_ch4.py.
+- BC 14, 16–19, 23–24 (triển khai, ERD) trong ../uml/BaoCao/tools/build_vp_report.py;
+- BC 30–52 (Chương 2) trong build_vp_ch2.py;
+- BC 25–29 (Chương 4) trong build_vp_ch4.py.
+BC 01–13, 15, 20–22 của bản Chương 2 cũ đã bỏ ngày 09/12/2026.
 Project được dựng lại bằng vp_ch4.py --rebuild.
 BC 16 giữ ERD lõi tổng thể; báo cáo dùng hai góc nhìn BC 23 và BC 24.
 Các ERD vẽ đủ cột với kiểu PostgreSQL của mô hình vật lý.
@@ -146,3 +152,29 @@ Kiểm tra:
 - Chữ trong sơ đồ BC 01–24 sau khi thu vào trang cao 7,5–10,5 pt.
 - Đã xem từng sơ đồ BC 01–24 và bảng thu nhỏ mọi trang Chương 2. Các trang
   ERD (Hình 2.19–2.23, trang 48–52) đúng thứ tự.
+
+VIẾT LẠI CHƯƠNG 2 THEO KHUNG QUYỂN MẪU (chiều 09/12/2026)
+Nội dung:
+- Bố cục như chương phân tích và thiết kế của quyển mẫu: định nghĩa yêu cầu
+  (tổng quan, yêu cầu chức năng theo tác nhân, phi chức năng), mô hình chức
+  năng (use case tổng quan, 6 use case có đặc tả, 4 biểu đồ hoạt động), mô
+  hình cấu trúc (6 bảng thuộc tính lớp, lớp phụ trợ, sơ đồ lớp), mô hình hành
+  vi (4 biểu đồ tuần tự, 3 biểu đồ trạng thái), kiến trúc tổng thể, package,
+  hợp đồng và đặc tả phương thức, cơ sở dữ liệu (ERD, 1NF–3NF, chỉ mục), thiết
+  kế giao diện, kiến trúc vật lý, kết luận.
+- 23 sơ đồ mới BC 30–52 vẽ theo kiểu hình của quyển mẫu: hệ thống tô xanh,
+  «Include»/«Extend» có extension point, làn (swimlane), lớp «enumeration»,
+  tuần tự kiểu robustness có thanh kích hoạt và số thông điệp phân cấp.
+- Mọi luồng đối chiếu với app b9d406d; nguồn ghi trong DOI-CHIEU.txt.
+- Ảnh trang đăng nhập chuyển từ Chương 4 sang mục giao diện Chương 2 (giữ nhãn
+  fig:screen-login). Năm ảnh giao diện khác là khung giữ chỗ:
+  figures/screens/k8shub-chat.png, k8shub-approvals.png, k8shub-rca.png,
+  k8shub-skills.png, k8shub-settings.png (cần đăng nhập K8s-Hub để chụp).
+- BC 14: nhãn trình duyệt → frontend đổi từ HTTPS thành HTTP (lab1 mở
+  frontend qua NodePort 30800).
+Kiểm tra:
+- Log: không Overfull, không tham chiếu chưa xác định. Còn 2 Underfull nhẹ
+  (badness 1057 ở bảng yêu cầu phi chức năng, 1043 ở cuối mục 4.8).
+- Chữ trong sơ đồ Chương 2 khi in: 7,5–10,4 pt; riêng sơ đồ package dùng chữ
+  11 px nên khoảng 7,2–7,5 pt.
+- Đã xem bảng thu nhỏ mọi trang Chương 2 và từng sơ đồ BC 30–52.
