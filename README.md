@@ -5,8 +5,10 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 137 trang, gồm bìa và một trang trắng, 11 trang đánh số La Mã (lời cảm ơn, mục lục,
-  danh sách hình vẽ, danh sách bảng biểu) và 124 trang nội dung; 50 hình, 45 bảng, 16 đoạn mã. Bìa theo mẫu của Học
+- [Báo cáo PDF](latex/main.pdf): 147 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
+  (lời cảm ơn, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
+  biểu, danh mục từ viết tắt); 129 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
+  khảo) và một trang trắng cuối quyển; 50 hình, 45 bảng, 16 đoạn mã, 34 tài liệu tham khảo. Bìa theo mẫu của Học
   viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
   được rà theo bản đang chạy trên `lab1` (app `b9d406d`). Chương 2 viết lại theo đúng khung chương phân tích và
   thiết kế của quyển mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
@@ -22,6 +24,9 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 latex/
   main.tex, chuong-*.tex       Nguồn báo cáo
   bia.tex, loi-cam-on.tex     Bìa (khung, logo, đề tài, nhóm sinh viên) và lời cảm ơn
+  nhan-xet.tex, tu-viet-tat.tex  Trang nhận xét của giảng viên hướng dẫn, phản biện; danh mục từ viết tắt
+  mo-dau.tex, ket-luan.tex    Mở đầu; kết luận và hướng phát triển (không đánh số chương, như quyển mẫu)
+  bia-sau.tex                 Trang trắng cuối quyển
   figures/cover/              Khung bìa và logo, chép nguyên từ thư mục quyển mẫu
   main.pdf                    Bản PDF để review
   figures/                    Hình PDF vector và SVG dùng trong báo cáo (xuất từ VP)

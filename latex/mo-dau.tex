@@ -1,0 +1,71 @@
+% FILE: mo-dau.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261209.001
+% CREATED: 20261209
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Introduction (unnumbered, first arabic pages), with the sections of the reference thesis:
+%   context, reasons for the topic, objectives, scope, work done, structure of the report.
+% REQUIRES: main.tex; labels chap:tongquan, chap:phantich, chap:kythuat, chap:trienkhai, sec:danhgia-rca;
+%   bibliography keys k8s, aiopsdang, aiopssurvey, groot, langgraph.
+% KNOWN WARNINGS: Text written for this thesis; only the section layout follows the reference. Every
+%   statement about K8s-Hub repeats a result of Chapters 1-4 (sources in DOI-CHIEU.txt).
+\chapter*{Mở đầu}
+\markboth{\textit{Mở đầu}}{\textit{Mở đầu}}
+\addcontentsline{toc}{chapter}{Mở đầu}
+\label{chap:modau}
+
+\section*{Bối cảnh}
+\addcontentsline{toc}{section}{Bối cảnh}
+Các ứng dụng ngày nay thường được đóng gói thành container và chạy trên Kubernetes, nền tảng điều phối cho phép mô tả trạng thái mong muốn bằng tài nguyên khai báo và để các bộ điều khiển tự duy trì trạng thái đó \cite{k8s}. Cách vận hành này giúp việc triển khai nhanh và nhất quán, nhưng cũng làm hệ thống có nhiều thành phần và nhiều lớp trừu tượng hơn. Một yêu cầu của người dùng đi qua Service, Pod, container và các dịch vụ phụ thuộc; mỗi lớp lại sinh ra dữ liệu quan sát riêng dưới dạng trạng thái tài nguyên, sự kiện, metrics, logs và traces.
+
+Khi sự cố xảy ra, người vận hành cần nhanh chóng trả lời ba câu hỏi: điều gì đang hỏng, vì sao hỏng và cần làm gì để khôi phục. AIOps (Artificial Intelligence for IT Operations) là hướng ứng dụng trí tuệ nhân tạo và phân tích dữ liệu vào chính các câu hỏi đó, với những bài toán như phát hiện bất thường, xác định nguyên nhân gốc và khắc phục sự cố \cite{aiopsdang,aiopssurvey}. Trong môi trường công nghiệp, hướng tiếp cận đồ thị sự kiện của Groot dùng phụ thuộc dịch vụ, sự kiện và quan hệ nhân quả để hỗ trợ điều tra sự cố \cite{groot}. Cùng lúc đó, các mô hình ngôn ngữ lớn có khả năng gọi công cụ mở ra một cách tương tác mới với hệ thống: người vận hành hỏi bằng ngôn ngữ tự nhiên, còn trợ lý tự truy vấn dữ liệu cần thiết trong một vòng lặp suy luận và gọi công cụ \cite{langgraph}.
+
+\section*{Lý do chọn đề tài}
+\addcontentsline{toc}{section}{Lý do chọn đề tài}
+Điều tra một sự cố trên Kubernetes thường đòi hỏi chuyển qua lại giữa nhiều công cụ: \texttt{kubectl} để xem tài nguyên và sự kiện, giao diện metrics, công cụ tìm kiếm log và trace. Mỗi công cụ có ngôn ngữ truy vấn riêng, còn việc nối các mảnh bằng chứng theo thời gian và theo quan hệ giữa các tài nguyên vẫn do con người thực hiện. Các bộ phân tích kiểm tra từng đối tượng có thể chỉ ra Pod đang lỗi, nhưng khó nhận ra nguyên nhân là một thay đổi đã xảy ra trước đó, chẳng hạn một lần sửa ConfigMap hay một lần scale về không bản sao; đánh giá ở Mục \ref{sec:danhgia-rca} cho thấy các analyzer của k8sgpt bỏ sót đúng hai trường hợp này.
+
+Một trợ lý dùng mô hình ngôn ngữ lớn có thể rút ngắn quá trình tra cứu, nhưng phải đáp ứng ba yêu cầu mà một công cụ trò chuyện thông thường chưa có. Thứ nhất, câu trả lời phải dựa trên dữ liệu thật của cụm và cho người vận hành thấy dữ liệu đó. Thứ hai, mô hình không được tự ý thay đổi cụm: mọi thay đổi cần được chạy thử, phê duyệt, ghi nhật ký và hoàn tác được. Thứ ba, kết luận về nguyên nhân sự cố cần có chuỗi bằng chứng kiểm chứng được thay vì chỉ là suy đoán của mô hình, nhất là khi log và tài nguyên của cụm có thể chứa nội dung cố ý điều khiển mô hình.
+
+Từ những lý do trên, đề tài ``Xây dựng hệ thống AIOps hỗ trợ vận hành và xử lý sự cố tự động trên nền tảng Kubernetes'' được thực hiện, với sản phẩm là hệ thống K8s-Hub. Trong đề tài, xử lý sự cố tự động được hiểu là chuỗi phát hiện, chẩn đoán và đề xuất khắc phục chạy không cần thao tác tay: cảnh báo từ Alertmanager tự mở một lượt phân tích nguyên nhân gốc, kết quả được viết thành báo cáo, và khi đủ điều kiện, bản sửa phù hợp được tự đưa vào hàng chờ phê duyệt. Bước thực thi thay đổi trên cụm luôn do kỹ sư quyết định.
+
+\section*{Mục tiêu}
+\addcontentsline{toc}{section}{Mục tiêu}
+Đề tài đặt ra bốn mục tiêu:
+\begin{itemize}
+  \item Xây dựng trợ lý hội thoại tra cứu cụm Kubernetes bằng ngôn ngữ tự nhiên, tự gọi công cụ để đọc trạng thái tài nguyên, sự kiện, metrics, logs và traces, đồng thời hiển thị các lời gọi đó cùng câu trả lời.
+  \item Xây dựng quy trình thay đổi cụm có kiểm soát: thay đổi do trợ lý đề xuất được chạy thử phía máy chủ khi API hỗ trợ, phê duyệt theo vai trò, kiểm tra sau thực thi, lưu nhật ký và hoàn tác được nếu loại thay đổi cho phép.
+  \item Xây dựng mô-đun phân tích nguyên nhân gốc dựa trên đồ thị sự kiện, kích hoạt được từ cảnh báo, xếp hạng nguyên nhân một cách tất định kèm bằng chứng, rồi dùng mô hình ngôn ngữ để kiểm chứng, viết báo cáo và đề xuất bản sửa.
+  \item Triển khai hệ thống trên một cụm Kubernetes thật, có hệ thống quan sát cung cấp dữ liệu cho phân tích và quy trình tích hợp, triển khai liên tục theo mô hình GitOps.
+\end{itemize}
+Chương \ref{chap:tongquan} cụ thể hóa các mục tiêu này thành nhóm chức năng và tiêu chí hoàn thành.
+
+\section*{Phạm vi}
+\addcontentsline{toc}{section}{Phạm vi}
+\topic{Phạm vi chức năng}
+Hệ thống gồm sáu nhóm chức năng: quản lý tài khoản và phiên đăng nhập; hỏi đáp và tra cứu cụm qua hội thoại; đề xuất, phê duyệt, thực thi và hoàn tác thay đổi tài nguyên; chẩn đoán nguyên nhân gốc từ yêu cầu thủ công, từ hội thoại hoặc từ cảnh báo; quản lý kỹ năng, công cụ dòng lệnh tùy chỉnh và máy chủ MCP; quản trị người dùng và cấu hình vận hành. Người dùng chia thành ba vai trò \texttt{user}, \texttt{engineer} và \texttt{admin}.
+
+\topic{Phạm vi kỹ thuật}
+Frontend dùng Next.js, backend dùng FastAPI với LangGraph để điều phối trợ lý, dữ liệu lưu trong PostgreSQL. Backend tích hợp Kubernetes API, Prometheus, Loki, Tempo, Alertmanager, Langfuse và ba nhà cung cấp mô hình Groq, Google Gemini, OpenRouter. Môi trường chạy thật là máy chủ \texttt{lab1} với cụm Kubernetes v1.37 một nút dựng bằng kubeadm; Jenkins đảm nhận phần CI, Argo CD đảm nhận phần CD.
+
+\topic{Giới hạn}
+Hệ thống làm việc với một cụm tại một thời điểm và chưa quản lý tập trung nhiều cụm. Backend chạy một bản sao vì phân tích nguyên nhân gốc chạy trong tiến trình. Môi trường triển khai là một cụm một nút, chưa có môi trường staging. Phân tích nguyên nhân gốc được đánh giá trên tám kịch bản lỗi đơn trong namespace thử nghiệm. Đề tài không huấn luyện hay tinh chỉnh mô hình ngôn ngữ mà dùng mô hình của các nhà cung cấp qua API.
+
+\section*{Nội dung thực hiện}
+\addcontentsline{toc}{section}{Nội dung thực hiện}
+\begin{itemize}
+  \item Tìm hiểu Kubernetes và các nguồn dữ liệu quan sát, phương pháp phân tích nguyên nhân gốc dựa trên đồ thị sự kiện, cơ chế gọi công cụ của mô hình ngôn ngữ lớn và các thực hành DevOps, GitOps.
+  \item Phân tích và thiết kế hệ thống theo hướng đối tượng: use case, biểu đồ hoạt động, biểu đồ tuần tự, biểu đồ trạng thái, sơ đồ lớp, kiến trúc, cơ sở dữ liệu và giao diện.
+  \item Xây dựng ứng dụng: trợ lý hội thoại, dịch vụ phê duyệt và hoàn tác, pipeline phân tích nguyên nhân gốc, thư viện kỹ năng và công cụ, giao diện web.
+  \item Dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD; triển khai ứng dụng và kiểm chứng trên cụm thật.
+  \item Đánh giá phân tích nguyên nhân gốc bằng bộ kịch bản lỗi có nhãn và kiểm thử tự động trong pipeline CI.
+\end{itemize}
+
+\section*{Cấu trúc báo cáo}
+\addcontentsline{toc}{section}{Cấu trúc báo cáo}
+Ngoài phần mở đầu và phần kết luận, báo cáo gồm bốn chương:
+\begin{itemize}
+  \item \textbf{Chương \ref{chap:tongquan}. Tổng quan về hệ thống hỗ trợ vận hành Kubernetes bằng AI:} bài toán, phạm vi, kiến thức nền về Kubernetes, dữ liệu quan sát, trợ lý gọi công cụ, cơ chế phê duyệt, phân tích nguyên nhân gốc, DevOps và các công nghệ sử dụng.
+  \item \textbf{Chương \ref{chap:phantich}. Phân tích và thiết kế hệ thống:} yêu cầu, mô hình chức năng, cấu trúc và hành vi; kiến trúc, thiết kế lớp, cơ sở dữ liệu, giao diện và kiến trúc vật lý.
+  \item \textbf{Chương \ref{chap:kythuat}. Kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc:} vòng lặp agent, đồ thị sự kiện, xếp hạng nguyên nhân, báo cáo bằng mô hình ngôn ngữ và kết quả đánh giá ban đầu.
+  \item \textbf{Chương \ref{chap:trienkhai}. Xây dựng môi trường và triển khai hệ thống theo quy trình DevOps:} dựng cụm trên \texttt{lab1}, hệ thống quan sát, đóng gói image, pipeline Jenkins, triển khai bằng Argo CD và kết quả chạy thật.
+\end{itemize}

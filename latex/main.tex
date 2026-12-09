@@ -95,14 +95,18 @@
 % Alph numbering keeps their PDF anchors apart from the roman and arabic pages.
 \pagenumbering{Alph}
 \input{bia}
-% Front matter as in the reference thesis: acknowledgements, contents and lists with roman page numbers.
+% Front matter as in the reference thesis, roman page numbers: acknowledgements, the supervisor's and the
+% reviewer's comment pages, contents, lists of figures and tables, list of abbreviations.
 \pagenumbering{roman}
 \input{loi-cam-on}
+\input{nhan-xet}
 \tableofcontents
 \listoffigures
 \listoftables
+\input{tu-viet-tat}
 \cleardoublepage
 \pagenumbering{arabic}
+\input{mo-dau}
 \input{chuong-1}
 \input{chuong-2}
 \input{chuong-2-thiet-ke}
@@ -111,5 +115,7 @@
 \input{chuong-3}
 \input{chuong-4}
 \input{chuong-4-cicd}
+\input{ket-luan}
 \input{tai-lieu-tham-khao}
+\input{bia-sau}
 \end{document}

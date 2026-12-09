@@ -466,3 +466,32 @@ Bìa và lời cảm ơn (09/12/2026)
   Lời cảm ơn chỉ theo cấu trúc của Matter/03-Acknowledgements.tex (tiêu đề, các đoạn, khối ký tên);
   văn bản viết mới. Câu về phạm vi hệ thống (hội thoại, phê duyệt, RCA, CI/CD trên cụm thật) tóm
   tắt Chương 2–4.
+
+Mở đầu, kết luận và các phần theo quyển mẫu (09/12/2026)
+  Các phần của quyển mẫu lấy từ TopicDetail.tex và thư mục Matter/, Chapters/01-Introduction/,
+  Chapters/07-FutureWork/ (chỉ đọc cấu trúc, không chép văn bản). Danh mục từ viết tắt của mẫu chỉ
+  là khung (\printglossary, các mục ví dụ không được dùng); báo cáo làm danh mục thật.
+  Mở đầu:
+  - AIOps: Dang, Lin, Huang, ICSE-Companion 2019, tr. 4-5, DOI 10.1109/ICSE-Companion.2019.00023;
+    Notaro, Cardoso, Gerndt, ACM TIST 12(6), bài 81, 2021, DOI 10.1145/3483424. Thông tin kiểm qua
+    tìm kiếm web và doi.org (cả hai DOI trả 302 tới ieeexplore.ieee.org và dl.acm.org) ngày 09/12/2026.
+  - Groot: cùng cách diễn đạt với Chương 3 (đồ thị sự kiện, môi trường công nghiệp).
+  - k8sgpt bỏ sót thay đổi ConfigMap và scale về không: Bảng 3.4, Mục 3.9.
+  - Định nghĩa "xử lý sự cố tự động" của đề tài: cảnh báo Alertmanager -> RCA -> báo cáo -> tự đề
+    xuất bản sửa khi đủ điều kiện (Chương 3, Mục 3.8.3), thực thi luôn cần kỹ sư (vai trò "user"
+    cho đề xuất từ RCA).
+  - Sáu nhóm chức năng: chuong-2.tex dòng 21. Phạm vi kỹ thuật và giới hạn: Chương 1 (Mục 1.2),
+    Chương 4 (Mục 4.11), Bảng 3.4.
+  Kết luận và hướng phát triển:
+  - Kết quả: 19 bảng 3NF (Mục 2.7, 2.10); LangGraph, ba nhà cung cấp, SSE (Chương 1, 3); dry-run cho
+    thao tác Kubernetes, CLI và MCP không có dry-run (Chương 1, Mục 1.5); kiểm tra hoàn tác 10/11/2026
+    (Mục 2.8.4.3, hien-trang-codebase.md:814-822); RCA hạng 1 cả 8 kịch bản, ~1,5 s, k8sgpt 6/8
+    (Mục 3.9); ba phiên bản từ 01/12/2026, 489 test, build #3 tự động khoảng 34 phút (Mục 4.10).
+  - Câu về chế độ: lab1 chạy require_approval (Bảng 1.2); ở chế độ auto đề xuất của engineer/admin
+    được thực thi ngay nên kết luận chỉ nói về require_approval.
+  - Hạn chế: Mục 3.9 (tám kịch bản lỗi đơn, chưa gồm báo cáo LLM); chưa có đánh giá chất lượng trả
+    lời của trợ lý hội thoại (báo cáo không có số liệu nào như vậy); Bảng 4.19 (trace dừng ở backend,
+    Recreate, một nút, NodePort, staging, Secret thủ công); Mục 1.2 (một cụm tại một thời điểm).
+  - Hướng phát triển: suy ra từ các hạn chế trên và cột "Hướng phát triển" của Bảng 4.19.
+  Danh mục từ viết tắt: quét chuong-*.tex ngày 09/12/2026 (bỏ đoạn mã khi đếm, nhưng giữ VPN vì có
+  trong một đoạn mã); bỏ tên sản phẩm, kiểu tài nguyên Kubernetes và từ khóa SQL.

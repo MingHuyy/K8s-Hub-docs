@@ -1,0 +1,25 @@
+% FILE: nhan-xet.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261209.001
+% CREATED: 20261209
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Two blank comment pages, for the supervisor and for the reviewer, after the acknowledgements,
+%   laid out as in the reference thesis (title, dotted lines, signature block); roman page numbers.
+% REQUIRES: main.tex (tikz, which loads pgffor for \foreach; fancyhdr plain style; hyperref).
+% KNOWN WARNINGS: The number of dotted lines (21) is chosen so that each form fills one page.
+\newcommand{\trangnhanxet}[3]{%
+  \clearpage
+  \thispagestyle{plain}%
+  \pdfbookmark[0]{#1}{#3}%
+  \begin{center}\bfseries\Large\MakeUppercase{#1}\end{center}
+  \vspace{0.4cm}
+  \foreach \dong in {1,...,21}{\noindent\makebox[\textwidth]{\dotfill}\par\vspace{0.25cm}}
+  \vspace{0.6cm}
+  \noindent\hfill
+  \begin{tabular}{@{}c@{}}
+    \textbf{CÁN BỘ -- #2}\\
+    \textit{(ký, họ tên)}
+  \end{tabular}\hspace*{1.5cm}
+  \clearpage}
+\trangnhanxet{Nhận xét của giảng viên hướng dẫn}{GIẢNG VIÊN HƯỚNG DẪN}{nhanxet-gvhd}
+\trangnhanxet{Nhận xét của giảng viên phản biện}{GIẢNG VIÊN PHẢN BIỆN}{nhanxet-gvpb}

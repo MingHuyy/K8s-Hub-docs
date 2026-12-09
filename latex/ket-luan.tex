@@ -1,0 +1,46 @@
+% FILE: ket-luan.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261209.001
+% CREATED: 20261209
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Conclusions and future work (unnumbered, after Chapter 4), laid out as in the reference
+%   thesis: results achieved, limitations, directions for further work.
+% REQUIRES: main.tex; labels chap:phantich, chap:kythuat, chap:trienkhai, sec:danhgia-rca,
+%   sec:hanche-trienkhai, tab:hanche.
+% KNOWN WARNINGS: Text written for this thesis. Every result and limitation repeats a statement of
+%   Chapters 1-4 that has its own evidence (DOI-CHIEU.txt); directions follow from the limitations.
+\chapter*{Kết luận và hướng phát triển}
+\markboth{\textit{Kết luận và hướng phát triển}}{\textit{Kết luận và hướng phát triển}}
+\addcontentsline{toc}{chapter}{Kết luận và hướng phát triển}
+\label{chap:ketluan}
+
+\section*{Kết luận}
+\addcontentsline{toc}{section}{Kết luận}
+Đồ án đã xây dựng K8s-Hub, một hệ thống AIOps hỗ trợ vận hành và xử lý sự cố trên Kubernetes, và đưa hệ thống vào chạy thật trên cụm \texttt{lab1}. Hệ thống kết hợp ba thành phần: trợ lý hội thoại gọi công cụ để tra cứu cụm, quy trình thay đổi có kiểm soát, và phân tích nguyên nhân gốc dựa trên đồ thị sự kiện có mô hình ngôn ngữ kiểm chứng. Ở chế độ \texttt{require\_approval} đang dùng trên \texttt{lab1}, mô hình ngôn ngữ chỉ đọc dữ liệu, giải thích và đề xuất, còn việc thực thi thay đổi do kỹ sư quyết định. Các kết quả chính gồm:
+\begin{itemize}
+  \item Hệ thống được phân tích và thiết kế theo hướng đối tượng với sáu nhóm chức năng, ba vai trò người dùng và Alertmanager là tác nhân hệ thống; cơ sở dữ liệu gồm 19 bảng đạt dạng chuẩn 3, trừ các cột chụp lại có chủ đích để giữ lịch sử (Chương \ref{chap:phantich}).
+  \item Trợ lý hội thoại được điều phối bằng LangGraph, hỗ trợ ba nhà cung cấp mô hình, truyền câu trả lời qua SSE và hiển thị từng lời gọi công cụ cùng tham số, kết quả. Danh mục công cụ mở rộng được bằng công cụ CLI tùy chỉnh và máy chủ MCP; kỹ năng đóng gói quy trình điều tra thành hướng dẫn, script và tài liệu tham chiếu.
+  \item Thay đổi tài nguyên Kubernetes do trợ lý hoặc phân tích nguyên nhân gốc đề xuất được chạy thử phía máy chủ và kèm diff; lệnh CLI và lời gọi MCP cần duyệt được trình bày đúng tham số sẽ chạy. Mọi đề xuất có thời hạn và chỉ kỹ sư hoặc quản trị viên được duyệt; thao tác Kubernetes có bước kiểm tra sau thực thi, và các loại thay đổi hỗ trợ hoàn tác được hoàn tác bằng một đề xuất ngược. Quy trình này đã chạy thật trên \texttt{lab1}, gồm một lượt kiểm tra hoàn tác đầy đủ ngày 10/11/2026.
+  \item Phân tích nguyên nhân gốc dựng đồ thị sự kiện theo luật nhân quả, xếp hạng bằng Personalized PageRank và được kích hoạt thủ công, từ hội thoại, từ cảnh báo Alertmanager hoặc theo chu kỳ quét; báo cáo của mô hình ngôn ngữ được kiểm tra trước khi lưu. Trên tám kịch bản lỗi đơn, phần tất định xếp nguyên nhân thật ở hạng 1 trong cả tám trường hợp với thời gian trung bình khoảng 1,5 giây, trong khi các analyzer của k8sgpt phát hiện 6/8 (Mục \ref{sec:danhgia-rca}).
+  \item Môi trường chạy thật gồm cụm Kubernetes v1.37 dựng bằng kubeadm trên máy chủ vật lý, Cilium thay kube-proxy, PostgreSQL do CloudNativePG quản lý và hệ thống quan sát Prometheus, Loki, Tempo, Alloy, Beyla. Chuỗi CI/CD theo mô hình GitOps với Jenkins và Argo CD đã triển khai thành công ba phiên bản từ ngày 01/12/2026; build số 6 chạy 489 test, còn build số 3 đi trọn chuỗi tự động trong khoảng 34 phút (Chương \ref{chap:trienkhai}).
+\end{itemize}
+
+Bên cạnh các kết quả trên, đồ án còn những hạn chế:
+\begin{itemize}
+  \item Phân tích nguyên nhân gốc mới được đánh giá trên tám kịch bản lỗi đơn trong namespace thử nghiệm; chưa có trường hợp nhiều lỗi đồng thời, nguyên nhân chéo namespace hay thiếu dữ liệu quan sát, và lần đánh giá chưa gồm bước báo cáo của mô hình ngôn ngữ.
+  \item Chất lượng câu trả lời của trợ lý hội thoại chưa được đo định lượng, và chất lượng báo cáo phụ thuộc vào mô hình của nhà cung cấp bên ngoài.
+  \item Trace của ứng dụng dừng ở backend vì backend chưa ghi span cho các lời gọi đi ra, nên phân tích chưa có bằng chứng trace về các phụ thuộc phía sau backend.
+  \item Hệ thống làm việc với một cụm tại một thời điểm. Backend chạy một bản sao vì phân tích nguyên nhân gốc và bộ quét chạy trong tiến trình, nên có một khoảng ngắn không phục vụ mỗi lần triển khai.
+  \item Môi trường triển khai là một cụm một nút, truy cập qua NodePort, chưa có Ingress, TLS và môi trường staging; một số Secret vẫn được tạo thủ công (Mục \ref{sec:hanche-trienkhai}).
+\end{itemize}
+
+\section*{Hướng phát triển}
+\addcontentsline{toc}{section}{Hướng phát triển}
+Từ các hạn chế trên, hệ thống có thể được phát triển tiếp theo các hướng sau:
+\begin{itemize}
+  \item Mở rộng bộ đánh giá phân tích nguyên nhân gốc với kịch bản nhiều lỗi, nguyên nhân chéo namespace và thiếu dữ liệu quan sát; đánh giá cả báo cáo do mô hình ngôn ngữ viết, và xây dựng bộ câu hỏi chuẩn để đo chất lượng trả lời của trợ lý.
+  \item Thêm OpenTelemetry SDK vào backend để ghi span cho truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ, giúp phân tích thấy được phụ thuộc phía sau backend.
+  \item Quản lý nhiều cụm: lưu kết nối của từng cụm và chọn cụm theo hội thoại hoặc lượt chẩn đoán.
+  \item Tách phân tích nguyên nhân gốc và bộ quét khỏi tiến trình API sang hàng đợi tác vụ, để backend chạy được nhiều bản sao và triển khai không gián đoạn.
+  \item Hoàn thiện hạ tầng theo Bảng \ref{tab:hanche}: thêm nút cho cụm, dùng Ingress hoặc Gateway API với TLS, thêm môi trường staging, quản lý Secret bằng Sealed Secrets hoặc External Secrets Operator, và thay kaniko bằng một công cụ build còn được duy trì.
+\end{itemize}

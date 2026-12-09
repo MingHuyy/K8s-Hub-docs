@@ -1,0 +1,78 @@
+% FILE: tu-viet-tat.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261209.001
+% CREATED: 20261209
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: List of abbreviations (front matter, after the lists of figures and tables, where the
+%   reference thesis prints its acronyms), with English expansion and Vietnamese meaning.
+% REQUIRES: main.tex (longtable, booktabs, column type L).
+% KNOWN WARNINGS: Only abbreviations that occur in the text (or in a code excerpt) of the report, found by
+%   scanning chuong-*.tex on 09/12/2026; product names, Kubernetes kinds and SQL keywords are left out.
+%   No caption, so the list is not counted as a table.
+\chapter*{Danh mục từ viết tắt}
+\markboth{\textit{Danh mục từ viết tắt}}{\textit{Danh mục từ viết tắt}}
+\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+{\small
+\begin{longtable}{@{}L{2.2cm}L{5.9cm}L{6.8cm}@{}}
+\toprule
+\textbf{Viết tắt} & \textbf{Tiếng Anh} & \textbf{Nghĩa tiếng Việt}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Viết tắt} & \textbf{Tiếng Anh} & \textbf{Nghĩa tiếng Việt}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+AI & Artificial Intelligence & Trí tuệ nhân tạo\\
+AIOps & Artificial Intelligence for IT Operations & Ứng dụng trí tuệ nhân tạo trong vận hành hệ thống công nghệ thông tin\\
+API & Application Programming Interface & Giao diện lập trình ứng dụng\\
+CA & Certificate Authority & Thành phần cấp chứng chỉ số\\
+CD & Continuous Delivery, Continuous Deployment & Chuyển giao liên tục, triển khai liên tục\\
+CI & Continuous Integration & Tích hợp liên tục\\
+CLI & Command-Line Interface & Giao diện dòng lệnh\\
+CNI & Container Network Interface & Chuẩn giao diện mạng cho container\\
+CNPG & CloudNativePG & Operator quản lý PostgreSQL trên Kubernetes\\
+CPU & Central Processing Unit & Bộ xử lý trung tâm\\
+CSS & Cascading Style Sheets & Ngôn ngữ định kiểu cho trang web\\
+DNS & Domain Name System & Hệ thống phân giải tên miền\\
+eBPF & extended Berkeley Packet Filter & Cơ chế chạy chương trình an toàn trong nhân Linux\\
+ERD & Entity Relationship Diagram & Sơ đồ thực thể -- liên kết\\
+GHCR & GitHub Container Registry & Kho lưu trữ container image của GitHub\\
+HTTP & Hypertext Transfer Protocol & Giao thức truyền siêu văn bản\\
+HTTPS & Hypertext Transfer Protocol Secure & Giao thức HTTP được mã hóa bằng TLS\\
+JDK & Java Development Kit & Bộ công cụ phát triển Java\\
+JSON & JavaScript Object Notation & Định dạng trao đổi dữ liệu dạng văn bản\\
+JSONB & JSON Binary & Kiểu dữ liệu JSON lưu dạng nhị phân của PostgreSQL\\
+JWT & JSON Web Token & Mã thông báo dạng JSON có chữ ký số\\
+K8s & Kubernetes & Cách viết tắt của Kubernetes\\
+LAN & Local Area Network & Mạng cục bộ\\
+LLM & Large Language Model & Mô hình ngôn ngữ lớn\\
+LogQL & Log Query Language & Ngôn ngữ truy vấn log của Loki\\
+LTS & Long-Term Support & Phiên bản hỗ trợ dài hạn\\
+LVM & Logical Volume Manager & Trình quản lý phân vùng logic trên Linux\\
+MCP & Model Context Protocol & Giao thức kết nối mô hình ngôn ngữ với công cụ và nguồn dữ liệu bên ngoài\\
+OCI & Open Container Initiative & Bộ chuẩn mở cho container image và môi trường chạy container\\
+OOM & Out Of Memory & Hết bộ nhớ; container bị dừng do vượt giới hạn bộ nhớ\\
+OTLP & OpenTelemetry Protocol & Giao thức truyền dữ liệu quan sát của OpenTelemetry\\
+PromQL & Prometheus Query Language & Ngôn ngữ truy vấn metrics của Prometheus\\
+PVC & PersistentVolumeClaim & Yêu cầu cấp vùng lưu trữ bền vững trong Kubernetes\\
+RAM & Random Access Memory & Bộ nhớ truy cập ngẫu nhiên\\
+RBAC & Role-Based Access Control & Kiểm soát truy cập theo vai trò\\
+RCA & Root Cause Analysis & Phân tích nguyên nhân gốc\\
+REST & Representational State Transfer & Kiểu kiến trúc API dựa trên tài nguyên và phương thức HTTP\\
+SDK & Software Development Kit & Bộ công cụ phát triển phần mềm\\
+SHA & Secure Hash Algorithm & Họ hàm băm an toàn; báo cáo dùng SHA-256\\
+SQL & Structured Query Language & Ngôn ngữ truy vấn có cấu trúc\\
+SSE & Server-Sent Events & Cơ chế máy chủ đẩy sự kiện tới trình duyệt qua HTTP\\
+TC & Traffic Control & Cơ chế điều khiển lưu lượng mạng của nhân Linux\\
+TLS & Transport Layer Security & Giao thức bảo mật tầng giao vận\\
+TraceQL & Trace Query Language & Ngôn ngữ truy vấn trace của Tempo\\
+TSDB & Time Series Database & Cơ sở dữ liệu chuỗi thời gian\\
+UI & User Interface & Giao diện người dùng\\
+UML & Unified Modeling Language & Ngôn ngữ mô hình hóa thống nhất\\
+UTC & Coordinated Universal Time & Giờ phối hợp quốc tế\\
+UUID & Universally Unique Identifier & Mã định danh duy nhất toàn cục\\
+VPN & Virtual Private Network & Mạng riêng ảo\\
+VXLAN & Virtual Extensible LAN & Công nghệ mạng ảo đóng gói khung Ethernet trong gói UDP\\
+\end{longtable}}

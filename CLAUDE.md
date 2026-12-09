@@ -109,7 +109,13 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - bìa `bia.tex` (khung `figures/cover/khung-bia.pdf`, logo, chữ đặt bằng TikZ overlay theo toạ độ của
     `Matter/00-Cover.tex` mẫu) rồi một trang trắng; hai trang này đánh số Alph và không in số;
   - lời cảm ơn `loi-cam-on.tex` (`\chapter*`, trang i, có bookmark, không vào mục lục), viết riêng, không chép mẫu;
+  - hai trang nhận xét `nhan-xet.tex` (giảng viên hướng dẫn, phản biện: 21 dòng chấm và khối ký tên), không vào mục lục;
   - mục lục, danh sách hình vẽ và danh sách bảng biểu, đánh số trang La Mã;
+  - danh mục từ viết tắt `tu-viet-tat.tex` (longtable không chú thích, có trong mục lục); thêm từ viết tắt mới vào
+    đây khi văn bản dùng thêm;
+  - `mo-dau.tex` và `ket-luan.tex` là `\chapter*` có `\addcontentsline` và `\markboth` như mẫu, mục con là
+    `\section*` có trong mục lục; không đặt hình hay bảng có số trong hai phần này (số sẽ thành 0.x);
+  - trang trắng cuối `bia-sau.tex`;
   - tiêu đề chương "CHƯƠNG N: TÊN" in hoa;
   - đầu trang ghi "N. Tên chương" in nghiêng ở trái, số trang ở phải, có đường kẻ mảnh; trang mở chương chỉ có
     số trang ở chân;
@@ -279,16 +285,19 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0, sau khi thêm bìa và lời cảm ơn) có 137 trang: bìa và một trang
-trắng, 11 trang đánh số La Mã (lời cảm ơn, mục lục, danh sách hình vẽ, danh sách bảng biểu) và 124 trang nội dung.
-Báo cáo có 50 hình, 45 bảng, 16 đoạn mã; không còn khung giữ chỗ:
-- Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 1–9.
-- Chương 2, phân tích và thiết kế theo khung quyển mẫu: trang 10–74, 35 hình (BC 30–52, ERD BC 23, 24, 17–19,
+Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu) có 147 trang: bìa và một trang trắng
+(Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục lục, danh sách hình vẽ, danh sách bảng
+biểu, danh mục từ viết tắt), 129 trang nội dung và một trang trắng cuối (trang 130). Báo cáo có 50 hình, 45 bảng, 16
+đoạn mã, 34 tài liệu tham khảo; không còn khung giữ chỗ:
+- Mở đầu (`mo-dau.tex`, không đánh số chương): trang 1–3.
+- Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 4–12.
+- Chương 2, phân tích và thiết kế theo khung quyển mẫu: trang 13–77, 35 hình (BC 30–52, ERD BC 23, 24, 17–19,
   triển khai BC 14, 6 ảnh giao diện K8s-Hub) và 18 bảng.
-- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 75–83.
-- Chương 4, môi trường và CI/CD: trang 84–121. Chương có 15 hình: BC 25–29 và 10 ảnh chụp (4 ảnh Grafana, Alloy,
+- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 78–86.
+- Chương 4, môi trường và CI/CD: trang 87–124. Chương có 15 hình: BC 25–29 và 10 ảnh chụp (4 ảnh Grafana, Alloy,
   Hubble, Prometheus Target health, stage view Jenkins build #6, cây tài nguyên và lịch sử đồng bộ Argo CD).
-- Tài liệu tham khảo (32 mục): trang 122–124.
+- Kết luận và hướng phát triển (`ket-luan.tex`, không đánh số chương): trang 125–126.
+- Tài liệu tham khảo (34 mục): trang 127–129.
 
 Log: không Overfull, không tham chiếu lỗi; còn 2 Underfull nhẹ (badness 1057 ở bảng yêu cầu phi chức năng Chương 2,
 1043 ở cuối mục 4.8), không thấy trên trang.
@@ -296,8 +305,9 @@ Log: không Overfull, không tham chiếu lỗi; còn 2 Underfull nhẹ (badness
 Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.100 trên 62 trang (mẫu ~29.700 cho
 phân tích + thiết kế), Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
 
-Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt. Tùy chọn: trang nhận xét của
-giảng viên hướng dẫn và phản biện (quyển mẫu có, sau lời cảm ơn).
+Đã đủ các phần của quyển mẫu (theo `TopicDetail.tex` của mẫu): bìa, lời cảm ơn, nhận xét giảng viên hướng dẫn và
+phản biện, mục lục, danh sách hình vẽ và bảng biểu, danh mục từ viết tắt, mở đầu, bốn chương, kết luận và hướng phát
+triển, tài liệu tham khảo, trang cuối. Quyển mẫu không dùng lời cam đoan và tóm tắt (đã comment trong mẫu).
 
 ## Chương 2 viết lại theo khung quyển mẫu (xong chiều 09/12/2026)
 
@@ -338,8 +348,7 @@ sát cho RCA (component). Cả năm đã xuất lại bằng VP CE ngày 08/12/2
 
 Mục 4.3 có 4.3.4 "cert-manager và Rancher"; mục 4.5 chỉ còn các lựa chọn kỹ thuật.
 
-Việc còn lại:
-- Thêm chương "Kết luận và hướng phát triển", phần mở đầu, danh mục từ viết tắt.
+Việc còn lại: không còn. Kết luận và hướng phát triển, mở đầu, danh mục từ viết tắt đã thêm ngày 09/12/2026.
 
 ## Dữ kiện lab1 (đọc qua SSH ngày 07/12/2026)
 
@@ -619,4 +628,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     `loi-cam-on.tex` (viết mới), gói `tikz` và đánh số Alph cho hai trang bìa trong `main.tex`. Sửa: `\setstretch`
     đặt lại cỡ chữ nên phải đứng trước `\fontsize`; tên đề tài ngắt dòng theo cụm từ.
   - Biên dịch: 137 trang (2 trang bìa + 11 La Mã + 124); không Overfull, không trùng neo trang. Đã xem bìa và trang
-    lời cảm ơn, đo cỡ chữ trên bìa.
+    lời cảm ơn, đo cỡ chữ trên bìa. Commit `d36ce84`.
+  - Người dùng hỏi quyển mẫu có kết luận không và yêu cầu làm mọi phần còn thiếu như mẫu. Đối chiếu `TopicDetail.tex`
+    của mẫu, thêm `nhan-xet.tex`, `tu-viet-tat.tex` (51 mục), `mo-dau.tex` (sáu mục như mẫu), `ket-luan.tex` (kết quả,
+    hạn chế, hướng phát triển), `bia-sau.tex`; thêm hai tài liệu AIOps (Dang 2019, Notaro 2021; DOI đã kiểm). Sửa câu
+    "mọi thay đổi được chạy thử" thành đúng phạm vi (CLI, MCP không có dry-run) và chỉ nói về chế độ require_approval.
+  - Biên dịch: 147 trang (2 + 15 La Mã + 129 + trang trắng cuối), 34 tài liệu tham khảo; không Overfull. Đã xem bảng
+    thu nhỏ trang i–xv, 1–5, 123–130 và phóng to trang 125.

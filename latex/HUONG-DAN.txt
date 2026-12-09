@@ -5,19 +5,24 @@ mẫu ngày 09/12, viết lại Chương 2 theo khung quyển mẫu chiều 09/1
 chụp ảnh K8s-Hub, Jenkins và Argo CD ngày 09/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-09/12/2026 và có 137 trang:
+09/12/2026 và có 147 trang, đủ các phần như quyển mẫu:
 - bìa (bia.tex) và một trang trắng, không in số trang;
-- 11 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), mục lục, danh
-  sách hình vẽ, danh sách bảng biểu;
-- 124 trang nội dung.
-Báo cáo có 50 hình, 45 bảng và 16 đoạn mã; mọi hình đều có tệp thật. Bố cục
-chạy theo nội dung, không ngắt trang theo từng đề mục để đạt số trang cố định.
+- 15 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), nhận xét của giảng
+  viên hướng dẫn và giảng viên phản biện (nhan-xet.tex), mục lục, danh sách
+  hình vẽ, danh sách bảng biểu, danh mục từ viết tắt (tu-viet-tat.tex);
+- 129 trang nội dung đánh số Ả Rập;
+- một trang trắng cuối quyển (bia-sau.tex).
+Báo cáo có 50 hình, 45 bảng, 16 đoạn mã và 34 tài liệu tham khảo; mọi hình đều
+có tệp thật. Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt
+số trang cố định.
 
-- Chương 1: trang 1–9.
-- Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 10–74.
-- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 75–83.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 84–121.
-- Tài liệu tham khảo: trang 122–124.
+- Mở đầu (mo-dau.tex): trang 1–3.
+- Chương 1: trang 4–12.
+- Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 13–77.
+- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 78–86.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 87–124.
+- Kết luận và hướng phát triển (ket-luan.tex): trang 125–126.
+- Tài liệu tham khảo: trang 127–129.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex. Chương 2 gồm bốn tệp:
 chuong-2.tex (phân tích), chuong-2-thiet-ke.tex (kiến trúc, package, hợp
@@ -222,3 +227,24 @@ Kiểm tra:
 - Log: không Overfull, không tham chiếu chưa xác định, không trùng neo trang.
 - Cỡ chữ trên bìa: tên Học viện và Khoa 14,3 pt, "ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC"
   24,9 pt, tên đề tài 17,2 pt, khối thông tin 14 pt, "Hà Nội, 2026" 11 pt.
+
+MỞ ĐẦU, KẾT LUẬN VÀ CÁC PHẦN CÒN LẠI THEO QUYỂN MẪU (09/12/2026)
+Nội dung (đối chiếu TopicDetail.tex của quyển mẫu: bìa, lời cảm ơn, nhận xét
+giảng viên, mục lục và các danh sách, từ viết tắt, mở đầu, các chương, kết luận
+và hướng phát triển, tài liệu tham khảo, trang cuối):
+- nhan-xet.tex: hai trang nhận xét (giảng viên hướng dẫn, giảng viên phản
+  biện), mỗi trang 21 dòng chấm và khối "CÁN BỘ -- GIẢNG VIÊN ..." (ký, họ tên).
+- tu-viet-tat.tex: danh mục 51 từ viết tắt có trong văn bản, ba cột viết tắt,
+  tiếng Anh, nghĩa tiếng Việt; bảng không có chú thích nên không tính vào danh
+  sách bảng biểu.
+- mo-dau.tex: Mở đầu không đánh số chương, sáu mục như mẫu: bối cảnh, lý do
+  chọn đề tài, mục tiêu, phạm vi (chức năng, kỹ thuật, giới hạn), nội dung thực
+  hiện, cấu trúc báo cáo. Thêm hai tài liệu về AIOps (Dang và cộng sự 2019,
+  Notaro và cộng sự 2021) để định nghĩa AIOps trong tên đề tài.
+- ket-luan.tex: Kết luận (kết quả đạt được, hạn chế) và Hướng phát triển; mỗi
+  ý nhắc lại kết quả đã có bằng chứng ở Chương 1–4.
+- bia-sau.tex: trang trắng cuối quyển như Matter/08-BPage.tex của mẫu.
+Kiểm tra:
+- Log: không Overfull, không tham chiếu chưa xác định, không trùng neo trang.
+  Còn 2 Underfull nhẹ như trước.
+- Đã xem bảng thu nhỏ các trang i–xv, 1–5 và 123–130, phóng to trang 125.
