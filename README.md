@@ -5,10 +5,10 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 129 trang, gồm 10 trang đầu (mục lục, danh sách hình vẽ, danh sách bảng biểu) và
-  119 trang nội dung; 49 hình, 45 bảng, 16 đoạn mã. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
+- [Báo cáo PDF](latex/main.pdf): 134 trang, gồm 10 trang đầu (mục lục, danh sách hình vẽ, danh sách bảng biểu) và
+  124 trang nội dung; 50 hình, 45 bảng, 16 đoạn mã. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
   được rà theo bản đang chạy trên `lab1` (app `b9d406d`). Chương 2 viết lại theo đúng khung chương phân tích và
-  thiết kế của quyển mẫu.
+  thiết kế của quyển mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
 - [Project Visual Paradigm](uml/K8s-Hub.vpp): 37 sơ đồ, gồm 2 sơ đồ cũ, BC 14, 16–19, 23–24 (triển khai và ERD),
   BC 30–52 (Chương 2) và BC 25–29 (Chương 4).
@@ -22,7 +22,8 @@ latex/
   main.tex, chuong-*.tex       Nguồn báo cáo
   main.pdf                    Bản PDF để review
   figures/                    Hình PDF vector và SVG dùng trong báo cáo (xuất từ VP)
-  figures/screens/            Ảnh chụp màn hình thật của lab1, Grafana và trang đăng nhập K8s-Hub
+  figures/screens/            Ảnh chụp màn hình thật trên lab1: K8s-Hub, Jenkins, Argo CD, Grafana, Prometheus,
+                              Hubble, Alloy
   schema-reference.json       Metadata lược đồ cơ sở dữ liệu
   DOI-CHIEU.txt, HUONG-DAN.txt Ghi chú đối chiếu và biên dịch
 uml/
@@ -101,12 +102,13 @@ Chương 2 dùng 35 hình theo khung của quyển mẫu:
 - 4 sơ đồ tuần tự kiểu robustness (actor, boundary Web, control Hệ thống, entity Cơ sở dữ liệu; số thông điệp
   phân cấp, khối alt/opt/loop), 3 sơ đồ trạng thái, 4 sơ đồ package;
 - 5 ERD (BC 23, 24, 17–19) và sơ đồ triển khai BC 14; ERD lõi tổng thể BC 16 không đưa vào báo cáo;
-- 6 hình giao diện: ảnh trang đăng nhập và 5 khung giữ chỗ cho các trang cần đăng nhập (người dùng tự chụp).
+- 6 ảnh giao diện: trang đăng nhập và 5 trang sau đăng nhập (Chat, Approvals, chi tiết chẩn đoán, chi tiết kỹ
+  năng, mục Connections của Settings), chụp trên `lab1` ngày 09/12/2026 với dữ liệu thật.
 
-Chương 4 dùng 14 hình:
+Chương 4 dùng 15 hình:
 - 5 sơ đồ BC 25–29;
-- 7 ảnh chụp thật trong `latex/figures/screens/`, trong đó 4 ảnh Grafana (logs, metrics, trace, sự kiện triển khai);
-- 2 khung giữ chỗ cho ảnh Jenkins và Argo CD (người dùng tự chụp).
+- 10 ảnh chụp thật trong `latex/figures/screens/`: 4 ảnh Grafana (logs, metrics, trace, sự kiện triển khai), Alloy,
+  Hubble, Prometheus Target health, stage view build #6 của Jenkins, cây tài nguyên và lịch sử đồng bộ của Argo CD.
 
 ## Phạm vi nội dung
 
@@ -114,5 +116,7 @@ Chương 1–4 được đối chiếu với bản đang chạy trên `lab1` (ap
 dữ kiện cụm được đọc bằng lệnh chỉ đọc. Chương 4 chỉ trình bày luồng CI/CD thành công.
 Chương 3 có kết quả đánh giá ban đầu lấy từ lần chạy `rca_eval` đã lưu ngày 08/10/2026; không chạy lại.
 Theo quyết định của người dùng ngày 08/12/2026, báo cáo hiện địa chỉ mạng thật của cụm.
+Ảnh K8s-Hub, Jenkins và Argo CD được chụp ngày 09/12/2026 bằng tài khoản người dùng cấp, chỉ xem, không thay đổi gì;
+mật khẩu không nằm trong repo.
 Không bao gồm bìa, mã nguồn ứng dụng, giá trị bí mật (mật khẩu, token, khóa API, nội dung Secret), bản sao
 lưu VP hay file build tạm.

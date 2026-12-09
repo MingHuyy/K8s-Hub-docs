@@ -1,11 +1,12 @@
 % FILE: chuong-2-giao-dien.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.001 (aligned with app b9d406d)
+% VERSION: 20261209.002 (aligned with app b9d406d)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, user interface design, physical architecture and chapter conclusion.
-% REQUIRES: main.tex (float, \chenhinh); figure 14 (build_vp_report.py); screenshots in figures/screens/.
-% KNOWN WARNINGS: five screenshots of the logged-in pages are placeholders until they are captured.
+% REQUIRES: main.tex (float); figure 14 (build_vp_report.py); screenshots figures/screens/k8shub-*.png.
+% KNOWN WARNINGS: the five logged-in screenshots were taken on lab1 on 09/12/2026 and show real data
+%   (thread, approvals, RCA run and skill named in DOI-CHIEU.txt); retaking them changes relative times.
 \section{Thiết kế giao diện}
 \label{sec:giaodien}
 
@@ -36,48 +37,58 @@ Trang đăng nhập gồm ô email, mật khẩu và liên kết sang trang đă
 \end{figure}
 
 \subsubsection{Trang hội thoại}
-Trang Chat chia hai cột: bên trái là danh sách hội thoại của người dùng và nút \textbf{New chat}; bên phải là nội dung hội thoại. Mỗi câu trả lời hiện kèm khối hoạt động liệt kê các công cụ đã gọi, có thể mở để xem tham số và kết quả. Khi trợ lý đề xuất thay đổi, thẻ phê duyệt xuất hiện ngay trong hội thoại. Người dùng chọn nhà cung cấp và mô hình bằng hộp chọn của trang; nút gửi chuyển thành nút \textbf{Stop responding} khi câu trả lời đang sinh. Hội thoại mở từ một chẩn đoán có dải ngữ cảnh nêu lượt chẩn đoán liên quan.
+Trang Chat chia hai cột: bên trái là danh sách hội thoại của người dùng và nút \textbf{New chat}; bên phải là nội dung hội thoại. Mỗi câu trả lời hiện kèm khối hoạt động liệt kê các công cụ đã gọi, có thể mở để xem tham số và kết quả; dòng chú thích dưới câu trả lời ghi mô hình đã dùng và thời gian phản hồi. Khi trợ lý đề xuất thay đổi, thẻ phê duyệt xuất hiện ngay trong hội thoại. Người dùng chọn nhà cung cấp và mô hình bằng hai hộp chọn dưới ô nhập; nút gửi chuyển thành nút \textbf{Stop responding} khi câu trả lời đang sinh. Hội thoại mở từ một chẩn đoán có dải ngữ cảnh nêu lượt chẩn đoán liên quan.
+
+Hình \ref{fig:screen-chat} là một hội thoại thật trên \texttt{lab1} ngày 06/12/2026. Ở lượt đầu, trợ lý gọi \texttt{list\_pods} với tham số \texttt{namespace=test}, thấy hai Pod nginx đang chạy rồi hỏi lại Pod cần xóa. Ở lượt sau, trợ lý gọi \texttt{list\_pods} và \texttt{delete\_pod}. Lời gọi \texttt{delete\_pod} không xóa Pod mà tạo một phiếu, hiện thành thẻ có câu hỏi gốc, kết quả chạy thử và ghi chú rằng Pod thuộc một ReplicaSet nên sẽ được tạo lại. Không ai quyết định trong thời hạn nên phiếu chuyển sang trạng thái \texttt{Expired} và thay đổi không được thực thi.
 
 \begin{figure}[H]
 \centering
-\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-chat.png}
+\includegraphics[width=0.9\linewidth]{figures/screens/k8shub-chat.png}
 \caption{Giao diện trang hội thoại}\label{fig:screen-chat}
 \end{figure}
 
 \subsubsection{Trang phê duyệt}
-Trang Approvals liệt kê phiếu đề xuất theo bộ lọc trạng thái, mặc định là các phiếu đang chờ; số phiếu đang chờ cũng hiện cạnh mục Approvals trên thanh điều hướng. Mỗi phiếu là một thẻ giống thẻ trong hội thoại, có các nút quyết định cho kỹ sư, nút \textbf{Revert} cho thay đổi đã thực thi và trạng thái của phiếu hoàn tác nếu có.
+Trang Approvals liệt kê phiếu đề xuất theo sáu bộ lọc trạng thái (Waiting, Executed, Failed, Rejected, Expired và All), mặc định là các phiếu đang chờ; số phiếu đang chờ cũng hiện cạnh mục Approvals trên thanh điều hướng. Mỗi phiếu là một thẻ giống thẻ trong hội thoại, có nhãn mức nguy hiểm (\texttt{Review} hoặc \texttt{Dangerous}), các nút quyết định cho kỹ sư, nút \textbf{Revert} cho thay đổi hoàn tác được và trạng thái của phiếu hoàn tác nếu có.
+
+Hình \ref{fig:screen-approvals} là trang với bộ lọc Executed. Thẻ đầu là lệnh khởi động lại Deployment \texttt{cert-manager/cert-manager}, được duyệt và thực thi ngày 01/12/2026. Thẻ ghi người duyệt, kết quả áp lên cụm và kết quả bước kiểm tra sau thực thi (\textit{Rollout complete: 1/1 updated, 1/1 ready}); khởi động lại không hoàn tác được nên thẻ không có nút Revert. Thẻ thứ hai là một phiếu hoàn tác, thuộc lần kiểm tra chức năng hoàn tác trên \texttt{lab1} ngày 10/11/2026 với Deployment tạm \texttt{rca-lab/revert-check}. Thay đổi gốc \#70cbc0a3 đã tạo Deployment này, nên phiếu hoàn tác xóa nó và báo một đối tượng đã trở về trạng thái trước thay đổi.
 
 \begin{figure}[H]
 \centering
-\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-approvals.png}
+\includegraphics[width=0.95\linewidth]{figures/screens/k8shub-approvals.png}
 \caption{Giao diện trang phê duyệt}\label{fig:screen-approvals}
 \end{figure}
 
 \subsubsection{Trang chẩn đoán}
-Trang Diagnosis liệt kê các lượt chẩn đoán, lọc theo nguồn kích hoạt, và có hộp thoại \textbf{New diagnosis} để chọn namespace, đối tượng và khoảng nhìn lại. Trang chi tiết của một lượt hiện tiến độ các bước, đồ thị nhân quả, các giả thuyết kèm bằng chứng và chuỗi giải thích, báo cáo AI với các bước tiếp theo, bản sửa đề xuất, cùng các nút \textbf{Ask in chat} và \textbf{Run again}.
+Trang Diagnosis liệt kê các lượt chẩn đoán, lọc theo nguồn kích hoạt (Started here, From chat, From alerts, Periodic scan), và có hộp thoại \textbf{New diagnosis} để chọn namespace, đối tượng và khoảng nhìn lại. Khi lượt đang chạy, trang chi tiết hiện tiến độ từng bước; khi lượt xong, trang hiện tóm tắt của AI với các bước tiếp theo, danh sách nguyên nhân xếp hạng kèm bằng chứng và chuỗi giải thích, đồ thị nhân quả, dòng thời gian sự kiện, bản sửa đề xuất nếu có, cùng các nút \textbf{Ask in chat} và \textbf{Run again now}. Kỹ sư và quản trị viên phản hồi từng nguyên nhân bằng hai nút Yes và No.
+
+Hình \ref{fig:screen-rca} là một lượt do Alertmanager kích hoạt ngày 07/10/2026 cho Deployment \texttt{hog} trong namespace thử nghiệm \texttt{rca-lab}, với cửa sổ phân tích hai giờ. Tóm tắt AI kết luận Pod bị OOM-killed lặp lại vì giới hạn bộ nhớ 96~Mi quá thấp, dẫn tới CrashLoopBackOff. Nguyên nhân hạng 1 là \textit{Container OOM-killed}, mang nhãn Root cause, kèm bước xử lý và kỹ năng gợi ý \texttt{diagnose-crashloop}; đồ thị nhân quả bên phải nối sự kiện này tới sự kiện \textit{Container crash-looping} của cùng Pod.
 
 \begin{figure}[H]
 \centering
-\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-rca.png}
+\includegraphics[width=0.95\linewidth]{figures/screens/k8shub-rca.png}
 \caption{Giao diện trang chi tiết chẩn đoán}\label{fig:screen-rca}
 \end{figure}
 
 \subsubsection{Trang kỹ năng và công cụ}
-Trang Skills có bốn thẻ: Skills, Tools, MCP servers và lịch sử chạy. Trang chi tiết của một kỹ năng hiện danh sách tệp, nội dung tệp, công tắc bật tắt và biểu mẫu chạy script; sau mỗi lần chạy, mã thoát, thời lượng và đầu ra hiện ngay dưới biểu mẫu. Các nút tạo, nhập, sửa và chạy chỉ hiện với kỹ sư và quản trị viên.
+Trang Skills có bốn mục: Skills, Tools, MCP servers và Run history. Trang chi tiết của một kỹ năng hiện danh sách tệp, nội dung tệp đang chọn và công tắc bật tắt. Khi chọn một tệp trong thư mục \texttt{scripts/}, biểu mẫu \textbf{Run script} hiện bên dưới để chạy script với tham số; sau mỗi lần chạy, mã thoát, thời lượng và đầu ra hiện ngay dưới biểu mẫu, và cuối trang liệt kê các lần chạy gần nhất. Các nút tạo, nhập, sửa và chạy chỉ hiện với kỹ sư và quản trị viên.
+
+Hình \ref{fig:screen-skills} là trang của kỹ năng dựng sẵn \texttt{diagnose-crashloop}, gồm \texttt{SKILL.md}, script \texttt{scripts/explain\_exit\_code.py} và hai tệp tham chiếu trong \texttt{references/}. Script đang được chọn nên nội dung của nó và biểu mẫu Run script hiện ở khung phải. Dòng thông báo phía trên cho biết kỹ năng dựng sẵn là một phần mã nguồn: kỹ năng này chỉ bật tắt và xuất ra tệp zip được, muốn sửa thì nhập bản sao thành kỹ năng tùy chỉnh.
 
 \begin{figure}[H]
 \centering
-\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-skills.png}
-\caption{Giao diện trang kỹ năng và công cụ}\label{fig:screen-skills}
+\includegraphics[width=0.9\linewidth]{figures/screens/k8shub-skills.png}
+\caption{Giao diện trang chi tiết kỹ năng}\label{fig:screen-skills}
 \end{figure}
 
 \subsubsection{Trang quản trị}
-Trang Users cho quản trị viên tạo tài khoản, đổi vai trò, khóa tài khoản và đặt lại mật khẩu. Trang Settings chia theo mục: mô hình, khóa API, cụm, kết nối và lịch sử; thay đổi chưa lưu được đánh dấu cho tới khi quản trị viên lưu hoặc bỏ. Trang Account, dành cho mọi người dùng, cho sửa tên hiển thị, đổi mật khẩu và đăng xuất.
+Trang Users cho quản trị viên tạo tài khoản, đổi vai trò, khóa tài khoản và đặt lại mật khẩu. Trang Settings chia thành các mục AI model, API keys, Cluster access, Connections, Change history và Advanced; thay đổi chưa lưu được đánh dấu cho tới khi quản trị viên lưu hoặc bỏ, còn mục API keys chỉ cho biết khóa đã được cấu hình hay chưa, không hiện giá trị khóa. Trang Account, dành cho mọi người dùng, cho sửa tên hiển thị, đổi mật khẩu và đăng xuất.
+
+Hình \ref{fig:screen-settings} là mục Connections. Backend kiểm tra năm dịch vụ mà nó phụ thuộc, và trang tự kiểm tra lại sau mỗi 30 giây. Lúc chụp ngày 09/12/2026, cả năm dịch vụ đều ở trạng thái Connected: PostgreSQL 18.4, Langfuse Cloud, Prometheus 3.14.0, Loki 3.7.8 và Tempo v3.0.3; mỗi dòng ghi địa chỉ nội bộ và độ trễ của lần kiểm tra.
 
 \begin{figure}[H]
 \centering
-\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-settings.png}
-\caption{Giao diện trang cấu hình hệ thống}\label{fig:screen-settings}
+\includegraphics[width=0.95\linewidth]{figures/screens/k8shub-settings.png}
+\caption{Giao diện trang cấu hình hệ thống, mục Connections}\label{fig:screen-settings}
 \end{figure}
 
 \section{Kiến trúc vật lý}

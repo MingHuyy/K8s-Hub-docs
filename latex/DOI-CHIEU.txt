@@ -393,8 +393,63 @@ Chương 2 viết lại theo khung quyển mẫu (chiều 09/12/2026, app b9d406
     30800), backend.yaml (Service không đặt type, tức ClusterIP).
   BC 14: nhãn trình duyệt -> frontend đổi từ "HTTPS" thành "HTTP" vì lab1 mở
     frontend qua http://lab1:30800 (Chương 4).
-  Ảnh giao diện: chỉ có figures/screens/k8shub-login.png (chụp không cần đăng nhập).
-    Năm ảnh còn lại là khung giữ chỗ vì không được đăng nhập K8s-Hub bằng Secret.
+  Ảnh giao diện: lúc viết lại chương chỉ có figures/screens/k8shub-login.png; năm ảnh
+    trang sau đăng nhập được chụp ngày 09/12/2026 (xem mục cuối tệp).
   Tài liệu tham khảo thêm: Dennis, Wixom, Tegarden, Systems Analysis and Design: An
     Object-Oriented Approach with UML, Wiley 2015 (phương pháp của chương, như quyển mẫu).
 
+Ảnh giao diện K8s-Hub, Jenkins và Argo CD (chụp ngày 09/12/2026)
+  Người dùng cấp tài khoản ngày 09/12/2026: K8s-Hub local@k8s-hub.dev (vai trò admin), Argo CD
+  admin, Jenkins admin (mật khẩu đọc từ Secret jenkins/jenkins qua SSH). Mật khẩu chỉ nằm trong
+  bộ nhớ của script chụp: không in, không ghi tệp, không đưa vào repo. Chỉ xem: không Approve,
+  Reject, Revert, Run, Build Now, Sync, Refresh hay Rollback; chỉ bấm mở khối, chọn bộ lọc,
+  chọn tệp, thu sidebar. Playwright + Edge headless, khung 1100 px, 2x, múi giờ Asia/Ho_Chi_Minh.
+  - k8shub-chat.png (Hình 2.30): hội thoại cc58c86d-5408-48be-ae64-93da6c1514d0 "xóa pod nginx
+    test", tạo 06/12/2026 13:58Z. Mở hai khối công cụ và "details" của list_pods (tham số
+    namespace=test, kết quả 2 Pod healthy). Phiếu c56419b0 (delete_pod,
+    test/nginx-7656db8f5d-4z662) ở trạng thái expired. Dòng chú thích dưới câu trả lời là
+    model + latency_ms: frontend chat/message-list.tsx:82-83.
+  - k8shub-approvals.png (Hình 2.31): bộ lọc Executed (sáu bộ lọc:
+    approvals/approvals-page.tsx:19-29). Thẻ 1: phiếu b9ed5592 (restart
+    cert-manager/cert-manager, executed, tạo 01/12/2026 05:22Z, kiểm tra "Rollout complete:
+    1/1 updated, 1/1 ready", restart không hoàn tác được). Thẻ 2: phiếu db721cfc (Revert: Delete
+    deployment rca-lab/revert-check created by #70cbc0a3, executed, tạo 10/11/2026 08:30Z, người
+    yêu cầu revert-check@k8s-hub); lần kiểm tra hoàn tác ghi ở
+    K8s-Hub/docs/hien-trang-codebase.md:814-822. Nhãn Review/Dangerous:
+    chat/approval-card.tsx:58-70.
+  - k8shub-rca.png (Hình 2.32): lượt 1de38ede-9d20-4a45-9943-60dd6d78537d (trigger alert,
+    rca-lab/hog, tạo 07/10/2026 07:29:47Z, report done, nguyên nhân hạng 1 "Container
+    OOM-killed"; tóm tắt AI nêu giới hạn bộ nhớ 96 Mi). Tiến độ chỉ hiện khi lượt
+    pending/running/failed: rca/run-detail.tsx:104, 157. Nút Yes/No chỉ cho engineer trở lên:
+    run-detail.tsx:98, rca/hypotheses.tsx:173. Nhãn bộ lọc: rca/rca-list-page.tsx:22-25.
+  - k8shub-skills.png (Hình 2.33): /skills/diagnose-crashloop, chọn tệp
+    scripts/explain_exit_code.py; biểu mẫu Run script hiện khi chọn tệp trong scripts/ và người
+    xem là engineer trở lên: skills/skill-detail.tsx:361-362.
+  - k8shub-settings.png (Hình 2.34): /settings#connections, kiểm tra lúc 13:45:02 giờ Việt Nam
+    ngày 09/12/2026: Database (PostgreSQL 18.4), Langfuse, Prometheus 3.14.0, Loki 3.7.8, Tempo
+    v3.0.3, cả năm Connected. Các mục của Settings: settings/meta.ts (model, keys, cluster,
+    other, connections, history, advanced; "Other" chỉ hiện khi có trường thuộc mục đó). Mục API
+    keys chỉ hiện Configured/Not set: settings/api-key-card.tsx:40, 61.
+  - jenkins-build-6.png (Hình 4.12): /job/k8shub/job/main/workflow-stage/ (Full Stage View),
+    cắt ngay dưới hàng #6 (đo bằng DOM). Hàng #6: Declarative: Checkout SCM 33s, Prepare 5s,
+    Test 1s, Backend 4min 40s, Frontend 2min 54s, Build & push images 24min 32s, Deploy: update
+    image tag in GitOps repo 16s, Declarative: Post Actions 5s. Bảng 4.18 lấy hiệu giữa các mốc
+    bắt đầu liên tiếp nên lệch vài giây.
+  - Nguyên nhân build, API /job/k8shub/job/main/<n>/api/json (actions.causes):
+    #1 Branch indexing (FAILURE); #2 Started by user Jenkins Admin (FAILURE);
+    #3 Branch indexing (SUCCESS); #4 Branch indexing + Started by user Jenkins Admin (SUCCESS);
+    #5 Branch indexing + Aborted by admin, building=true (vẫn kẹt từ 06/12/2026);
+    #6 Branch indexing + Started by user Jenkins Admin (SUCCESS).
+    Mốc build (UTC): #3 01/12 04:40:32 -> 04:59:00; #4 02/12 07:48:15 -> 08:15:42;
+    #6 06/12 13:46:17 -> 14:17:47.
+  - argocd-k8s-hub.png (Hình 4.14) và argocd-history.png (Hình 4.11): Argo CD v3.5.3, sidebar
+    thu gọn trong trình duyệt. Resource tree của k8s-hub có 11 nút
+    (/api/v1/applications/k8s-hub/resource-tree): ConfigMap, Secret, 2 Service, ServiceAccount,
+    2 Deployment, ServiceMonitor, ClusterRole, 2 ClusterRoleBinding. status.history[].initiatedBy:
+    44d5a6c, 0af317f, 2e3f420 = automated; 0fd28bf = username admin (14:18:03Z -> 14:19:16Z,
+    06/12). Ảnh lịch sử chỉ cắt hai mục đầu, vì mục 0af317f hiện email cá nhân của tác giả commit.
+  - Chương 4 sửa theo dữ liệu này: build #3 chạy tự động trọn chuỗi, từ lúc build bắt đầu
+    (04:40:32Z) đến khi đồng bộ xong (05:14:52Z) khoảng 34 phút; build #6 mất khoảng 33 phút
+    nhưng lần đồng bộ do admin khởi chạy 16 giây sau khi build kết thúc. Câu "khoảng 33 phút mà
+    không cần thao tác thủ công" ở kết luận chương đã đổi sang build #3; Bảng 4.18 ghi lần đồng
+    bộ do admin khởi chạy.

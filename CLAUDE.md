@@ -58,6 +58,10 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - **08/12/2026**: viết và trình bày **giống báo cáo đồ án nhất**. Khi phân vân, tham khảo quyển mẫu trong
   `Đồ án final KHÔNG CHỈNH SỬA !/`.
 - **08/12/2026**: làm xong thì **commit và push lên repo docs, không cần hỏi**. Commit dưới tên `hoango277`.
+- **09/12/2026**: người dùng cấp tài khoản để tự chụp ảnh giao diện: K8s-Hub `local@k8s-hub.dev` (vai trò admin),
+  Argo CD `admin`, Jenkins `admin` (mật khẩu tự đọc từ Secret `jenkins/jenkins` trên lab1). Mật khẩu K8s-Hub và Argo
+  CD người dùng nói trong hội thoại: **không ghi vào repo, tệp hay bộ nhớ**; phiên sau cần thì hỏi lại. Chỉ xem: không
+  Approve/Reject/Revert/Run, không Build Now, không Sync/Refresh/Rollback.
 
 ## Quy tắc thường trực
 
@@ -105,7 +109,7 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - Hình: tệp `figures/NN-ten.pdf`, `\label{fig:NN-ten}`, dẫn bằng `Hình \ref{fig:NN-ten}`. Hình rộng dùng
   `sidewaysfigure` kèm `\landscapefloatpage` (hiện không hình nào dùng: từ 09/12 Hình 2.21 đặt đứng).
 - Hình chưa có tệp (sơ đồ chưa render, ảnh chụp chưa có) chèn bằng macro `\chenhinh` trong `main.tex`. Macro
-  này hiện khung giữ chỗ để bản thảo vẫn biên dịch được.
+  này hiện khung giữ chỗ để bản thảo vẫn biên dịch được. Từ 09/12/2026 không hình nào còn dùng macro này.
 - Trích mã dùng `lstlisting` (style chung khai báo trong `main.tex`, tên "Đoạn mã"). Trong đoạn mã chỉ dùng
   ký tự ASCII; mỗi đoạn khoảng 25 dòng trở xuống.
   - Đoạn mã là float `htbp` (`floatplacement=htbp,float=htbp,float=true` trong style; chỉ `float=tbp` thì bị đặt
@@ -122,7 +126,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     đặc tả use case `{|p{3cm}|p{11.5cm}|}` (hàng Tên Usecase, Actor, Tiền/Hậu điều kiện, Kịch bản chính, Ngoại lệ
     "5a. \textbf{Nguồn ngoại lệ:} … → …"), thuộc tính lớp `{|L{3.6cm}|L{2.4cm}|L{3.6cm}|L{4.4cm}|}`. Cột `L{…}`
     (căn trái, khai báo trong `main.tex`) dùng cho cột hẹp chứa tên định danh dài để không Overfull/Underfull.
-  - Ảnh giao diện chưa có dùng `\chenhinh[width=0.95\linewidth]{figures/screens/k8shub-<trang>.png}`.
+  - Ảnh giao diện (đủ từ 09/12/2026) chèn bằng `\includegraphics`, rộng 0,9–0,95 `\linewidth`; mỗi ảnh có một đoạn
+    mô tả đúng nội dung trong ảnh (hội thoại, phiếu, lượt chẩn đoán cụ thể).
   - Sau khi sửa, xem bảng thu nhỏ các trang (PyMuPDF) và tính cỡ chữ in của từng sơ đồ.
 - Tài liệu tham khảo nằm trong `thebibliography` của `tai-lieu-tham-khao.tex`, trình bày như quyển mẫu:
   - xếp theo tác giả, năm, tên;
@@ -211,7 +216,18 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - Alloy dùng React Flow, không phóng to quá 100%: chỉ cắt bỏ canvas trống.
   - Bản đồ Hubble chỉ dựng từ các luồng gần nhất. Không viết là có luồng nếu ảnh không có cạnh đó (frontend→backend
     không có trong ảnh; bằng chứng lấy từ `http_client_request_duration_seconds_count` của Beyla).
-  Jenkins và Argo CD cần đăng nhập: người dùng tự chụp.
+- Trang cần đăng nhập K8s-Hub, Jenkins, Argo CD (từ 09/12/2026) chụp bằng Playwright + Edge như Grafana: khung 1100 px,
+  2x, múi giờ `Asia/Ho_Chi_Minh`, giao diện sáng.
+  - K8s-Hub: điền form `/login` (`#email`, `#password`); token nằm trong localStorage `k8shub.auth`, chỉ dùng trong
+    trình duyệt (gọi API bằng `fetch` trong trang, không in token). Tham số URL `/chat?thread=<id>`, `/rca/<id>`,
+    `/settings#connections`, `/skills/<tên>`; bộ lọc Approvals và tệp của kỹ năng chọn bằng cú bấm.
+  - Jenkins: form `/login`; stage view đủ 8 cột chỉ có ở Full Stage View `/job/k8shub/job/main/workflow-stage/`, cắt
+    ngay dưới hàng build #6 (đo `tr` bằng DOM) để không lộ các build lỗi. Jenkins hiện giờ UTC ở danh sách build,
+    giờ trình duyệt ở stage view.
+  - Argo CD v3.5.3: form `/login`; thu sidebar (bấm mũi tên ở góc trên trái) để cây vừa khung 1100 px. Lịch sử
+    (`?rollback=0`, nút History and rollback) có email cá nhân của tác giả commit ở mục `0af317f`: chỉ cắt hai mục đầu.
+  - Chỉ bấm những thứ để xem (mở khối, chọn bộ lọc, chọn tệp, thu sidebar). Ảnh không được lộ token, mật khẩu hay
+    email cá nhân.
 - Ảnh Grafana (Grafana 13.2.2 ở `lab1:30300`, bốn datasource Prometheus, Loki, Tempo, Alertmanager), theo quyết
   định ngày 08/12:
   - Chụp bằng Playwright Python với Edge đã cài (`channel="msedge"`, headless, hồ sơ tạm), viewport rộng
@@ -255,15 +271,16 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Bản biên dịch chiều 09/12/2026 (Tectonic 0.17.0) có 129 trang: 10 trang đầu đánh số La Mã (mục lục, danh sách
-hình vẽ, danh sách bảng biểu) và 119 trang nội dung. Báo cáo có 49 hình, 45 bảng, 16 đoạn mã:
+Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0, sau khi chụp ảnh giao diện) có 134 trang: 10 trang đầu đánh số La
+Mã (mục lục, danh sách hình vẽ, danh sách bảng biểu) và 124 trang nội dung. Báo cáo có 50 hình, 45 bảng, 16 đoạn
+mã; không còn khung giữ chỗ:
 - Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 1–9.
-- Chương 2, phân tích và thiết kế theo khung quyển mẫu: trang 10–71, 35 hình (BC 30–52, ERD BC 23, 24, 17–19,
-  triển khai BC 14, ảnh trang đăng nhập, 5 khung giữ chỗ ảnh giao diện) và 18 bảng.
-- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 72–80.
-- Chương 4, môi trường và CI/CD: trang 81–116. Chương có 14 hình: BC 25–29, 7 ảnh chụp (4 ảnh Grafana, Alloy,
-  Hubble, Prometheus Target health) và 2 khung giữ chỗ. Ảnh trang đăng nhập nay ở mục giao diện Chương 2.
-- Tài liệu tham khảo (32 mục): trang 117–119.
+- Chương 2, phân tích và thiết kế theo khung quyển mẫu: trang 10–74, 35 hình (BC 30–52, ERD BC 23, 24, 17–19,
+  triển khai BC 14, 6 ảnh giao diện K8s-Hub) và 18 bảng.
+- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 75–83.
+- Chương 4, môi trường và CI/CD: trang 84–121. Chương có 15 hình: BC 25–29 và 10 ảnh chụp (4 ảnh Grafana, Alloy,
+  Hubble, Prometheus Target health, stage view Jenkins build #6, cây tài nguyên và lịch sử đồng bộ Argo CD).
+- Tài liệu tham khảo (32 mục): trang 122–124.
 
 Log: không Overfull, không tham chiếu lỗi; còn 2 Underfull nhẹ (badness 1057 ở bảng yêu cầu phi chức năng Chương 2,
 1043 ở cuối mục 4.8), không thấy trên trang.
@@ -271,8 +288,7 @@ Log: không Overfull, không tham chiếu lỗi; còn 2 Underfull nhẹ (badness
 Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.100 trên 62 trang (mẫu ~29.700 cho
 phân tích + thiết kế), Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
 
-Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt, 2 ảnh chụp Jenkins/Argo CD,
-5 ảnh giao diện K8s-Hub cho mục 2.8.4.
+Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt.
 
 ## Chương 2 viết lại theo khung quyển mẫu (xong chiều 09/12/2026)
 
@@ -285,7 +301,7 @@ Còn thiếu: chương kết luận và hướng phát triển, phần mở đ�
 | 2.5 | Kiến trúc tổng thể: lựa chọn, phân tầng, package (BC 49–52), tích hợp mô hình ngôn ngữ và SSE | xong |
 | 2.6 | Thiết kế lớp và phương thức: hợp đồng, đặc tả phương thức | xong |
 | 2.7 | Thiết kế cơ sở dữ liệu: 5 ERD, 1NF–3NF, chỉ mục và ràng buộc | xong |
-| 2.8 | Thiết kế giao diện: ảnh trang đăng nhập + 5 khung giữ chỗ | thiếu 5 ảnh (người dùng chụp) |
+| 2.8 | Thiết kế giao diện: ảnh trang đăng nhập + 5 ảnh trang sau đăng nhập (chụp 09/12 trên lab1, dữ liệu thật) | xong |
 | 2.9–2.10 | Kiến trúc vật lý (BC 14, luồng giao tiếp), kết luận | xong |
 
 ## Kế hoạch đang làm: Chương 4 — Xây dựng môi trường và triển khai theo quy trình DevOps
@@ -303,7 +319,7 @@ Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex
 | 4.7 | Cấu hình triển khai theo GitOps: hai repo, Helm chart | repo GitOps | xong |
 | 4.8 | Pipeline CI trên Jenkins (hình 27) | Jenkinsfile | xong |
 | 4.9 | Triển khai liên tục với Argo CD (hình 28) | argocd/, SSH | xong |
-| 4.10 | Kết quả luồng CI/CD: build #6, lịch sử triển khai, sự kiện triển khai (ảnh Grafana/Loki), Hubble | Jenkins PV, Argo CD history, Loki | xong, thiếu 2 ảnh Jenkins/Argo CD |
+| 4.10 | Kết quả luồng CI/CD: build #6, lịch sử triển khai (nguyên nhân khởi chạy, ảnh lịch sử Argo CD), sự kiện triển khai (ảnh Grafana/Loki), stage view Jenkins, cây Argo CD, Hubble | Jenkins PV và API, Argo CD history, Loki | xong |
 | 4.11 | Hạn chế và hướng phát triển | — | xong |
 | 4.12 | Kết luận chương | — | xong |
 
@@ -314,7 +330,6 @@ sát cho RCA (component). Cả năm đã xuất lại bằng VP CE ngày 08/12/2
 Mục 4.3 có 4.3.4 "cert-manager và Rancher"; mục 4.5 chỉ còn các lựa chọn kỹ thuật.
 
 Việc còn lại:
-- Thêm 2 ảnh `jenkins-build-6.png`, `argocd-k8s-hub.png` (người dùng chụp).
 - Thêm chương "Kết luận và hướng phát triển", phần mở đầu, danh mục từ viết tắt.
 
 ## Dữ kiện lab1 (đọc qua SSH ngày 07/12/2026)
@@ -450,6 +465,17 @@ Langfuse không còn chạy trên cụm; ứng dụng dùng Langfuse Cloud.
 
 Thêm một lần đổi cấu hình qua Git: GitOps `0af317f` (02/12, đồng bộ trong 37 s, pod khởi động lại với cùng image).
 
+**Ai khởi chạy** (đọc qua API Jenkins và Argo CD ngày 09/12/2026, chi tiết trong `latex/DOI-CHIEU.txt`)
+- Jenkins `actions.causes`: #3 chỉ `Branch indexing` (tự động); #4 và #6 có `Branch indexing` và `Started by user
+  Jenkins Admin`; #1 Branch indexing, #2 Started by user (cả hai FAILURE).
+- Build #5 (commit `73686ec`): `Aborted by admin` nhưng vẫn `building=true` từ 06/12, nên Pod agent còn sót (mục
+  Tải node). Lab1 chỉ đọc nên không xử lý; đã báo người dùng.
+- Argo CD `status.history[].initiatedBy`: `44d5a6c`, `0af317f`, `2e3f420` là `automated`; `0fd28bf` (build #6) là
+  `admin`, bắt đầu 16 s sau khi build kết thúc.
+- Chuỗi tự động trọn vẹn: build #3, khoảng 34 phút từ lúc build bắt đầu đến khi đồng bộ xong (#4 khoảng 30 phút,
+  #6 khoảng 33 phút nhưng có thao tác tay). Báo cáo dùng build #3 cho câu "không cần thao tác thủ công".
+- Cây tài nguyên Argo CD của `k8s-hub` chỉ có 11 tài nguyên chart sinh ra (resource-tree không có ReplicaSet, Pod).
+
 **Build #6** (bắt đầu 06/12, 13:46:17Z)
 
 | Giai đoạn | Mốc thời gian / thời lượng |
@@ -478,16 +504,9 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 
 ## Dữ kiện còn thiếu (người dùng cung cấp)
 
-- Ảnh chụp:
-  - Jenkins: stage view của build #6;
-  - Argo CD: cây ứng dụng `k8s-hub` và tab History;
-  - GHCR: hai package;
-  - repo GitOps: danh sách commit `ci: deploy…`;
-  - giao diện K8s-Hub trên `lab1:30800` sau khi đăng nhập, đặt đúng tên tệp để thay khung giữ chỗ ở mục 2.8.4:
-    `latex/figures/screens/k8shub-chat.png` (Chat có câu trả lời, khối công cụ và thẻ phê duyệt),
-    `k8shub-approvals.png` (Approvals), `k8shub-rca.png` (chi tiết một lượt chẩn đoán), `k8shub-skills.png`
-    (Skills), `k8shub-settings.png` (Settings). Không có quyền tự đăng nhập K8s-Hub bằng Secret.
-- Ảnh Grafana và Prometheus đã có (chụp ngày 07–08/12/2026).
+- Ảnh tùy chọn, chưa có trong báo cáo (không bắt buộc): GHCR (hai package), repo GitOps (danh sách commit
+  `ci: deploy…`, hiện đã có ở dạng đoạn mã).
+- Đã có đủ: ảnh Grafana và Prometheus (07–08/12/2026); ảnh K8s-Hub, Jenkins và Argo CD (09/12/2026).
 
 ## Nhật ký thay đổi
 
@@ -574,3 +593,15 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Biên dịch: 129 trang (10 La Mã + 119), 49 hình, 45 bảng, 16 đoạn mã; không Overfull. Đã xem bảng thu nhỏ mọi
     trang Chương 2 và từng sơ đồ mới; tính cỡ chữ in của từng hình.
   - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`, `uml/BaoCao/README.txt`.
+- **09/12/2026 (phiên 9)**: Người dùng cấp tài khoản K8s-Hub, Jenkins (mật khẩu đọc từ Secret) và Argo CD để chụp
+  các ảnh còn thiếu. Đăng nhập bằng Playwright + Edge, chỉ xem; không lưu mật khẩu.
+  - K8s-Hub có sẵn dữ liệu thật (15 hội thoại, 23 phiếu, 61 lượt chẩn đoán, 4 kỹ năng) nên không tạo dữ liệu mới.
+    Chụp 5 ảnh cho mục 2.8.4 và viết lại mô tả từng trang theo ảnh (bộ lọc, nhãn Review/Dangerous, tiến độ chỉ hiện khi
+    lượt đang chạy, nút Yes/No chỉ cho kỹ sư, mục Settings, Run history).
+  - Chụp stage view build #6 (Full Stage View, cắt dưới hàng #6), cây Argo CD, và thêm ảnh lịch sử đồng bộ Argo CD
+    (Hình 4.11, hai mục đầu).
+  - Phát hiện lần đồng bộ `0fd28bf` của build #6 do `admin` khởi chạy, build #4 và #6 có nguyên nhân khởi chạy tay;
+    sửa Bảng 4.18, đoạn sau bảng và kết luận Chương 4 (ví dụ tự động trọn chuỗi là build #3, khoảng 34 phút).
+  - Biên dịch: 134 trang (10 La Mã + 124), 50 hình, 45 bảng, 16 đoạn mã; không Overfull, 2 Underfull nhẹ như trước.
+    Đã xem bảng thu nhỏ trang 66–73, 112–119 và phóng to trang 70, 114, 116.
+  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`.

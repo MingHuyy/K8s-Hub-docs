@@ -1,20 +1,22 @@
 BÁO CÁO K8S-HUB — HƯỚNG DẪN XEM VÀ BIÊN DỊCH
 (rà soát nội dung 02/12, hướng trang 06/12, Chương 4 và rà lại Chương 1–4
 theo bản b9d406d ngày 08/12, dựng lại sơ đồ trong VP và trình bày theo quyển
-mẫu ngày 09/12, viết lại Chương 2 theo khung quyển mẫu chiều 09/12/2026)
+mẫu ngày 09/12, viết lại Chương 2 theo khung quyển mẫu chiều 09/12/2026,
+chụp ảnh K8s-Hub, Jenkins và Argo CD ngày 09/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-09/12/2026 và có 129 trang:
+09/12/2026 và có 134 trang:
 - 10 trang đầu đánh số La Mã: mục lục, danh sách hình vẽ, danh sách bảng biểu;
-- 119 trang nội dung.
-Báo cáo có 49 hình, 45 bảng và 16 đoạn mã. Không thêm bìa. Bố cục chạy theo
-nội dung, không ngắt trang theo từng đề mục để đạt số trang cố định.
+- 124 trang nội dung.
+Báo cáo có 50 hình, 45 bảng và 16 đoạn mã; mọi hình đều có tệp thật. Không
+thêm bìa. Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt
+số trang cố định.
 
 - Chương 1: trang 1–9.
-- Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 10–71.
-- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 72–80.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 81–116.
-- Tài liệu tham khảo: trang 117–119.
+- Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 10–74.
+- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 75–83.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 84–121.
+- Tài liệu tham khảo: trang 122–124.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex. Chương 2 gồm bốn tệp:
 chuong-2.tex (phân tích), chuong-2-thiet-ke.tex (kiến trúc, package, hợp
@@ -89,10 +91,8 @@ Khi rà 08/12 đã sửa:
 - Hình 4.8 khai báo trước mục 4.9.2 để không để trống nửa trang 95.
 - Ảnh chụp được chụp lại ở khung 1000–1100 px (2x) để chữ đọc được trên A4.
 Hình 25–29 xuất từ Visual Paradigm (SVG -> Edge -> PDF). Ảnh chụp thật nằm
-trong figures/screens/. Hai ảnh còn thiếu, đang hiện khung giữ chỗ:
-figures/screens/jenkins-build-6.png (stage view build #6) và
-figures/screens/argocd-k8s-hub.png (cây Application k8s-hub); cần đăng nhập
-Jenkins/Argo CD để chụp, che token và mật khẩu.
+trong figures/screens/. Ảnh Jenkins (stage view build #6) và Argo CD (cây
+Application k8s-hub) đã được chụp ngày 09/12/2026, xem mục cuối tệp.
 
 
 
@@ -178,3 +178,26 @@ Kiểm tra:
 - Chữ trong sơ đồ Chương 2 khi in: 7,5–10,4 pt; riêng sơ đồ package dùng chữ
   11 px nên khoảng 7,2–7,5 pt.
 - Đã xem bảng thu nhỏ mọi trang Chương 2 và từng sơ đồ BC 30–52.
+
+
+ẢNH GIAO DIỆN K8S-HUB, JENKINS VÀ ARGO CD (09/12/2026)
+Nội dung:
+- Người dùng cấp tài khoản K8s-Hub, Jenkins (mật khẩu đọc từ Secret trên lab1)
+  và Argo CD. Ảnh chụp bằng Playwright + Edge headless, khung 1100 px, 2x; chỉ
+  xem, không duyệt, chạy hay đồng bộ gì. Mật khẩu không lưu ở đâu.
+- Chương 2, mục 2.8.4: năm ảnh thay khung giữ chỗ (Hình 2.30–2.34): hội thoại
+  "xóa pod nginx test" có khối công cụ và thẻ phê duyệt đã hết hạn; trang
+  Approvals lọc Executed; lượt chẩn đoán OOM của rca-lab/hog do Alertmanager
+  kích hoạt; trang chi tiết kỹ năng diagnose-crashloop; mục Connections của
+  Settings. Văn bản mỗi trang viết lại theo đúng nội dung ảnh.
+- Chương 4: ảnh stage view build #6 (Hình 4.12), cây tài nguyên Argo CD
+  (Hình 4.14) và ảnh mới lịch sử đồng bộ Argo CD (Hình 4.11, chỉ hai mục đầu
+  vì mục thứ ba có email cá nhân).
+- Sửa Chương 4 theo dữ liệu Jenkins và Argo CD: build #3 chạy tự động trọn
+  chuỗi trong khoảng 34 phút; build #4 và #6 có thêm nguyên nhân khởi chạy tay;
+  lần đồng bộ của build #6 do admin khởi chạy. Kết luận chương không còn câu
+  "33 phút mà không cần thao tác thủ công".
+Kiểm tra:
+- Log: không Overfull, không tham chiếu chưa xác định. Còn 2 Underfull nhẹ như
+  trước (badness 1057 ở bảng yêu cầu phi chức năng, 1043 ở cuối mục 4.8).
+- Đã xem bảng thu nhỏ trang 66–73 và 112–119, phóng to trang 70, 114, 116.
