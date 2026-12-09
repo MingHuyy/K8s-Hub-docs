@@ -5,12 +5,13 @@ mẫu ngày 09/12, viết lại Chương 2 theo khung quyển mẫu chiều 09/1
 chụp ảnh K8s-Hub, Jenkins và Argo CD ngày 09/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-09/12/2026 và có 134 trang:
-- 10 trang đầu đánh số La Mã: mục lục, danh sách hình vẽ, danh sách bảng biểu;
+09/12/2026 và có 137 trang:
+- bìa (bia.tex) và một trang trắng, không in số trang;
+- 11 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), mục lục, danh
+  sách hình vẽ, danh sách bảng biểu;
 - 124 trang nội dung.
-Báo cáo có 50 hình, 45 bảng và 16 đoạn mã; mọi hình đều có tệp thật. Không
-thêm bìa. Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt
-số trang cố định.
+Báo cáo có 50 hình, 45 bảng và 16 đoạn mã; mọi hình đều có tệp thật. Bố cục
+chạy theo nội dung, không ngắt trang theo từng đề mục để đạt số trang cố định.
 
 - Chương 1: trang 1–9.
 - Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 10–74.
@@ -201,3 +202,23 @@ Kiểm tra:
 - Log: không Overfull, không tham chiếu chưa xác định. Còn 2 Underfull nhẹ như
   trước (badness 1057 ở bảng yêu cầu phi chức năng, 1043 ở cuối mục 4.8).
 - Đã xem bảng thu nhỏ trang 66–73 và 112–119, phóng to trang 70, 114, 116.
+
+BÌA VÀ LỜI CẢM ƠN (09/12/2026)
+Nội dung:
+- bia.tex dựng bìa theo bố cục bìa của quyển mẫu (mẫu của Học viện): khung
+  hoa văn, tên Học viện và Khoa Công nghệ thông tin 1, logo, "ĐỒ ÁN TỐT NGHIỆP
+  ĐẠI HỌC", tên đề tài, giảng viên hướng dẫn, ba sinh viên kèm mã sinh viên,
+  niên khóa 2022–2027, hệ đại học chính quy, "Hà Nội, 2026"; sau bìa là một
+  trang trắng. Khung (figures/cover/khung-bia.pdf) và logo
+  (figures/cover/ptit-logo.png) chép nguyên từ thư mục quyển mẫu; thư mục mẫu
+  không bị sửa. Thông tin trên bìa do người dùng cung cấp.
+- Tên đề tài ngắt dòng bằng tay theo cụm từ để không tách "hỗ trợ", "sự cố".
+- loi-cam-on.tex: lời cảm ơn viết riêng cho đồ án này (không chép quyển mẫu),
+  ngôi "chúng em", ký tên nhóm ba sinh viên; giảng viên được gọi bằng học vị và
+  họ tên. Trang đánh số i; mục lục bắt đầu từ trang ii.
+- main.tex thêm gói tikz; hai trang bìa đánh số Alph (không in) để neo trang
+  PDF không trùng với trang La Mã và trang Ả Rập.
+Kiểm tra:
+- Log: không Overfull, không tham chiếu chưa xác định, không trùng neo trang.
+- Cỡ chữ trên bìa: tên Học viện và Khoa 14,3 pt, "ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC"
+  24,9 pt, tên đề tài 17,2 pt, khối thông tin 14 pt, "Hà Nội, 2026" 11 pt.

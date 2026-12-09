@@ -1,6 +1,6 @@
 % FILE: main.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.001
+% VERSION: 20261209.002
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
@@ -17,6 +17,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{fancyhdr,titlesec,etoolbox} % Running headers, section hierarchy, patches of the list headings.
 \usepackage{graphicx,rotating} % Vector diagrams; landscape views for wide ERDs.
+\usepackage{tikz} % Cover page: frame, logo and text placed on the page as in the reference thesis.
 % XeLaTeX/Tectonic: turn the actual wide-float page in the PDF viewer.
 % Keep the float placement unchanged so later pages do not move.
 \newcommand{\landscapefloatpage}{\special{pdf:put @thispage << /Rotate 90 >>}}
@@ -90,8 +91,13 @@
 % Image that may not exist yet (screenshots to be added): draws a placeholder box instead.
 \newcommand{\chenhinh}[2][width=\linewidth,height=0.8\textheight,keepaspectratio]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][4.5cm][c]{0.9\linewidth}{\centering\small Hình đang được bổ sung\\\texttt{\detokenize{#2}}}}}}
 \begin{document}
-% Front matter as in the reference thesis: contents and lists with roman page numbers.
+% Cover as in the reference thesis (PTIT template), then a blank page; no page number is printed.
+% Alph numbering keeps their PDF anchors apart from the roman and arabic pages.
+\pagenumbering{Alph}
+\input{bia}
+% Front matter as in the reference thesis: acknowledgements, contents and lists with roman page numbers.
 \pagenumbering{roman}
+\input{loi-cam-on}
 \tableofcontents
 \listoffigures
 \listoftables

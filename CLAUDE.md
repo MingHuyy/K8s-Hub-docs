@@ -62,11 +62,16 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   Argo CD `admin`, Jenkins `admin` (mật khẩu tự đọc từ Secret `jenkins/jenkins` trên lab1). Mật khẩu K8s-Hub và Argo
   CD người dùng nói trong hội thoại: **không ghi vào repo, tệp hay bộ nhớ**; phiên sau cần thì hỏi lại. Chỉ xem: không
   Approve/Reject/Revert/Run, không Build Now, không Sync/Refresh/Rollback.
+- **09/12/2026**: làm **bìa giống bìa quyển mẫu** và **lời cảm ơn**. Thông tin bìa do người dùng cung cấp:
+  - đề tài "Xây dựng hệ thống AIOps hỗ trợ vận hành và xử lý sự cố tự động trên nền tảng Kubernetes";
+  - nhóm ba sinh viên Ngô Xuân Hòa (B22DCCN326), Lô Minh Huy (B22DCCN383), Đỗ Văn An (B22DCCN002);
+  - giảng viên hướng dẫn ThS. Nguyễn Văn Tiến; niên khóa 2022–2027; Hà Nội, 2026; hệ đại học chính quy.
 
 ## Quy tắc thường trực
 
 1. **Không sửa, đổi tên hay xoá** bất cứ gì trong `Đồ án final KHÔNG CHỈNH SỬA !/`. Không chép văn bản của
-   quyển đó.
+   quyển đó. Khung bìa (`bìa.pdf`) và logo (`ptit_logo_1.png`) đã được chép nguyên sang `latex/figures/cover/`
+   để làm bìa giống mẫu (09/12/2026); bản gốc vẫn ở nguyên chỗ.
 2. **Không sửa hai repo mã** `K8s-Hub` và `K8s-Hub-Gitops`. Chỉ đọc.
 3. **Trên lab1 chỉ chạy lệnh đọc** (`kubectl get/describe`, `helm list/get values`, đọc tệp). Không `apply`,
    `delete`, `exec`, `rollout` hay sửa tệp.
@@ -101,6 +106,9 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   `\par\medskip\noindent\begin{minipage}{\linewidth}\captionof{table}{…}…\end{minipage}\par\medskip`.
 - Đề mục nhỏ không đánh số viết bằng `\topic{…}`.
 - Phần đầu và cách trình bày theo quyển mẫu:
+  - bìa `bia.tex` (khung `figures/cover/khung-bia.pdf`, logo, chữ đặt bằng TikZ overlay theo toạ độ của
+    `Matter/00-Cover.tex` mẫu) rồi một trang trắng; hai trang này đánh số Alph và không in số;
+  - lời cảm ơn `loi-cam-on.tex` (`\chapter*`, trang i, có bookmark, không vào mục lục), viết riêng, không chép mẫu;
   - mục lục, danh sách hình vẽ và danh sách bảng biểu, đánh số trang La Mã;
   - tiêu đề chương "CHƯƠNG N: TÊN" in hoa;
   - đầu trang ghi "N. Tên chương" in nghiêng ở trái, số trang ở phải, có đường kẻ mảnh; trang mở chương chỉ có
@@ -271,9 +279,9 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0, sau khi chụp ảnh giao diện) có 134 trang: 10 trang đầu đánh số La
-Mã (mục lục, danh sách hình vẽ, danh sách bảng biểu) và 124 trang nội dung. Báo cáo có 50 hình, 45 bảng, 16 đoạn
-mã; không còn khung giữ chỗ:
+Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0, sau khi thêm bìa và lời cảm ơn) có 137 trang: bìa và một trang
+trắng, 11 trang đánh số La Mã (lời cảm ơn, mục lục, danh sách hình vẽ, danh sách bảng biểu) và 124 trang nội dung.
+Báo cáo có 50 hình, 45 bảng, 16 đoạn mã; không còn khung giữ chỗ:
 - Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 1–9.
 - Chương 2, phân tích và thiết kế theo khung quyển mẫu: trang 10–74, 35 hình (BC 30–52, ERD BC 23, 24, 17–19,
   triển khai BC 14, 6 ảnh giao diện K8s-Hub) và 18 bảng.
@@ -288,7 +296,8 @@ Log: không Overfull, không tham chiếu lỗi; còn 2 Underfull nhẹ (badness
 Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.100 trên 62 trang (mẫu ~29.700 cho
 phân tích + thiết kế), Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
 
-Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt.
+Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt. Tùy chọn: trang nhận xét của
+giảng viên hướng dẫn và phản biện (quyển mẫu có, sau lời cảm ơn).
 
 ## Chương 2 viết lại theo khung quyển mẫu (xong chiều 09/12/2026)
 
@@ -604,4 +613,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     sửa Bảng 4.18, đoạn sau bảng và kết luận Chương 4 (ví dụ tự động trọn chuỗi là build #3, khoảng 34 phút).
   - Biên dịch: 134 trang (10 La Mã + 124), 50 hình, 45 bảng, 16 đoạn mã; không Overfull, 2 Underfull nhẹ như trước.
     Đã xem bảng thu nhỏ trang 66–73, 112–119 và phóng to trang 70, 114, 116.
-  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`.
+  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`. Commit `3baccb7`.
+  - Người dùng yêu cầu bìa giống mẫu và lời cảm ơn; hỏi và nhận thông tin bìa (đề tài, ba sinh viên, GVHD, niên
+    khóa). Thêm `bia.tex` (bố cục như `Matter/00-Cover.tex` mẫu, khung và logo chép sang `figures/cover/`),
+    `loi-cam-on.tex` (viết mới), gói `tikz` và đánh số Alph cho hai trang bìa trong `main.tex`. Sửa: `\setstretch`
+    đặt lại cỡ chữ nên phải đứng trước `\fontsize`; tên đề tài ngắt dòng theo cụm từ.
+  - Biên dịch: 137 trang (2 trang bìa + 11 La Mã + 124); không Overfull, không trùng neo trang. Đã xem bìa và trang
+    lời cảm ơn, đo cỡ chữ trên bìa.

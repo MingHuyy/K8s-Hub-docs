@@ -453,3 +453,16 @@ Chương 2 viết lại theo khung quyển mẫu (chiều 09/12/2026, app b9d406
     nhưng lần đồng bộ do admin khởi chạy 16 giây sau khi build kết thúc. Câu "khoảng 33 phút mà
     không cần thao tác thủ công" ở kết luận chương đã đổi sang build #3; Bảng 4.18 ghi lần đồng
     bộ do admin khởi chạy.
+
+Bìa và lời cảm ơn (09/12/2026)
+  Thông tin trên bìa do người dùng trả lời ngày 09/12/2026: đề tài "Xây dựng hệ thống AIOps hỗ trợ
+  vận hành và xử lý sự cố tự động trên nền tảng Kubernetes"; sinh viên Ngô Xuân Hòa (B22DCCN326),
+  Lô Minh Huy (B22DCCN383), Đỗ Văn An (B22DCCN002); giảng viên hướng dẫn ThS. Nguyễn Văn Tiến;
+  niên khóa 2022–2027, Hà Nội 2026. Hệ đào tạo "Đại học chính quy" lấy như quyển mẫu (người dùng
+  không đổi khi được hỏi).
+  Bố cục bìa theo Matter/00-Cover.tex của quyển mẫu (vị trí: tiêu đề cơ quan 2,5 cm từ mép trên,
+  logo 4,8 cm, tên đồ án 11,5 cm, khối thông tin cách mép trái 4 cm và mép trên 18,3 cm, dòng nơi và
+  năm 1,7 cm từ mép dưới); khung bìa.pdf và logo ptit_logo_1.png chép nguyên sang figures/cover/.
+  Lời cảm ơn chỉ theo cấu trúc của Matter/03-Acknowledgements.tex (tiêu đề, các đoạn, khối ký tên);
+  văn bản viết mới. Câu về phạm vi hệ thống (hội thoại, phê duyệt, RCA, CI/CD trên cụm thật) tóm
+  tắt Chương 2–4.

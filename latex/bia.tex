@@ -1,0 +1,54 @@
+% FILE: bia.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261209.001
+% CREATED: 20261209
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Cover page laid out as the cover of the reference thesis (PTIT template): decorated frame,
+%   institute and faculty, logo, kind of work and title, supervisor and students, place and year;
+%   followed by a blank page. Title, names, student IDs and years given by the user on 09/12/2026.
+% REQUIRES: main.tex (tikz, graphicx, hyperref); figures/cover/khung-bia.pdf (frame) and
+%   figures/cover/ptit-logo.png, both copied unchanged from the reference thesis folder.
+% KNOWN WARNINGS: positions are absolute (TikZ overlay on the page), so the cover needs a second
+%   pass; Tectonic reruns by itself. No titlepage environment: it resets the page counter, which
+%   would give the blank page the same PDF anchor as the cover (main.tex numbers both pages Alph).
+\pdfbookmark[0]{Bìa}{bia}
+\thispagestyle{empty}\null
+\begin{tikzpicture}[remember picture,overlay]
+  % Decorated frame of the template, over the whole page.
+  \node[anchor=center,inner sep=0pt] at (current page.center)
+    {\includegraphics[width=\paperwidth,height=\paperheight]{figures/cover/khung-bia.pdf}};
+  % Institute and faculty.
+  \node[anchor=north,align=center,font=\large\bfseries] at ([yshift=-2.5cm]current page.north) {%
+    HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG\\
+    KHOA CÔNG NGHỆ THÔNG TIN 1\\
+    \underline{\hspace{2.5cm}} o0o \underline{\hspace{2.5cm}}};
+  % Logo (same size as on the reference cover: 30% of a 17.04 cm text width).
+  \node[anchor=north,inner sep=0pt] at ([yshift=-4.8cm]current page.north)
+    {\includegraphics[width=5.1cm]{figures/cover/ptit-logo.png}};
+  % Kind of work and title.
+  \node[anchor=north,align=center] at ([yshift=-11.5cm]current page.north) {%
+    {\huge\bfseries ĐỒ ÁN}\\[0.4cm]
+    {\huge\bfseries TỐT NGHIỆP ĐẠI HỌC}\\[0.8cm]
+    % Lines broken by hand between phrases, so that no word ("hỗ trợ", "sự cố") is split.
+    \parbox{13cm}{\centering\Large\bfseries\setstretch{1.15}%
+      ĐỀ TÀI: XÂY DỰNG HỆ THỐNG AIOPS\\
+      HỖ TRỢ VẬN HÀNH VÀ XỬ LÝ SỰ CỐ\\
+      TỰ ĐỘNG TRÊN NỀN TẢNG KUBERNETES}};
+  % Supervisor, students, years, programme.
+  \node[anchor=north west] at ([xshift=4cm,yshift=-18.3cm]current page.north west) {%
+    % \setstretch reselects the current size, so it must come before \fontsize.
+    \setstretch{1.0}\fontsize{14}{18}\selectfont\bfseries
+    \begin{tabular}{@{}ll@{}}
+      Giảng viên hướng dẫn: & ThS. Nguyễn Văn Tiến\\[0.8em]
+      Sinh viên thực hiện:  & Ngô Xuân Hòa -- B22DCCN326\\
+                            & Lô Minh Huy -- B22DCCN383\\
+                            & Đỗ Văn An -- B22DCCN002\\[0.8em]
+      Niên khóa:            & 2022--2027\\[0.8em]
+      Hệ đào tạo:           & Đại học chính quy
+    \end{tabular}};
+  % Place and year.
+  \node[anchor=south,font=\fontsize{11}{18}\selectfont] at ([yshift=1.7cm]current page.south) {Hà Nội, 2026};
+\end{tikzpicture}
+\clearpage
+% Blank page after the cover, as in the reference thesis.
+\thispagestyle{empty}\null\clearpage

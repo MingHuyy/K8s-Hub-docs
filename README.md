@@ -5,8 +5,9 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 134 trang, gồm 10 trang đầu (mục lục, danh sách hình vẽ, danh sách bảng biểu) và
-  124 trang nội dung; 50 hình, 45 bảng, 16 đoạn mã. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
+- [Báo cáo PDF](latex/main.pdf): 137 trang, gồm bìa và một trang trắng, 11 trang đánh số La Mã (lời cảm ơn, mục lục,
+  danh sách hình vẽ, danh sách bảng biểu) và 124 trang nội dung; 50 hình, 45 bảng, 16 đoạn mã. Bìa theo mẫu của Học
+  viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 09/12/2026. Chương 1–4
   được rà theo bản đang chạy trên `lab1` (app `b9d406d`). Chương 2 viết lại theo đúng khung chương phân tích và
   thiết kế của quyển mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
@@ -20,6 +21,8 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 ```text
 latex/
   main.tex, chuong-*.tex       Nguồn báo cáo
+  bia.tex, loi-cam-on.tex     Bìa (khung, logo, đề tài, nhóm sinh viên) và lời cảm ơn
+  figures/cover/              Khung bìa và logo, chép nguyên từ thư mục quyển mẫu
   main.pdf                    Bản PDF để review
   figures/                    Hình PDF vector và SVG dùng trong báo cáo (xuất từ VP)
   figures/screens/            Ảnh chụp màn hình thật trên lab1: K8s-Hub, Jenkins, Argo CD, Grafana, Prometheus,
@@ -118,5 +121,6 @@ Chương 3 có kết quả đánh giá ban đầu lấy từ lần chạy `rca_e
 Theo quyết định của người dùng ngày 08/12/2026, báo cáo hiện địa chỉ mạng thật của cụm.
 Ảnh K8s-Hub, Jenkins và Argo CD được chụp ngày 09/12/2026 bằng tài khoản người dùng cấp, chỉ xem, không thay đổi gì;
 mật khẩu không nằm trong repo.
-Không bao gồm bìa, mã nguồn ứng dụng, giá trị bí mật (mật khẩu, token, khóa API, nội dung Secret), bản sao
+Tên đề tài, nhóm sinh viên, giảng viên hướng dẫn và niên khóa trên bìa do người dùng cung cấp ngày 09/12/2026.
+Không bao gồm mã nguồn ứng dụng, giá trị bí mật (mật khẩu, token, khóa API, nội dung Secret), bản sao
 lưu VP hay file build tạm.
