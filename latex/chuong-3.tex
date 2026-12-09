@@ -1,6 +1,6 @@
 % FILE: chuong-3.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002
+% VERSION: 20261209.001
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Chapter 3: agent orchestration, event model, topology, detectors, causal graph,
@@ -76,9 +76,9 @@ Các detector chuyển dữ liệu ở mức đối tượng và telemetry thàn
 Pod và workload & Nhận diện lỗi khởi tạo, image, probe, restart, khả năng lập lịch và tình trạng sẵn sàng của bản sao.\\
 Node và tài nguyên & Phát hiện tình trạng node, áp lực tài nguyên và các dấu hiệu thiếu dung lượng phục vụ.\\
 Thay đổi & Khai thác rollout, thay đổi cấu hình, hoạt động GitOps/Helm khi có bằng chứng và thay đổi qua Approval.\\
-Metrics & Dùng chuỗi thời gian để nhận diện biến động phù hợp quy tắc phát hiện.\\
+Metrics & Phát hiện bộ nhớ gần giới hạn hoặc tăng đều, CPU bị throttle, tỷ lệ lỗi và độ trễ p95 của request tăng so với mức trước đó.\\
 Logs & Tìm mẫu lỗi và thông tin phụ thuộc, rút thành thông điệp có thể đối chiếu.\\
-Traces & Tìm dấu hiệu liên quan đến thời gian phản hồi và lỗi trên đường gọi.
+Traces & Tìm lời gọi bị lỗi giữa hai dịch vụ và ghi nhận quan hệ gọi giữa các workload.
 \end{mapping}
 \end{minipage}\par\medskip
 \topic{Bằng chứng về hoạt động vận hành}

@@ -1,44 +1,46 @@
 % FILE: tai-lieu-tham-khao.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002
+% VERSION: 20261208.003
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
 % REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
 % KNOWN WARNINGS: Compilation and visual review recorded in HUONG-DAN.txt.
-%   URLs of the Chapter 4 entries answered HTTP 200 on 07/12/2026.
+%   Same layout as the reference thesis (biblatex numeric, sorting=nyt): entries sorted by author, then year,
+%   then title; "Author. Title. Source, year. URL: ..."; no access dates (user decision of 08/12/2026).
+%   More than three authors: first author and "et al." (biblatex maxbibnames=3).
 %   Entries are ragged right: justified lines stretched badly before long URLs.
 \begin{thebibliography}{99}
-\raggedright
-\bibitem{k8s} Kubernetes Authors, \emph{Objects in Kubernetes}, tài liệu chính thức, truy cập ngày 02/12/2026. \url{https://kubernetes.io/docs/concepts/overview/working-with-objects/}.
-\bibitem{langgraph} LangChain, \emph{LangGraph Graph API overview}, tài liệu chính thức, truy cập ngày 02/12/2026. \url{https://docs.langchain.com/oss/python/langgraph/graph-api}.
-\bibitem{groot} H. Wang, Z. Wu, H. Jiang, Y. Huang, J. Wang, S. Kopru và T. Xie, \emph{Groot: An Event-graph-based Approach for Root Cause Analysis in Industrial Settings}, ASE, 2021. Bản tác giả: \url{https://arxiv.org/abs/2108.00344}.
-\bibitem{code} Nhóm phát triển K8s-Hub, \emph{Mã nguồn ứng dụng}, commit \texttt{b9d406d}, bản đang chạy trên \texttt{lab1} từ ngày 06/12/2026. Các thành phần đối chiếu gồm \nolinkurl{backend/app/modules}, \nolinkurl{backend/app/services} và \nolinkurl{backend/app/db/models}.
-\bibitem{status} Nhóm phát triển K8s-Hub, \emph{Hiện trạng codebase K8s Hub}, tệp \nolinkurl{docs/hien-trang-codebase.md}, phiên bản trong kho tại commit nêu trên.
-\bibitem{eval} Nhóm phát triển K8s-Hub, \emph{RCA evaluation}, dữ liệu và kịch bản trong \nolinkurl{backend/rca_eval}; báo cáo lưu ngày 08/10/2026, tệp \nolinkurl{backend/rca_eval/results/20261008-073724.md}.
-\bibitem{devopshandbook} G. Kim, J. Humble, P. Debois và J. Willis, \emph{The DevOps Handbook: How to Create World-Class Agility, Reliability, and Security in Technology Organizations}, IT Revolution Press, 2016.
-\bibitem{contdelivery} J. Humble và D. Farley, \emph{Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation}, Addison-Wesley, 2010.
-\bibitem{fowlerci} M. Fowler, \emph{Continuous Integration}, martinfowler.com, truy cập ngày 08/12/2026. \url{https://martinfowler.com/articles/continuousIntegration.html}.
-\bibitem{opengitops} OpenGitOps, \emph{GitOps Principles v1.0.0}, CNCF GitOps Working Group, truy cập ngày 07/12/2026. \url{https://opengitops.dev/}.
-\bibitem{kubeadm} Kubernetes Authors, \emph{Creating a cluster with kubeadm}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/}.
-\bibitem{k8sruntime} Kubernetes Authors, \emph{Container Runtimes}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://kubernetes.io/docs/setup/production-environment/container-runtimes/}.
-\bibitem{cilium} Cilium Authors, \emph{Kubernetes Without kube-proxy}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/}.
-\bibitem{hubble} Cilium Authors, \emph{Network Observability with Hubble}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://docs.cilium.io/en/stable/observability/hubble/}.
-\bibitem{localpath} Rancher, \emph{Local Path Provisioner}, kho mã nguồn chính thức, truy cập ngày 07/12/2026. \url{https://github.com/rancher/local-path-provisioner}.
-\bibitem{helm} Helm Authors, \emph{Charts}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://helm.sh/docs/topics/charts/}.
-\bibitem{cnpg} CloudNativePG Contributors, \emph{CloudNativePG documentation}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://cloudnative-pg.io/documentation/current/}.
-\bibitem{argocd} Argo Project, \emph{Argo CD -- Declarative GitOps CD for Kubernetes}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://argo-cd.readthedocs.io/en/stable/}.
-\bibitem{argocdhooks} Argo Project, \emph{Resource Hooks}, tài liệu chính thức của Argo CD, truy cập ngày 07/12/2026. \url{https://argo-cd.readthedocs.io/en/stable/user-guide/resource_hooks/}.
-\bibitem{jenkinspipeline} Jenkins Project, \emph{Pipeline}, Jenkins User Handbook, truy cập ngày 07/12/2026. \url{https://www.jenkins.io/doc/book/pipeline/}.
-\bibitem{jenkinsk8s} Jenkins Project, \emph{Kubernetes plugin}, trang plugin chính thức, truy cập ngày 07/12/2026. \url{https://plugins.jenkins.io/kubernetes/}.
-\bibitem{kaniko} Google, \emph{kaniko -- Build Images In Kubernetes}, kho mã nguồn (đã lưu trữ từ 06/2025), truy cập ngày 07/12/2026. \url{https://github.com/GoogleContainerTools/kaniko}.
-\bibitem{kps} Prometheus Community, \emph{kube-prometheus-stack Helm chart}, kho mã nguồn chính thức, truy cập ngày 07/12/2026. \url{https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack}.
-\bibitem{alertmanager} Prometheus Authors, \emph{Alertmanager}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://prometheus.io/docs/alerting/latest/alertmanager/}.
-\bibitem{alloy} Grafana Labs, \emph{Grafana Alloy}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://grafana.com/docs/alloy/latest/}.
-\bibitem{beyla} Grafana Labs, \emph{Grafana Beyla}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://grafana.com/docs/beyla/latest/}.
-\bibitem{loki} Grafana Labs, \emph{Grafana Loki}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://grafana.com/docs/loki/latest/}.
-\bibitem{tempo} Grafana Labs, \emph{Grafana Tempo}, tài liệu chính thức, truy cập ngày 07/12/2026. \url{https://grafana.com/docs/tempo/latest/}.
-\bibitem{tailscale} Tailscale, \emph{What is Tailscale?}, tài liệu chính thức, truy cập ngày 08/12/2026. \url{https://tailscale.com/kb/1151/what-is-tailscale}.
-\bibitem{certmanager} cert-manager Authors, \emph{cert-manager documentation}, tài liệu chính thức, truy cập ngày 08/12/2026. \url{https://cert-manager.io/docs/}.
-\bibitem{rancher} SUSE, \emph{Rancher Manager documentation}, tài liệu chính thức, truy cập ngày 08/12/2026. \url{https://ranchermanager.docs.rancher.com/}.
+\small\raggedright
+\bibitem{argocd} Argo Project. \emph{Argo CD -- Declarative GitOps CD for Kubernetes}. Tài liệu chính thức. URL: \url{https://argo-cd.readthedocs.io/en/stable/}.
+\bibitem{argocdhooks} Argo Project. \emph{Resource Hooks}. Tài liệu chính thức của Argo CD. URL: \url{https://argo-cd.readthedocs.io/en/stable/user-guide/resource_hooks/}.
+\bibitem{certmanager} cert-manager Authors. \emph{cert-manager documentation}. Tài liệu chính thức. URL: \url{https://cert-manager.io/docs/}.
+\bibitem{cilium} Cilium Authors. \emph{Kubernetes Without kube-proxy}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/}.
+\bibitem{hubble} Cilium Authors. \emph{Network Observability with Hubble}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/observability/hubble/}.
+\bibitem{cnpg} CloudNativePG Contributors. \emph{CloudNativePG documentation}. Tài liệu chính thức. URL: \url{https://cloudnative-pg.io/documentation/current/}.
+\bibitem{fowlerci} Martin Fowler. \emph{Continuous Integration}. martinfowler.com. URL: \url{https://martinfowler.com/articles/continuousIntegration.html}.
+\bibitem{kaniko} Google. \emph{kaniko -- Build Images In Kubernetes}. Kho mã nguồn chính thức, đã lưu trữ từ 06/2025. URL: \url{https://github.com/GoogleContainerTools/kaniko}.
+\bibitem{alloy} Grafana Labs. \emph{Grafana Alloy}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/alloy/latest/}.
+\bibitem{beyla} Grafana Labs. \emph{Grafana Beyla}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/beyla/latest/}.
+\bibitem{loki} Grafana Labs. \emph{Grafana Loki}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/loki/latest/}.
+\bibitem{tempo} Grafana Labs. \emph{Grafana Tempo}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/tempo/latest/}.
+\bibitem{helm} Helm Authors. \emph{Charts}. Tài liệu chính thức. URL: \url{https://helm.sh/docs/topics/charts/}.
+\bibitem{contdelivery} Jez Humble và David Farley. \emph{Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation}. Addison-Wesley, 2010.
+\bibitem{jenkinsk8s} Jenkins Project. \emph{Kubernetes plugin}. Trang plugin chính thức. URL: \url{https://plugins.jenkins.io/kubernetes/}.
+\bibitem{jenkinspipeline} Jenkins Project. \emph{Pipeline}. Jenkins User Handbook. URL: \url{https://www.jenkins.io/doc/book/pipeline/}.
+\bibitem{devopshandbook} Gene Kim et al. \emph{The DevOps Handbook: How to Create World-Class Agility, Reliability, and Security in Technology Organizations}. IT Revolution Press, 2016.
+\bibitem{k8sruntime} Kubernetes Authors. \emph{Container Runtimes}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/setup/production-environment/container-runtimes/}.
+\bibitem{kubeadm} Kubernetes Authors. \emph{Creating a cluster with kubeadm}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/}.
+\bibitem{k8s} Kubernetes Authors. \emph{Objects in Kubernetes}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/concepts/overview/working-with-objects/}.
+\bibitem{langgraph} LangChain. \emph{LangGraph Graph API overview}. Tài liệu chính thức. URL: \url{https://docs.langchain.com/oss/python/langgraph/graph-api}.
+\bibitem{status} Nhóm phát triển K8s-Hub. \emph{Hiện trạng codebase K8s Hub}. Tệp \nolinkurl{docs/hien-trang-codebase.md} trong kho mã nguồn dự án, commit \texttt{b9d406d}. 2026.
+\bibitem{code} Nhóm phát triển K8s-Hub. \emph{Mã nguồn ứng dụng K8s-Hub}. Kho mã nguồn dự án, commit \texttt{b9d406d} (bản đang chạy trên \texttt{lab1}); các thành phần đối chiếu gồm \nolinkurl{backend/app/modules}, \nolinkurl{backend/app/services} và \nolinkurl{backend/app/db/models}. 2026.
+\bibitem{eval} Nhóm phát triển K8s-Hub. \emph{RCA evaluation}. Dữ liệu và kịch bản trong \nolinkurl{backend/rca_eval}; kết quả lưu tại \nolinkurl{backend/rca_eval/results/20261008-073724.md}. 2026.
+\bibitem{opengitops} OpenGitOps. \emph{GitOps Principles v1.0.0}. CNCF GitOps Working Group. URL: \url{https://opengitops.dev/}.
+\bibitem{alertmanager} Prometheus Authors. \emph{Alertmanager}. Tài liệu chính thức. URL: \url{https://prometheus.io/docs/alerting/latest/alertmanager/}.
+\bibitem{kps} Prometheus Community. \emph{kube-prometheus-stack Helm chart}. Kho mã nguồn chính thức. URL: \url{https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack}.
+\bibitem{localpath} Rancher. \emph{Local Path Provisioner}. Kho mã nguồn chính thức. URL: \url{https://github.com/rancher/local-path-provisioner}.
+\bibitem{rancher} SUSE. \emph{Rancher Manager documentation}. Tài liệu chính thức. URL: \url{https://ranchermanager.docs.rancher.com/}.
+\bibitem{tailscale} Tailscale. \emph{What is Tailscale?} Tài liệu chính thức. URL: \url{https://tailscale.com/kb/1151/what-is-tailscale}.
+\bibitem{groot} Hanzhang Wang et al. ``Groot: An Event-graph-based Approach for Root Cause Analysis in Industrial Settings''. Trong: \emph{IEEE/ACM International Conference on Automated Software Engineering (ASE)}. 2021. URL: \url{https://arxiv.org/abs/2108.00344}.
 \end{thebibliography}

@@ -1,11 +1,18 @@
-"""Import the Chapter 4 diagrams into the VP project and export them for LaTeX.
+"""Import report diagrams into the VP project and export them for LaTeX (BC 01-29).
 
-  python vp_ch4.py                  # import into ../../K8s-Hub.vpp, then export
-  python vp_ch4.py --no-import      # export only (e.g. after activating the VP licence)
+  python vp_ch4.py --rebuild        # back up ../../K8s-Hub.vpp, build it again from the three XML sources, export all
+  python vp_ch4.py                  # import bao-cao-ch4-native.xml into ../../K8s-Hub.vpp, export all
+  python vp_ch4.py --no-import      # export only
+  python vp_ch4.py --xml A.xml --xml B.xml --only 09 13 22   # import these files, write three figures
   python vp_ch4.py --project X.vpp --figures DIR --native DIR --preview DIR
 
+Importing a file again updates the elements with the same ids but keeps shapes and
+connectors that the new file no longer has, so after removing or re-keying anything
+use --rebuild (the sources are reference-project.xml, bao-cao-native.xml from
+build_vp_report.py and bao-cao-ch4-native.xml from build_vp_ch4.py).
+
 Steps, all with installed tools:
-  1. Visual Paradigm ImportXML  : bao-cao-ch4-native.xml -> K8s-Hub.vpp (native UML diagrams).
+  1. Visual Paradigm ImportXML  : the XML files -> K8s-Hub.vpp (native UML diagrams).
   2. Visual Paradigm ExportDiagramImage -type svg : the diagrams as drawn by VP.
   3. Microsoft Edge (headless) prints each SVG to a one-page vector PDF with the
      system Arial font. VP's own PDF export (iText, WinAnsi) drops Vietnamese
@@ -22,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
@@ -36,7 +44,34 @@ VP_SCRIPTS = next((p / "scripts" for p in (Path(os.environ.get("VP_HOME", "-")),
 EDGE = next((p for p in (Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
                          Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")) if p.exists()), None)
 XML = BAOCAO / "bao-cao-ch4-native.xml"
-FIGURES = {  # VP diagram name -> file name used by the LaTeX sources
+# Every source of K8s-Hub.vpp, in import order: the reference model (physical tables used by the ERDs),
+# BC 01-24 (build_vp_report.py) and BC 25-29 (build_vp_ch4.py).
+REBUILD_FROM = (HERE / "reference-project.xml", BAOCAO / "bao-cao-native.xml", XML)
+FIGURES = {  # VP diagram name -> file name used by the LaTeX sources (BC 16 is kept but not used)
+    "BC 01 - Use case tổng quát": "01-use-case",
+    "BC 02 - Lớp phân tích": "02-domain",
+    "BC 03 - Kiến trúc thành phần": "03-component",
+    "BC 04 - Lớp Chat": "04-class-chat",
+    "BC 05 - Lớp phê duyệt": "05-class-approval",
+    "BC 06 - Lớp RCA": "06-class-rca",
+    "BC 07 - Hoạt động Chat": "07-activity-chat",
+    "BC 08 - Hoạt động phê duyệt": "08-activity-approval",
+    "BC 09 - Vòng đời RCA": "09-activity-rca",
+    "BC 10 - Tuần tự Chat": "10-sequence-chat",
+    "BC 11 - Tuần tự tạo đề xuất": "11-sequence-proposal",
+    "BC 12 - Tuần tự quyết định": "12-sequence-decision",
+    "BC 13 - Tuần tự RCA": "13-sequence-rca",
+    "BC 14 - Triển khai": "14-deployment",
+    "BC 15 - Trạng thái phê duyệt": "15-state-approval",
+    "BC 16 - ERD nghiệp vụ lõi": "16-erd-core",
+    "BC 17 - ERD công cụ MCP": "17-erd-tools",
+    "BC 18 - ERD kỹ năng": "18-erd-skills",
+    "BC 19 - ERD cấu hình trọng số": "19-erd-settings",
+    "BC 20 - Thu thập bằng chứng RCA": "20-activity-evidence",
+    "BC 21 - Tuần tự vòng Agent": "21-sequence-agent",
+    "BC 22 - Tuần tự báo cáo RCA": "22-sequence-report",
+    "BC 23 - ERD tài khoản hội thoại": "23-erd-chat",
+    "BC 24 - ERD phê duyệt RCA": "24-erd-rca",
     "BC 25 - Hạ tầng lab1": "25-infra-lab1",
     "BC 26 - Luồng tích hợp và triển khai": "26-cicd-overview",
     "BC 27 - Hoạt động pipeline Jenkins": "27-activity-pipeline",
@@ -114,8 +149,24 @@ def main():
     ap.add_argument("--native", default=str(BAOCAO / "NativeExports"), help="raw VP exports")
     ap.add_argument("--preview", default="", help="optional folder for PNG previews (needs PyMuPDF)")
     ap.add_argument("--no-import", action="store_true")
+    ap.add_argument("--xml", action="append", default=[],
+                    help="XML file(s) to import (default: bao-cao-ch4-native.xml); repeatable")
+    ap.add_argument("--only", nargs="*", default=[],
+                    help="figure numbers or file stems to write (default: every diagram in FIGURES)")
+    ap.add_argument("--rebuild", action="store_true",
+                    help="move the project to uml/_backup/ and build it again from REBUILD_FROM; needed whenever "
+                         "a diagram loses or moves shapes, because importing into an existing project merges them")
     a = ap.parse_args()
     project = Path(a.project).resolve()
+    if a.rebuild:
+        if a.xml or a.no_import:
+            sys.exit("--rebuild imports REBUILD_FROM; do not combine it with --xml or --no-import")
+        if project.exists():
+            backup = UML / "_backup" / f"{project.stem}.{time.strftime('%Y%m%d-%H%M%S')}-truoc-dung-lai.vpp"
+            backup.parent.mkdir(exist_ok=True)
+            shutil.move(project, backup)
+            print("Backup", project.name, "->", backup)
+        a.xml = [str(p) for p in REBUILD_FROM]  # ImportXML creates the project; its name is the file name
     figures, native = Path(a.figures), Path(a.native)
     figures.mkdir(parents=True, exist_ok=True)
     native.mkdir(parents=True, exist_ok=True)
@@ -125,8 +176,9 @@ def main():
     try:
         with open(BAOCAO / "vp_ch4.log", "w", encoding="utf-8") as log:
             if not a.no_import:
-                print("ImportXML ->", project)
-                vp("ImportXML", "-project", project, "-upgrade-project", "-file", XML, log=log)
+                for xml in (a.xml or [XML]):
+                    print("ImportXML", Path(xml).name, "->", project)
+                    vp("ImportXML", "-project", project, "-upgrade-project", "-file", Path(xml).resolve(), log=log)
             out = work / "svg"
             out.mkdir()
             print("ExportDiagramImage (svg)")
@@ -135,6 +187,8 @@ def main():
         found = {p.stem: p for p in out.rglob("*.svg")}
         print(f"    {len(found)} diagrams in the project")
         for name, stem in FIGURES.items():
+            if a.only and not any(stem == o or stem.startswith(o.zfill(2) + "-") for o in a.only):
+                continue
             src = found.get(name)
             if src is None:
                 print(f"!! not exported: {name}")

@@ -1,6 +1,6 @@
 % FILE: chuong-2.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002 (aligned with app b9d406d)
+% VERSION: 20261209.001 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex
 % PURPOSE: Thesis content and verified system diagrams.
@@ -341,7 +341,7 @@ Sau khi phân tích thành công, run giữ đồ thị, giả thuyết và cả
 Khi báo cáo xác nhận nguyên nhân gốc và chọn một bản sửa cụ thể thuộc chuỗi của nguyên nhân đó, hệ thống tự tạo đề xuất chờ duyệt; bản sửa không bao giờ tự thực thi. Người dùng xem kết quả và lựa chọn mở hội thoại, đề xuất sửa hoặc gửi phản hồi. Đề xuất sửa chuyển sang luồng phê duyệt. Phản hồi giả thuyết dành cho engineer/admin và được dùng để cập nhật dữ liệu học trọng số.
 \topic{Nhánh ngoại lệ}
 Nguồn quan sát thiếu dữ liệu tạo cảnh báo cụ thể. Lỗi phân tích phải kết thúc run với thông tin lỗi. Khi backend khởi động lại, các run bị bỏ dở được đánh dấu gián đoạn. Kết quả không có bất thường cần được trình bày theo tập bằng chứng thu được.
-Hình \ref{fig:09-activity-rca} phân biệt thời điểm tạo run theo nguồn kích hoạt. Các bước thu thập và suy luận dùng chung được tách ở Hình \ref{fig:20-activity-evidence}. Với nguồn quét, chỉ các triệu chứng critical chưa được ghi nhận trong khoảng chống trùng mới tạo run; báo cáo được khởi chạy sau khi lưu phân tích. Với nguồn thủ công, việc tạo báo cáo phụ thuộc lựa chọn của yêu cầu.
+Hình \ref{fig:09-activity-rca} phân biệt thời điểm tạo run theo nguồn kích hoạt. Các bước thu thập và suy luận dùng chung được tách ở Hình \ref{fig:20-activity-evidence}. Với nguồn quét, chỉ các triệu chứng critical chưa được ghi nhận trong khoảng chống trùng mới tạo run; báo cáo được khởi chạy sau khi lưu phân tích. Với nguồn thủ công, việc tạo báo cáo phụ thuộc lựa chọn của yêu cầu. Ở nhánh báo cáo, đề xuất chờ duyệt được tạo trước khi lưu báo cáo và chỉ khi AI xác nhận nguyên nhân gốc cùng bản sửa.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.87\textheight,keepaspectratio]{figures/09-activity-rca.pdf}
@@ -406,7 +406,7 @@ Phân tích tất định hoàn tất và lưu giả thuyết trước giai đo�
 \caption{Tuần tự khởi tạo và theo dõi RCA thủ công}\label{fig:13-sequence-rca}
 \end{figure}
 
-Hình \ref{fig:22-sequence-report} tách giai đoạn báo cáo khỏi vòng đời phân tích. Các trạng thái báo cáo trong code là none, running, done và failed. Bộ xác thực giới hạn tham chiếu của mô hình theo run đã lưu; nhận định của LLM được giữ riêng với phản hồi của engineer dùng để học trọng số. Từ phiên bản \texttt{b9d406d}, sau bước lưu báo cáo trong hình, hệ thống thêm bước tự đề xuất bản sửa của nguyên nhân gốc đã xác nhận và ghi kết quả vào trường \texttt{auto\_fix} của báo cáo (Mục \ref{sec:tu-de-xuat}).
+Hình \ref{fig:22-sequence-report} tách giai đoạn báo cáo khỏi vòng đời phân tích. Các trạng thái báo cáo trong code là none, running, done và failed. Bộ xác thực giới hạn tham chiếu của mô hình theo run đã lưu; nhận định của LLM được giữ riêng với phản hồi của engineer dùng để học trọng số. Khi kết quả hợp lệ và mô hình xác nhận nguyên nhân gốc cùng một bản sửa thuộc chuỗi của nguyên nhân đó, Report Service gửi bản sửa sang Approval Service để chạy thử và lưu thành đề xuất chờ duyệt, rồi mới lưu báo cáo với trạng thái done; kết quả của bước này nằm trong trường \texttt{auto\_fix} (Mục \ref{sec:tu-de-xuat}).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/22-sequence-report.pdf}

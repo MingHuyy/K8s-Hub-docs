@@ -1,5 +1,6 @@
 PHẠM VI ĐỐI CHIẾU VỚI CODE — K8S-HUB b9d406d (đối chiếu lần đầu với d4919eb;
-rà lại Chương 1–4 theo b9d406d ngày 08/12/2026, xem mục cuối tệp)
+rà lại Chương 1–4 theo b9d406d ngày 08/12/2026; rà sơ đồ, ảnh Grafana và cách
+trình bày ngày 09/12/2026; xem hai mục cuối tệp)
 
 Quyển mẫu dùng để tham khảo cấu trúc phân tích/thiết kế và cách trình bày
 UML. Nội dung nghiệp vụ nha khoa, kiến trúc microservice và huấn luyện
@@ -215,3 +216,99 @@ Hình 25–29: xuất lại bằng Visual Paradigm Community Edition 18.1 ngày 
   Edition" của bản CE được giữ nguyên, dời xuống dải 18 px thêm dưới hình
   (vp_ch4.py, move_footer_below). BC 25 thêm máy chủ Rancher (LAN),
   cert-manager và Rancher agent/webhook.
+
+
+
+RÀ SOÁT SƠ ĐỒ, ẢNH GRAFANA VÀ TRÌNH BÀY (09/12/2026, app b9d406d)
+Yêu cầu của người dùng:
+- bỏ mục 4.2.4;
+- rà mọi sơ đồ VP;
+- chụp metrics, logs, traces trên Grafana;
+- bỏ "truy cập ngày" trong tài liệu tham khảo;
+- trình bày theo quyển mẫu.
+
+Mục 4.2.4 "Toàn bộ tài nguyên trên cụm" đã bỏ, gồm Bảng 4.6 (24 namespace) và
+  đoạn tải nút. Dòng "Tài nguyên cũ còn trên cụm" trong bảng hạn chế bỏ theo.
+  Dữ kiện đọc ngày 08/12 vẫn ghi ở mục trên.
+
+Ảnh Grafana (figures/screens/grafana-*.png), chụp ngày 08/12/2026:
+  - Grafana 13.2.2 (lab1:30300), đăng nhập bằng tài khoản admin. Mật khẩu đọc
+    từ Secret monitoring/kps-grafana chỉ để đăng nhập trình duyệt headless
+    (người dùng cho phép): không in, không lưu, không đưa vào báo cáo. Không
+    sửa dashboard hay datasource. Lần đăng nhập để lại một phiên và lịch sử
+    truy vấn Explore trên Grafana. Grafana có bốn datasource: Prometheus, Loki,
+    Tempo và Alertmanager.
+  - grafana-beyla-http.png (fig:screen-prom-beyla) thay cho prom-beyla.png.
+    Explore/Prometheus, truy vấn
+      sum by (service_name)(rate(http_server_request_duration_seconds_count{
+        k8s_namespace_name="k8s-hub"}[5m]))
+    Cửa sổ 2026-12-06 15:30 → 2026-12-07 15:30 UTC, tức đến 22:30 ngày 07/12
+    giờ Việt Nam, giống ảnh Prometheus cũ.
+  - grafana-loki-backend.png (fig:screen-grafana-logs). Explore/Loki:
+      {namespace="k8s-hub", container="backend"} | json
+        | line_format "{{.logger}}  {{.message}}"
+    Cửa sổ 2026-12-06 14:19:47 → 14:19:51 UTC: bảy dòng khởi động của Pod
+    backend b9d406d (env prod, PostgreSQL 18.4, Langfuse bật, Uvicorn cổng 8000).
+  - grafana-loki-events.png (fig:screen-grafana-events) thay cho Đoạn mã
+    lst:deploy-events. Explore/Loki:
+      {job="kubernetes-events", namespace="k8s-hub"} | json
+        | reason =~ "SuccessfulCreate|Pulling|Pulled|Started|Completed|ScalingReplicaSet"
+        | line_format "{{.kind}}/{{.name}}  {{.reason}}  {{.msg}}"
+    Cửa sổ 2026-12-06 14:18:00 → 14:20:10 UTC.
+  - grafana-tempo-trace.png (fig:screen-grafana-trace): trace
+    b64a2b4bf076c2712a536745ecc85123, lúc 07/12/2026 18:55:00 giờ Việt Nam,
+    tổng 2607 ms. Trace gồm ba span:
+      - SERVER của k8s-hub-frontend, POST /api/backend/chat/threads/*/stream;
+      - CLIENT của frontend;
+      - SERVER của k8s-hub-backend, POST /api/v1/chat/threads/*/stream.
+  - Ví dụ probe trong văn bản: trace 62cd4b23f7e4b7441bfec6c135acc3dc
+    (08/12 15:59:41 giờ Việt Nam). Span SERVER GET /api/v1/health/ready
+    8,60 ms; in queue 0,33 ms; processing 8,27 ms. Số 8,68/0,38 ms của bản
+    08/12 thuộc một trace khác, nên đã thay.
+  - Backend không có lời gọi đi ra trong trace. Truy vấn TraceQL qua API Tempo
+    (lab1:30200), 7 ngày đến 08/12/2026:
+      { resource.service.name = "k8s-hub-backend" && kind = client }  → 0 trace
+      { resource.service.name = "k8s-hub-backend" && span.db.system != nil } → 0 trace
+    Vì vậy văn bản ghi trace dừng ở backend, và dòng traces trong bảng hạn chế
+    được đổi theo. Câu "mỗi trace chỉ chứa các span của một dịch vụ" (bản 08/12)
+    đã bỏ, vì trace trên có cả frontend lẫn backend.
+Chương 3, bảng detector, dòng Metrics và Traces: theo docstring của
+  backend/app/modules/rca/detectors/metrics.py (MemoryNearLimit, MemoryLeak,
+  CpuThrottling, ErrorRateSpike, LatencySpike) và traces.py (cạnh "calls"
+  A→B từ span cha/con; sự kiện DownstreamErrors gắn với dịch vụ được gọi).
+  Câu về detector metrics (5xx, p95) ở mục 4.4 dùng cùng nguồn.
+
+Tài liệu tham khảo: trình bày như quyển mẫu (biblatex numeric, sorting=nyt):
+  - xếp theo tác giả, năm, tên;
+  - dạng "Tác giả. Tên. Nguồn, năm. URL: ...";
+  - bỏ "truy cập ngày" (người dùng yêu cầu ngày 08/12/2026);
+  - quá ba tác giả thì ghi tác giả đầu kèm "et al.".
+  Vẫn 31 mục, URL không đổi.
+Trình bày theo quyển mẫu:
+  - mục lục, danh sách hình vẽ và danh sách bảng biểu, đánh số trang La Mã;
+  - tiêu đề chương "CHƯƠNG N: TÊN";
+  - đầu trang ghi "N. Tên chương" in nghiêng, kèm số trang;
+  - chú thích hình và bảng: nhãn in đậm, chữ in nghiêng.
+
+Sơ đồ BC 01–24 dựng lại trong VP (09/12/2026):
+  - Nguồn: uml/BaoCao/tools/build_vp_report.py (dùng vpxml.py) sinh
+    uml/BaoCao/bao-cao-native.xml. Lệnh vp_ch4.py --rebuild dựng lại
+    K8s-Hub.vpp từ reference-project.xml, bao-cao-native.xml và
+    bao-cao-ch4-native.xml, rồi xuất 29 hình. Bản .vpp trước đó lưu ở
+    uml/_backup/K8s-Hub.20261209-094406-truoc-dung-lai.vpp (không commit).
+  - Nội dung đối chiếu với b9d406d như các mục trên. BC 09, BC 13 và BC 22 thêm
+    bước tự đề xuất bản sửa:
+      - report.py:412 gọi propose_ai_fix (report = {**report, "auto_fix": ...});
+      - report.py:418 mới đặt report_status = "done";
+      - điều kiện đề xuất ở remediation.auto_pick (remediation.py:178).
+  - ERD (BC 16–19, 23, 24) vẽ đủ cột theo backend/app/db/models.
+    - Kiểu PostgreSQL (jsonb, timestamptz, UUID...) lấy từ mô hình vật lý trong
+      tools/reference-project.xml.
+    - Ký hiệu: chìa khóa = PK, mũi tên xanh = FK, N = cho phép NULL.
+    - Phía bảng cha có một vạch khi FK bắt buộc, vạch kèm vòng tròn khi FK cho
+      phép NULL.
+    - BC 16 có đủ 14 khóa ngoại. BC 16 không đưa vào báo cáo: báo cáo dùng hai
+      góc nhìn BC 23 và BC 24.
+  - Hình 2.21 (BC 17) đặt đứng, không còn trang xoay ngang. Trước mỗi bảng dài
+    (longtable) của mục dữ liệu Chương 2 có \needspace, để không còn một dòng
+    bảng lẻ ở cuối trang.

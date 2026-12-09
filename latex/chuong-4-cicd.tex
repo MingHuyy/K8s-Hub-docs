@@ -1,6 +1,6 @@
 % FILE: chuong-4-cicd.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002
+% VERSION: 20261209.001
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 2: images, GitOps repository, Jenkins CI, Argo CD CD,
@@ -315,23 +315,12 @@ $ git show 0fd28bf
 +  tag: "b9d406d"
 \end{lstlisting}
 \subsection{Đồng bộ trên cụm}
-Khi đồng bộ revision \texttt{0fd28bf}, Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên được đồng bộ: ServiceAccount, Secret, ConfigMap, ClusterRole, hai ClusterRoleBinding, hai Service, hai Deployment và ServiceMonitor. Vì Alloy lưu sự kiện Kubernetes vào Loki, diễn biến của lần triển khai vẫn truy vấn được sau khi API server đã xóa các Event gốc. Đoạn mã \ref{lst:deploy-events} là kết quả truy vấn LogQL trên Loki cho namespace \texttt{k8s-hub} trong lúc đồng bộ.
-\begin{lstlisting}[language={},caption={Sự kiện Kubernetes của lần triển khai b9d406d, truy vấn từ Loki (rút gọn)},label={lst:deploy-events}]
-# LogQL: {job="kubernetes-events", namespace="k8s-hub"}  06/12/2026, UTC+7
-21:18:05 Job/k8s-hub-migrate        SuccessfulCreate   Created pod k8s-hub-migrate-s4qg9
-21:18:13 Pod/k8s-hub-migrate-s4qg9  Pulling            k8s-hub-backend:b9d406d
-21:18:51 Pod/k8s-hub-migrate-s4qg9  Pulled             in 37.715s, 137697126 bytes
-21:18:52 Pod/k8s-hub-migrate-s4qg9  Started            Container started
-21:19:14 Job/k8s-hub-migrate        Completed          Job completed
-21:19:16 Deployment/k8s-hub-backend  ScalingReplicaSet  5cc74796b9: 1 -> 0
-21:19:16 Deployment/k8s-hub-frontend ScalingReplicaSet  556b4d4b75: 0 -> 1
-21:19:28 Deployment/k8s-hub-backend  ScalingReplicaSet  75d6f44b58: 0 -> 1
-21:19:37 Pod/k8s-hub-backend-...     Pulled             image already present on machine
-21:19:41 Pod/k8s-hub-backend-...     Started            Container started
-21:19:57 Pod/k8s-hub-frontend-...    Pulled             in 33.702s, 80530518 bytes
-21:19:58 Pod/k8s-hub-frontend-...    Started            Container started
-21:20:00 Deployment/k8s-hub-frontend ScalingReplicaSet  7c79fcb764: 1 -> 0
-\end{lstlisting}
+Khi đồng bộ revision \texttt{0fd28bf}, Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên được đồng bộ: ServiceAccount, Secret, ConfigMap, ClusterRole, hai ClusterRoleBinding, hai Service, hai Deployment và ServiceMonitor. Vì Alloy lưu sự kiện Kubernetes vào Loki, diễn biến của lần triển khai vẫn truy vấn được sau khi API server đã xóa các Event gốc. Hình \ref{fig:screen-grafana-events} là kết quả truy vấn LogQL trên Grafana cho namespace \texttt{k8s-hub} trong lúc đồng bộ, thời gian theo giờ Việt Nam. Biểu thức lọc chỉ giữ các sự kiện tạo đối tượng, kéo image, khởi động container và co giãn ReplicaSet.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/screens/grafana-loki-events.png}
+\caption{Sự kiện Kubernetes của lần triển khai b9d406d, truy vấn từ Loki (ảnh chụp Grafana)}\label{fig:screen-grafana-events}
+\end{figure}
 
 Trình tự các sự kiện khớp với Hình \ref{fig:28-sequence-deploy}. Job migration chạy và hoàn tất trước. Backend theo chiến lược \texttt{Recreate} dừng Pod cũ rồi mới tạo Pod mới; frontend theo \texttt{RollingUpdate} tạo Pod mới trước và chỉ xóa Pod cũ khi Pod mới đã sẵn sàng. Pod backend mới không phải kéo lại image vì Job migration đã kéo cùng image lên nút trước đó. Từ khi Argo CD bắt đầu đồng bộ đến khi Pod frontend cũ bị thay thế mất khoảng 2 phút.
 \begin{figure}[htbp]
@@ -383,8 +372,7 @@ Build image chiếm phần lớn thời gian & Tách nút build riêng hoặc d�
 Secret tạo thủ công & Quản lý bằng Sealed Secrets hoặc External Secrets Operator để Secret cũng đi qua Git ở dạng mã hóa; hiện một số khóa vẫn nằm trong kho GitOps riêng tư.\\
 Chỉ có một môi trường & Thêm môi trường staging và bước kiểm thử sau triển khai trước khi đưa lên môi trường chính.\\
 Backend chạy \texttt{Recreate} & Có khoảng ngắn backend không phục vụ khi triển khai; cần tách trạng thái RCA khỏi tiến trình để chạy nhiều bản sao.\\
-Traces chưa nối qua nhiều dịch vụ & Bật lan truyền ngữ cảnh khi tương thích với Cilium, hoặc thêm OpenTelemetry SDK vào backend.\\
-Tài nguyên cũ còn trên cụm & Dọn Pod agent còn sót của build số 5, hai PVC ClickHouse, operator ClickHouse và các namespace thử nghiệm không còn dùng.
+Trace dừng ở backend, chưa có lời gọi đi ra & Thêm OpenTelemetry SDK vào backend để ghi span cho truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.
 \end{bang}
 \end{minipage}\par\medskip
 

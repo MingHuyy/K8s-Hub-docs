@@ -12,9 +12,9 @@ Cuối mỗi phiên: ghi vào **Nhật ký thay đổi** và cập nhật cột 
 |---|---|---|
 | `K8s-Hub-docs/latex/` | `main.tex`, `chuong-*.tex`, `tai-lieu-tham-khao.tex`, `figures/` (PDF vector + SVG) | sửa |
 | `K8s-Hub-docs/uml/K8s-Hub.vpp` | dự án Visual Paradigm, **nguồn gốc của mọi sơ đồ** (BC 01–29), định dạng VP 18.1 | sửa bằng VP hoặc `tools/` |
-| `K8s-Hub-docs/uml/BaoCao/tools/` | `build_vp_ch4.py` (sinh XML cho BC 25–29), `vp_ch4.py` (nhập vào VP, xuất hình) | sửa |
-| `K8s-Hub-docs/uml/BaoCao/PlantUML/` | nguồn PlantUML cũ của BC 01–24; **không thêm sơ đồ PlantUML mới** | chỉ đọc |
-| `K8s-Hub-docs/uml/_backup/` | bản sao `K8s-Hub.vpp` trước khi thêm BC 25–28 và BC 29, các tệp sao lưu VP tự tạo; **không commit** (đã có trong `.gitignore`) | giữ nguyên |
+| `K8s-Hub-docs/uml/BaoCao/tools/` | `vpxml.py` (thư viện chung ghi XML của VP), `build_vp_report.py` (sinh XML cho BC 01–24), `build_vp_ch4.py` (sinh XML cho BC 25–29), `vp_ch4.py` (nạp XML vào VP, `--rebuild`, xuất hình), `reference-project.xml` (mô hình gốc, có các bảng vật lý dùng cho ERD) | sửa |
+| `K8s-Hub-docs/uml/BaoCao/PlantUML/` | nguồn PlantUML cũ của BC 01–24, không còn dùng để làm hình; **không thêm sơ đồ PlantUML mới** | chỉ đọc |
+| `K8s-Hub-docs/uml/_backup/` | bản sao `K8s-Hub.vpp` trước khi thêm BC 25–28, BC 29 và trước mỗi lần `vp_ch4.py --rebuild`; các tệp sao lưu VP tự tạo. **Không commit** (đã có trong `.gitignore`) | giữ nguyên |
 | `K8s-Hub-docs/Đồ án final KHÔNG CHỈNH SỬA !/` | quyển của khóa trước (đề tài tuyển dụng, lớp `IPLeiriaThesis`), chỉ để tham khảo bố cục | **chỉ đọc** |
 | `K8s-Hub/` | mã app: `backend/`, `frontend/`, `Jenkinsfile`, hai `Dockerfile`, `deploy/`, `docs/` | chỉ đọc |
 | `K8s-Hub-Gitops/` | Helm chart `charts/k8s-hub`, `environments/lab1/values.yaml`, `argocd/`, `sandbox/` | chỉ đọc |
@@ -48,6 +48,16 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - **08/12/2026**: văn phong **giống báo cáo đồ án** theo quyển mẫu; độ dài "vừa đủ", lấy quyển mẫu làm thước đo.
   Rà lại và sửa cả Chương 1–3 cho khớp hệ thống đang chạy.
 - **08/12/2026**: người dùng đã cài **Visual Paradigm Community Edition**; xuất lại hình để bỏ chữ chìm bản dùng thử.
+- **08/12/2026 (chiều)**:
+  - **Bỏ mục 4.2.4** "Toàn bộ tài nguyên trên cụm" (Bảng namespace và đoạn tải nút).
+  - **Rà và sửa mọi sơ đồ VP** ở mọi chương.
+  - Metrics, logs, traces **chụp trên Grafana**. Được đăng nhập Grafana bằng mật khẩu admin đọc từ Secret
+    `monitoring/kps-grafana`, chỉ giữ trong bộ nhớ: không in, không lưu, không đưa vào báo cáo. Không sửa
+    dashboard hay datasource.
+- **08/12/2026**: tài liệu tham khảo **không ghi "truy cập ngày"**, vì chuẩn trình bày của quyển mẫu không có.
+- **08/12/2026**: viết và trình bày **giống báo cáo đồ án nhất**. Khi phân vân, tham khảo quyển mẫu trong
+  `Đồ án final KHÔNG CHỈNH SỬA !/`.
+- **08/12/2026**: làm xong thì **commit và push lên repo docs, không cần hỏi**. Commit dưới tên `hoango277`.
 
 ## Quy tắc thường trực
 
@@ -86,8 +96,14 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - Bảng hai cột dùng môi trường `mapping` hoặc `spec`, bọc trong
   `\par\medskip\noindent\begin{minipage}{\linewidth}\captionof{table}{…}…\end{minipage}\par\medskip`.
 - Đề mục nhỏ không đánh số viết bằng `\topic{…}`.
+- Phần đầu và cách trình bày theo quyển mẫu:
+  - mục lục, danh sách hình vẽ và danh sách bảng biểu, đánh số trang La Mã;
+  - tiêu đề chương "CHƯƠNG N: TÊN" in hoa;
+  - đầu trang ghi "N. Tên chương" in nghiêng ở trái, số trang ở phải, có đường kẻ mảnh; trang mở chương chỉ có
+    số trang ở chân;
+  - chú thích hình và bảng: nhãn in đậm, chữ in nghiêng.
 - Hình: tệp `figures/NN-ten.pdf`, `\label{fig:NN-ten}`, dẫn bằng `Hình \ref{fig:NN-ten}`. Hình rộng dùng
-  `sidewaysfigure` kèm `\landscapefloatpage`.
+  `sidewaysfigure` kèm `\landscapefloatpage` (hiện không hình nào dùng: từ 09/12 Hình 2.21 đặt đứng).
 - Hình chưa có tệp (sơ đồ chưa render, ảnh chụp chưa có) chèn bằng macro `\chenhinh` trong `main.tex`. Macro
   này hiện khung giữ chỗ để bản thảo vẫn biên dịch được.
 - Trích mã dùng `lstlisting` (style chung khai báo trong `main.tex`, tên "Đoạn mã"). Trong đoạn mã chỉ dùng
@@ -96,23 +112,55 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     lại ở mỗi đoạn). Vì đoạn mã có thể trôi sang trang sau, câu dẫn phải gọi số hiệu ("Đoạn mã \ref{…} là …"),
     không kết thúc bằng dấu hai chấm.
 - URL chỉ ngắt sau `/`, `.`, `_`, `-` (`\UrlBigBreaks` đã bỏ `:`). Danh mục tài liệu tham khảo căn trái.
-- **Đừng thêm dòng vào Chương 2 từ trang 44 trở đi.** Các trang float ERD 2.18–2.23 (gồm trang xoay ngang Hình 2.21)
-  bị xếp lại chỉ vì một câu thêm ở mục thiết kế triển khai. Nếu buộc phải sửa, so văn bản từng trang với bản trước
-  (PyMuPDF) và xem lại trang xoay ngang.
-- Tài liệu tham khảo nằm trong `thebibliography` của `tai-lieu-tham-khao.tex`. Tài liệu web ghi
-  "truy cập ngày dd/mm/yyyy" kèm `\url{}`.
+- **Sửa Chương 2 thì xem lại các trang float.** Các trang ERD (Hình 2.19–2.23, trang 48–52) dễ bị xếp lại khi
+  thêm một câu ở phía trước. Sau khi sửa, xem bảng thu nhỏ các trang (PyMuPDF) để chắc thứ tự hình và bảng
+  không đảo. Mỗi bảng dài (`longtable`) của mục dữ liệu có `\needspace{8\baselineskip}` đứng trước để không còn
+  một dòng bảng lẻ ở cuối trang.
+- Tài liệu tham khảo nằm trong `thebibliography` của `tai-lieu-tham-khao.tex`, trình bày như quyển mẫu:
+  - xếp theo tác giả, năm, tên;
+  - dạng "Tác giả. \emph{Tên}. Nguồn, năm. URL: \url{…}";
+  - **không ghi "truy cập ngày"**;
+  - quá ba tác giả thì ghi tác giả đầu kèm "et al.".
 
 ## Quy ước sơ đồ (Visual Paradigm)
 
 - Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **30**.
-- Cách làm hiện tại (đã chạy cho BC 25–29):
-  1. Khai báo hình, toạ độ, đường nối và vị trí nhãn trong `uml/BaoCao/tools/build_vp_ch4.py` (Arial 12, nền
-     trắng, lifeline xanh như BC 10–13). Chạy script để sinh `uml/BaoCao/bao-cao-ch4-native.xml`.
-  2. Đóng dự án trong VP rồi chạy `python uml/BaoCao/tools/vp_ch4.py`. Script gọi `ImportXML.bat` của VP để
-     nạp vào `K8s-Hub.vpp` (id cố định nên chạy lại chỉ cập nhật), rồi gọi `ExportDiagramImage.bat -type svg`.
-     Sau đó Edge headless in SVG ra PDF vector font Arial vào `latex/figures/NN-ten.pdf`, chép SVG vào
-     `latex/figures/` và `uml/BaoCao/NativeExports/`.
+- Cả 29 hình (BC 01–29) đều vẽ trong VP theo cùng một cách (từ 09/12/2026):
+  1. Khai báo hình, toạ độ, đường nối và vị trí nhãn bằng Python: BC 01–24 trong
+     `uml/BaoCao/tools/build_vp_report.py`, BC 25–29 trong `build_vp_ch4.py`. Cả hai dùng `vpxml.py`. Chạy script để
+     sinh `uml/BaoCao/bao-cao-native.xml` (kèm `diagram-index.json`, `diagram-list.txt`) và
+     `uml/BaoCao/bao-cao-ch4-native.xml`. Không có gì được dàn tự động: mọi toạ độ do script đặt.
+  2. Đóng dự án trong VP rồi chạy `python uml/BaoCao/tools/vp_ch4.py --rebuild`. Script:
+     - dời `K8s-Hub.vpp` sang `uml/_backup/K8s-Hub.<yyyymmdd-hhmmss>-truoc-dung-lai.vpp`;
+     - gọi `ImportXML.bat` của VP để nạp lần lượt `reference-project.xml`, `bao-cao-native.xml`,
+       `bao-cao-ch4-native.xml` vào một dự án mới;
+     - gọi `ExportDiagramImage.bat -type svg`, rồi Edge headless in SVG ra PDF vector font Arial vào
+       `latex/figures/NN-ten.pdf`, chép SVG vào `latex/figures/` và `uml/BaoCao/NativeExports/`.
+     Phải dựng lại, vì nạp lại XML vào dự án đã có chỉ cập nhật phần tử cùng id mà vẫn giữ hình và đường nối cũ
+     không còn trong XML. `vp_ch4.py` không kèm `--rebuild` chỉ nạp `bao-cao-ch4-native.xml`; `--only 09 13`
+     chỉ ghi các hình đó; `--no-import` chỉ xuất.
   3. Xem trước bằng `--preview <thư mục>` (cần PyMuPDF).
+  4. SVG/PDF do VP xuất có id `clipPath` ngẫu nhiên, nên mỗi lần xuất đều làm đổi tệp của mọi hình. Hình nào
+     không sửa thì lấy lại bản đã commit, ví dụ BC 25–29:
+     `git checkout HEAD -- latex/figures/2[5-9]-*.svg latex/figures/2[5-9]-*.pdf` và
+     `git ls-files "uml/BaoCao/NativeExports/BC 2[5-9]*" -z | xargs -0 git checkout HEAD --`.
+- Những điều VP ImportXML đòi hỏi (học được khi dựng BC 01–24):
+  - Id phần tử phải duy nhất trong toàn bộ XML. Trùng id thì VP lặng lẽ bỏ phần tử (BC 09 và BC 20 từng mất
+    đường nối vì khoá hình "scope" trùng với id package). `Project.new_id()` trong `vpxml.py` báo lỗi khi trùng.
+  - Hình lớp (`Class`) cần `requestResetCaptionSize=true` để VP không cắt phần tên.
+  - Vị trí bội số của association: `hasMultiplicityAShape`/`hasMultiplicityBShape` (Boolean) và
+    `multiplicityARectangle`/`multiplicityBRectangle` ("Re:x,y,w,h"); đầu A là đầu "from". Không đặt thì VP tự
+    đặt, thường đè lên hình.
+  - Nút (`Node`) chứa hình con: `align=0` đưa tên lên góc trên trái để đường nối không cắt tên.
+  - ERD: cột mang kiểu PostgreSQL của mô hình vật lý (`userTypes`, ví dụ jsonb, timestamptz, UUID). Sơ đồ cần
+    thuộc tính `_showColumnUserType=true` thì VP mới vẽ kiểu đó; bỏ `internalValue` của kiểu thì VP vẽ sai
+    thành "int4".
+  - Ký hiệu ERD: chìa khóa = PK, mũi tên xanh = FK, N = cho phép NULL. Phía bảng con là vòng tròn kèm chân
+    chim. Phía bảng cha là một vạch khi FK bắt buộc, vạch kèm vòng tròn khi FK cho phép NULL. Đường nối nét đứt.
+  - VP tự tạo tệp `.bak_*` cạnh `.vpp` khi nạp; `.gitignore` đã bỏ qua các tệp này.
+- Cỡ chữ trên trang: chữ trong sơ đồ là 9 pt nhân với tỉ lệ thu hình vào vùng chữ A4 (khoảng 448 × 708 pt). Hiện
+  BC 01–24 ở 7,5–10,5 pt, BC 25–29 ở 7,2–7,6 pt. Sơ đồ mới nên giữ từ khoảng 7,5 pt trở lên: sơ đồ quá cao thì dời
+  ghi chú vào chỗ trống hoặc tách góc nhìn.
 - **Không dùng PDF do VP xuất trực tiếp.** iText trong VP dùng WinAnsi nên làm mất các chữ như "ạ", "ề",
   "ữ", "đ".
 - Tên sơ đồ không chứa `/`. Lệnh `cmd` của VP không nhận tên tiếng Việt nên script xuất `"*"` rồi lọc theo tên.
@@ -122,9 +170,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   chìm nhưng luôn vẽ dòng "Powered By Visual Paradigm Community Edition" (chữ + logo trong một `<g>`) ở 13 px cuối
   canvas, có thể đè lên hình. `vp_ch4.py` giữ nguyên dòng này, nới canvas thêm 18 px và dời nó xuống dải trống
   (`move_footer_below`). Không xoá dòng này. Khi vẽ sơ đồ mới, để góc dưới phải trống.
-- Trước khi nạp XML vào `.vpp`, sao lưu sang `uml/_backup/` (bản gần nhất: `K8s-Hub.20261208-truoc-BC25-rancher.vpp`).
-- Hình 01–24 trong `latex/figures/` vẫn là bản render từ PlantUML (font lẫn Helvetica và Noto Serif). Bản
-  VP tương ứng đã có trong `K8s-Hub.vpp`. Chờ người dùng quyết định có xuất lại từ VP không.
+- `--rebuild` tự sao lưu `.vpp`. Nếu nạp mà không kèm `--rebuild`, sao lưu tay sang `uml/_backup/` trước. Bản gần
+  nhất: `K8s-Hub.20261209-094406-truoc-dung-lai.vpp`.
 - Ảnh chụp màn hình (PNG) để trong `latex/figures/screens/`. Giao diện không cần đăng nhập (Prometheus 30090,
   Hubble 31235, Alloy 31245, trang /login của K8s-Hub) chụp được bằng Edge headless:
   `msedge --headless=new --hide-scrollbars --user-data-dir=<scratch> --force-device-scale-factor=2
@@ -135,7 +182,17 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - Alloy dùng React Flow, không phóng to quá 100%: chỉ cắt bỏ canvas trống.
   - Bản đồ Hubble chỉ dựng từ các luồng gần nhất. Không viết là có luồng nếu ảnh không có cạnh đó (frontend→backend
     không có trong ảnh; bằng chứng lấy từ `http_client_request_duration_seconds_count` của Beyla).
-  Jenkins, Argo CD, Grafana cần đăng nhập: không tự đọc mật khẩu trong Secret; người dùng tự chụp.
+  Jenkins và Argo CD cần đăng nhập: người dùng tự chụp.
+- Ảnh Grafana (Grafana 13.2.2 ở `lab1:30300`, bốn datasource Prometheus, Loki, Tempo, Alertmanager), theo quyết
+  định ngày 08/12:
+  - Chụp bằng Playwright Python với Edge đã cài (`channel="msedge"`, headless, hồ sơ tạm), viewport rộng
+    1000–1100 px, `device_scale_factor=2`, giao diện sáng (light), múi giờ `Asia/Ho_Chi_Minh`.
+  - Đăng nhập bằng `POST /login`. Tài khoản lấy qua `ssh lab1@lab1 kubectl get secret -n monitoring kps-grafana`,
+    chỉ giữ trong bộ nhớ: không in, không ghi ra tệp, không đưa vào báo cáo. Không sửa dashboard hay datasource;
+    Grafana chỉ ghi lại phiên đăng nhập và lịch sử truy vấn Explore.
+  - Mở thẳng trang Explore bằng URL chứa truy vấn và cửa sổ thời gian cố định, để chụp lại vẫn ra cùng ảnh. Truy
+    vấn và cửa sổ của bốn ảnh hiện có ghi trong `latex/DOI-CHIEU.txt`.
+  - Thu gọn outline và sidebar, rồi cắt ảnh ngay dưới dòng cuối cần thấy.
 
 ## Biên dịch
 
@@ -166,41 +223,39 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Bản biên dịch ngày 08/12/2026 (Tectonic 0.17.0, sau khi rà lại Chương 1–4) có 109 trang, 35 hình, 52 bảng,
-17 đoạn mã:
+Bản biên dịch ngày 09/12/2026 (Tectonic 0.17.0) có 116 trang: 8 trang đầu đánh số La Mã (mục lục, danh sách hình
+vẽ, danh sách bảng biểu) và 108 trang nội dung. Báo cáo có 38 hình, 51 bảng, 16 đoạn mã:
 - Chương 1, tổng quan (có mục DevOps/CI-CD/GitOps và bảng công nghệ): trang 1–9.
-- Chương 2, phân tích và thiết kế: trang 10–61. Các trang float ERD giữ nguyên thứ tự; Hình 2.21 xoay ngang ở trang 59.
-- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 62–70.
-- Chương 4, môi trường và CI/CD: trang 71–106 (12 hình: BC 25–29, 5 ảnh chụp, 2 khung giữ chỗ; Bảng 4.6 liệt kê
-  24 namespace).
-- Tài liệu tham khảo (31 mục): trang 107–109.
+- Chương 2, phân tích và thiết kế (23 hình BC 01–24, trừ BC 16): trang 10–60. Các ERD là Hình 2.19–2.23, trang
+  48–52, đều đặt đứng.
+- Chương 3, kỹ thuật agent và RCA, tự đề xuất bản sửa, đánh giá ban đầu (Bảng 3.4): trang 61–69.
+- Chương 4, môi trường và CI/CD: trang 70–105. Chương có 15 hình: BC 25–29, 8 ảnh chụp (4 ảnh Grafana, Alloy,
+  Hubble, Prometheus Target health, trang đăng nhập) và 2 khung giữ chỗ.
+- Tài liệu tham khảo (31 mục): trang 106–108.
 
 Log: không Overfull, không tham chiếu lỗi; còn 1 Underfull badness 1043 ở cuối mục 4.8 (không thấy trên trang).
 
-Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.300 (mẫu ~29.700 cho phân tích +
-thiết kế), Ch3 ~3.800 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
-
-Tiêu đề đầu trang cố định "Phân tích và thiết kế hệ thống" ở mọi chương (`main.tex`, `\fancyhead[R]`): đã báo người
-dùng, chờ quyết định có đổi theo tên chương không.
+Độ dài so với quyển mẫu (số từ trong PDF): Ch1 ~3.600 (mẫu ~3.900), Ch2 ~14.500 (mẫu ~29.700 cho phân tích +
+thiết kế), Ch3 ~3.900 (mẫu ~7.000), Ch4 ~9.600 (chương hệ thống của mẫu ~5.200).
 
 Còn thiếu: chương kết luận và hướng phát triển, phần mở đầu, danh mục từ viết tắt, 2 ảnh chụp Jenkins/Argo CD.
 
 ## Kế hoạch đang làm: Chương 4 — Xây dựng môi trường và triển khai theo quy trình DevOps
 
-Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex/chuong-4-cicd.tex` (4.6–4.12, CI/CD và kết quả). Đã biên dịch và rà từng trang ngày 08/12/2026.
+Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex/chuong-4-cicd.tex` (4.6–4.12, CI/CD và kết quả). Đã biên dịch và rà từng trang ngày 08/12/2026; ngày 08–09/12 bỏ 4.2.4 và thêm 4 ảnh Grafana.
 
 | # | Mục | Nguồn chính | Trạng thái |
 |---|---|---|---|
 | 4.1 | Mục tiêu và mô hình triển khai tổng thể (hình 25, 26) | ci-cd.md, SSH | xong |
-| 4.2 | Dựng cụm Kubernetes bằng kubeadm: máy chủ, chuẩn bị nút, control plane, Cilium, lưu trữ, truy cập; toàn bộ tài nguyên trên cụm (4.2.4) | SSH | xong |
+| 4.2 | Dựng cụm Kubernetes bằng kubeadm: máy chủ, chuẩn bị nút, control plane, Cilium, lưu trữ, truy cập (4.2.4 "toàn bộ tài nguyên" đã bỏ theo yêu cầu) | SSH | xong |
 | 4.3 | Dịch vụ nền: PostgreSQL (CNPG), Argo CD, Jenkins, cert-manager và Rancher | SSH, `helm get values` | xong |
-| 4.4 | Hệ thống quan sát cho agent và RCA: Alloy, Beyla, Loki, Tempo, Prometheus, cảnh báo rca-lab (hình 29, ảnh thật) | ConfigMap alloy, API Prometheus/Loki/Tempo | xong |
+| 4.4 | Hệ thống quan sát cho agent và RCA: Alloy, Beyla, Loki, Tempo, Prometheus, cảnh báo rca-lab (hình 29; ảnh Alloy, Target health; ảnh Grafana: logs backend, metrics Beyla, trace frontend→backend) | ConfigMap alloy, API Prometheus/Loki/Tempo, Grafana Explore | xong |
 | 4.5 | Các lựa chọn kỹ thuật khi dựng môi trường | SSH | xong |
 | 4.6 | Đóng gói image | Dockerfile | xong |
 | 4.7 | Cấu hình triển khai theo GitOps: hai repo, Helm chart | repo GitOps | xong |
 | 4.8 | Pipeline CI trên Jenkins (hình 27) | Jenkinsfile | xong |
 | 4.9 | Triển khai liên tục với Argo CD (hình 28) | argocd/, SSH | xong |
-| 4.10 | Kết quả luồng CI/CD: build #6, lịch sử triển khai, sự kiện từ Loki, Hubble | Jenkins PV, Argo CD history, Loki | xong, thiếu 2 ảnh Jenkins/Argo CD |
+| 4.10 | Kết quả luồng CI/CD: build #6, lịch sử triển khai, sự kiện triển khai (ảnh Grafana/Loki), Hubble | Jenkins PV, Argo CD history, Loki | xong, thiếu 2 ảnh Jenkins/Argo CD |
 | 4.11 | Hạn chế và hướng phát triển | — | xong |
 | 4.12 | Kết luận chương | — | xong |
 
@@ -208,13 +263,11 @@ Sơ đồ của chương: BC 25 hạ tầng lab1 (deployment, có máy chủ Ran
 CI/CD (component), BC 27 pipeline Jenkins (activity), BC 28 tuần tự triển khai (sequence), BC 29 luồng dữ liệu quan
 sát cho RCA (component). Cả năm đã xuất lại bằng VP CE ngày 08/12/2026, không còn chữ chìm.
 
-Ngày 08/12 mục 4.2 có thêm 4.2.4 "Toàn bộ tài nguyên trên cụm" (Bảng 4.6, 24 namespace) và 4.3 có thêm 4.3.4
-"cert-manager và Rancher"; mục 4.5 chỉ còn các lựa chọn kỹ thuật.
+Mục 4.3 có 4.3.4 "cert-manager và Rancher"; mục 4.5 chỉ còn các lựa chọn kỹ thuật.
 
 Việc còn lại:
 - Thêm 2 ảnh `jenkins-build-6.png`, `argocd-k8s-hub.png` (người dùng chụp).
 - Thêm chương "Kết luận và hướng phát triển", phần mở đầu, danh mục từ viết tắt.
-- Chờ người dùng quyết định tiêu đề đầu trang và việc xuất lại Hình 01–24 từ VP.
 
 ## Dữ kiện lab1 (đọc qua SSH ngày 07/12/2026)
 
@@ -293,7 +346,10 @@ Việc còn lại:
 **Giám sát**
 - Prometheus v3.14.0: scrape 60s, giữ 30 ngày hoặc 90GB, bật remote-write receiver, nhận mọi
   ServiceMonitor/PodMonitor/Rule.
-- Grafana 13.2.2 có datasource Loki. Alertmanager v0.34.0. node-exporter v1.12.1. kube-state-metrics v2.20.0.
+- Grafana 13.2.2 có bốn datasource: Prometheus, Loki, Tempo, Alertmanager (xem khi đăng nhập ngày 08/12).
+  Alertmanager v0.34.0. node-exporter v1.12.1. kube-state-metrics v2.20.0.
+- Tempo, 7 ngày đến 08/12/2026: không có span `CLIENT` nào của backend (truy vấn TraceQL `kind = client`), nên
+  trace dừng ở backend; lời gọi frontend→backend nằm trong cùng một trace (ví dụ trace `b64a2b4b…`).
 - Alloy DaemonSet: log của pod → Loki, Kubernetes events → Loki (`job=kubernetes-events`), Beyla eBPF.
 
 **PostgreSQL**
@@ -379,8 +435,8 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Argo CD: cây ứng dụng `k8s-hub` và tab History;
   - GHCR: hai package;
   - repo GitOps: danh sách commit `ci: deploy…`;
-  - Grafana hoặc Prometheus;
   - giao diện K8s-Hub trên `lab1:30800`.
+- Ảnh Grafana và Prometheus đã có (chụp ngày 07–08/12/2026).
 
 ## Nhật ký thay đổi
 
@@ -427,3 +483,24 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     cert-manager; xuất lại BC 25–29. Sao lưu `uml/_backup/K8s-Hub.20261208-truoc-BC25-rancher.vpp`.
   - Biên dịch: 109 trang, 35 hình, 52 bảng, 17 đoạn mã; xem từng trang Chương 1, 3, 4.
   - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`.
+- **08–09/12/2026 (phiên 7)**: Người dùng yêu cầu bỏ 4.2.4, rà mọi sơ đồ VP, chụp metrics/logs/traces trên Grafana,
+  bỏ "truy cập ngày", trình bày giống quyển mẫu; làm xong thì commit và push không cần hỏi.
+  - Bỏ mục 4.2.4 (bảng namespace, đoạn tải nút) và dòng "Tài nguyên cũ còn trên cụm" trong bảng hạn chế.
+  - Grafana: đăng nhập bằng tài khoản đọc từ Secret (chỉ trong bộ nhớ), chụp 4 ảnh Explore. Ảnh logs backend và
+    trace frontend→backend là ảnh mới; ảnh metrics Beyla thay ảnh Prometheus; ảnh sự kiện triển khai thay một đoạn mã.
+  - Tempo không có span `CLIENT` nào của backend trong 7 ngày. Vì vậy đã sửa văn bản 4.4 và bảng hạn chế, bỏ câu
+    "mỗi trace chỉ chứa span của một dịch vụ".
+  - Sửa dòng Metrics và Traces trong bảng detector Chương 3 theo `detectors/metrics.py` và `traces.py`.
+  - Trình bày theo quyển mẫu:
+    - mục lục, danh sách hình vẽ, danh sách bảng biểu (trang La Mã);
+    - tiêu đề "CHƯƠNG N: TÊN", đầu trang "N. Tên chương", chú thích in nghiêng;
+    - tài liệu tham khảo xếp theo tác giả, bỏ "truy cập ngày".
+  - Dựng lại BC 01–24 trong VP bằng `build_vp_report.py` (dùng `vpxml.py`, tách từ `build_vp_ch4.py`) và
+    `vp_ch4.py --rebuild`; bỏ `build_native_vp.py` cũ.
+    - Sửa bố cục từng sơ đồ: nhãn, bội số, đường nối không cắt tên nút, ghi chú.
+    - Thêm bước tự đề xuất bản sửa ở BC 09, 13, 22. BC 01 thêm generalization, include, extend.
+    - ERD đủ cột với kiểu PostgreSQL; BC 16 có đủ 14 khóa ngoại; BC 17 đặt đứng.
+    - Chương 2: câu giải thích ký hiệu ERD, câu tự đề xuất ở BC 09 và BC 22, `\needspace` trước các longtable.
+    - Sao lưu `uml/_backup/K8s-Hub.20261209-094406-truoc-dung-lai.vpp`.
+  - Biên dịch: 116 trang (8 trang La Mã + 108), 38 hình, 51 bảng, 16 đoạn mã. Đã xem bảng thu nhỏ các trang Chương 2.
+  - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`, `uml/BaoCao/README.txt`.

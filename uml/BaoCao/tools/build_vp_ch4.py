@@ -9,217 +9,22 @@ Facts shown in the diagrams were checked on lab1 on 07/12/2026 (app b9d406d,
 GitOps 0fd28bf); see ../../../CLAUDE.md, section "Dữ kiện lab1".
 """
 from pathlib import Path
-import xml.etree.ElementTree as E
-import hashlib
 import json
 import sys
-import unicodedata
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vpxml import Project, Diagram as _Diagram  # noqa: E402
 
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent  # uml/BaoCao
-NS = "http://www.visual-paradigm.com/product/vpuml/modelexporter"
 SEED = "k8shub-report-20261207-ch4:"  # distinct from BC 01-24 ids
 DOC = "Báo cáo K8s-Hub, chương 4; dữ kiện đối chiếu trên lab1 ngày 07/12/2026 (ứng dụng b9d406d, GitOps 0fd28bf)."
-
-WHITE = "Cr:255,255,255,255"
-BLUE = "Cr:122,207,245,255"   # VP default used by BC 10-13 lifelines
-BLACK = "Cr:0,0,0,255"
-CLEAR = "Cr:255,255,255,0"
-CONTAINERS = {"Node", "Package", "System"}
-HIDDEN_CAPTION = {"ForkNode", "JoinNode", "MergeNode", "InitialNode", "ActivityFinalNode"}
+P = Project(SEED, DOC)
 
 
-def uid(s):
-    return hashlib.sha256((SEED + s).encode()).hexdigest()[:16]
-
-
-root = E.Element("Project", {"xmlns": NS, "name": "K8s-Hub", "exporterVersion": "16.1", "umlVersion": "2.x"})
-models = E.SubElement(root, "Models")
-diagrams = E.SubElement(root, "Diagrams")
-
-
-def prop(parent, name, value=None, typ="StringProperty"):
-    p = E.SubElement(parent, typ, {"name": name, "displayName": name})
-    if value is not None:
-        p.set("value", str(value).lower() if isinstance(value, bool) else str(value))
-    return p
-
-
-def ref(parent, name, mid):
-    E.SubElement(prop(parent, name, typ="ModelRefProperty"), "ModelRef", {"id": mid})
-
-
-def model(kind, name, key, parent):
-    a = {"id": uid(key), "modelType": kind, "displayModelType": kind,
-         "composite": "true" if kind == "MessageEnd" else "false",
-         "considerDefaultProperties": "false"}
-    if name:
-        a["name"] = name
-    m = E.SubElement(parent, "Model", a)
-    p = E.SubElement(m, "ModelProperties")
-    prop(p, "modelType", kind)
-    prop(p, "name", name)
-    return m
-
-
-def sub(parent, tag):
-    """Find or create a direct child element."""
-    c = parent.find(tag)
-    return c if c is not None else E.SubElement(parent, tag)
-
-
-# Arial advance widths in 1/1000 em (regular). Accented Vietnamese letters use their base letter.
-_ARIAL = dict(zip(" !\"#$%&'()*+,-./", [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278]))
-_ARIAL.update(dict.fromkeys("0123456789", 556))
-_ARIAL.update(zip(":;<=>?@[]_|", [278, 278, 584, 584, 584, 556, 1015, 278, 278, 556, 260]))
-_ARIAL.update(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", [667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833,
-                                                 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611]))
-_ARIAL.update(zip("abcdefghijklmnopqrstuvwxyz", [556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833,
-                                                 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500]))
-_ARIAL.update({"·": 278, "đ": 556, "Đ": 722})
-
-
-def text_width(s, bold=False, size=12):
-    """Width in px of the longest line, plus the padding VP keeps inside a caption."""
-    def adv(ch):
-        return _ARIAL.get(ch) or _ARIAL.get(unicodedata.normalize("NFD", ch)[0], 556)
-    widest = max(sum(adv(c) for c in line) for line in s.split("\n"))
-    return widest * size / 1000 * (1.08 if bold else 1.0) + 16
-
-
-class Diagram:
-    def __init__(self, key, title, kind):
-        self.key, self.kind = key, kind
-        self.scope = model("Package", title, key + "/scope", models)
-        self.e = E.SubElement(diagrams, "Diagram", {
-            "name": title, "id": uid(key + "/diagram"), "diagramType": kind,
-            "displayDiagramType": kind, "connectorStyle": "Oblique", "documentation": DOC,
-            "imageWidth": "0", "imageHeight": "0", "imageScale": "1.0",
-            "trimmedHeight": "0", "trimmedWidth": "0"})
-        props = E.SubElement(self.e, "DiagramProperties")
-        prop(props, "showSequenceNumbers", False, "BooleanProperty")
-        self.shapes = E.SubElement(self.e, "Shapes")
-        self.connectors = E.SubElement(self.e, "Connectors")
-        self.items = {}
-        self.z = 10
-        self.nlinks = 0
-        self.nmsg = 0
-
-    # ---- shapes -------------------------------------------------------
-    def shape(self, kind, key, name, x, y, w, h, parent=None, own=False, fill=None, align=None):
-        """parent: key of the container shape. own: the container's model also owns this model."""
-        owner = self.items[parent]["model"] if (parent and own) else self.scope
-        m = model(kind, name, self.key + "/" + key, sub(owner, "ChildModels"))
-        mid = m.get("id")
-        self.z += 1
-        attrs = {"shapeType": kind, "name": name, "id": uid(self.key + "/shape/" + key), "model": mid,
-                 "x": str(x), "y": str(y), "width": str(w), "height": str(h), "zorder": str(self.z)}
-        host = sub(self.items[parent]["shape"], "ChildShapes") if parent else self.shapes
-        s = E.SubElement(host, "Shape", attrs)
-        p = E.SubElement(s, "DiagramElementProperties")
-        ref(p, "metaModelElement", mid)
-        for a in ("x", "y", "width", "height"):
-            prop(p, a, attrs[a], "IntegerProperty")
-        prop(p, "zOrder", attrs["zorder"], "IntegerProperty")
-        prop(p, "requestDefaultSize", False, "BooleanProperty")
-        prop(p, "foreground", BLACK, "ColorProperty")
-        if fill is None:
-            fill = {"InteractionLifeLine": BLUE, "Package": CLEAR, "System": CLEAR,
-                    "InitialNode": BLACK, "ActivityFinalNode": BLACK,  # VP fills the inner dot with this
-                    "ForkNode": BLACK, "JoinNode": BLACK}.get(kind, WHITE)
-        prop(p, "background", fill, "ColorProperty")
-        if align is None:
-            align = 1 if kind in CONTAINERS else 4
-        prop(p, "modelElementNameAlignment", align, "IntegerProperty")
-        if kind == "InteractionLifeLine":
-            prop(p, "showClassifier", False, "BooleanProperty")
-        E.SubElement(s, "ElementFont", {"color": BLACK, "name": "Arial", "size": "12", "style": "0"})
-        E.SubElement(E.SubElement(s, "Line", {"color": BLACK, "weight": "0.75", "transparency": "0", "cap": "0"}), "Stroke")
-        cap = {"internalWidth": "-2147483648", "internalHeight": "-2147483648"}
-        if kind in ("InteractionActor", "InteractionLifeLine"):
-            cap = None  # VP lays out lifeline heads itself
-        elif kind == "Actor":  # absolute caption under the stick figure
-            cw = max(w, text_width(name))
-            cap.update(x=str(round(x + w / 2 - cw / 2)), y=str(y + h + 4), width=str(round(cw)), height="18", side="None", visible="true")
-        elif kind == "Artifact" and not parent:
-            cap.update(x=str(x), y=str(y + 5), width=str(w - 4), height=str(max(18, h - 10)), side="None", visible="true")
-        else:
-            lines = name.count("\n") + 1
-            caph = (16 * lines + 4) if kind in CONTAINERS else (h - 2)
-            cap.update(x="2", y="0", width=str(w - 4), height=str(caph), side="FreeMove",
-                       visible="false" if kind in HIDDEN_CAPTION else "true")
-        if cap:
-            E.SubElement(s, "Caption", cap)
-        E.SubElement(s, "FillColor", {"color": fill, "style": "1", "transparency": "100" if fill.endswith(",0") else "0", "type": "1"})
-        self.items[key] = {"shape": s, "model": m, "box": (x, y, w, h), "kind": kind}
-        return s
-
-    def center(self, key):
-        x, y, w, h = self.items[key]["box"]
-        return x + w / 2, y + h / 2
-
-    # ---- connectors ---------------------------------------------------
-    def link(self, kind, a, b, pts, name="", label=None, returning=False):
-        """pts: absolute polyline. label: (x, y) top-left of the caption, or None for the default."""
-        self.nlinks += 1
-        key = f"link{self.nlinks}"
-        A, B = self.items[a], self.items[b]
-        am, bm = A["model"].get("id"), B["model"].get("id")
-        m = model(kind, name, self.key + "/" + key, sub(self.scope, "ChildModels"))
-        mid = m.get("id")
-        p = m.find("ModelProperties")
-        if kind == "Message":
-            self.nmsg += 1
-            ref(p, "endRelationshipFromMetaModelElement", am)
-            ref(p, "endRelationshipToMetaModelElement", bm)
-            for side, target in (("FromEnd", am), ("ToEnd", bm)):
-                em = model("MessageEnd", "", self.key + "/" + key + "/" + side, E.SubElement(m, side))
-                ref(em.find("ModelProperties"), "EndModelElement", target)
-            prop(p, "type", "Message")
-            prop(p, "asynchronous", False, "BooleanProperty")
-            if returning:
-                model("ActionTypeReturn", "", self.key + "/" + key + "/return", prop(p, "actionType", typ="ModelProperty"))
-            prop(p, "sequenceNumber", str(self.nmsg))
-            cat = "End"
-        else:
-            ref(p, "from", am)
-            ref(p, "to", bm)
-            cat = "Simple"
-        for target, direction in ((A["model"], "From"), (B["model"], "To")):
-            E.SubElement(sub(target, direction + cat + "Relationships"), "RelationshipRef", {"id": mid, "from": am, "to": bm})
-        xs = [q[0] for q in pts]
-        ys = [q[1] for q in pts]
-        c = E.SubElement(self.connectors, "Connector", {
-            "shapeType": kind, "connectorStyle": "Follow Diagram",
-            "from": A["shape"].get("id"), "to": B["shape"].get("id"), "name": name,
-            "id": uid(self.key + "/connector/" + key), "model": mid,
-            "x": str(min(xs)), "y": str(min(ys)),
-            "width": str(max(1, max(xs) - min(xs))), "height": str(max(1, max(ys) - min(ys))), "zorder": "500"})
-        cp = E.SubElement(c, "DiagramElementProperties")
-        ref(cp, "metaModelElement", mid)
-        for k in ("x", "y", "width", "height"):
-            prop(cp, k, c.get(k), "IntegerProperty")
-        prop(cp, "connectorStyle", 3, "IntegerProperty")
-        prop(cp, "showConnectorName", 2 if name else 1, "IntegerProperty")
-        E.SubElement(c, "ElementFont", {"color": BLACK, "name": "Arial", "size": "12", "style": "0"})
-        stroke = E.SubElement(E.SubElement(c, "Line", {"cap": "0", "color": BLACK, "transparency": "0", "weight": "0.75"}), "Stroke")
-        if returning:
-            stroke.set("dash", "5.0,5.0")
-        lines = name.count("\n") + 1
-        lw, lh = text_width(name), 15 * lines + 2
-        if label is None:  # centred above the first segment
-            lx = (pts[0][0] + pts[1][0]) / 2 - lw / 2
-            ly = min(pts[0][1], pts[1][1]) - lh - 3
-        else:
-            lx, ly = label
-        E.SubElement(c, "Caption", {"x": str(round(lx)), "y": str(round(ly)), "width": str(round(lw)), "height": str(lh),
-                                    "visible": "true" if name else "false", "side": "None",
-                                    "internalWidth": "-2147483648", "internalHeight": "-2147483648"})
-        ps = E.SubElement(c, "Points")
-        for x, y in pts:
-            E.SubElement(ps, "Point", {"x": str(round(x)), "y": str(round(y))})
-        return mid
+def Diagram(key, title, kind):
+    return _Diagram(P, key, title, kind)
 
 
 # =====================================================================
@@ -452,6 +257,5 @@ for fn in (bc25, bc26, bc27, bc28, bc29):
     d = fn()
     built.append({"key": d.key, "name": d.e.get("name"), "id": d.e.get("id"),
                   "shapes": len(list(d.e.iter("Shape"))), "connectors": len(d.connectors)})
-E.indent(root)
-E.ElementTree(root).write(OUT / "bao-cao-ch4-native.xml", encoding="utf-8", xml_declaration=True)
+P.write(OUT / "bao-cao-ch4-native.xml")
 print(json.dumps(built, ensure_ascii=False, indent=2))

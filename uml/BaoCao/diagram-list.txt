@@ -18,7 +18,7 @@ BC 17 - ERD công cụ MCP
 BC 18 - ERD kỹ năng
 BC 19 - ERD cấu hình trọng số
 BC 20 - Thu thập bằng chứng RCA
-BC 23 - ERD tài khoản hội thoại
-BC 24 - ERD phê duyệt RCA
 BC 21 - Tuần tự vòng Agent
 BC 22 - Tuần tự báo cáo RCA
+BC 23 - ERD tài khoản hội thoại
+BC 24 - ERD phê duyệt RCA

@@ -1,6 +1,6 @@
 % FILE: chuong-4.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002
+% VERSION: 20261209.001
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 1: deployment model, kubeadm cluster on lab1 and every namespace on it,
@@ -60,7 +60,7 @@ Một lần triển khai trải qua bảy bước: (1) lập trình viên merge 
 
 \section{Dựng cụm Kubernetes bằng kubeadm}
 \label{sec:kubeadm}
-Cụm được dựng bằng kubeadm, công cụ chính thức để khởi tạo cụm Kubernetes theo các bước chuẩn \cite{kubeadm}. So với các bản phân phối đóng gói sẵn, kubeadm đòi hỏi tự chuẩn bị nút và tự chọn plugin mạng, nhưng cho phép kiểm soát và hiểu rõ từng thành phần của cụm. Mục này trình bày lần lượt máy chủ, các bước chuẩn bị, khởi tạo control plane, mạng Pod, lưu trữ, cách truy cập và toàn bộ tài nguyên đang chạy trên cụm.
+Cụm được dựng bằng kubeadm, công cụ chính thức để khởi tạo cụm Kubernetes theo các bước chuẩn \cite{kubeadm}. So với các bản phân phối đóng gói sẵn, kubeadm đòi hỏi tự chuẩn bị nút và tự chọn plugin mạng, nhưng cho phép kiểm soát và hiểu rõ từng thành phần của cụm. Mục này trình bày lần lượt máy chủ, các bước chuẩn bị, khởi tạo control plane, mạng Pod, lưu trữ và cách truy cập cụm.
 \subsection{Máy chủ và chuẩn bị nút}
 Cụm chạy trên một máy để bàn dùng làm máy chủ, cấu hình như Bảng \ref{tab:lab1-host}. Với một nút duy nhất, cụm không có tính sẵn sàng cao, nhưng đủ tài nguyên để chạy toàn bộ dịch vụ và kiểm chứng quy trình trên tải thật.
 \par\medskip\noindent\begin{minipage}{\linewidth}
@@ -178,7 +178,7 @@ Cụm không dùng Ingress hay LoadBalancer; mỗi giao diện web được mở
 K8s-Hub (frontend) & 30800 & Giao diện người dùng của hệ thống.\\
 Argo CD & 30080 & Theo dõi trạng thái đồng bộ và lịch sử triển khai (HTTPS ở 30443).\\
 Jenkins & 30081 & Theo dõi pipeline và kết quả kiểm thử.\\
-Grafana & 30300 & Dashboard metrics và truy vấn logs.\\
+Grafana & 30300 & Dashboard; truy vấn metrics, logs và traces.\\
 Prometheus & 30090 & Truy vấn metrics, xem trạng thái scrape.\\
 Alertmanager & 30093 & Xem cảnh báo đang hoạt động.\\
 Tempo & 30200 & Truy vấn traces; nhận OTLP ở 30317 và 30318.\\
@@ -190,44 +190,6 @@ Alloy & 31245 & Giao diện xem pipeline thu thập.\\
 \end{tabularx}
 \normalsize
 \end{minipage}\par\medskip
-\subsection{Toàn bộ tài nguyên trên cụm}
-\label{sec:tainguyen}
-Bảng \ref{tab:namespaces} liệt kê toàn bộ 24 namespace trên cụm cùng các thành phần đang chạy, sắp theo ngày tạo. Cột ngày tạo cũng phản ánh trình tự dựng môi trường. Nền tảng cụm, giám sát và chuỗi CI/CD được dựng trong ngày đầu tiên, 22/09/2026. Các dịch vụ dữ liệu, môi trường đánh giá RCA và Rancher được bổ sung trong các tuần tiếp theo. Ứng dụng K8s-Hub được Argo CD triển khai lần đầu ngày 01/12/2026, khi chuỗi CI/CD đã hoàn chỉnh.
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Các namespace và thành phần trên cụm lab1 (08/12/2026)}\label{tab:namespaces}
-\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}lY@{}}
-\toprule
-\textbf{Namespace} & \textbf{Tạo ngày} & \textbf{Thành phần}\\
-\midrule
-\texttt{kube-system} & 22/09 & etcd, kube-apiserver, kube-controller-manager, kube-scheduler; CoreDNS; Cilium (agent, envoy, operator), Hubble relay, Hubble UI; metrics-server.\\
-\texttt{default}, \texttt{kube-public}, \texttt{kube-node-lease} & 22/09 & Namespace mặc định của Kubernetes; \texttt{default} chỉ có Service \texttt{kubernetes}.\\
-\texttt{cilium-secrets} & 22/09 & Secret do Cilium quản lý, không có Pod.\\
-\texttt{local-path-storage} & 22/09 & local-path-provisioner.\\
-\texttt{monitoring} & 22/09 & Prometheus Operator, Prometheus, Alertmanager, Grafana, kube-state-metrics, node-exporter, Alloy.\\
-\texttt{loki} & 22/09 & Loki và \texttt{loki-gateway}.\\
-\texttt{argocd} & 22/09 & application-controller, applicationset-controller, repo-server, server, redis.\\
-\texttt{jenkins} & 22/09 & Controller Jenkins; agent Pod được tạo theo từng build, lúc đọc còn một Pod của build số 5.\\
-\texttt{cnpg-system} & 23/09 & Operator CloudNativePG 1.30.2.\\
-\texttt{database} & 23/09 & Cụm PostgreSQL \texttt{pg} một instance; Service NodePort \texttt{pg-nodeport}.\\
-\texttt{cert-manager} & 24/09 & cert-manager, cainjector, webhook v1.21.2.\\
-\texttt{langfuse} & 24/09 & Hai PVC ClickHouse còn lại từ bản Langfuse tự cài; không có Pod.\\
-\texttt{tempo} & 25/09 & Tempo 3.0.3.\\
-\texttt{k8s-hub-sandbox} & 30/09 & Pod sandbox hai container \texttt{cli} và \texttt{runner} cho công cụ CLI của agent.\\
-\texttt{nginx} & 30/09 & Namespace trống.\\
-\texttt{rca-lab} & 07/10 & PrometheusRule \texttt{rca-lab-fast}, AlertmanagerConfig \texttt{k8s-hub-rca}; Pod lỗi chỉ được tạo khi chạy kịch bản đánh giá RCA.\\
-\texttt{cattle-system} & 21/10 & \texttt{cattle-cluster-agent} (0 bản sao) và \texttt{rancher-webhook} của Rancher.\\
-\nolinkurl{cattle-impersonation-system}, \texttt{local} & 21/10 & Namespace do Rancher tạo khi import cụm, không có Pod.\\
-\texttt{test} & 21/10 & Deployment \texttt{nginx} hai bản sao.\\
-\texttt{clickhouse-operator} & 30/11 & Operator ClickHouse 0.0.5, hiện không quản lý cụm ClickHouse nào.\\
-\texttt{k8s-hub} & 01/12 & Backend và frontend của K8s-Hub, image \texttt{b9d406d}.\\
-\bottomrule
-\end{tabularx}
-\normalsize
-\end{minipage}\par\medskip
-
-Tại thời điểm đọc, tổng requests của các Pod là 2360m CPU (59\% của 4 nhân) và 7606 MiB bộ nhớ (50\%). Trong đó, Pod agent còn lại từ build số 5 của Jenkins (tạo ngày 06/12) giữ 500m CPU và 2816 MiB dù gần như không dùng tài nguyên; không tính Pod này, các thành phần trên cần khoảng 47\% CPU và 32\% bộ nhớ. Mức sử dụng thực tế là khoảng 946m CPU (23\%) và 7383 MiB bộ nhớ (48\%), nên bộ nhớ là tài nguyên cần theo dõi chặt hơn khi bổ sung dịch vụ. Dung lượng đã cấp cho các volume gồm Prometheus 100 GiB, Loki 20 GiB, Jenkins 20 GiB, Tempo 10 GiB, PostgreSQL 8 GiB, Grafana 5 GiB và hai volume ClickHouse cũ 20 GiB và 5 GiB.
-
 \section{Cài đặt các dịch vụ nền}
 \label{sec:dichvunen}
 Các dịch vụ nền được cài bằng Helm. Helm đóng gói tập manifest Kubernetes thành chart có tham số, mỗi lần cài là một release có lịch sử phiên bản \cite{helm}. Các thành phần cài trước khi có Argo CD được quản lý trực tiếp bằng Helm, liệt kê trong Bảng \ref{tab:helm-releases}. Các thành phần hạ tầng cài sau, gồm cert-manager, CloudNativePG, Tempo và operator ClickHouse, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Nhờ vậy, phần lớn hạ tầng được quản lý theo cùng cơ chế GitOps với ứng dụng.
@@ -398,10 +360,17 @@ Alloy có giao diện web hiển thị pipeline đang chạy; Hình \ref{fig:scr
 \includegraphics[width=\linewidth]{figures/screens/alloy-graph.png}
 \caption{Pipeline thu thập của Alloy trên lab1 (ảnh chụp giao diện Alloy)}\label{fig:screen-alloy}
 \end{figure}
+
+Logs trong Loki được xem trên Grafana bằng chức năng Explore. Hình \ref{fig:screen-grafana-logs} là logs của container \texttt{backend}, truy vấn bằng LogQL theo hai nhãn \texttt{namespace} và \texttt{container}. Backend ghi log dạng JSON nên biểu thức \texttt{json} tách được từng trường, còn \texttt{line\_format} chỉ giữ tên logger và thông điệp. Bảy dòng trong hình là logs khởi động của Pod backend bản \texttt{b9d406d} lúc 21:19 ngày 06/12/2026: ứng dụng chạy ở môi trường \texttt{prod}, kết nối PostgreSQL 18.4, bật Langfuse rồi lắng nghe ở cổng 8000. Dòng nhãn chung phía trên cho thấy các nhãn \texttt{container}, \texttt{namespace}, \texttt{pod} do Alloy gắn cho mỗi dòng log.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/screens/grafana-loki-backend.png}
+\caption{Logs khởi động của backend truy vấn theo nhãn trên Loki (ảnh chụp Grafana)}\label{fig:screen-grafana-logs}
+\end{figure}
 \subsection{Traces và metrics HTTP bằng Beyla}
 Beyla gắn chương trình eBPF vào nhân Linux để quan sát lời gọi HTTP, gRPC và SQL của các tiến trình, rồi sinh span và metrics theo chuẩn OpenTelemetry \cite{beyla}. Ưu điểm của cách tiếp cận này là không cần sửa mã hay thêm thư viện vào backend và frontend. Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy.
 
-Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, nhằm tránh tự đo chính lưu lượng gửi tới các kho dữ liệu. Traces được lấy mẫu 20\% theo bộ lấy mẫu \texttt{parentbased\_traceidratio}, gom lô bởi \texttt{otelcol.processor.batch} rồi gửi sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla và đẩy vào Prometheus qua \texttt{remote\_write}. Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium; hệ quả là mỗi trace chỉ chứa các span của một dịch vụ.
+Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, nhằm tránh tự đo chính lưu lượng gửi tới các kho dữ liệu. Traces được lấy mẫu 20\% theo bộ lấy mẫu \texttt{parentbased\_traceidratio}, gom lô bởi \texttt{otelcol.processor.batch} rồi gửi sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla và đẩy vào Prometheus qua \texttt{remote\_write}. Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium.
 \begin{lstlisting}[language={},caption={Cấu hình Beyla trong Alloy (trích)},label={lst:alloy-beyla}]
 beyla.ebpf "default" {
   attributes {
@@ -446,11 +415,18 @@ prometheus.scrape "beyla" {
 //   endpoint = "tempo.tempo.svc.cluster.local:4317"
 \end{lstlisting}
 
-Hình \ref{fig:screen-prom-beyla} là ảnh chụp Prometheus với truy vấn tốc độ request HTTP của hai dịch vụ K8s-Hub trong 24 giờ. Metric \nolinkurl{http_server_request_duration_seconds_count} do Beyla sinh ra, mang nhãn \texttt{service\_name} và \texttt{k8s\_namespace\_name}. Backend nhận đều khoảng 0,18 request mỗi giây, chủ yếu từ probe của kubelet và lượt scrape của Prometheus; frontend nhận khoảng 0,1 request mỗi giây. Ở phía Tempo, truy vấn TraceQL \texttt{\{ resource.service.name =\textasciitilde{} "k8s-hub-.*" \}} trả về các trace của cả hai dịch vụ. Mỗi trace của backend gồm span \texttt{SERVER} cho request cùng hai span con \texttt{in queue} và \texttt{processing}; chẳng hạn request \texttt{GET /api/v1/health/ready} mất 8,68 ms, trong đó 0,38 ms chờ trong hàng đợi. Các trace này cho phép detector traces đo thời gian phản hồi theo từng route.
+Hình \ref{fig:screen-prom-beyla} là ảnh chụp Grafana Explore với truy vấn PromQL tốc độ request HTTP của hai dịch vụ K8s-Hub trong 24 giờ, đến 22:30 ngày 07/12/2026. Metric \nolinkurl{http_server_request_duration_seconds_count} do Beyla sinh ra, mang nhãn \texttt{service\_name} và \texttt{k8s\_namespace\_name}. Backend nhận đều khoảng 0,18 request mỗi giây, chủ yếu từ probe của kubelet và lượt scrape của Prometheus; frontend nhận khoảng 0,1 request mỗi giây. Detector metrics của RCA dùng nhóm metric này để phát hiện tỷ lệ lỗi 5xx và độ trễ p95 của request tăng đột biến.
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{figures/screens/prom-beyla.png}
-\caption{Metrics HTTP do Beyla sinh cho namespace k8s-hub (ảnh chụp Prometheus)}\label{fig:screen-prom-beyla}
+\includegraphics[width=\linewidth]{figures/screens/grafana-beyla-http.png}
+\caption{Metrics HTTP do Beyla sinh cho namespace k8s-hub (ảnh chụp Grafana)}\label{fig:screen-prom-beyla}
+\end{figure}
+
+Traces trong Tempo cũng được xem trên Grafana. Phần lớn trace là request probe tới backend, gồm span \texttt{SERVER} cùng hai span con \texttt{in queue} và \texttt{processing}; chẳng hạn request \texttt{GET /api/v1/health/ready} mất 8,6 ms, trong đó 0,33 ms chờ trong hàng đợi. Hình \ref{fig:screen-grafana-trace} là trace của một request gửi tin nhắn hội thoại lúc 18:55 ngày 07/12/2026. Trace gồm ba span thuộc hai dịch vụ: span \texttt{SERVER} của frontend cho route \nolinkurl{/api/backend/chat/threads/*/stream}, span \texttt{CLIENT} của frontend chuyển request sang backend, và span \texttt{SERVER} của backend xử lý trong 2,6 giây. Như vậy, dù đã tắt lan truyền ngữ cảnh ở tầng mạng, lời gọi từ frontend sang backend vẫn nằm trong cùng một trace với quan hệ cha--con. Detector traces của RCA dùng chính quan hệ này: span cha ở một dịch vụ và span con ở dịch vụ khác tạo cạnh ``gọi'' giữa hai workload, còn span con bị lỗi tạo sự kiện \texttt{DownstreamErrors} cho dịch vụ được gọi. Trace hiện dừng ở backend: trong 7 ngày đến 08/12/2026, Tempo không ghi nhận span \texttt{CLIENT} nào của backend, nên truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ chưa xuất hiện trong trace.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/screens/grafana-tempo-trace.png}
+\caption{Trace của một request hội thoại qua frontend và backend (ảnh chụp Grafana)}\label{fig:screen-grafana-trace}
 \end{figure}
 \subsection{Metrics của cụm và của ứng dụng}
 kube-prometheus-stack cài Prometheus Operator, Prometheus, Alertmanager, Grafana, node-exporter và kube-state-metrics \cite{kps}. Prometheus scrape mỗi 60 giây, giữ dữ liệu 30 ngày hoặc tối đa 90 GB, và chọn mọi ServiceMonitor, PodMonitor, PrometheusRule trong cụm. Bộ nhận remote-write được bật để nhận metrics từ Alloy. Truy vấn \texttt{up} cho thấy Prometheus đang thu thập từ các job \texttt{apiserver}, \texttt{kube-etcd}, \texttt{kube-scheduler}, \texttt{kube-controller-manager}, \texttt{coredns}, \texttt{kubelet}, \texttt{node-exporter}, \texttt{kube-state-metrics}, \texttt{loki/loki}, \texttt{tempo}, \texttt{beyla} và \texttt{k8s-hub-backend}. Bảng \ref{tab:observability} tóm tắt vai trò của các kho telemetry.
@@ -461,7 +437,7 @@ Prometheus v3.14.0 & Metrics của nút, đối tượng Kubernetes, control pla
 Loki 3.7.8 & Chế độ monolithic, chỉ mục TSDB trên filesystem, giữ 168 giờ. Lưu logs Pod và sự kiện Kubernetes.\\
 Tempo 3.0.3 & Lưu traces nhận qua OTLP gRPC cổng 4317; truy vấn bằng TraceQL qua cổng 3200.\\
 Alertmanager v0.34.0 & Nhóm cảnh báo và gửi tới webhook RCA của backend.\\
-Grafana 13.2.2 & Dashboard cho người vận hành, có nguồn dữ liệu Prometheus và Loki.
+Grafana 13.2.2 & Giao diện cho người vận hành: dashboard và chức năng Explore để truy vấn trực tiếp, với bốn nguồn dữ liệu Prometheus, Loki, Tempo và Alertmanager.
 \end{mapping}
 \end{minipage}\par\medskip
 

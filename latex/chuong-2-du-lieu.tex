@@ -1,6 +1,6 @@
 % FILE: chuong-2-du-lieu.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002 (aligned with app b9d406d)
+% VERSION: 20261209.001 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex
 % PURPOSE: Thesis content and verified system diagrams.
@@ -9,7 +9,7 @@
 \subsection{Thiết kế cơ sở dữ liệu}
 \label{sec:database}
 Cơ sở dữ liệu gồm 19 bảng nghiệp vụ được ánh xạ bằng SQLAlchemy và quản lý thay đổi schema qua Alembic. Thiết kế kết hợp quan hệ có ràng buộc khóa với JSONB cho dữ liệu kế hoạch, đồ thị và kết quả có cấu trúc biến đổi. Ký hiệu PK chỉ khóa chính và FK chỉ khóa ngoại. Các bảng sau liệt kê thuộc tính trọng yếu, còn các trường thời gian, metadata và kết quả chi tiết được giữ theo mô hình tương ứng.
-Các lược đồ quan hệ ở Hình \ref{fig:16-erd-core}, \ref{fig:24-erd-rca} và \ref{fig:17-erd-tools}--\ref{fig:19-erd-settings} được tách theo nhóm để giữ khả năng đọc. Đường nối chỉ biểu diễn khóa ngoại đang có trong ORM. Giá trị lưu tên skill/tool phục vụ lịch sử được giữ như thuộc tính văn bản, không tự thêm ràng buộc quan hệ. Bội số ở phía cha là 0..1 khi khóa ngoại cho phép NULL và là 1 khi bắt buộc.
+Các lược đồ quan hệ ở Hình \ref{fig:16-erd-core}, \ref{fig:24-erd-rca} và \ref{fig:17-erd-tools}--\ref{fig:19-erd-settings} được tách theo nhóm để giữ khả năng đọc. Đường nối chỉ biểu diễn khóa ngoại đang có trong ORM. Giá trị lưu tên skill/tool phục vụ lịch sử được giữ như thuộc tính văn bản, không tự thêm ràng buộc quan hệ. Mỗi bảng được vẽ đủ cột theo mô hình vật lý với kiểu dữ liệu PostgreSQL: biểu tượng chìa khóa đánh dấu khóa chính, biểu tượng mũi tên xanh đánh dấu khóa ngoại và chữ N đánh dấu cột cho phép NULL. Trên đường nối, phía bảng con là vòng tròn kèm chân chim (không hoặc nhiều bản ghi); phía bảng cha là một vạch khi khóa ngoại bắt buộc và vạch kèm vòng tròn khi khóa ngoại cho phép NULL.
 
 \begin{figure}[htbp]
 \centering
@@ -24,12 +24,11 @@ Hình \ref{fig:24-erd-rca} bổ sung quan hệ giữa phê duyệt và RCA. Các
 \caption{Lược đồ quan hệ của phê duyệt và RCA}\label{fig:24-erd-rca}
 \end{figure}
 
-\begin{sidewaysfigure}[p]
-\landscapefloatpage
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/17-erd-tools.pdf}
 \caption{Lược đồ danh mục công cụ, MCP và lịch sử chạy}\label{fig:17-erd-tools}
-\end{sidewaysfigure}
+\end{figure}
 
 \begin{figure}[htbp]
 \centering
@@ -45,6 +44,7 @@ Hình \ref{fig:24-erd-rca} bổ sung quan hệ giữa phê duyệt và RCA. Các
 \topic{a. Danh tính và phiên truy cập}
 User là gốc danh tính trong ứng dụng. Email có ràng buộc duy nhất. RefreshToken tham chiếu người dùng và bị xóa theo người dùng qua CASCADE. TokenHash hỗ trợ đối chiếu token mà không cần lưu chuỗi token gốc. Thuộc tính revoked\_at thể hiện thu hồi độc lập với thời hạn expires\_at.
 
+\needspace{8\baselineskip}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \caption{Thuộc tính chính của tài khoản và phiên truy cập}\\
 \toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
@@ -66,6 +66,7 @@ Access token vẫn đi qua bước đọc tài khoản ở dependency, do đó t
 \topic{b. Hội thoại và kết quả gọi công cụ}
 ChatThread thuộc về User. Message thuộc ChatThread và ToolCall thuộc Message. Các quan hệ cha--con này dùng CASCADE khi xóa bản ghi cha. Liên kết rca\_run\_id và approval\_id có thể để trống, phù hợp trường hợp hội thoại thông thường hoặc công cụ chỉ đọc.
 
+\needspace{8\baselineskip}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \caption{Thuộc tính chính của hội thoại và công cụ}\\
 \toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
@@ -94,6 +95,7 @@ Call\_id là định danh lời gọi của provider, khác với khóa chính U
 \topic{c. Đề xuất, quyết định và hoàn tác}
 Approval lưu cả yêu cầu và nhật ký xử lý. requested\_by, decided\_by và thread\_id là liên kết tùy chọn có chính sách SET NULL, giúp giữ bản ghi thay đổi khi đối tượng tham chiếu không còn. Email được chụp tại thời điểm thao tác để tiếp tục giải thích lịch sử.
 
+\needspace{8\baselineskip}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \caption{Thuộc tính chính của đề xuất thay đổi}\\
 \toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
@@ -122,6 +124,7 @@ Reverts\_id tạo quan hệ tự tham chiếu từ đề xuất hoàn tác về 
 \topic{d. Run RCA, giả thuyết và trọng số}
 Thuộc tính Python trigger của RcaRun ánh xạ vào cột trig. Giả thuyết có khóa ngoại run\_id và ràng buộc duy nhất trên cặp run\_id, rank. Xóa run kéo theo các giả thuyết. Trọng số dùng khóa chuỗi biểu diễn loại sự kiện hoặc định danh luật để tích lũy phản hồi.
 
+\needspace{8\baselineskip}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \caption{Thuộc tính chính của kết quả RCA}\\
 \toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
@@ -151,6 +154,7 @@ Thuộc tính Python trigger của RcaRun ánh xạ vào cột trig. Giả thuy�
 \topic{e. Thư viện kỹ năng và kết quả thực thi}
 Skills dùng name làm khóa chính. SkillFile có khóa ghép skill\_name, path, nhờ đó một đường dẫn chỉ xuất hiện một lần trong từng kỹ năng. Khóa ngoại của tệp được cấu hình CASCADE khi xóa và khi đổi tên kỹ năng. Content lưu dữ liệu byte của tệp.
 
+\needspace{8\baselineskip}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \caption{Thuộc tính chính của kỹ năng}\\
 \toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
@@ -176,6 +180,7 @@ SkillRun lưu tên kỹ năng và danh tính qua chuỗi thay vì bắt buộc k
 \topic{f. Danh mục công cụ, MCP và lịch sử chạy}
 ToolSetting giữ ghi đè bật/tắt theo tên công cụ. CustomTool giữ khai báo CLI. McpServer có UUID làm khóa và tên duy nhất, còn McpTool dùng cặp server\_id, name làm khóa ghép. Khi xóa server, các bản ghi tool thuộc server bị xóa theo.
 
+\needspace{8\baselineskip}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \caption{Thuộc tính chính của công cụ mở rộng}\\
 \toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead
@@ -205,6 +210,7 @@ ToolRun giữ tên tool và thông tin lần chạy. Tên tool có thể đến 
 \topic{g. Cấu hình ghi đè và lịch sử thay đổi}
 SettingOverride có một bản ghi cho mỗi tên trường ghi đè. JSONB giữ được kiểu số, danh sách và đối tượng. Với trường bí mật, value chứa biểu diễn đã mã hóa. SettingChange ghi lịch sử thay đổi gồm người thao tác, hành động, trường và thời điểm.
 
+\needspace{8\baselineskip}
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
 \caption{Thuộc tính chính của cấu hình}\\
 \toprule\textbf{Bảng} & \textbf{Thuộc tính} & \textbf{Kiểu lưu trữ} & \textbf{Ràng buộc}\\\midrule\endhead

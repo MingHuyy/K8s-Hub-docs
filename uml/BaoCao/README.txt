@@ -2,28 +2,55 @@ BỘ SƠ ĐỒ BÁO CÁO K8S-HUB
 
 Mở ..\K8s-Hub.vpp bằng Visual Paradigm 18.1 (dự án đã nâng định dạng ngày 07/12/2026).
 Các sơ đồ BC 01–BC 29 là đối tượng UML/ERD gốc: sửa được lớp, thuộc tính, tác nhân, nút và đường nối.
-Hai sơ đồ cũ được giữ trong K8s-Hub.vpp; các bản sao lưu vẫn ở thư mục UML gốc trên máy.
+Hai sơ đồ cũ được giữ trong K8s-Hub.vpp.
 Không sửa project soa.
 
 Báo cáo: ..\..\latex\main.pdf
 Nguồn LaTeX: ..\..\latex\main.tex
-Đối chiếu nghiệp vụ/code: thư mục báo cáo, DOI-CHIEU.txt.
+Đối chiếu nghiệp vụ/code: ..\..\latex\DOI-CHIEU.txt
 
-PlantUML/: 24 nguồn .puml cũ của BC 01–24. Không thêm sơ đồ PlantUML mới:
-  mọi sơ đồ mới làm trong Visual Paradigm.
-../../latex/figures/: hình dùng trong báo cáo. 01–24 render từ PlantUML;
-  25–29 xuất từ VP (SVG của VP, Edge in ra PDF vector font Arial).
-NativeExports/: hình xuất trực tiếp từ VP; có watermark do VP đang Evaluation.
-bao-cao-native.xml: bản trao đổi mô hình BC 01–24 qua Import XML của VP.
-bao-cao-ch4-native.xml: bản trao đổi BC 25–29 (Chương 4), sinh bởi tools/build_vp_ch4.py.
-tools/: bộ dựng XML, dữ liệu mô hình tham chiếu và vp_ch4.py
-  (nạp XML vào VP rồi xuất hình; xem đầu tệp để biết cách chạy).
-../_backup/: bản K8s-Hub.vpp trước khi thêm BC 25–28 và BC 29 (chỉ trên máy, không commit).
+NGUỒN CỦA CÁC SƠ ĐỒ
+Từ 09/12/2026, mọi hình trong báo cáo đều xuất từ Visual Paradigm.
 
-Chương 1–3 dùng 23 hình (BC 01–24); Chương 4 dùng BC 25–29; ERD lõi BC 16 được tách thành BC 23 và BC 24 để dễ đọc.
-Các khung ERD trong VP ưu tiên PK/FK; mô hình bảng vẫn giữ toàn bộ cột.
-Báo cáo đã rà theo mã nguồn d4919eb. Chương 3 trình bày thiết kế và phương pháp
-đánh giá; không khẳng định kết quả thực nghiệm chưa được chạy.
+tools/vpxml.py
+  Thư viện chung ghi XML theo định dạng ImportXML của VP. Id là hàm băm của khoá nên ổn định giữa các lần chạy.
+  Id trùng sẽ báo lỗi.
+tools/build_vp_report.py
+  Khai báo BC 01–24. Sinh bao-cao-native.xml, diagram-index.json và diagram-list.txt.
+tools/build_vp_ch4.py
+  Khai báo BC 25–29 của Chương 4. Sinh bao-cao-ch4-native.xml.
+tools/reference-project.xml
+  Mô hình gốc của project, gồm hai sơ đồ cũ và các bảng vật lý. ERD lấy cột và kiểu PostgreSQL từ đây.
+tools/vp_ch4.py
+  Nạp XML vào VP và xuất hình (xem đầu tệp). Lệnh thường dùng:
+    python tools/build_vp_report.py
+    python tools/build_vp_ch4.py
+    python tools/vp_ch4.py --rebuild    (đóng project trong VP trước)
+  --rebuild làm như sau:
+    - dời K8s-Hub.vpp sang ../_backup/;
+    - nạp reference-project.xml, bao-cao-native.xml và bao-cao-ch4-native.xml vào project mới;
+    - xuất 29 hình.
+  Sửa tay trong VP thì không chạy --rebuild, mà chỉ xuất bằng --no-import.
+../../latex/figures/
+  Hình dùng trong báo cáo: SVG của VP, Edge in ra PDF vector font Arial.
+NativeExports/
+  SVG xuất trực tiếp từ VP Community Edition, không có chữ chìm. Dòng "Powered By Visual Paradigm Community
+  Edition" được dời xuống dải trống dưới hình.
+PlantUML/
+  24 nguồn .puml cũ của BC 01–24, chỉ để tham khảo. Không thêm sơ đồ PlantUML mới.
+../_backup/
+  Các bản K8s-Hub.vpp trước mỗi lần thêm sơ đồ hoặc dựng lại. Chỉ có trên máy, không commit.
+
+Chương 1–3 dùng 23 hình (BC 01–24). ERD lõi BC 16 không đưa vào báo cáo; thay vào đó là hai góc nhìn
+BC 23 và BC 24. Chương 4 dùng BC 25–29.
+Các ERD vẽ đủ cột với kiểu PostgreSQL:
+  - chìa khóa: khóa chính;
+  - mũi tên xanh: khóa ngoại;
+  - N: cột cho phép NULL.
+Trên đường nối:
+  - phía bảng con là vòng tròn kèm chân chim;
+  - phía bảng cha là một vạch khi khóa ngoại bắt buộc, vạch kèm vòng tròn khi khóa ngoại cho phép NULL.
+Nội dung đối chiếu với mã nguồn b9d406d (bản đang chạy trên lab1).
 
 DANH MỤC
 BC 01 - Use case tổng quát

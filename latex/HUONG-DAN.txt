@@ -1,41 +1,41 @@
-BÁO CÁO K8S-HUB — RÀ SOÁT NỘI DUNG 02/12, HƯỚNG TRANG 06/12, CHƯƠNG 4 VÀ
-RÀ LẠI CHƯƠNG 1–4 THEO BẢN b9d406d NGÀY 08/12/2026
+BÁO CÁO K8S-HUB — HƯỚNG DẪN XEM VÀ BIÊN DỊCH
+(rà soát nội dung 02/12, hướng trang 06/12, Chương 4 và rà lại Chương 1–4
+theo bản b9d406d ngày 08/12, dựng lại sơ đồ trong VP và trình bày theo quyển
+mẫu ngày 09/12/2026)
 
-Mở main.pdf để review. Bản hiện tại (biên dịch bằng Tectonic 0.17.0 ngày
-08/12/2026) có 109 trang, 35 hình, 52 bảng và 17 đoạn mã. Không thêm bìa.
-Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt số trang
-cố định.
+Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
+09/12/2026 và có 116 trang:
+- 8 trang đầu đánh số La Mã: mục lục, danh sách hình vẽ, danh sách bảng biểu;
+- 108 trang nội dung.
+Báo cáo có 38 hình, 51 bảng và 16 đoạn mã. Không thêm bìa. Bố cục chạy theo
+nội dung, không ngắt trang theo từng đề mục để đạt số trang cố định.
 
 - Chương 1: trang 1–9.
-- Chương 2: trang 10–61.
-- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 62–70.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 71–106.
-- Tài liệu tham khảo: trang 107–109.
+- Chương 2: trang 10–60.
+- Chương 3 (kỹ thuật agent, RCA và đánh giá ban đầu): trang 61–69.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 70–105.
+- Tài liệu tham khảo: trang 106–108.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex.
 Biên dịch: tectonic --keep-logs main.tex, hoặc XeLaTeX hai lần.
 Cần font Times New Roman, Arial, Consolas.
-Trang 59 (Hình 2.21, danh mục công cụ/MCP) hiển thị ngang đúng chiều trong
-PDF viewer. Macro landscapefloatpage trong main.tex đặt hướng của đúng trang
-chứa sidewaysfigure khi biên dịch XeLaTeX/Tectonic; giữ nguyên vị trí float
-và phân trang. Không chỉ xoay thủ công bản PDF, nên build lại vẫn giữ hướng.
-Đã rà cả 68 trang: không thấy bảng/sơ đồ khác có phần chữ bị xoay tương tự.
+Mọi trang đều đặt đứng. Hình 2.21, trước đây là trang xoay ngang, nay đặt đứng.
 Hình trong figures/ là PDF vector, được tham chiếu tương đối trong LaTeX.
-Nguồn sơ đồ PlantUML nằm trong ../uml/BaoCao/PlantUML/.
+Mọi sơ đồ (Hình 01–29) xuất từ Visual Paradigm. Nguồn và cách dựng lại ghi
+trong ../uml/BaoCao/README.txt.
 
 PROJECT VISUAL PARADIGM
-../uml/K8s-Hub.vpp giữ hai sơ đồ có trước và bổ sung 24 sơ đồ BC 01–BC 24.
+../uml/K8s-Hub.vpp có 31 sơ đồ: hai sơ đồ có trước và BC 01–BC 29.
 Tất cả là phần tử UML/ERD chỉnh sửa được; không đặt ảnh vào canvas VP.
-Mỗi nhóm mô hình báo cáo nằm trong package riêng để không đổi tên hoặc sửa
-các mô hình cũ. BC 16 giữ ERD lõi tổng thể; BC 23–24 là hai góc nhìn chi tiết.
-Các góc nhìn ERD BC ưu tiên PK/FK; thuộc tính đầy đủ vẫn ở mô hình vật lý
-đã có và các bảng mô tả cơ sở dữ liệu trong báo cáo.
-Các bản sao lưu cũ được giữ ở thư mục UML gốc trên máy, không đưa vào repo này.
-
-Hình 01–24 trong báo cáo là bản render PlantUML độc lập từ cùng nội dung đã
-đối chiếu. Hình 25–29 xuất từ Visual Paradigm Community Edition 18.1 (không
-còn chữ chìm bản dùng thử); SVG gốc của VP nằm trong
-../uml/BaoCao/NativeExports/.
+Các sơ đồ được khai báo bằng Python:
+- BC 01–24 trong ../uml/BaoCao/tools/build_vp_report.py;
+- BC 25–29 trong build_vp_ch4.py.
+Project được dựng lại bằng vp_ch4.py --rebuild.
+BC 16 giữ ERD lõi tổng thể; báo cáo dùng hai góc nhìn BC 23 và BC 24.
+Các ERD vẽ đủ cột với kiểu PostgreSQL của mô hình vật lý.
+Hình xuất bằng Visual Paradigm Community Edition 18.1, không có chữ chìm. SVG
+gốc của VP nằm trong ../uml/BaoCao/NativeExports/.
+Bản sao lưu .vpp nằm trong ../uml/_backup/ trên máy, không đưa vào repo này.
 Project soa chỉ được đọc làm tham khảo, không chỉnh sửa.
 
 CÁC SỬA NỘI DUNG CHÍNH
@@ -114,3 +114,35 @@ Kiểm tra:
 khoảng 3.900); Chương 2 khoảng 14.300 (mẫu khoảng 29.700 cho phân tích và
 thiết kế); Chương 3 khoảng 3.800 (mẫu khoảng 7.000); Chương 4 khoảng 9.600
 (chương hệ thống của mẫu khoảng 5.200).
+
+
+
+RÀ SOÁT SƠ ĐỒ, ẢNH GRAFANA VÀ TRÌNH BÀY (08–09/12/2026)
+Nội dung:
+- Bỏ mục 4.2.4 (bảng 24 namespace và đoạn tải nút) theo yêu cầu người dùng.
+- Thêm bốn ảnh Grafana Explore ở Chương 4:
+  - logs khởi động backend (Loki);
+  - metrics HTTP của Beyla, thay ảnh Prometheus;
+  - trace một request hội thoại qua frontend và backend (Tempo);
+  - sự kiện Kubernetes của lần triển khai b9d406d (Loki), thay đoạn mã trước
+    đây.
+  Mục 4.4 nêu rõ trace dừng ở backend. Chương 3 mô tả lại detector metrics và
+  traces theo mã nguồn.
+- Trình bày theo quyển mẫu:
+  - mục lục, danh sách hình vẽ, danh sách bảng biểu, số trang La Mã;
+  - tiêu đề "CHƯƠNG N: TÊN";
+  - đầu trang "N. Tên chương" in nghiêng;
+  - chú thích hình và bảng in nghiêng;
+  - tài liệu tham khảo xếp theo tác giả, dạng "Tác giả. Tên. Nguồn. URL:",
+    không ghi ngày truy cập.
+- Dựng lại BC 01–24 trong Visual Paradigm, thay bản render PlantUML:
+  - sửa bố cục, nhãn và bội số;
+  - thêm bước tự đề xuất bản sửa ở BC 09, 13, 22;
+  - ERD đủ cột, có kiểu PostgreSQL và ký hiệu khóa, NULL;
+  - Hình 2.21 đặt đứng, không còn trang xoay ngang.
+Kiểm tra:
+- Log: không Overfull, không tham chiếu hay trích dẫn chưa xác định, không
+  thiếu ký tự. Còn 1 Underfull badness 1043 ở cuối mục 4.8.
+- Chữ trong sơ đồ BC 01–24 sau khi thu vào trang cao 7,5–10,5 pt.
+- Đã xem từng sơ đồ BC 01–24 và bảng thu nhỏ mọi trang Chương 2. Các trang
+  ERD (Hình 2.19–2.23, trang 48–52) đúng thứ tự.
