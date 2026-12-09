@@ -1,6 +1,6 @@
 % FILE: chuong-2.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.003 (aligned with app b9d406d)
+% VERSION: 20261209.004 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, analysis part: requirements, use cases, activity, class, sequence and state diagrams
@@ -13,7 +13,7 @@
 \label{chap:phantich}
 \markboth{\textit{2. Phân tích hệ thống}}{}
 
-Chương 2 trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub theo phương pháp hướng đối tượng, dựa trên các nguyên lý trong cuốn \emph{Systems Analysis and Design: An Object-Oriented Approach with UML} \cite{dennis}. Các luồng xử lý, trạng thái và thuộc tính trong chương được đối chiếu với mã nguồn phiên bản \texttt{b9d406d} đang chạy trên cụm \texttt{lab1} \cite{code}.
+Chương 2 trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub. Các mô hình UML trong chương được xây dựng theo hướng đối tượng, tham khảo cách tiếp cận của cuốn \emph{Systems Analysis and Design: An Object-Oriented Approach with UML} \cite{dennis}. Các luồng xử lý, trạng thái và thuộc tính trong chương được đối chiếu với mã nguồn phiên bản \texttt{b9d406d} đang chạy trên cụm \texttt{lab1} \cite{code}.
 
 \section{Định nghĩa yêu cầu}
 
@@ -27,7 +27,7 @@ Hệ thống phục vụ ba nhóm người dùng chính: \textbf{Người dùng}
 Bên cạnh các chức năng trên, hệ thống cần đảm bảo an toàn khi thao tác trên cụm thật. Các thay đổi phải được chạy thử khi có thể và được con người phê duyệt trước khi thực thi, trừ khi cấu hình cho phép tự thực thi. Dữ liệu lấy từ cụm được xem là không đáng tin khi đưa vào mô hình ngôn ngữ, và mọi quyết định đều được lưu lại để tra cứu.
 
 \subsection{Yêu cầu chức năng}
-Phần này tổng hợp các yêu cầu chức năng của hệ thống theo bốn tác nhân: Người dùng, Kỹ sư, Quản trị viên và Alertmanager. Vì kỹ sư có mọi chức năng của người dùng và quản trị viên có mọi chức năng của kỹ sư, bảng của kỹ sư và quản trị viên chỉ liệt kê các chức năng bổ sung. Các bảng này là cơ sở cho việc mô hình hóa use case ở các phần tiếp theo.
+Phần này tổng hợp các yêu cầu chức năng của hệ thống theo bốn tác nhân: Người dùng, Kỹ sư, Quản trị viên và Alertmanager. Vì kỹ sư có mọi chức năng của người dùng và quản trị viên có mọi chức năng của kỹ sư, bảng của kỹ sư và quản trị viên chỉ liệt kê các chức năng bổ sung. Các bảng này được dùng để xây dựng mô hình use case ở mục tiếp theo.
 
 \Needspace{10\baselineskip}
 \subsubsection{Người dùng}
@@ -128,7 +128,7 @@ Cấu hình hệ thống & \textbullet\space Sửa các tham số vận hành nh
 Alertmanager là tác nhân hệ thống, gửi cảnh báo tới K8s-Hub thông qua webhook có xác thực bằng token. Với mỗi cảnh báo đang ở trạng thái kích hoạt, hệ thống tự động mở một lượt chẩn đoán kèm báo cáo AI. Các cảnh báo trùng lặp trong một khoảng thời gian ngắn được bỏ qua để tránh tạo nhiều lượt chẩn đoán cho cùng một sự cố.
 
 \subsection{Yêu cầu phi chức năng}
-Bên cạnh các yêu cầu chức năng, hệ thống cần đáp ứng các yêu cầu phi chức năng để đảm bảo an toàn và chất lượng khi chạy trên cụm thật, bao gồm: \textbf{bảo mật}, \textbf{an toàn thao tác trên cụm}, \textbf{truy vết}, \textbf{giới hạn tài nguyên}, \textbf{độ tin cậy}, \textbf{triển khai} và \textbf{khả năng sử dụng}. Bảng \ref{tab:yc-phichucnang} tổng hợp các yêu cầu phi chức năng chính của hệ thống.
+Ngoài các chức năng trên, K8s-Hub đọc và thay đổi tài nguyên trên một cụm thật nên còn phải đáp ứng một số yêu cầu phi chức năng. Các yêu cầu này thuộc bảy nhóm là \textbf{bảo mật}, \textbf{an toàn thao tác trên cụm}, \textbf{truy vết}, \textbf{giới hạn tài nguyên}, \textbf{độ tin cậy}, \textbf{triển khai} và \textbf{khả năng sử dụng}, được trình bày trong Bảng \ref{tab:yc-phichucnang}.
 \setlength{\LTpost}{0pt}
 \begin{longtable}{|p{4cm}|p{10.5cm}|}
 \caption{Yêu cầu phi chức năng của hệ thống}\label{tab:yc-phichucnang} \\

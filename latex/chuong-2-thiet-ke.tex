@@ -1,6 +1,6 @@
 % FILE: chuong-2-thiet-ke.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.003 (aligned with app b9d406d)
+% VERSION: 20261209.004 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, design part: architecture, layers, packages, LLM integration, contracts and methods.
@@ -13,7 +13,7 @@
 \label{sec:thietke}
 
 \subsection{Lựa chọn kiến trúc}
-Việc lựa chọn kiến trúc ảnh hưởng trực tiếp tới khả năng triển khai, bảo trì và mở rộng của hệ thống. Sau khi phân tích các yêu cầu, hệ thống K8s-Hub được thiết kế theo mô hình client-server gồm ba thành phần: frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL. Backend được xây dựng theo kiến trúc đơn khối chia mô-đun (modular monolith), tức là toàn bộ backend được triển khai thành một ứng dụng nhưng mã nguồn được chia thành các mô-đun theo nghiệp vụ.
+Kiến trúc của hệ thống quyết định cách các thành phần được triển khai, sửa đổi và mở rộng về sau. Từ các yêu cầu đã phân tích, nhóm thiết kế K8s-Hub theo mô hình client-server gồm ba thành phần: frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL. Backend được xây dựng theo kiến trúc đơn khối chia mô-đun (modular monolith), tức là toàn bộ backend được triển khai thành một ứng dụng nhưng mã nguồn được chia thành các mô-đun theo nghiệp vụ.
 
 Kiến trúc này phù hợp với K8s-Hub vì các nghiệp vụ của hệ thống liên quan chặt chẽ với nhau. Chẩn đoán có thể tạo phiếu đề xuất, hội thoại có thể mở chẩn đoán và đọc kết quả chẩn đoán, còn kết quả phê duyệt được ghi ngược vào hội thoại. Khi các mô-đun chạy trong cùng một tiến trình và dùng chung một cơ sở dữ liệu, các thao tác này chỉ là lời gọi hàm và giao dịch cục bộ, không cần giao tiếp giữa các dịch vụ hay xử lý nhất quán dữ liệu phân tán.
 

@@ -1,99 +1,99 @@
 % FILE: chuong-1.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261208.002
+% VERSION: 20261209.001
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Chapter 1: problem, goals, scope, Kubernetes and observability background, natural-language
 %   assistant, approvals, RCA, skills; DevOps/CI/CD/GitOps background; technologies and architecture.
 % REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
 % KNOWN WARNINGS: Checked against app commit b9d406d (06/12/2026); library versions from
-%   backend/requirements.lock and frontend/package.json at that commit. Rewritten on 08/12/2026 in the
-%   style of a thesis report.
+%   backend/requirements.lock and frontend/package.json at that commit. Rewritten on 09/12/2026 in the
+%   style and wording of the reference thesis (Chapters/02-Overview); tables and facts unchanged.
 \chapter{Tổng quan về hệ thống hỗ trợ vận hành Kubernetes bằng AI}
 \label{chap:tongquan}
 \section{Bài toán vận hành và mục tiêu của K8s-Hub}
-Kubernetes là nền tảng điều phối container được dùng rộng rãi để triển khai và vận hành ứng dụng. Thay vì ra lệnh trực tiếp cho từng máy, người vận hành mô tả trạng thái mong muốn bằng các tài nguyên khai báo như Deployment, Pod và Service; các bộ điều khiển của Kubernetes liên tục điều chỉnh trạng thái thực tế cho khớp với mô tả đó \cite{k8s}. Mô hình này giúp việc triển khai trở nên tự động, nhưng cũng khiến việc xử lý sự cố phức tạp hơn. Khi một ứng dụng mất khả năng phục vụ, triệu chứng có thể xuất hiện ở nhiều đối tượng khác nhau: một Pod chưa sẵn sàng có thể bắt nguồn từ cấu hình sai, image không tồn tại, thiếu bộ nhớ hoặc lỗi kết nối tới dịch vụ phụ thuộc.
+Kubernetes là nền tảng điều phối container được sử dụng rộng rãi để triển khai và vận hành ứng dụng. Thay vì ra lệnh trực tiếp cho từng máy, người vận hành mô tả trạng thái mong muốn bằng các tài nguyên khai báo như Deployment, Pod và Service, còn các bộ điều khiển của Kubernetes liên tục điều chỉnh trạng thái thực tế cho khớp với mô tả đó \cite{k8s}. Mô hình này giúp việc triển khai trở nên tự động, nhưng cũng làm việc xử lý sự cố phức tạp hơn. Khi một ứng dụng gặp sự cố, triệu chứng có thể xuất hiện ở nhiều đối tượng khác nhau. Chẳng hạn, một Pod chưa sẵn sàng có thể do cấu hình sai, image không tồn tại, thiếu bộ nhớ hoặc lỗi kết nối tới dịch vụ phụ thuộc.
 
-Để tìm ra nguyên nhân, người vận hành phải kết hợp dữ liệu từ nhiều nguồn. Trạng thái tài nguyên cho biết tình hình hiện tại, Kubernetes Events ghi nhận các biến cố, metrics mô tả diễn biến định lượng, logs chứa thông điệp của ứng dụng, còn traces cho thấy đường đi của các lời gọi giữa dịch vụ. Mỗi nguồn lại có công cụ và ngôn ngữ truy vấn riêng, nên việc tra cứu rời rạc làm tăng số thao tác và buộc người vận hành tự ghi nhớ nhiều thông tin trong quá trình suy luận.
+Để tìm ra nguyên nhân, người vận hành phải kết hợp dữ liệu từ nhiều nguồn. Trạng thái tài nguyên cho biết tình hình hiện tại, Kubernetes Events ghi lại các biến cố, metrics mô tả diễn biến theo thời gian, log chứa thông điệp của ứng dụng, còn trace cho thấy đường đi của các lời gọi giữa các dịch vụ. Mỗi nguồn lại có công cụ và ngôn ngữ truy vấn riêng, nên việc tra cứu rời rạc làm tăng số thao tác và buộc người vận hành phải tự ghi nhớ nhiều thông tin trong quá trình phân tích.
 
-K8s-Hub được xây dựng để hỗ trợ quá trình này trên một giao diện tập trung. Người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên, trợ lý AI tự gọi các công cụ phù hợp để thu thập thông tin và trình bày kết quả. Khi cần sửa cấu hình, hệ thống chuyển yêu cầu thành đề xuất có kế hoạch, bản chênh lệch và quy trình phê duyệt. Với sự cố phức tạp, mô-đun phân tích nguyên nhân gốc (Root Cause Analysis, RCA) kết hợp bằng chứng thành đồ thị sự kiện để xếp hạng các nguyên nhân có khả năng nhất.
+K8s-Hub được xây dựng để hỗ trợ quá trình này trên một giao diện tập trung. Người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên, trợ lý AI tự gọi các công cụ phù hợp để thu thập thông tin và trình bày kết quả. Khi cần sửa cấu hình, hệ thống chuyển yêu cầu thành đề xuất có kế hoạch, phần chênh lệch và quy trình phê duyệt. Với các sự cố phức tạp, mô-đun phân tích nguyên nhân gốc (Root Cause Analysis, RCA) liên kết các bằng chứng thành đồ thị sự kiện để xếp hạng các nguyên nhân có khả năng nhất.
 \topic{Mục tiêu của đề tài}
-Đề tài hướng tới ba mục tiêu. Thứ nhất, giảm thao tác chuyển đổi giữa các công cụ khi điều tra cụm, bằng một trợ lý có thể tự truy vấn các nguồn dữ liệu. Thứ hai, cho phép thay đổi tài nguyên theo quy trình có kiểm soát và truy vết được. Thứ ba, cung cấp kết quả RCA kèm bằng chứng và chuỗi giải thích để người vận hành kiểm tra lại. Các mục tiêu này được hiện thực bằng bốn nhóm chức năng: hội thoại (Chat), phê duyệt thay đổi (Approvals), phân tích nguyên nhân gốc (RCA) và thư viện kỹ năng, công cụ (Skills/Tools). Bên cạnh đó, đề tài xây dựng môi trường chạy thật và quy trình tích hợp, triển khai liên tục để đưa hệ thống vào vận hành.
+Đề tài hướng tới ba mục tiêu chính. Thứ nhất, giảm số lần chuyển đổi giữa các công cụ khi điều tra cụm bằng một trợ lý có thể tự truy vấn các nguồn dữ liệu. Thứ hai, cho phép thay đổi tài nguyên theo một quy trình có kiểm soát và truy vết được. Thứ ba, cung cấp kết quả phân tích nguyên nhân gốc kèm bằng chứng và chuỗi giải thích để người vận hành có thể kiểm tra lại. Các mục tiêu này được hiện thực bằng bốn nhóm chức năng: hội thoại (Chat), phê duyệt thay đổi (Approvals), phân tích nguyên nhân gốc (RCA) và thư viện kỹ năng, công cụ (Skills/Tools). Bên cạnh đó, đề tài xây dựng môi trường chạy thật và quy trình tích hợp, triển khai liên tục để đưa hệ thống vào vận hành.
 
-Để minh họa, xét một Deployment vừa được cập nhật image nhưng không đạt trạng thái sẵn sàng. Người vận hành cần xác định phiên bản đang chạy, đọc lý do container không khởi tạo được và đối chiếu với thời điểm rollout, sau đó mới quyết định sửa image hay khôi phục cấu hình cũ. K8s-Hub gom các bước quan sát, giải thích và đề xuất này thành một quá trình liên tục, trong đó quyết định thay đổi cụm vẫn thuộc về người có thẩm quyền.
+Ví dụ, khi một Deployment vừa được cập nhật image nhưng không đạt trạng thái sẵn sàng, người vận hành cần xác định phiên bản đang chạy, đọc lý do container không khởi tạo được và đối chiếu với thời điểm cập nhật, sau đó mới quyết định sửa image hay khôi phục cấu hình cũ. K8s-Hub hỗ trợ các bước quan sát, giải thích và đề xuất này trong cùng một quá trình, trong khi quyết định thay đổi cụm vẫn thuộc về người có thẩm quyền.
 
 \section{Phạm vi, đối tượng sử dụng và tiêu chí hoàn thành}
 \subsection{Đối tượng sử dụng}
-K8s-Hub phục vụ những người cần quan sát, điều tra và vận hành ứng dụng trên Kubernetes, chia thành ba vai trò. Vai trò \texttt{user} sử dụng hội thoại và khởi tạo chẩn đoán trong phạm vi được phép. Vai trò \texttt{engineer} xem xét và phê duyệt đề xuất thay đổi, cấu hình công cụ và quản lý nội dung có thể dẫn tới thực thi. Vai trò \texttt{admin} quản trị tài khoản, cấu hình hệ thống và có toàn bộ quyền của kỹ sư. Phân quyền được kiểm tra tại backend khi xử lý mỗi yêu cầu.
+K8s-Hub phục vụ những người cần quan sát, điều tra và vận hành ứng dụng trên Kubernetes, chia thành ba vai trò. Vai trò \texttt{user} sử dụng hội thoại và tạo chẩn đoán trong phạm vi được phép. Vai trò \texttt{engineer} xem xét và phê duyệt đề xuất thay đổi, cấu hình công cụ và quản lý các nội dung có thể dẫn tới việc thực thi. Vai trò \texttt{admin} quản trị tài khoản, cấu hình hệ thống và có toàn bộ quyền của kỹ sư. Quyền của từng vai trò được kiểm tra ở backend khi xử lý mỗi yêu cầu.
 \subsection{Phạm vi chức năng}
-Phạm vi của hệ thống gồm xác thực, lưu lịch sử hội thoại, gọi công cụ đọc dữ liệu, tạo và xử lý đề xuất thay đổi, chẩn đoán sự cố, quản lý kỹ năng và quản lý cấu hình. Người dùng có thể tiếp tục trao đổi từ một kết quả RCA để giữ ngữ cảnh sự cố trong hội thoại. Các tích hợp Prometheus, Loki, Tempo và nhà cung cấp mô hình ngôn ngữ được bật khi kết nối tương ứng đã được cấu hình.
+Phạm vi của hệ thống gồm xác thực người dùng, lưu lịch sử hội thoại, gọi công cụ đọc dữ liệu, tạo và xử lý đề xuất thay đổi, chẩn đoán sự cố, quản lý kỹ năng và quản lý cấu hình. Người dùng có thể tiếp tục trao đổi từ một kết quả chẩn đoán để giữ ngữ cảnh của sự cố trong hội thoại. Các tích hợp với Prometheus, Loki, Tempo và nhà cung cấp mô hình ngôn ngữ được bật khi kết nối tương ứng đã được cấu hình.
 
-Backend kết nối tới Kubernetes bằng client của chính nó. Khi chạy trong cụm, client dùng ServiceAccount của Pod; khi chạy ngoài cụm, client lấy cấu hình từ môi trường thực thi. Thuộc tính \texttt{cluster} trên hội thoại chỉ cung cấp ngữ cảnh; phiên bản hiện tại làm việc với một cụm tại một thời điểm, chưa quản lý tập trung nhiều kết nối cụm.
+Backend kết nối tới Kubernetes bằng client của chính nó. Khi chạy trong cụm, client dùng ServiceAccount của Pod, còn khi chạy ngoài cụm, client lấy cấu hình từ môi trường chạy. Phiên bản hiện tại làm việc với một cụm tại một thời điểm và chưa quản lý tập trung nhiều cụm. Thuộc tính \texttt{cluster} của hội thoại chỉ dùng để ghi ngữ cảnh.
 \topic{Tiêu chí hoàn thành chức năng}
-Một lượt tra cứu được coi là hoàn tất khi hệ thống trả về kết quả gắn với dữ liệu đã đọc, hoặc thông báo rõ phần dữ liệu chưa thu thập được. Một đề xuất thay đổi hợp lệ phải mô tả được đối tượng bị tác động, kế hoạch thực hiện và kết quả kiểm tra trước khi thực thi. Một phiên RCA phải kết thúc ở trạng thái xác định và lưu được kết quả phân tích hoặc lỗi tương ứng. Các tiêu chí này là cơ sở để Chương \ref{chap:phantich} xác định ca sử dụng và hậu điều kiện.
+Một lượt tra cứu được xem là hoàn tất khi hệ thống trả về kết quả dựa trên dữ liệu đã đọc, hoặc thông báo rõ phần dữ liệu chưa thu thập được. Một đề xuất thay đổi hợp lệ phải mô tả được đối tượng bị tác động, kế hoạch thực hiện và kết quả kiểm tra trước khi thực thi. Một lượt chẩn đoán phải kết thúc ở trạng thái xác định và lưu được kết quả phân tích hoặc lỗi tương ứng. Các tiêu chí này là cơ sở để Chương \ref{chap:phantich} xác định use case và hậu điều kiện.
 
 \section{Tài nguyên Kubernetes và dữ liệu quan sát}
 \subsection{Đối tượng và mối quan hệ trong cụm}
-Pod là đơn vị chạy container nhỏ nhất, có trạng thái phản ánh quá trình khởi tạo, thực thi và mức sẵn sàng. Deployment quản lý việc triển khai ứng dụng thông qua ReplicaSet, cho phép thay đổi số bản sao và cập nhật cấu hình Pod. Service cung cấp điểm truy cập ổn định tới tập Pod thỏa điều kiện lựa chọn. Namespace tạo phạm vi đặt tên và phân tách quản lý các đối tượng \cite{k8s}.
+Pod là đơn vị nhỏ nhất để chạy container trong Kubernetes, có trạng thái phản ánh quá trình khởi tạo, thực thi và mức độ sẵn sàng. Deployment quản lý việc triển khai ứng dụng thông qua ReplicaSet, cho phép thay đổi số bản sao và cập nhật cấu hình của Pod. Service cung cấp điểm truy cập ổn định tới nhóm Pod thỏa mãn điều kiện lựa chọn. Namespace tạo phạm vi đặt tên và phân tách việc quản lý các đối tượng \cite{k8s}.
 
-Các đối tượng này phụ thuộc lẫn nhau. Một Deployment có thể khai báo số bản sao lớn hơn số Pod đang sẵn sàng; một Service vẫn tồn tại khi mọi Pod phía sau đều lỗi. Vì vậy, khi xem một đối tượng riêng lẻ, người dùng phải đối chiếu tiếp các đối tượng liên quan mới nhận diện được thay đổi đã gây ra triệu chứng. Đây là lý do K8s-Hub dựng topology quan hệ giữa các tài nguyên khi phân tích.
+Các đối tượng này phụ thuộc lẫn nhau. Một Deployment có thể khai báo số bản sao lớn hơn số Pod đang sẵn sàng, và một Service vẫn tồn tại khi mọi Pod phía sau đều lỗi. Vì vậy, khi xem một đối tượng riêng lẻ, người dùng phải đối chiếu thêm các đối tượng liên quan mới tìm được thay đổi đã gây ra triệu chứng. Đây là lý do K8s-Hub dựng quan hệ giữa các tài nguyên (topology) khi phân tích.
 \subsection{Vai trò của các nguồn dữ liệu}
-Mỗi nguồn dữ liệu quan sát cung cấp một góc nhìn khác nhau về hệ thống, được tóm tắt trong Bảng \ref{tab:nguon-bang-chung}. Khi kết hợp lại, chúng cho phép trả lời không chỉ câu hỏi ``điều gì đang xảy ra'' mà cả ``điều gì đã thay đổi trước đó''.
+Mỗi nguồn dữ liệu quan sát cung cấp một góc nhìn khác nhau về hệ thống, được tóm tắt trong Bảng \ref{tab:nguon-bang-chung}. Khi kết hợp lại, các nguồn này giúp trả lời cả câu hỏi ``điều gì đang xảy ra'' và câu hỏi ``điều gì đã thay đổi trước đó''.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Nguồn bằng chứng phục vụ vận hành}\label{tab:nguon-bang-chung}
 \begin{mapping}
 Trạng thái Kubernetes & Cung cấp cấu hình, điều kiện Pod, số bản sao và quan hệ sở hữu ở thời điểm đọc.\\
 Kubernetes Events & Bổ sung thông tin lập lịch, kéo image, khởi tạo container và hoạt động của bộ điều khiển.\\
-Metrics & Mô tả mức sử dụng tài nguyên, tỷ lệ lỗi và thời gian phản hồi theo cửa sổ thời gian.\\
+Metrics & Mô tả mức sử dụng tài nguyên, tỷ lệ lỗi và thời gian phản hồi theo khoảng thời gian.\\
 Logs & Chứa thông điệp vận hành và lỗi ứng dụng, hỗ trợ nhận diện mẫu lỗi.\\
 Traces & Liên kết các lời gọi trong một yêu cầu, hỗ trợ điều tra phụ thuộc giữa các dịch vụ.
 \end{mapping}
 \end{minipage}\par\medskip
 \topic{Ngữ cảnh thời gian và phạm vi}
-Dữ liệu chỉ có ý nghĩa khi gắn với đối tượng, namespace và thời điểm: một lần khởi động lại trong quá khứ có thể không liên quan tới lỗi hiện tại. Do đó K8s-Hub dùng cửa sổ thời gian trong RCA và giới hạn phạm vi truy vấn khi gọi công cụ. Khi một nguồn dữ liệu thiếu hoặc bị gián đoạn, kết quả đi kèm cảnh báo về độ bao phủ, giúp người vận hành đánh giá mức tin cậy của kết luận và biết cần kiểm tra bổ sung ở đâu.
+Dữ liệu chỉ có ý nghĩa khi gắn với đối tượng, namespace và thời điểm cụ thể, vì một lần khởi động lại trong quá khứ có thể không liên quan tới lỗi hiện tại. Do đó, K8s-Hub sử dụng khoảng thời gian phân tích trong RCA và giới hạn phạm vi truy vấn khi gọi công cụ. Khi một nguồn dữ liệu bị thiếu hoặc gián đoạn, kết quả đi kèm cảnh báo về mức độ bao phủ dữ liệu, giúp người vận hành đánh giá độ tin cậy của kết luận và biết cần kiểm tra thêm ở đâu.
 
 \section{Trợ lý ngôn ngữ tự nhiên và cơ chế gọi công cụ}
 \subsection{Từ câu hỏi đến thao tác tra cứu}
-Mô hình ngôn ngữ lớn (LLM) nhận câu hỏi, lịch sử hội thoại và mô tả các công cụ khả dụng. Với câu hỏi về một Deployment chưa có Pod sẵn sàng, mô hình có thể yêu cầu đọc tài nguyên, xem sự kiện và truy vấn log. Backend thực thi các lời gọi đã được kiểm tra rồi trả kết quả về cho mô hình; quá trình lặp lại cho tới khi trợ lý đủ thông tin để tổng hợp câu trả lời hoặc chạm giới hạn được cấu hình.
+Mô hình ngôn ngữ lớn (Large Language Model, LLM) nhận câu hỏi, lịch sử hội thoại và mô tả các công cụ có thể sử dụng. Ví dụ, với câu hỏi về một Deployment chưa có Pod sẵn sàng, mô hình có thể yêu cầu đọc tài nguyên, xem sự kiện và truy vấn log. Backend thực thi các lời gọi đã được kiểm tra rồi trả kết quả về cho mô hình. Quá trình này lặp lại cho tới khi trợ lý có đủ thông tin để tổng hợp câu trả lời hoặc đạt giới hạn được cấu hình.
 
-Mỗi công cụ được mô tả bằng tên, chức năng và schema đầu vào, trong đó namespace, tên tài nguyên và các tham số được biểu diễn theo cấu trúc rõ ràng. Backend kiểm tra tính hợp lệ và quyền sử dụng trước khi truy cập nguồn dữ liệu. Kết quả trả về được rút gọn, che các giá trị nhạy cảm và giữ lại ngữ cảnh cần thiết trước khi đưa vào mô hình.
+Mỗi công cụ được mô tả bằng tên, chức năng và cấu trúc tham số đầu vào, trong đó namespace, tên tài nguyên và các tham số khác được biểu diễn rõ ràng. Backend kiểm tra tính hợp lệ và quyền sử dụng trước khi truy cập nguồn dữ liệu. Kết quả trả về được rút gọn và che các giá trị nhạy cảm trước khi đưa vào mô hình.
 \subsection{Điều phối bằng LangGraph}
-Vòng hội thoại được tổ chức thành đồ thị gồm nút \texttt{assistant} và nút \texttt{tools} trên thư viện LangGraph \cite{langgraph}. Nút trợ lý gọi LLM; nếu phản hồi chứa yêu cầu gọi công cụ, điều khiển chuyển sang nút công cụ rồi quay lại trợ lý sau khi thực thi, còn nếu phản hồi đã là câu trả lời cuối thì lượt hội thoại kết thúc. Cấu trúc này thể hiện vòng lặp giữa suy luận và thu thập bằng chứng. Giao diện hiển thị trạng thái của từng công cụ (đang chạy, hoàn tất hoặc lỗi), còn nội dung trả lời được truyền dần tới trình duyệt qua Server-Sent Events (SSE).
+LangGraph là thư viện dùng để xây dựng các ứng dụng có mô hình ngôn ngữ dưới dạng đồ thị gồm các nút và cạnh \cite{langgraph}. Trong K8s-Hub, vòng hội thoại được tổ chức thành đồ thị gồm nút \texttt{assistant} và nút \texttt{tools}. Nút trợ lý gọi mô hình ngôn ngữ. Nếu phản hồi chứa yêu cầu gọi công cụ, điều khiển chuyển sang nút công cụ rồi quay lại nút trợ lý sau khi thực thi, còn nếu phản hồi đã là câu trả lời cuối thì lượt hội thoại kết thúc. Giao diện hiển thị trạng thái của từng công cụ (đang chạy, hoàn tất hoặc lỗi), còn nội dung trả lời được gửi dần tới trình duyệt qua Server-Sent Events (SSE).
 \topic{Nhà cung cấp mô hình và giới hạn hoạt động}
-Hệ thống hỗ trợ ba nhà cung cấp Groq, Google Gemini và OpenRouter thông qua một tầng tích hợp chung. Việc chọn mô hình phụ thuộc vào khả năng gọi công cụ, kích thước ngữ cảnh và cấu hình của nhà cung cấp. Giới hạn số bước giúp kết thúc những lượt có quá nhiều lời gọi; khi nhà cung cấp lỗi hoặc thiếu cấu hình, hệ thống thông báo rõ và đóng trạng thái tin nhắn để người dùng tiếp tục làm việc.
+Hệ thống hỗ trợ ba nhà cung cấp mô hình là Groq, Google Gemini và OpenRouter thông qua một tầng tích hợp chung. Việc chọn mô hình phụ thuộc vào khả năng gọi công cụ, kích thước ngữ cảnh và cấu hình của nhà cung cấp. Giới hạn số vòng gọi công cụ giúp kết thúc những lượt có quá nhiều lời gọi. Khi nhà cung cấp gặp lỗi hoặc thiếu cấu hình, hệ thống thông báo rõ cho người dùng và kết thúc tin nhắn ở trạng thái lỗi để người dùng có thể tiếp tục làm việc.
 
 \section{Thay đổi tài nguyên và cơ chế phê duyệt}
-Mọi yêu cầu thay đổi cụm được biểu diễn thành một kế hoạch có cấu trúc. Chẳng hạn, việc tăng một Deployment từ một lên ba bản sao phải chỉ rõ namespace, đối tượng và trường cấu hình cần sửa. K8s-Hub dùng \texttt{ActionPlan} để giữ thông tin tổng thể của kế hoạch, cùng các \texttt{K8sOp} mô tả từng thao tác Kubernetes.
+Mọi yêu cầu thay đổi cụm được biểu diễn thành một kế hoạch có cấu trúc. Chẳng hạn, việc tăng một Deployment từ một lên ba bản sao phải chỉ rõ namespace, đối tượng và trường cấu hình cần sửa. K8s-Hub dùng \texttt{ActionPlan} để lưu thông tin tổng thể của kế hoạch và các \texttt{K8sOp} để mô tả từng thao tác Kubernetes.
 
-Trước khi lưu đề xuất, hệ thống kiểm tra phạm vi và các ràng buộc bảo vệ. Với các thao tác Kubernetes được hỗ trợ, dry-run phía máy chủ xác nhận API chấp nhận cấu hình mà chưa ghi thay đổi vào cụm, và bản diff thể hiện phần dự kiến thay đổi. Kế hoạch được lưu cùng người đề xuất, thời hạn và thông tin rủi ro để người duyệt có đủ căn cứ quyết định. Mức độ tự động được điều khiển bằng ba chế độ trong Bảng \ref{tab:che-do-thuc-thi}.
+Trước khi lưu đề xuất, hệ thống kiểm tra phạm vi và các ràng buộc bảo vệ. Với các thao tác Kubernetes được hỗ trợ, việc chạy thử phía máy chủ (server-side dry-run) xác nhận API chấp nhận cấu hình mà chưa ghi thay đổi vào cụm, còn phần chênh lệch (diff) thể hiện những gì sẽ thay đổi. Kế hoạch được lưu cùng người đề xuất, thời hạn và thông tin rủi ro để người duyệt có đủ căn cứ quyết định. Mức độ tự động được điều khiển bằng ba chế độ trong Bảng \ref{tab:che-do-thuc-thi}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Chế độ kiểm soát thay đổi}\label{tab:che-do-thuc-thi}
 \begin{mapping}
 \texttt{read\_only} & Trợ lý không được cung cấp công cụ ghi và dịch vụ đề xuất từ chối mọi thay đổi.\\
-\texttt{require\_approval} & Đề xuất hợp lệ được lưu ở trạng thái chờ; engineer hoặc admin quyết định thực thi. Đây là chế độ đang dùng trên môi trường triển khai.\\
-\texttt{auto} & Đề xuất được thực thi ngay sau dry-run khi người yêu cầu đủ quyền và đề xuất không có cờ rủi ro.
+\texttt{require\_approval} & Đề xuất hợp lệ được lưu ở trạng thái chờ, kỹ sư hoặc quản trị viên quyết định có thực thi hay không. Đây là chế độ đang dùng trên môi trường triển khai.\\
+\texttt{auto} & Đề xuất được thực thi ngay sau khi chạy thử nếu người yêu cầu đủ quyền và đề xuất không có cờ rủi ro.
 \end{mapping}
 \end{minipage}\par\medskip
 \topic{Thực thi và kiểm chứng}
-Khi một đề xuất được phê duyệt, backend khóa bản ghi, kiểm tra trạng thái và thời hạn, rồi thực thi đúng kế hoạch đã lưu. Kết quả thực thi được ghi lại, kèm kết quả kiểm tra hậu điều kiện nếu thao tác có quy tắc xác minh. Với lệnh CLI không có chế độ mô phỏng, kết quả chuẩn bị ghi rõ giới hạn kiểm tra; với công cụ MCP, dịch vụ trình bày lời gọi và tham số dự kiến để người duyệt xem xét. Cần lưu ý rằng một thay đổi Kubernetes được API chấp nhận vẫn cần thời gian để rollout hoàn tất.
+Khi một đề xuất được phê duyệt, backend khóa bản ghi, kiểm tra trạng thái và thời hạn, sau đó thực thi đúng kế hoạch đã lưu. Kết quả thực thi được ghi lại, kèm kết quả kiểm tra sau thực thi nếu thao tác có quy tắc xác minh. Với những lệnh CLI không hỗ trợ chạy thử, kết quả chuẩn bị ghi rõ giới hạn của việc kiểm tra. Với công cụ MCP, hệ thống hiển thị lời gọi và tham số dự kiến để người duyệt xem xét. Ngoài ra, một thay đổi Kubernetes đã được API chấp nhận vẫn cần thời gian để quá trình cập nhật (rollout) hoàn tất.
 
-Với các thay đổi hỗ trợ hoàn tác, backend chụp trạng thái ngay trước khi thực thi và dùng dữ liệu đó để dựng đề xuất ngược. Đề xuất hoàn tác liên kết với thay đổi gốc và cũng phải đi qua phê duyệt. Khi một thay đổi không đủ điều kiện hoàn tác, giao diện nêu rõ lý do.
+Với các thay đổi hỗ trợ hoàn tác, backend lưu trạng thái ngay trước khi thực thi và dùng dữ liệu đó để tạo đề xuất ngược. Đề xuất hoàn tác liên kết với thay đổi gốc và cũng phải được phê duyệt. Khi một thay đổi không đủ điều kiện hoàn tác, giao diện hiển thị rõ lý do.
 
 \section{Phân tích nguyên nhân gốc dựa trên đồ thị sự kiện}
 \subsection{Tổ chức bằng chứng và quan hệ nhân quả}
-RCA tìm nguyên nhân dẫn tới một triệu chứng trong một cửa sổ thời gian xác định. K8s-Hub lấy ảnh chụp trạng thái tài nguyên, dựng topology và tìm các quan hệ phụ thuộc. Các detector chuyển dữ liệu thô thành sự kiện có loại, thực thể, thời gian và bằng chứng. Sau đó, tập luật mô tả các mối liên hệ nhân quả có khả năng xảy ra, dựa trên loại sự kiện, quan hệ tài nguyên và thứ tự thời gian. Chẳng hạn, một lần rollout thay image và một lỗi kéo image chỉ được nối với nhau khi thỏa điều kiện của luật tương ứng. Mỗi cạnh giữ tên luật và trọng số để kỹ sư kiểm tra được chuỗi giải thích.
+Phân tích nguyên nhân gốc là quá trình tìm nguyên nhân dẫn tới một triệu chứng trong một khoảng thời gian xác định. K8s-Hub đọc trạng thái hiện tại của các tài nguyên, dựng quan hệ giữa chúng và tìm các phụ thuộc giữa các dịch vụ. Các bộ phát hiện (detector) chuyển dữ liệu thô thành sự kiện gồm loại sự kiện, đối tượng, thời điểm và bằng chứng. Sau đó, tập luật mô tả các quan hệ nhân quả có thể xảy ra dựa trên loại sự kiện, quan hệ tài nguyên và thứ tự thời gian. Chẳng hạn, một lần cập nhật image và một lỗi kéo image chỉ được nối với nhau khi thỏa mãn điều kiện của luật tương ứng. Mỗi cạnh trong đồ thị lưu tên luật và trọng số để kỹ sư có thể kiểm tra chuỗi giải thích.
 \subsection{Xếp hạng và báo cáo}
-Các nguyên nhân ứng viên được xếp hạng bằng thuật toán Personalized PageRank chạy ngược từ triệu chứng về nguyên nhân, kết hợp các hệ số theo loại sự kiện và hệ số học từ phản hồi của kỹ sư. Mỗi giả thuyết đi kèm chuỗi sự kiện giải thích và một điểm chuẩn hóa biểu thị mức ưu tiên tương đối trong lần phân tích đó. Khi thiếu nguồn quan sát quan trọng, kết quả đi kèm cảnh báo để kỹ sư đánh giá mức đủ căn cứ của kết luận.
+Các nguyên nhân ứng viên được xếp hạng bằng thuật toán Personalized PageRank chạy ngược từ triệu chứng về nguyên nhân, kết hợp hệ số theo loại sự kiện và hệ số học từ phản hồi của kỹ sư. Mỗi nguyên nhân đi kèm chuỗi sự kiện giải thích và một điểm chuẩn hóa thể hiện mức ưu tiên tương đối trong lượt phân tích đó. Khi thiếu một nguồn quan sát quan trọng, kết quả đi kèm cảnh báo để kỹ sư đánh giá mức độ đủ căn cứ của kết luận.
 
-Sau phần xếp hạng tất định, LLM tạo báo cáo từ bằng chứng đã được tổ chức và có thể kiểm chứng thêm trong ngân sách công cụ. Báo cáo được kiểm tra cấu trúc và tham chiếu trước khi lưu; kết quả xếp hạng được lưu độc lập nên vẫn còn khi bước sinh báo cáo gặp lỗi. Khi mô hình xác nhận nguyên nhân gốc và chọn một bản sửa phù hợp, bản sửa đó được tự động đưa vào hàng chờ phê duyệt, nhưng không bao giờ tự thực thi. Chương \ref{chap:kythuat} trình bày chi tiết các kỹ thuật này.
+Sau phần xếp hạng tất định, mô hình ngôn ngữ viết báo cáo từ các bằng chứng đã được tổ chức và có thể kiểm chứng thêm bằng một số lời gọi công cụ giới hạn. Báo cáo được kiểm tra cấu trúc và tham chiếu trước khi lưu. Kết quả xếp hạng được lưu riêng nên vẫn còn khi bước viết báo cáo gặp lỗi. Khi mô hình xác nhận nguyên nhân gốc và chọn được một bản sửa phù hợp, bản sửa đó được tự động đưa vào hàng chờ phê duyệt nhưng không bao giờ tự thực thi. Chương \ref{chap:kythuat} trình bày chi tiết các kỹ thuật này.
 
 \section{Kỹ năng, công cụ và khả năng quan sát}
 \subsection{Tái sử dụng quy trình vận hành}
-Hệ thống phân biệt hai khái niệm. Một \emph{tool} thực hiện một thao tác cụ thể, chẳng hạn đọc Pod hoặc tìm log. Một \emph{skill} đóng gói hướng dẫn thực hiện một nhiệm vụ, chẳng hạn điều tra Pod bị CrashLoop, và có thể gồm tệp \texttt{SKILL.md}, tài liệu tham chiếu, script và tài nguyên mẫu. Trợ lý dựa vào hướng dẫn trong skill để chọn trình tự gọi công cụ phù hợp với nhiệm vụ.
+Hệ thống phân biệt hai khái niệm là công cụ (tool) và kỹ năng (skill). Công cụ thực hiện một thao tác cụ thể, chẳng hạn đọc Pod hoặc tìm log. Kỹ năng đóng gói hướng dẫn thực hiện một nhiệm vụ, chẳng hạn điều tra Pod bị CrashLoop, và có thể gồm tệp \texttt{SKILL.md}, tài liệu tham chiếu, script và tài nguyên mẫu. Trợ lý dựa vào hướng dẫn trong kỹ năng để chọn trình tự gọi công cụ phù hợp với nhiệm vụ.
 
-Danh mục công cụ gồm công cụ tích hợp sẵn, công cụ CLI tùy chỉnh và công cụ từ MCP server. Mỗi công cụ có thông tin nguồn, mức tác động và tình trạng khả dụng. Chỉ engineer và admin được quản lý nội dung có thể dẫn tới thực thi và được chạy script thủ công. Các công cụ CLI chạy trong môi trường sandbox, cấu hình theo phương án cục bộ hoặc theo Pod trên Kubernetes.
+Danh mục công cụ gồm công cụ tích hợp sẵn, công cụ dòng lệnh tùy chỉnh và công cụ từ máy chủ MCP. Mỗi công cụ có thông tin về nguồn gốc, mức độ tác động và trạng thái khả dụng. Chỉ kỹ sư và quản trị viên được quản lý các nội dung có thể dẫn tới việc thực thi và được chạy script thủ công. Các công cụ dòng lệnh chạy trong môi trường sandbox, có thể cấu hình chạy cục bộ trên backend hoặc chạy trong Pod trên Kubernetes.
 \subsection{Các lớp quan sát}
-Khả năng quan sát của K8s-Hub gồm ba lớp, tóm tắt trong Bảng \ref{tab:lop-quan-sat}. Lớp đầu tiên là dữ liệu của cụm mà hệ thống phân tích; hai lớp sau phục vụ theo dõi chính ứng dụng và hoạt động của trợ lý AI.
+Khả năng quan sát của K8s-Hub gồm ba lớp, được tóm tắt trong Bảng \ref{tab:lop-quan-sat}. Lớp đầu tiên là dữ liệu của cụm mà hệ thống phân tích, hai lớp còn lại phục vụ việc theo dõi chính ứng dụng và hoạt động của trợ lý AI.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các lớp quan sát của hệ thống}\label{tab:lop-quan-sat}
 \begin{mapping}
@@ -103,19 +103,27 @@ Quan sát trợ lý AI & Langfuse ghi dấu vết lời gọi mô hình, công c
 \end{mapping}
 \end{minipage}\par\medskip
 \topic{Bảo vệ dữ liệu đầu vào}
-Log, annotation và nội dung tài nguyên có thể chứa văn bản do ứng dụng hoặc bên thứ ba tạo ra, kể cả những chỉ dẫn cố ý chèn vào để điều khiển mô hình. Vì vậy, khi đưa văn bản vào ngữ cảnh của LLM, hệ thống coi đó là dữ liệu không đáng tin cậy. Bộ guard phát hiện một số chỉ dẫn đáng ngờ, gắn cờ rủi ro và lưu câu hỏi gốc cùng đề xuất, còn các giá trị nhạy cảm được che trước khi gửi cho mô hình. Nhật ký đề xuất ghi lại kế hoạch, người quyết định, kết quả và dữ liệu hoàn tác, giúp liên hệ phản hồi của trợ lý với tác động thực tế trên cụm.
+Log, annotation và nội dung tài nguyên có thể chứa văn bản do ứng dụng hoặc bên thứ ba tạo ra, kể cả những chỉ dẫn cố ý chèn vào để điều khiển mô hình. Vì vậy, khi đưa văn bản vào ngữ cảnh của mô hình ngôn ngữ, hệ thống xem đó là dữ liệu không đáng tin. Bộ kiểm tra (guard) phát hiện một số chỉ dẫn đáng ngờ, gắn cờ rủi ro và lưu câu hỏi gốc cùng đề xuất, còn các giá trị nhạy cảm được che trước khi gửi cho mô hình. Nhật ký đề xuất ghi lại kế hoạch, người quyết định, kết quả và dữ liệu hoàn tác, giúp liên hệ phản hồi của trợ lý với tác động thực tế trên cụm.
 
 \section{DevOps, tích hợp và triển khai liên tục theo GitOps}
 \label{sec:devops}
 DevOps là tập hợp các nguyên tắc và thực hành nhằm rút ngắn thời gian từ khi thay đổi mã nguồn tới khi thay đổi đó chạy ổn định trên môi trường thật, thông qua tự động hóa, phản hồi nhanh và sự phối hợp giữa phát triển và vận hành \cite{devopshandbook}. Hai thực hành trung tâm của DevOps là tích hợp liên tục và triển khai liên tục.
 
-Tích hợp liên tục (Continuous Integration, CI) yêu cầu các thay đổi được hợp nhất thường xuyên vào nhánh chính; mỗi lần hợp nhất kích hoạt một quá trình build và kiểm thử tự động để phát hiện lỗi sớm \cite{fowlerci}. Triển khai liên tục (Continuous Delivery/Deployment, CD) mở rộng CI bằng một đường ống (pipeline) tự động đưa bản build đã đạt kiểm thử tới môi trường chạy, sao cho mỗi phiên bản đều có thể phát hành một cách lặp lại và tin cậy \cite{contdelivery}. Trong môi trường container, sản phẩm của CI thường là container image được gắn phiên bản và lưu trong registry, còn CD là quá trình cập nhật các tài nguyên Kubernetes để chạy image mới.
+Tích hợp liên tục (Continuous Integration, CI) yêu cầu các thay đổi được hợp nhất thường xuyên vào nhánh chính. Mỗi lần hợp nhất sẽ kích hoạt quá trình build và kiểm thử tự động để phát hiện lỗi sớm \cite{fowlerci}. Triển khai liên tục (Continuous Delivery/Deployment, CD) mở rộng CI bằng một đường ống (pipeline) tự động đưa bản build đã qua kiểm thử tới môi trường chạy, giúp mỗi phiên bản đều có thể được phát hành một cách lặp lại và tin cậy \cite{contdelivery}. Trong môi trường container, sản phẩm của CI thường là container image được gắn phiên bản và lưu trong registry, còn CD là quá trình cập nhật các tài nguyên Kubernetes để chạy image mới.
 
-GitOps là một cách hiện thực CD cho Kubernetes, trong đó Git là nguồn sự thật duy nhất về trạng thái mong muốn của hệ thống. OpenGitOps nêu bốn nguyên tắc: trạng thái mong muốn được khai báo; được lưu có phiên bản và bất biến; được một tác tử trong môi trường tự động kéo về; và được đối soát liên tục với trạng thái thực tế \cite{opengitops}. So với cách để công cụ CI chạy lệnh triển khai trực tiếp lên cụm, GitOps có hai ưu điểm: công cụ CI không cần giữ quyền truy cập cụm, và mọi thay đổi triển khai đều là một commit có thể xem lại hoặc hoàn tác. K8s-Hub áp dụng mô hình này với Jenkins cho phần CI và Argo CD cho phần CD, trình bày ở Chương \ref{chap:trienkhai}.
+GitOps là một cách thực hiện CD cho Kubernetes, trong đó Git là nguồn dữ liệu duy nhất về trạng thái mong muốn của hệ thống. OpenGitOps nêu bốn nguyên tắc của GitOps \cite{opengitops}:
+\begin{itemize}
+\item Trạng thái mong muốn của hệ thống được mô tả bằng khai báo.
+\item Trạng thái mong muốn được lưu có phiên bản và không bị sửa đổi sau khi lưu.
+\item Một tác tử chạy trong môi trường tự động kéo trạng thái mong muốn về.
+\item Tác tử liên tục đối soát trạng thái thực tế với trạng thái mong muốn.
+\end{itemize}
+
+So với cách để công cụ CI chạy lệnh triển khai trực tiếp lên cụm, GitOps có hai ưu điểm. Thứ nhất, công cụ CI không cần giữ quyền truy cập cụm. Thứ hai, mọi thay đổi triển khai đều là một commit có thể xem lại hoặc hoàn tác. K8s-Hub áp dụng mô hình này với Jenkins cho phần CI và Argo CD cho phần CD, được trình bày ở Chương \ref{chap:trienkhai}.
 
 \section{Công nghệ sử dụng và kiến trúc triển khai}
 \subsection{Công nghệ sử dụng}
-Bảng \ref{tab:cong-nghe} liệt kê các công nghệ chính của hệ thống cùng phiên bản dùng trong bản đang chạy (commit \texttt{b9d406d}).
+K8s-Hub gồm frontend và backend chạy tách biệt, kết nối với cơ sở dữ liệu PostgreSQL, các nhà cung cấp mô hình ngôn ngữ và các nguồn dữ liệu quan sát của cụm. Bảng \ref{tab:cong-nghe} tổng hợp các công nghệ chính cùng phiên bản dùng trong bản đang chạy (commit \texttt{b9d406d}).
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các công nghệ chính của K8s-Hub}\label{tab:cong-nghe}
 \small
@@ -135,13 +143,13 @@ Triển khai & Docker image, Helm, Jenkins, Argo CD, Kubernetes v1.37 & Đóng g
 \normalsize
 \end{minipage}\par\medskip
 \subsection{Cấu trúc ứng dụng}
-Frontend dùng Next.js để tổ chức các trang Chat, Approvals, RCA, Skills, Users và Settings; mọi yêu cầu tới backend đi qua một route proxy. Backend FastAPI gồm tầng API, các dịch vụ nghiệp vụ, mô-đun hội thoại, mô-đun RCA, các tích hợp và tầng lưu trữ SQLAlchemy. PostgreSQL lưu tài khoản, hội thoại, đề xuất và kết quả chẩn đoán.
+Frontend dùng Next.js để tổ chức các trang Chat, Approvals, RCA, Skills, Users và Settings, mọi yêu cầu tới backend đều đi qua một route proxy. Backend FastAPI gồm tầng API, các dịch vụ nghiệp vụ, mô-đun hội thoại, mô-đun RCA, các tích hợp và tầng lưu trữ SQLAlchemy. PostgreSQL lưu tài khoản, hội thoại, đề xuất và kết quả chẩn đoán.
 
-RCA và bộ quét định kỳ chạy ngay trong tiến trình backend, và một phần trạng thái chạy cùng luồng SSE được giữ trong bộ nhớ. Vì đặc điểm này, backend được triển khai với một worker và một bản sao. Khi backend khởi động lại, các phiên chẩn đoán bị gián đoạn được nhận diện và chuyển sang trạng thái kết thúc phù hợp.
+RCA và bộ quét định kỳ chạy ngay trong tiến trình backend, và một phần trạng thái khi chạy cùng luồng SSE được giữ trong bộ nhớ. Vì vậy, backend được triển khai với một worker và một bản sao. Khi backend khởi động lại, các lượt chẩn đoán bị gián đoạn được nhận diện và chuyển sang trạng thái kết thúc phù hợp.
 \subsection{Đóng gói và triển khai}
-Frontend và backend được đóng gói thành hai container image. Khi có commit mới trên nhánh chính, Jenkins chạy kiểm thử, build và đẩy image lên registry, sau đó cập nhật tag image trong một kho GitOps riêng. Argo CD theo dõi kho GitOps, chạy Job migration cơ sở dữ liệu ở pha PreSync rồi đồng bộ tài nguyên Kubernetes. Nhờ vậy, mỗi phiên bản đang chạy đều truy được về commit mã nguồn, image và cấu hình triển khai tương ứng. Chuỗi này đã vận hành thực tế trên máy chủ \texttt{lab1} từ ngày 01/12/2026; Chương \ref{chap:trienkhai} trình bày cấu hình và kết quả chạy thật.
+Frontend và backend được đóng gói thành hai container image. Khi có commit mới trên nhánh chính, Jenkins chạy kiểm thử, build và đẩy image lên registry, sau đó cập nhật tag image trong một kho GitOps riêng. Argo CD theo dõi kho GitOps, chạy Job migration cơ sở dữ liệu ở pha PreSync rồi đồng bộ các tài nguyên Kubernetes. Nhờ đó, mỗi phiên bản đang chạy đều truy được về commit mã nguồn, image và cấu hình triển khai tương ứng. Chuỗi này đã vận hành thực tế trên máy chủ \texttt{lab1} từ ngày 01/12/2026. Chương \ref{chap:trienkhai} trình bày cấu hình và kết quả chạy thật.
 
 \section{Kết luận chương}
-Chương 1 đã xác định bài toán của đề tài: người vận hành Kubernetes cần kết hợp nhiều nguồn dữ liệu, cần một cách tương tác tự nhiên hơn với cụm và cần kiểm soát các thay đổi. Từ đó, K8s-Hub được định hướng với ba nhóm chức năng chính là hội thoại, phê duyệt thay đổi và RCA, được hỗ trợ bởi thư viện skill, công cụ và khả năng quan sát. Chương cũng giới thiệu nền tảng DevOps, CI/CD và GitOps cùng các công nghệ được sử dụng.
+Chương 1 đã trình bày bài toán vận hành ứng dụng trên Kubernetes mà đề tài hướng tới. Khi xử lý sự cố, người vận hành phải kết hợp dữ liệu từ nhiều nguồn và cần một cách tra cứu cụm thuận tiện hơn. Các thay đổi trên cụm cũng cần được kiểm soát chặt chẽ. Từ bài toán đó, K8s-Hub được định hướng với ba nhóm chức năng chính là hội thoại, phê duyệt thay đổi và phân tích nguyên nhân gốc, cùng thư viện kỹ năng, công cụ và khả năng quan sát. Chương cũng giới thiệu các khái niệm DevOps, CI/CD, GitOps và các công nghệ được sử dụng trong hệ thống.
 
-Trên cơ sở phạm vi này, Chương \ref{chap:phantich} phân tích và thiết kế hệ thống: ai thực hiện thao tác, hệ thống phải kiểm tra điều kiện nào, dữ liệu nào được lưu và trạng thái nào được trả về sau mỗi bước, thông qua ca sử dụng, mô hình lớp, sơ đồ hoạt động và sơ đồ tuần tự.
+Trên cơ sở đó, Chương \ref{chap:phantich} trình bày quá trình phân tích và thiết kế hệ thống thông qua các use case, mô hình lớp, biểu đồ hoạt động và biểu đồ tuần tự.

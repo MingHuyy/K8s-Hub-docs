@@ -1,6 +1,6 @@
 % FILE: chuong-2-giao-dien.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.003 (aligned with app b9d406d)
+% VERSION: 20261209.004 (aligned with app b9d406d)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, user interface design, physical architecture and chapter conclusion.
@@ -18,11 +18,11 @@ Hệ thống hướng đến ba nhóm người dùng chính. Nhóm thứ nhất 
 Giao diện được xây dựng theo bộ quy chuẩn giao diện chung của dự án. Bộ quy chuẩn này quy định hệ màu, phông chữ, các thành phần dùng chung như nút, huy hiệu trạng thái, hộp thoại và các yêu cầu về khả năng truy cập, nhằm đảm bảo các trang có cách trình bày và cách thao tác thống nhất. Các trang được phát triển bằng Next.js với các thành phần cơ sở dựng trên Radix UI. Toàn bộ nhãn trên giao diện dùng tiếng Anh.
 
 \subsection{Nguyên tắc thiết kế}
-Hệ thống áp dụng ba nguyên tắc thiết kế chính.
+Giao diện của K8s-Hub được thiết kế theo ba nguyên tắc.
 
 Thứ nhất là nguyên tắc dùng màu theo ý nghĩa. Màu cam là màu nhấn duy nhất, được dùng cho nút hành động chính, mục đang được chọn và các kết luận quan trọng. Màu xanh ô liu biểu thị trạng thái thành công, màu vàng mù tạt biểu thị trạng thái cần chú ý như đang chờ quyết định, còn màu đỏ thẫm dành cho lỗi và thao tác nguy hiểm. Phần lớn giao diện dùng màu trung tính với chữ gần đen trên nền gần trắng để có độ tương phản cao.
 
-Thứ hai là nguyên tắc nhất quán trong điều hướng và bố cục. Mọi trang dùng chung thanh điều hướng dọc bên trái, chia thành nhóm chức năng vận hành và nhóm quản trị. Các mục quản trị chỉ hiển thị với quản trị viên, và các nút phê duyệt chỉ hiển thị với kỹ sư và quản trị viên. Mỗi trang mở đầu bằng tiêu đề, một câu mô tả chức năng của trang và nút hành động chính ở góc phải.
+Thứ hai là nguyên tắc thống nhất về bố cục và cách điều hướng. Mọi trang dùng chung thanh điều hướng dọc bên trái, chia thành nhóm chức năng vận hành và nhóm quản trị. Các mục quản trị chỉ hiển thị với quản trị viên, và các nút phê duyệt chỉ hiển thị với kỹ sư và quản trị viên. Mỗi trang mở đầu bằng tiêu đề, một câu mô tả chức năng của trang và nút hành động chính ở góc phải.
 
 Thứ ba là nguyên tắc rõ ràng về trạng thái và an toàn khi thao tác. Mỗi vùng hiển thị dữ liệu đều có trạng thái đang tải, lỗi, trống và có dữ liệu. Khi danh sách trống, giao diện hiển thị lời giải thích thay vì để trống. Các thao tác khó hoàn tác như xóa hội thoại hay từ chối phiếu đề xuất phải qua hộp thoại xác nhận, và sau mỗi thao tác giao diện đều thông báo kết quả cho người dùng.
 
@@ -86,10 +86,10 @@ Trang cấu hình dành cho quản trị viên, được chia thành các mục 
 
 \section{Kiến trúc vật lý}
 \label{sec:kientrucvatly}
-Kiến trúc vật lý mô tả cách các thành phần của hệ thống được bố trí trên hạ tầng chạy thực tế. Phần này trình bày sơ đồ triển khai và luồng giao tiếp giữa các thành phần.
+Phần này trình bày cách bố trí các thành phần của K8s-Hub trên hạ tầng thật, gồm sơ đồ triển khai và luồng giao tiếp giữa các thành phần.
 
 \subsection{Sơ đồ triển khai}
-Hệ thống được triển khai trên một cụm Kubernetes theo mô hình client-server, trong đó backend là một ứng dụng đơn khối được chia thành các mô-đun và kết nối với một số dịch vụ bên ngoài. Mô hình này phù hợp với quy mô hiện tại của hệ thống, đồng thời giúp việc triển khai và cập nhật đơn giản hơn.
+K8s-Hub chạy trên một cụm Kubernetes. Frontend và backend là hai ứng dụng riêng, trong đó backend là ứng dụng đơn khối chia mô-đun và gọi tới một số dịch vụ bên ngoài cụm. Hệ thống có ít thành phần nên việc triển khai và cập nhật trên một cụm nhỏ được giữ ở mức đơn giản.
 
 Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Backend chỉ chạy một bản sao vì các tác vụ nền như phân tích nguyên nhân gốc chạy ngay trong tiến trình của backend. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ của hệ thống. Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi. Trên \texttt{lab1}, cụm đích cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
 
@@ -110,8 +110,8 @@ Cuối cùng, Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/a
 
 \section{Kết luận}
 \label{sec:ketluan-ch2}
-Chương 2 đã trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub theo phương pháp hướng đối tượng. Phần phân tích đã xác định các yêu cầu chức năng, phi chức năng, các use case cùng biểu đồ hoạt động, mô hình lớp, biểu đồ tuần tự và biểu đồ trạng thái cho ba nhóm người dùng là người dùng, kỹ sư, quản trị viên và tác nhân hệ thống Alertmanager.
+Chương 2 đã trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub. Ở phần phân tích, nhóm xác định yêu cầu chức năng và phi chức năng cho ba nhóm người dùng là người dùng, kỹ sư, quản trị viên cùng tác nhân hệ thống Alertmanager. Từ các yêu cầu này, nhóm xây dựng use case, biểu đồ hoạt động, mô hình lớp, biểu đồ tuần tự và biểu đồ trạng thái.
 
-Trên cơ sở đó, hệ thống được thiết kế gồm frontend Next.js, backend FastAPI chia thành các tầng API, dịch vụ, mô-đun nghiệp vụ, tích hợp và dữ liệu, cùng cơ sở dữ liệu PostgreSQL gồm 19 bảng đạt dạng chuẩn 3, trừ các cột được chụp lại có chủ đích để giữ lịch sử. Thiết kế bao gồm hợp đồng và đặc tả phương thức cho các thao tác quan trọng, giao diện người dùng và kiến trúc vật lý trên cụm Kubernetes.
+Ở phần thiết kế, hệ thống gồm frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL. Backend được chia thành các tầng API, dịch vụ, mô-đun nghiệp vụ, tích hợp và dữ liệu. Cơ sở dữ liệu có 19 bảng đạt dạng chuẩn 3, trừ một số cột được lưu lại có chủ đích để giữ lịch sử và phục vụ truy vấn. Chương cũng trình bày hợp đồng và đặc tả phương thức của các thao tác quan trọng, thiết kế giao diện và kiến trúc vật lý trên cụm Kubernetes.
 
-Nhìn chung, chương này đã xây dựng nền tảng phân tích và thiết kế cho hệ thống. Các kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc được trình bày ở Chương \ref{chap:kythuat}, kết quả đánh giá ở Mục \ref{sec:danhgia-rca}, còn việc triển khai hệ thống lên cụm thật được trình bày ở Chương \ref{chap:trienkhai}.
+Các kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc được trình bày ở Chương \ref{chap:kythuat}, kết quả đánh giá ở Mục \ref{sec:danhgia-rca}. Việc triển khai hệ thống lên cụm thật được trình bày ở Chương \ref{chap:trienkhai}.
