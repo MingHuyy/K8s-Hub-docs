@@ -61,8 +61,8 @@ def bc25():
     S("Component", "cilium", "Cilium 1.20\n(CNI, Hubble)", 210, 460, 135, 48, parent="g-platform", own=True)
     S("Component", "dns", "CoreDNS,\nmetrics-server", 67, 513, 135, 48, parent="g-platform", own=True)
     S("Component", "storage", "local-path-\nprovisioner", 210, 513, 135, 48, parent="g-platform", own=True)
-    S("Component", "certm", "cert-manager", 67, 566, 135, 48, parent="g-platform", own=True)
-    S("Component", "ragent", "Rancher agent,\nwebhook", 210, 566, 135, 48, parent="g-platform", own=True)
+    # cert-manager (and the ClickHouse operator it served) was removed from lab1 on 10/12/2026.
+    S("Component", "ragent", "Rancher agent, webhook", 67, 566, 278, 48, parent="g-platform", own=True)
     S("Package", "g-app", "Ứng dụng K8s-Hub", 365, 425, 300, 140, parent="k8s", align=0)
     S("Component", "fe", "Frontend\n(Next.js)", 377, 460, 105, 48, parent="g-app", own=True)
     S("Component", "be", "Backend\n(FastAPI)", 540, 460, 115, 48, parent="g-app", own=True)

@@ -23,6 +23,12 @@
 \newcommand{\landscapefloatpage}{\special{pdf:put @thispage << /Rotate 90 >>}}
 \usepackage{placeins,caption,needspace} % Keep diagrams with their sections and number tables.
 \usepackage{float} % [H]: Chapter 2 places figures where they are written, as the reference thesis does.
+% Pseudo-code of the RCA algorithm in Chapter 3 ("Thuật toán 3.1", numbered per chapter).
+\usepackage[chapter]{algorithm}
+\usepackage[noend]{algpseudocode} % Blocks shown by indentation, no "end" lines.
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\algorithmicrequire}{\textbf{Đầu vào:}}
+\renewcommand{\algorithmicensure}{\textbf{Đầu ra:}}
 % Ragged-right paragraph column for the grid tables of Chapter 2 (attribute names do not hyphenate).
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{listings} % Configuration and command excerpts (ASCII only) in Chapter 4.

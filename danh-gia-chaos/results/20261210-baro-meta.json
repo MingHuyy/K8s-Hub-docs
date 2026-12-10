@@ -1,0 +1,220 @@
+[
+  {
+    "started_at": "2026-12-10T10:38:35Z",
+    "k8s_hub_images": [
+      "k8s-hub-backend=ghcr.io/hoango277/k8s-hub-backend:620bb5d",
+      "k8s-hub-frontend=ghcr.io/hoango277/k8s-hub-frontend:620bb5d"
+    ],
+    "chaos_mesh_image": "cr.chaos-mesh.dev/chaos-mesh/chaos-mesh:v2.8.9",
+    "learned_weights": [
+      {
+        "key": "type:RestartSpike",
+        "positive": 1,
+        "negative": 0,
+        "factor": 1.2,
+        "updated_at": "2026-11-10T05:07:52.827377Z"
+      },
+      {
+        "key": "rule:dep-restartspike-restartspike",
+        "positive": 1,
+        "negative": 0,
+        "factor": 1.2,
+        "updated_at": "2026-11-10T05:07:52.827377Z"
+      }
+    ],
+    "parameters": {
+      "FAULT_MINUTES": 5,
+      "CHAOS_DURATION": "15m",
+      "GAP_MINUTES": 7,
+      "LOOKBACK_MINUTES": 10,
+      "SERVICES": [
+        "carts",
+        "catalogue",
+        "orders"
+      ],
+      "FAULTS": [
+        "cpu",
+        "mem",
+        "pod-failure",
+        "delay",
+        "loss"
+      ]
+    },
+    "cases": [
+      {
+        "id": "s01",
+        "faults": [
+          [
+            "cpu",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s02",
+        "faults": [
+          [
+            "delay",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s03",
+        "faults": [
+          [
+            "cpu",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "s04",
+        "faults": [
+          [
+            "delay",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "s05",
+        "faults": [
+          [
+            "loss",
+            "catalogue"
+          ]
+        ]
+      },
+      {
+        "id": "s06",
+        "faults": [
+          [
+            "mem",
+            "catalogue"
+          ]
+        ]
+      },
+      {
+        "id": "s07",
+        "faults": [
+          [
+            "pod-failure",
+            "catalogue"
+          ]
+        ]
+      },
+      {
+        "id": "s08",
+        "faults": [
+          [
+            "pod-failure",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s09",
+        "faults": [
+          [
+            "mem",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s10",
+        "faults": [
+          [
+            "loss",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "s11",
+        "faults": [
+          [
+            "delay",
+            "catalogue"
+          ]
+        ]
+      },
+      {
+        "id": "s12",
+        "faults": [
+          [
+            "loss",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s13",
+        "faults": [
+          [
+            "pod-failure",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "s14",
+        "faults": [
+          [
+            "mem",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "s15",
+        "faults": [
+          [
+            "cpu",
+            "catalogue"
+          ]
+        ]
+      },
+      {
+        "id": "m01",
+        "faults": [
+          [
+            "cpu",
+            "catalogue"
+          ],
+          [
+            "delay",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "m02",
+        "faults": [
+          [
+            "mem",
+            "orders"
+          ],
+          [
+            "pod-failure",
+            "catalogue"
+          ]
+        ]
+      },
+      {
+        "id": "m03",
+        "faults": [
+          [
+            "loss",
+            "carts"
+          ],
+          [
+            "cpu",
+            "orders"
+          ]
+        ]
+      }
+    ]
+  }
+]

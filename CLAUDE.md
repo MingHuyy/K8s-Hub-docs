@@ -70,6 +70,18 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     thành "thầy Nguyễn Văn Tiến", năm 2026 và tên ba sinh viên; trang cảm ơn của mẫu không nêu tên đề tài. Bìa vẫn ghi
     học vị "ThS.".
 
+- **10/12/2026**: người dùng yêu cầu chứng minh RCA dùng **thuật toán cụ thể có cơ sở khoa học** (Groot, Personalized
+  PageRank…) và **đánh giá bằng Chaos Mesh** thay cho các kịch bản lỗi đơn. Được phép, chỉ cho việc này:
+  - cài Chaos Mesh 2.8.9 bằng Helm vào namespace `chaos-mesh` (giá trị ở `~/chaos-mesh-values.yaml`, bản sao trong
+    `danh-gia-chaos/chaos-mesh/values.yaml`), chỉ cho tạo lỗi trong namespace có chú thích
+    `chaos-mesh.org/inject=enabled`;
+  - dựng Sock Shop và bộ sinh tải trong namespace `sock-shop`, tạo và xóa thí nghiệm Chaos Mesh trong đó;
+  - tạo lượt chẩn đoán qua API K8s-Hub (`with_report=false`) bằng tài khoản `local@k8s-hub.dev`. Mật khẩu người
+    dùng nhập lại trong hội thoại: chỉ giữ trong biến môi trường của tiến trình, không ghi ra tệp hay bộ nhớ.
+
+  Ngoài các việc trên, lab1 vẫn chỉ đọc. Bộ phân loại an toàn đã chặn việc tải k8sgpt lên lab1 nên không có so sánh
+  với k8sgpt trong lần đánh giá này.
+
 ## Quy tắc thường trực
 
 1. **Không sửa, đổi tên hay xoá** bất cứ gì trong `Đồ án final KHÔNG CHỈNH SỬA !/`. Không chép văn bản của
@@ -346,6 +358,33 @@ triển, tài liệu tham khảo, trang cuối. Quyển mẫu không dùng lời
 | 2.8 | Thiết kế giao diện: ảnh trang đăng nhập + 5 ảnh trang sau đăng nhập (chụp 09/12 trên lab1, dữ liệu thật) | xong |
 | 2.9–2.10 | Kiến trúc vật lý (BC 14, luồng giao tiếp), kết luận | xong |
 
+## Việc đang làm (10/12/2026): đánh giá RCA bằng Chaos Mesh, rồi phần prompt injection
+
+| Việc | Trạng thái |
+|---|---|
+| Cơ sở khoa học của RCA (Mục 3.3, Bảng 3.2), Thuật toán 3.1, Mục 1.5.3, 13 tài liệu tham khảo mới | xong, đã kiểm trên Crossref |
+| Chaos Mesh 2.8.9 trên lab1, Sock Shop trong `sock-shop` (Mục 4.4.5) | xong |
+| Sửa thuật toán RCA (PR #13, `8f7bf92` → `33573ed`), build #9, Argo CD sync `d3ac39b` (07:45 UTC) | xong |
+| RCA ba tầng (Multi-source BARO + đồ thị sự kiện + LLM), sửa qua nhiều lần chạy, bản đánh giá `b6ca0aa` (build trên máy dev, GitOps, Argo CD) | xong |
+| Chạy `run_eval.py --name 20261210-final5` trên `b6ca0aa` (cửa sổ 6 phút, 18 trường hợp, 20:27–23:45 UTC), chấm tay | xong |
+| Mục 3.10.1 (Quy trình, Cách chấm, Kết quả: Bảng 3.7, 3.8), Kết luận Chương 3, Mở đầu, Kết luận, Chương 1 (đoạn BARO, bảng công nghệ), Chương 4 (Beyla 10 s), 3 tài liệu tham khảo, 3 từ viết tắt, DOI-CHIEU, HUONG-DAN, README | xong (11/12) |
+| Phần prompt injection (luồng mới `c52c0ba`): build Jenkins, chạy thật trên lab1, rồi viết báo cáo | **người dùng tạm dừng** (10/12) |
+
+- Người dùng không muốn báo cáo nhắc tới việc thử chạy hai luồng song song; chỉ báo cáo kết quả. Lần thử đó (bản
+  `sock-shop-b`) làm ổ HDD của lab1 quá tải (PSI I/O 73%, kube-apiserver khởi động lại), đã xóa `sock-shop-b`;
+  ghi chép nội bộ trong `danh-gia-chaos/README.md`.
+- Bản `b9d406d` chỉ nhận `lookback_minutes >= 15`; bản sửa `33573ed` hạ xuống 5 (người dùng yêu cầu sửa thuật toán và
+  chạy nhanh hơn), nên lần chạy chính dùng cửa sổ 10 phút (mỗi trường hợp ~12–13 phút). Kết quả cũ trên `b9d406d`
+  (`pilot`, `pilot2`, `single`, `oldalgo`) chỉ để đối chiếu.
+- Mục 3 của báo cáo (số luật 115, chọn top-k trong các nút gốc, Thuật toán 3.1, đoạn "Điều chỉnh thuật toán sau các
+  lần chạy thử") đã đối chiếu với `33573ed`; Chương 2 đổi hợp đồng `start_run` thành 5–1.440 phút.
+- Đã `git pull` K8s-Hub lên `c52c0ba` (theo yêu cầu người dùng 10/12): 5 commit bảo mật của MingHuyy, tài liệu ở
+  `K8s-Hub/docs/security/` (`noi-dung-bao-cao.txt`, `threat-model.txt`, `verification-results.txt`…). lab1 **vẫn chạy
+  `b9d406d`**; chart của luồng mới nằm ở nhánh `huylm` của K8s-Hub-Gitops (`c49d2ec`, chưa merge). Muốn chạy thật cần:
+  giải phóng CPU requests cho agent Jenkins, merge `huylm`, image `Dockerfile.guard` (CI không build) và trọng số
+  Prompt Guard 2 (mô hình gated của Meta). Nguồn tham khảo cho phần này đã kiểm (OWASP LLM01:2025, Greshake et al.
+  AISec '23 DOI 10.1145/3605764.3623985, Prompt Guard 2 model card, RBAC, Gatekeeper, Cilium, Spotlighting CAMLIS 2024).
+
 ## Kế hoạch đang làm: Chương 4 — Xây dựng môi trường và triển khai theo quy trình DevOps
 
 Tệp: `latex/chuong-4.tex` (4.1–4.5, môi trường và quan sát) và `latex/chuong-4-cicd.tex` (4.6–4.12, CI/CD và kết quả). Đã biên dịch và rà từng trang ngày 08/12/2026; ngày 08–09/12 bỏ 4.2.4 và thêm 4 ảnh Grafana.
@@ -372,6 +411,30 @@ sát cho RCA (component). Cả năm đã xuất lại bằng VP CE ngày 08/12/2
 Mục 4.3 có 4.3.4 "cert-manager và Rancher"; mục 4.5 chỉ còn các lựa chọn kỹ thuật.
 
 Việc còn lại: không còn. Kết luận và hướng phát triển, mở đầu, danh mục từ viết tắt đã thêm ngày 09/12/2026.
+
+## Thay đổi trên lab1 ngày 10/12/2026
+
+- **Ổ đĩa HDD (TOSHIBA DT01ACA1) là giới hạn chính.** Kéo nhiều image cùng lúc, chạy hai bản Sock Shop hoặc xóa
+  hàng loạt namespace đều đẩy PSI I/O lên 70–90%; etcd chậm, kube-apiserver khởi động lại (941 → 946 trong ngày),
+  kube-controller-manager và kube-scheduler rơi vào CrashLoopBackOff tới khi I/O giảm. Pod của K8s-Hub không bị
+  ảnh hưởng. Trước khi làm việc nặng trên lab1, xem `/proc/pressure/io` và `kubectl get --raw /readyz`.
+- Đã cài Chaos Mesh 2.8.9 (namespace `chaos-mesh`, Dashboard NodePort 32333). Sock Shop (`sock-shop`, front-end
+  NodePort 30001) được dựng để đánh giá, xóa tạm lúc 07:10 UTC theo yêu cầu người dùng để build; dựng lại khi chạy
+  kịch bản.
+- Theo yêu cầu người dùng, đã gỡ phần còn sót của Langfuse tự cài: namespace `langfuse` (2 PVC ClickHouse 20Gi và 5Gi,
+  PV local-path đã bị xóa cùng dữ liệu), Application Argo CD `clickhouse-operator` cùng namespace, CRD, webhook,
+  ClusterRole của nó; và **cert-manager** (Application Argo CD, namespace, 6 CRD, webhook, ClusterRole, Role và Lease
+  trong `kube-system`). cert-manager chỉ cấp chứng chỉ tự ký cho operator ClickHouse. Argo CD còn 4 Application:
+  `cnpg`, `k8s-hub`, `k8s-hub-sandbox`, `tempo`. Hình 4.1 (BC 25) đã bỏ ô cert-manager.
+- Jenkins `k8shub/main`: build #7 (`c52c0ba`, PR #12 bảo mật, 09/12 16:24 UTC) hỏng ở `ruff check app/` (E501); build
+  #8 (`33573ed`) hỏng khi clone ("Send failure: Broken pipe", node quá tải); build #9 (`33573ed`, Build Now 10/12
+  07:22 UTC) thành công, đẩy GitOps `d3ac39b`; Claude sync Argo CD (admin), backend và frontend chạy `:33573ed` từ
+  07:45 UTC. `main` của K8s-Hub chỉ nhận thay đổi qua pull request (PR #13 `rca-chaos-fixes` do người dùng merge).
+- Cache base image cho kaniko (người dùng yêu cầu, giữ kaniko): nhánh `ci/kaniko-cache` (`1cc92d7`) thêm PVC
+  `jenkins/kaniko-cache` (5Gi local-path) và init container `kaniko-warmer`; PVC đã `apply` trên lab1, chờ người dùng
+  merge PR.
+- GitOps `ce49b21` (người dùng thêm, Claude commit): `SECURITY_HARDENED: false`, `K8S_ALLOW_LOCAL_EXECUTOR: true` trong
+  `backend.env` để giữ hành vi trước khi có executor/Prompt Guard.
 
 ## Dữ kiện lab1 (đọc qua SSH ngày 07/12/2026)
 
@@ -698,3 +761,18 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     nhẹ. Đã xem bảng thu nhỏ trang 1–12, 78–87, 88–127.
   - Cập nhật `README.md`, `HUONG-DAN.txt`, `DOI-CHIEU.txt`. Commit `eb8280e` (Mở đầu, Kết luận, Chương 1, câu trùng
     Chương 2), `685e1c5` (Chương 3) và commit cuối phiên (Chương 4, tài liệu).
+- **10–11/12/2026 (đêm)**: Người dùng yêu cầu chạy bộ test tới khi có kết quả ổn nhất (best effort, tự quyết mọi
+  thứ), rồi viết báo cáo theo văn phong quyển mẫu.
+  - Chạy liên tục, chấm tay từng trường hợp (không dùng script chấm), sửa K8s-Hub khi gặp lỗi có tính hệ thống,
+    build trên máy dev, đẩy GHCR, GitOps, Argo CD. Các bản: `0105dfc` (lời nhắc khi không có triệu chứng, mã bản
+    sửa đủ), `6769fad` (throttling chỉ giải thích hệ quả trong 3 phút), `bf701ca` (lấy nguyên nhân xác nhận duy nhất
+    làm gốc), `b6ca0aa` (throttling tính từ đợt đang diễn ra). 589 test đạt. Script: kiểm tra lại cửa sổ sạch ngay
+    trước khi tạo lỗi, lùi tối đa 6 lần.
+  - Lần chạy dùng cho báo cáo: `danh-gia-chaos/results/20261210-final5.*` (b6ca0aa, 18 trường hợp, không trường hợp
+    nào bị loại). 15 lỗi đơn: K8s-Hub AC@1 0,93, AC@3 1,00 (đúng loại 12/15); K8s-Hub + LLM 0,80; BARO dùng riêng
+    0,40/0,27; hệ số ưu tiên 0,67; sớm nhất 0,73. Các lần chạy trung gian (`-final3`, `-final4`…) chỉ để tìm lỗi.
+  - Hạn chế ghi trong báo cáo: thiếu luật độ trễ của dịch vụ được gọi → lời gọi thất bại (s11); chiều nhân quả
+    CPU/độ trễ ở s12; lỗi không triệu chứng bị bỏ sót khi có lỗi khác (m02, lượt front-end); mô hình không chọn
+    nguyên nhân gốc khi xác nhận hai trạng thái (s09, s14). Không sửa thêm để tránh khớp theo bộ test.
+  - Biên dịch: 165 trang (15 La Mã, 147 nội dung), 50 hình, 50 bảng, 17 đoạn mã, 1 thuật toán, 50 tài liệu tham khảo;
+    không Overfull (Bảng 3.6 chuyển sang longtable). Dò trùng 8 từ: chỉ còn tên đề mục như mẫu.

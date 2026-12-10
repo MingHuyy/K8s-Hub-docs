@@ -1,6 +1,6 @@
 % FILE: mo-dau.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.002
+% VERSION: 20261211.001 (three-layer RCA and the Chaos Mesh results of 20261210-final5)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Introduction (unnumbered, first arabic pages), with the sections of the reference thesis:
@@ -46,7 +46,7 @@ Phát triển ứng dụng web với sáu nhóm chức năng cho ba vai trò ng�
 Sử dụng mô hình ngôn ngữ của các nhà cung cấp Groq, Google Gemini và OpenRouter thông qua API; xây dựng frontend bằng Next.js, backend bằng FastAPI và LangGraph, lưu dữ liệu trong PostgreSQL; tích hợp với Kubernetes API, Prometheus, Loki, Tempo, Alertmanager và Langfuse; triển khai trên cụm Kubernetes thật tại máy chủ \texttt{lab1} với quy trình CI/CD dùng Jenkins và Argo CD.
 
 \topic{Giới hạn}
-Hệ thống làm việc với một cụm Kubernetes tại một thời điểm; môi trường triển khai là một cụm một nút, chưa có môi trường staging; backend chạy một bản sao; phân tích nguyên nhân gốc mới được đánh giá trên tám kịch bản lỗi đơn; đề tài không huấn luyện hay tinh chỉnh mô hình ngôn ngữ mà sử dụng mô hình của các nhà cung cấp qua API.
+Hệ thống làm việc với một cụm Kubernetes tại một thời điểm; môi trường triển khai là một cụm một nút, chưa có môi trường staging; backend chạy một bản sao; phân tích nguyên nhân gốc mới được đánh giá trên một ứng dụng mẫu với 18 trường hợp lỗi tạo bằng Chaos Mesh và tám kịch bản lỗi do thay đổi cấu hình; đề tài không huấn luyện hay tinh chỉnh mô hình ngôn ngữ mà sử dụng mô hình của các nhà cung cấp qua API.
 
 Với phạm vi này, đề tài hướng tới việc kết hợp mô hình ngôn ngữ với phân tích tất định và quy trình phê duyệt để hỗ trợ vận hành Kubernetes trên một môi trường chạy thật.
 
@@ -60,7 +60,7 @@ Với phạm vi này, đề tài hướng tới việc kết hợp mô hình ng�
 
 \textbf{Xây dựng hệ thống:} phát triển trợ lý hội thoại, dịch vụ phê duyệt và hoàn tác, mô-đun phân tích nguyên nhân gốc, thư viện kỹ năng và công cụ, giao diện web.
 
-\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD; triển khai hệ thống trên cụm thật; đánh giá phân tích nguyên nhân gốc bằng bộ kịch bản lỗi có nhãn và kiểm thử tự động trong pipeline CI.
+\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD; triển khai hệ thống trên cụm thật; đánh giá phân tích nguyên nhân gốc bằng các lỗi tạo có chủ đích với Chaos Mesh và bộ kịch bản lỗi có nhãn; kiểm thử tự động trong pipeline CI.
 
 \section*{Cấu trúc báo cáo}
 \addcontentsline{toc}{section}{Cấu trúc báo cáo}

@@ -1,0 +1,135 @@
+[
+  {
+    "started_at": "2026-12-10T03:55:58Z",
+    "k8s_hub_images": [
+      "k8s-hub-backend=ghcr.io/hoango277/k8s-hub-backend:b9d406d",
+      "k8s-hub-frontend=ghcr.io/hoango277/k8s-hub-frontend:b9d406d"
+    ],
+    "chaos_mesh_image": "cr.chaos-mesh.dev/chaos-mesh/chaos-mesh:v2.8.9",
+    "learned_weights": [
+      {
+        "key": "type:RestartSpike",
+        "positive": 1,
+        "negative": 0,
+        "factor": 1.2,
+        "updated_at": "2026-11-10T05:07:52.827377Z"
+      },
+      {
+        "key": "rule:dep-restartspike-restartspike",
+        "positive": 1,
+        "negative": 0,
+        "factor": 1.2,
+        "updated_at": "2026-11-10T05:07:52.827377Z"
+      }
+    ],
+    "parameters": {
+      "FAULT_MINUTES": 5,
+      "CHAOS_DURATION": "15m",
+      "GAP_MINUTES": 12,
+      "LOOKBACK_MINUTES": 15,
+      "SERVICES": [
+        "carts",
+        "catalogue",
+        "orders"
+      ],
+      "FAULTS": [
+        "cpu",
+        "mem",
+        "pod-failure",
+        "delay",
+        "loss"
+      ]
+    },
+    "cases": [
+      {
+        "id": "s02",
+        "faults": [
+          [
+            "delay",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s04",
+        "faults": [
+          [
+            "delay",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "s06",
+        "faults": [
+          [
+            "mem",
+            "catalogue"
+          ]
+        ]
+      },
+      {
+        "id": "s08",
+        "faults": [
+          [
+            "pod-failure",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s10",
+        "faults": [
+          [
+            "loss",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "s12",
+        "faults": [
+          [
+            "loss",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "s14",
+        "faults": [
+          [
+            "mem",
+            "orders"
+          ]
+        ]
+      },
+      {
+        "id": "m01",
+        "faults": [
+          [
+            "cpu",
+            "catalogue"
+          ],
+          [
+            "delay",
+            "carts"
+          ]
+        ]
+      },
+      {
+        "id": "m03",
+        "faults": [
+          [
+            "loss",
+            "carts"
+          ],
+          [
+            "cpu",
+            "orders"
+          ]
+        ]
+      }
+    ]
+  }
+]

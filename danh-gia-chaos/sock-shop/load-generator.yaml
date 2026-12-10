@@ -1,0 +1,180 @@
+# Steady user traffic for Sock Shop during the RCA evaluation.
+# The flow follows the upstream Locust file (microservices-demo/load-test/locustfile.py):
+# browse the catalogue, log in as the demo user, put an item in the cart, open the basket
+# and check out (orders -> user, carts, payment, shipping).
+#
+# Version 2 (10/12/2026). The first version let every thread change the cart of the shared
+# demo account and order any item. Sock Shop's payment service declines orders over 100.00
+# (shipping is 4.99), so about one order in eight was declined with HTTP 406: a business
+# rule triggered by the load itself, which showed up as errors in every analysis window.
+# Now one "buyer" thread alone changes the cart and checks out, and only orders items that
+# keep the total under the limit; the other threads only browse (reads, cart included).
+# Version 3 (10/12/2026). During a packet loss on catalogue the front-end answered
+# /catalogue with an error object; random.choice on it raised and the buyer thread died,
+# so orders, payment and shipping got no traffic for the rest of the run. Each round of
+# a thread now catches its own errors (counted), and only a list of items is used.
+# Python standard library only, so the image is plain python:3.12-alpine.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator
+  namespace: sock-shop
+data:
+  load.py: |
+    import base64
+    import http.cookiejar
+    import json
+    import os
+    import random
+    import threading
+    import time
+    import urllib.error
+    import urllib.request
+
+    BASE = os.environ.get("TARGET", "http://front-end")
+    USERS = int(os.environ.get("USERS", "3"))
+    PAUSE = float(os.environ.get("PAUSE", "1.0"))
+    # Highest item price the buyer orders: price + 4.99 shipping must stay <= 100.00.
+    MAX_PRICE = float(os.environ.get("MAX_PRICE", "95"))
+    AUTH = "Basic " + base64.b64encode(b"user:password").decode()
+
+    stats = {"requests": 0, "errors": 0}
+    lock = threading.Lock()
+
+
+    def call(opener, method, path, body=None, headers=None):
+        data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(BASE + path, data=data, method=method)
+        req.add_header("Content-Type", "application/json")
+        for k, v in (headers or {}).items():
+            req.add_header(k, v)
+        ok = True
+        payload = b""
+        try:
+            with opener.open(req, timeout=10) as resp:
+                payload = resp.read()
+        except urllib.error.HTTPError as exc:
+            ok = exc.code < 400
+        except Exception:
+            ok = False
+        with lock:
+            stats["requests"] += 1
+            stats["errors"] += 0 if ok else 1
+        return payload
+
+
+    def session():
+        return urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+        )
+
+
+    def browse(opener):
+        try:
+            items = json.loads(call(opener, "GET", "/catalogue") or b"[]")
+        except ValueError:
+            items = []
+        # A failing front-end answers with an error object, not a list (packet loss on
+        # catalogue): random.choice on it raised and killed the thread.
+        if not isinstance(items, list):
+            items = []
+        items = [i for i in items if isinstance(i, dict) and "id" in i]
+        call(opener, "GET", "/")
+        call(opener, "GET", "/login", headers={"Authorization": AUTH})
+        call(opener, "GET", "/category.html")
+        if items:
+            call(opener, "GET", "/detail.html?id=" + random.choice(items)["id"])
+        call(opener, "GET", "/cart")
+        call(opener, "GET", "/basket.html")
+        return items
+
+
+    def forever(step):
+        """Run one round of a user's flow again and again. A round that raises is
+        counted as an error and the thread goes on: a dead thread ends that traffic
+        for good (orders got none from 15:20 on 10/12/2026)."""
+        while True:
+            try:
+                step()
+            except Exception:
+                with lock:
+                    stats["errors"] += 1
+            time.sleep(PAUSE * random.uniform(0.5, 1.5))
+
+
+    def buyer():
+        opener = session()
+
+        def step():
+            items = browse(opener)
+            cheap = [i for i in items if float(i.get("price", 0)) <= MAX_PRICE]
+            if cheap:
+                call(opener, "DELETE", "/cart")
+                call(opener, "POST", "/cart", {"id": random.choice(cheap)["id"], "quantity": 1})
+                call(opener, "POST", "/orders")
+
+        forever(step)
+
+
+    def browser():
+        opener = session()
+        forever(lambda: browse(opener))
+
+
+    threading.Thread(target=buyer, daemon=True).start()
+    for n in range(USERS - 1):
+        threading.Thread(target=browser, daemon=True).start()
+    while True:
+        time.sleep(60)
+        with lock:
+            print(f"load: {stats['requests']} requests, {stats['errors']} errors", flush=True)
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: sock-shop
+  labels:
+    name: load-generator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      name: load-generator
+  template:
+    metadata:
+      labels:
+        name: load-generator
+      annotations:
+        # Changed with the script so that applying the file restarts the pod.
+        load-generator/version: "2"
+    spec:
+      containers:
+      - name: load-generator
+        image: python:3.12-alpine
+        command: ["python", "-u", "/app/load.py"]
+        env:
+        - name: TARGET
+          value: http://front-end
+        - name: USERS
+          value: "3"
+        - name: PAUSE
+          value: "1.0"
+        - name: MAX_PRICE
+          value: "95"
+        resources:
+          requests:
+            cpu: 20m
+            memory: 32Mi
+          limits:
+            cpu: 200m
+            memory: 128Mi
+        volumeMounts:
+        - name: script
+          mountPath: /app
+      volumes:
+      - name: script
+        configMap:
+          name: load-generator
+      nodeSelector:
+        kubernetes.io/os: linux

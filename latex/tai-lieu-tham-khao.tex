@@ -1,6 +1,6 @@
 % FILE: tai-lieu-tham-khao.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.001 (two AIOps references for the introduction, DOIs checked on 09/12/2026)
+% VERSION: 20261210.001 (BARO, BOCPD and Drain for the RCA chapter, checked on Crossref/arXiv on 10/12/2026)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
@@ -12,11 +12,14 @@
 %   Entries are ragged right: justified lines stretched badly before long URLs.
 \begin{thebibliography}{99}
 \small\raggedright
+\bibitem{bocpd} Ryan Prescott Adams và David J. C. MacKay. ``Bayesian Online Changepoint Detection''. arXiv:0710.3742. 2007. URL: \url{https://arxiv.org/abs/0710.3742}.
 \bibitem{argocd} Argo Project. \emph{Argo CD -- Declarative GitOps CD for Kubernetes}. Tài liệu chính thức. URL: \url{https://argo-cd.readthedocs.io/en/stable/}.
 \bibitem{argocdhooks} Argo Project. \emph{Resource Hooks}. Tài liệu chính thức của Argo CD. URL: \url{https://argo-cd.readthedocs.io/en/stable/user-guide/resource_hooks/}.
 \bibitem{certmanager} cert-manager Authors. \emph{cert-manager documentation}. Tài liệu chính thức. URL: \url{https://cert-manager.io/docs/}.
+\bibitem{chaosmesh} Chaos Mesh Authors. \emph{Chaos Mesh documentation}. Tài liệu chính thức, phiên bản 2.8.9; các trang NetworkChaos, StressChaos và PodChaos. URL: \url{https://chaos-mesh.org/docs/}.
 \bibitem{cilium} Cilium Authors. \emph{Kubernetes Without kube-proxy}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/}.
 \bibitem{hubble} Cilium Authors. \emph{Network Observability with Hubble}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/observability/hubble/}.
+\bibitem{cncfchaos} Cloud Native Computing Foundation. \emph{Chaos Mesh}. Trang dự án trên CNCF. URL: \url{https://www.cncf.io/projects/chaosmesh/}.
 \bibitem{cnpg} CloudNativePG Contributors. \emph{CloudNativePG documentation}. Tài liệu chính thức. URL: \url{https://cloudnative-pg.io/documentation/current/}.
 \bibitem{aiopsdang} Yingnong Dang, Qingwei Lin và Peng Huang. ``AIOps: Real-World Challenges and Research Innovations''. Trong: \emph{IEEE/ACM 41st International Conference on Software Engineering: Companion Proceedings (ICSE-Companion)}, tr. 4--5. 2019. URL: \url{https://doi.org/10.1109/ICSE-Companion.2019.00023}.
 \bibitem{dennis} Alan Dennis, Barbara Haley Wixom và David Tegarden. \emph{Systems Analysis and Design: An Object-Oriented Approach with UML}. Ấn bản thứ 5. Wiley, 2015.
@@ -26,24 +29,37 @@
 \bibitem{beyla} Grafana Labs. \emph{Grafana Beyla}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/beyla/latest/}.
 \bibitem{loki} Grafana Labs. \emph{Grafana Loki}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/loki/latest/}.
 \bibitem{tempo} Grafana Labs. \emph{Grafana Tempo}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/tempo/latest/}.
+\bibitem{haveliwala} Taher H. Haveliwala. ``Topic-Sensitive PageRank''. Trong: \emph{Proceedings of the 11th International Conference on World Wide Web (WWW)}, tr. 517--526. 2002. URL: \url{https://doi.org/10.1145/511446.511513}.
+\bibitem{drain} Pinjia He et al. ``Drain: An Online Log Parsing Approach with Fixed Depth Tree''. Trong: \emph{IEEE International Conference on Web Services (ICWS)}, tr. 33--40. 2017. URL: \url{https://doi.org/10.1109/ICWS.2017.13}.
 \bibitem{helm} Helm Authors. \emph{Charts}. Tài liệu chính thức. URL: \url{https://helm.sh/docs/topics/charts/}.
 \bibitem{contdelivery} Jez Humble và David Farley. \emph{Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation}. Addison-Wesley, 2010.
+\bibitem{jehwidom} Glen Jeh và Jennifer Widom. ``Scaling Personalized Web Search''. Trong: \emph{Proceedings of the 12th International Conference on World Wide Web (WWW)}. 2003. URL: \url{https://doi.org/10.1145/775152.775191}.
 \bibitem{jenkinsk8s} Jenkins Project. \emph{Kubernetes plugin}. Trang plugin chính thức. URL: \url{https://plugins.jenkins.io/kubernetes/}.
 \bibitem{jenkinspipeline} Jenkins Project. \emph{Pipeline}. Jenkins User Handbook. URL: \url{https://www.jenkins.io/doc/book/pipeline/}.
 \bibitem{devopshandbook} Gene Kim et al. \emph{The DevOps Handbook: How to Create World-Class Agility, Reliability, and Security in Technology Organizations}. IT Revolution Press, 2016.
+\bibitem{monitorrank} Myunghwan Kim, Roshan Sumbaly và Sam Shah. ``Root Cause Detection in a Service-Oriented Architecture''. Trong: \emph{Proceedings of the ACM SIGMETRICS International Conference on Measurement and Modeling of Computer Systems}, tr. 93--104. 2013. URL: \url{https://doi.org/10.1145/2465529.2465753}.
 \bibitem{k8sruntime} Kubernetes Authors. \emph{Container Runtimes}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/setup/production-environment/container-runtimes/}.
 \bibitem{kubeadm} Kubernetes Authors. \emph{Creating a cluster with kubeadm}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/}.
 \bibitem{k8s} Kubernetes Authors. \emph{Objects in Kubernetes}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/concepts/overview/working-with-objects/}.
 \bibitem{langgraph} LangChain. \emph{LangGraph Graph API overview}. Tài liệu chính thức. URL: \url{https://docs.langchain.com/oss/python/langgraph/graph-api}.
+\bibitem{dejavu} Zeyan Li et al. ``Actionable and Interpretable Fault Localization for Recurring Failures in Online Service Systems''. Trong: \emph{Proceedings of the 30th ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering (ESEC/FSE)}, tr. 996--1008. 2022. URL: \url{https://doi.org/10.1145/3540250.3549092}.
+\bibitem{evalchaos} Nhóm phát triển K8s-Hub. \emph{Đánh giá phân tích nguyên nhân gốc bằng Chaos Mesh}. Cấu hình, kịch bản và kết quả trong thư mục \nolinkurl{danh-gia-chaos} của kho báo cáo. 2026.
 \bibitem{status} Nhóm phát triển K8s-Hub. \emph{Hiện trạng codebase K8s Hub}. Tệp \nolinkurl{docs/hien-trang-codebase.md} trong kho mã nguồn dự án, commit \texttt{b9d406d}. 2026.
 \bibitem{code} Nhóm phát triển K8s-Hub. \emph{Mã nguồn ứng dụng K8s-Hub}. Kho mã nguồn dự án, commit \texttt{b9d406d} (bản đang chạy trên \texttt{lab1}); các thành phần đối chiếu gồm \nolinkurl{backend/app/modules}, \nolinkurl{backend/app/services} và \nolinkurl{backend/app/db/models}. 2026.
 \bibitem{eval} Nhóm phát triển K8s-Hub. \emph{RCA evaluation}. Dữ liệu và kịch bản trong \nolinkurl{backend/rca_eval}; kết quả lưu tại \nolinkurl{backend/rca_eval/results/20261008-073724.md}. 2026.
 \bibitem{aiopssurvey} Paolo Notaro, Jorge Cardoso và Michael Gerndt. ``A Survey of AIOps Methods for Failure Management''. Trong: \emph{ACM Transactions on Intelligent Systems and Technology} 12(6), bài 81. 2021. URL: \url{https://doi.org/10.1145/3483424}.
 \bibitem{opengitops} OpenGitOps. \emph{GitOps Principles v1.0.0}. CNCF GitOps Working Group. URL: \url{https://opengitops.dev/}.
+\bibitem{pagerank} Lawrence Page et al. ``The PageRank Citation Ranking: Bringing Order to the Web''. Báo cáo kỹ thuật 1999-66, Stanford InfoLab. 1999. URL: \url{http://ilpubs.stanford.edu:8090/422/}.
+\bibitem{baro} Luan Pham, Huong Ha và Hongyu Zhang. ``BARO: Robust Root Cause Analysis for Microservices via Multivariate Bayesian Online Change Point Detection''. Trong: \emph{Proceedings of the ACM on Software Engineering} 1(FSE), tr. 2214--2237. 2024. URL: \url{https://doi.org/10.1145/3660805}.
+\bibitem{rcaeval} Luan Pham et al. ``RCAEval: A Benchmark for Root Cause Analysis of Microservice Systems with Telemetry Data''. Trong: \emph{Companion Proceedings of the ACM Web Conference 2025 (WWW Companion)}, tr. 777--780. 2025. URL: \url{https://doi.org/10.1145/3701716.3715290}.
 \bibitem{alertmanager} Prometheus Authors. \emph{Alertmanager}. Tài liệu chính thức. URL: \url{https://prometheus.io/docs/alerting/latest/alertmanager/}.
 \bibitem{kps} Prometheus Community. \emph{kube-prometheus-stack Helm chart}. Kho mã nguồn chính thức. URL: \url{https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack}.
 \bibitem{localpath} Rancher. \emph{Local Path Provisioner}. Kho mã nguồn chính thức. URL: \url{https://github.com/rancher/local-path-provisioner}.
 \bibitem{rancher} SUSE. \emph{Rancher Manager documentation}. Tài liệu chính thức. URL: \url{https://ranchermanager.docs.rancher.com/}.
 \bibitem{tailscale} Tailscale. \emph{What is Tailscale?} Tài liệu chính thức. URL: \url{https://tailscale.com/kb/1151/what-is-tailscale}.
-\bibitem{groot} Hanzhang Wang et al. ``Groot: An Event-graph-based Approach for Root Cause Analysis in Industrial Settings''. Trong: \emph{IEEE/ACM International Conference on Automated Software Engineering (ASE)}. 2021. URL: \url{https://arxiv.org/abs/2108.00344}.
+\bibitem{groot} Hanzhang Wang et al. ``Groot: An Event-graph-based Approach for Root Cause Analysis in Industrial Settings''. Trong: \emph{36th IEEE/ACM International Conference on Automated Software Engineering (ASE)}, tr. 419--429. 2021. URL: \url{https://doi.org/10.1109/ASE51524.2021.9678708}.
+\bibitem{sockshop} Weaveworks. \emph{Sock Shop: A Microservices Demo Application}. Kho mã nguồn microservices-demo. URL: \url{https://github.com/microservices-demo/microservices-demo}.
+\bibitem{microrca} Li Wu et al. ``MicroRCA: Root Cause Localization of Performance Issues in Microservices''. Trong: \emph{IEEE/IFIP Network Operations and Management Symposium (NOMS)}, tr. 1--9. 2020. URL: \url{https://doi.org/10.1109/NOMS47738.2020.9110353}.
+\bibitem{tvdiag} Shuaiyu Xie et al. ``TVDiag: A Task-oriented and View-invariant Failure Diagnosis Framework for Microservice-based Systems with Multimodal Data''. Trong: \emph{ACM Transactions on Software Engineering and Methodology} 35(2), tr. 1--39. 2026. URL: \url{https://doi.org/10.1145/3734868}.
+\bibitem{mulan} Lecheng Zheng et al. ``MULAN: Multi-modal Causal Structure Learning and Root Cause Analysis for Microservice Systems''. Trong: \emph{Proceedings of the ACM Web Conference 2024 (WWW)}, tr. 4107--4116. 2024. URL: \url{https://doi.org/10.1145/3589334.3645442}.
 \end{thebibliography}

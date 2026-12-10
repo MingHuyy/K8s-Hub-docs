@@ -538,3 +538,50 @@ Văn phong Mở đầu, Kết luận, Chương 1, 3, 4 (tối 09/12/2026)
   - Rà trùng với quyển mẫu: chuỗi 8 từ trở lên; các câu Chương 1 (công nghệ) và Chương 2 (mở chương,
     yêu cầu phi chức năng, lựa chọn kiến trúc, nguyên tắc giao diện, kiến trúc vật lý, kết luận) đã
     viết lại để không chép văn bản của mẫu (quy tắc 1).
+
+RCA BA TẦNG VÀ ĐÁNH GIÁ BẰNG CHAOS MESH (10-11/12/2026, app b6ca0aa)
+  Phiên bản đánh giá: K8s-Hub b6ca0aa (main, 11/12/2026 03:24 giờ Việt Nam), image build trên máy phát
+  triển, đẩy lên GHCR, GitOps đổi tag, Argo CD đồng bộ lúc 20:27:27 UTC ngày 10/12/2026. Pod backend và
+  frontend chạy image :b6ca0aa (kubectl get pods -n k8s-hub). Kiểm thử: 589 passed (pytest -q tại b6ca0aa).
+  - Mục 3.1, 3.3, 3.7 (Multi-source BARO), Thuật toán 3.1: backend/app/modules/rca/baro.py (rank_services,
+    _run, combine), pipeline.py (bước baro sau detect, hint = sự kiện LatencySpike/ErrorRateSpike/
+    DownstreamErrors sớm nhất), backend/requirements.txt (fse-baro==0.2.2, RCAEval==1.12.3). Mỗi lượt
+    chẩn đoán ghi baro.method "Multi-source BARO (fse-baro 0.2.2, RCAEval 1.12.3)" (results/
+    20261210-final5.jsonl). Số loại sự kiện và luật: model.EVENT_TYPES (34), rules.RULES (123).
+  - Tài liệu tham khảo mới, kiểm ngày 10/12/2026: BARO (Crossref 10.1145/3660805: Luan Pham, Huong Ha,
+    Hongyu Zhang; Proceedings of the ACM on Software Engineering 1(FSE), tr. 2214-2237, 2024); BOCPD
+    (arXiv 0710.3742: Ryan Prescott Adams, David J. C. MacKay, 2007); Drain (Crossref
+    10.1109/ICWS.2017.13: Pinjia He, Jieming Zhu, Zibin Zheng, Michael R. Lyu; ICWS 2017, tr. 33-40).
+  - Bảng 1.x (dòng Xếp hạng dịch vụ): như trên.
+  - Mục 4.4 (Beyla): K8s-Hub deploy/observability/alloy-values.yaml, prometheus.scrape "beyla" có
+    scrape_interval "10s", scrape_timeout "5s"; helm release alloy revision 10 trên lab1 (10/12/2026).
+    Mặc định 60 s là giá trị mặc định của prometheus.scrape trong tài liệu Alloy.
+  - Bảng các vấn đề phát hiện khi chạy thử (Mục 3.10.1), mỗi dòng ứng với commit trên main:
+    s01 (MetricAnomaly trước nút gốc) 6cab732; s02 (trạng thái đã kết thúc, rate 1 phút) 8f06e2e;
+    s02 (vị trí bước nhảy) b1a971a; s03-s05 (thời điểm bất thường theo detector) f7ca665;
+    s04 (điều kiện độ lớn, đồ thị xếp thứ tự) 4ed942d; s05/s07/s08/s10 (DownstreamErrors) f7ca665,
+    0ae065a; s10, s02 (throttling chỉ giải thích hệ quả trong 3 phút) 0ae065a, 6769fad;
+    s07 (MetricAnomaly sau mọi nút gốc) d89d5cc; s03, s04 (công cụ metrics 1 phút, độ trễ, lỗi)
+    d949eb5, a455372; s08 (8.192 token) 30cc2f8; s06 (lời nhắc khi không có triệu chứng, mã bản sửa)
+    0105dfc; s06 (lấy nguyên nhân xác nhận duy nhất) bf701ca; s01 (đợt throttling đang diễn ra) b6ca0aa.
+    Ghi chú chi tiết từng lần: K8s-Hub docs/hien-trang-codebase.md mục RCA.
+  - Quy trình đánh giá: danh-gia-chaos/run_eval.py (FAULT_MINUTES 3, LOOKBACK 6, GAP 5 phút sau khi xóa
+    thí nghiệm, QUIET_THROTTLE 0,25, wait_quiet, kiểm tra lại 3 phút trước khi tạo lỗi và lùi tối đa 6
+    lần, wait_calm PSI I/O 60 s < 35%, lùi 6 phút khi nút bận, loại và chạy lại tối đa 3 lần khi
+    kube-apiserver khởi động lại hoặc lỗi không được tạo); LLM_PROVIDER openrouter, LLM_MODEL
+    openai/gpt-oss-120b; bộ sinh tải danh-gia-chaos/sock-shop/load-generator.yaml bản 3 (mỗi vòng tự bắt
+    lỗi).
+  - Kết quả: danh-gia-chaos/results/20261210-final5.jsonl, .log, -meta.json (17 trường hợp, chạy từ
+    20:27:45 UTC). Điểm trong Bảng kết quả do nhóm chấm tay từng trường hợp (đọc danh sách nguyên nhân,
+    danh sách dịch vụ của BARO và báo cáo của mô hình), không dùng điểm do script tính.
+  - Các lần chạy trước (20261210-baro*, -eval, -final, -final2, -final3, -final4) chạy trên các bản trung
+    gian; chỉ dùng để tìm lỗi (Bảng các vấn đề), không đưa số liệu vào báo cáo.
+  - Mục 3.10.1, Bảng 3.7 và 3.8 (kết quả): hạng do nhóm chấm tay, ghi trong ghi chép chấm điểm của
+    phiên; thời gian phần tất định đọc từ trường seconds của results/20261210-final5.jsonl (34/36 lượt
+    1,9-4,4 s; 7,6 s; 36,5 s ở lượt front-end của s02, lượt đầu sau khi backend khởi động lại lúc
+    20:27:27 UTC); token và số lần gọi công cụ đọc từ report.tokens, report.tool_calls_used của 18
+    lượt namespace qua API GET /rca/runs/{id} (trung bình 12.435 token vào, 2.089 token ra, 2,67 lần
+    gọi; s06, s09, s14 gọi 0 lần); thời lượng báo cáo khoảng 50 giây = khoảng cách trung vị 52 s giữa
+    dòng "front-end -> completed" và "namespace -> completed" trong results/20261210-final5.log.
+  - Mở đầu (Giới hạn, Nội dung nghiên cứu), Kết luận (kết quả, hạn chế, hướng phát triển), Kết luận
+    Chương 3: các con số lặp lại Bảng 3.7, 3.8.

@@ -1,10 +1,11 @@
 % FILE: chuong-4.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.002
+% VERSION: 20261210.001 (Beyla metrics scraped every 10 s, Alloy helm revision 10)
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 1: deployment model, kubeadm cluster on lab1 and every namespace on it,
-%   platform services (PostgreSQL, Argo CD, Jenkins, cert-manager, Rancher), observability stack used
+%   platform services (PostgreSQL, Argo CD, Jenkins, Rancher; cert-manager and the ClickHouse
+%   operator were removed on 10/12/2026), Chaos Mesh, observability stack used
 %   by the agent and RCA (Alloy, Beyla, Loki, Tempo, Prometheus), technical choices.
 % REQUIRES: main.tex (listings style, mapping/spec/bang environments); figures 25, 26, 29;
 %   screenshots in figures/screens/.
@@ -36,7 +37,7 @@ Tách quyền & Jenkins chỉ ghi vào registry và kho GitOps, không có quy�
 
 Hình \ref{fig:25-infra-lab1} thể hiện hạ tầng triển khai ở mức nút. Toàn bộ hệ thống chạy trên một máy chủ vật lý gồm ba lớp là phần cứng, hệ điều hành Ubuntu với containerd và cụm Kubernetes một nút. Các thành phần trong cụm được chia thành bốn nhóm chính:
 \begin{itemize}
-\item \textbf{Nền tảng cụm:} control plane do kubeadm dựng, Cilium, CoreDNS, metrics-server, local-path-provisioner, cert-manager và các thành phần của Rancher (agent, webhook).
+\item \textbf{Nền tảng cụm:} control plane do kubeadm dựng, Cilium, CoreDNS, metrics-server, local-path-provisioner và các thành phần của Rancher (agent, webhook).
 \item \textbf{Dữ liệu và quan sát:} PostgreSQL do CloudNativePG quản lý, Prometheus, Alertmanager, Grafana, Loki, Tempo, Alloy và Beyla.
 \item \textbf{Chuỗi CI/CD:} Jenkins controller, các Pod agent được tạo theo từng build và Argo CD.
 \item \textbf{Ứng dụng K8s-Hub:} frontend Next.js, backend FastAPI và sandbox chạy công cụ dòng lệnh.
@@ -207,13 +208,15 @@ Loki & 31100 & Đẩy và truy vấn logs từ ngoài cụm.\\
 PostgreSQL & 30432 & Kết nối từ máy phát triển khi chạy backend cục bộ.\\
 Hubble UI & 31235 & Quan sát luồng mạng.\\
 Alloy & 31245 & Giao diện xem pipeline thu thập.\\
+Chaos Dashboard & 32333 & Xem các thí nghiệm tạo lỗi của Chaos Mesh.\\
+Sock Shop (front-end) & 30001 & Giao diện ứng dụng thử nghiệm dùng để đánh giá RCA.\\
 \bottomrule
 \end{tabularx}
 \normalsize
 \end{minipage}\par\medskip
 \section{Cài đặt các dịch vụ nền}
 \label{sec:dichvunen}
-Các dịch vụ nền được cài bằng Helm. Helm đóng gói các manifest Kubernetes thành chart có tham số, và mỗi lần cài tạo ra một release có lịch sử phiên bản \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Các thành phần hạ tầng còn lại, gồm cert-manager, CloudNativePG, Tempo và operator ClickHouse, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, phần lớn hạ tầng được quản lý theo cùng cơ chế GitOps với ứng dụng.
+Các dịch vụ nền được cài bằng Helm. Helm đóng gói các manifest Kubernetes thành chart có tham số, và mỗi lần cài tạo ra một release có lịch sử phiên bản \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Hai thành phần hạ tầng còn lại là CloudNativePG và Tempo, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, phần lớn hạ tầng được quản lý theo cùng cơ chế GitOps với ứng dụng. cert-manager \cite{certmanager} và operator ClickHouse trước đây cũng là Application của Argo CD, phục vụ bản Langfuse tự cài trên cụm. Sau khi hệ thống chuyển sang Langfuse Cloud, hai thành phần này cùng dữ liệu ClickHouse còn lại đã được gỡ khỏi cụm ngày 10/12/2026.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các Helm release trên lab1}\label{tab:helm-releases}
 \small
@@ -229,6 +232,7 @@ loki & loki & loki 18.13.4 & 3.7.8\\
 argocd & argocd & argo-cd 10.9.2 & v3.5.3\\
 jenkins & jenkins & jenkins 5.9.63 & 2.568.3 (JDK 21)\\
 rancher-webhook & cattle-system & rancher-webhook 110.0.3 & 0.11.3\\
+chaos-mesh & chaos-mesh & chaos-mesh 2.8.9 & 2.8.9\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -316,9 +320,7 @@ agent:
 \end{lstlisting}
 
 Sau khi cài, một job Multibranch Pipeline tên \texttt{k8shub} được tạo, trỏ tới kho \nolinkurl{github.com/hoango277/K8s-Hub} và đọc \texttt{Jenkinsfile} ở gốc kho. Credential \texttt{k8shub-cicd} dạng tên người dùng và token được khai báo trong Jenkins để đẩy image lên GHCR và đẩy commit lên kho GitOps. Token chỉ nằm trong kho credential của Jenkins, không xuất hiện trong mã nguồn hay log build.
-\subsection{cert-manager và Rancher}
-cert-manager quản lý chứng chỉ TLS dưới dạng tài nguyên Kubernetes như \texttt{Issuer} và \texttt{Certificate}, tự cấp và gia hạn chứng chỉ khi đến hạn \cite{certmanager}. Trên \texttt{lab1}, cert-manager v1.21.2 được cài qua Argo CD. Hiện cert-manager cấp chứng chỉ tự ký cho webhook và endpoint metrics của operator ClickHouse thông qua \texttt{Issuer} \texttt{clickhouse-operator-selfsigned-issuer}.
-
+\subsection{Rancher}
 Rancher là nền tảng quản lý nhiều cụm Kubernetes qua giao diện web \cite{rancher}. Ngày 21/10/2026, cụm \texttt{lab1} được import vào máy chủ Rancher v2.15.2 chạy trên một máy khác trong mạng LAN, địa chỉ \nolinkurl{https://rancher.192.168.1.27.sslip.io}. Khi import, Rancher cài vào namespace \texttt{cattle-system} hai thành phần. Deployment \texttt{cattle-cluster-agent} chủ động kết nối ra máy chủ Rancher để nhận lệnh quản lý. \texttt{rancher-webhook} kiểm tra các thay đổi trên tài nguyên của Rancher. Hai namespace \texttt{cattle-impersonation-system} và \texttt{local} cũng được tạo trong quá trình này. Tại thời điểm viết báo cáo, \texttt{cattle-cluster-agent} được đặt 0 bản sao nên cụm không kết nối với Rancher. Việc quản trị hằng ngày dùng \texttt{kubectl}, giao diện Argo CD và Grafana.
 
 \section{Hệ thống quan sát phục vụ agent và RCA}
@@ -391,7 +393,7 @@ Logs trong Loki được xem trên Grafana bằng chức năng Explore. Hình \r
 \subsection{Traces và metrics HTTP bằng Beyla}
 Beyla gắn chương trình eBPF vào nhân Linux để quan sát lời gọi HTTP, gRPC và SQL của các tiến trình, rồi sinh span và metrics theo chuẩn OpenTelemetry \cite{beyla}. Ưu điểm của cách tiếp cận này là không cần sửa mã hay thêm thư viện vào backend và frontend. Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy.
 
-Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, nhằm tránh tự đo chính lưu lượng gửi tới các kho dữ liệu. Trace được lấy mẫu 20\% theo bộ lấy mẫu \texttt{parentbased\_traceidratio}, được \texttt{otelcol.processor.batch} xử lý theo lô rồi gửi sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla và đẩy vào Prometheus qua \texttt{remote\_write}. Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium.
+Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, nhằm tránh tự đo chính lưu lượng gửi tới các kho dữ liệu. Trace được lấy mẫu 20\% theo bộ lấy mẫu \texttt{parentbased\_traceidratio}, được \texttt{otelcol.processor.batch} xử lý theo lô rồi gửi sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla mỗi 10 giây và đẩy vào Prometheus qua \texttt{remote\_write}. Chu kỳ mặc định của Alloy là 60 giây. Ngày 10/12/2026, nhóm rút chu kỳ này xuống 10 giây để metrics HTTP có đủ điểm dữ liệu cho các lỗi ngắn trong đánh giá RCA (Mục \ref{sec:danhgia-chaos}). Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium.
 \begin{lstlisting}[language={},caption={Cấu hình Beyla trong Alloy (trích)},label={lst:alloy-beyla}]
 beyla.ebpf "default" {
   attributes {
@@ -429,8 +431,9 @@ beyla.ebpf "default" {
   }
 }
 prometheus.scrape "beyla" {
-  targets    = beyla.ebpf.default.targets
-  forward_to = [prometheus.remote_write.kps.receiver]
+  targets         = beyla.ebpf.default.targets
+  scrape_interval = "10s"
+  forward_to      = [prometheus.remote_write.kps.receiver]
 }
 // otelcol.processor.batch -> otelcol.exporter.otlp "tempo"
 //   endpoint = "tempo.tempo.svc.cluster.local:4317"
@@ -505,6 +508,34 @@ spec:
               type: Bearer
               credentials: { name: k8s-hub-rca-webhook, key: token }
 \end{lstlisting}
+\subsection{Môi trường tạo lỗi bằng Chaos Mesh}
+\label{sec:chaos-mesh}
+Để đánh giá RCA với các lỗi gần với sự cố thật, nhóm cài Chaos Mesh 2.8.9 lên \texttt{lab1} bằng chart \texttt{chaos-mesh/chaos-mesh}, vào namespace \texttt{chaos-mesh} \cite{chaosmesh}. Chaos Mesh gồm ba thành phần. Thành phần thứ nhất là controller-manager, theo dõi các tài nguyên thí nghiệm như StressChaos, PodChaos, NetworkChaos và điều phối việc tạo lỗi. Thành phần thứ hai là chaos-daemon, chạy trên mỗi nút dưới dạng DaemonSet có đặc quyền và dùng socket của containerd để tìm container cần tạo lỗi. Thành phần thứ ba là Chaos Dashboard, giao diện web ở NodePort 32333. Đoạn mã \ref{lst:chaos-values} là các giá trị chính dùng khi cài và chú thích của namespace được phép tạo lỗi.
+\begin{lstlisting}[language={},caption={Giá trị cài Chaos Mesh và namespace được phép tạo lỗi},label={lst:chaos-values}]
+controllerManager:
+  replicaCount: 1
+  enableFilterNamespace: true
+chaosDaemon:
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+dashboard:
+  securityMode: true
+  service: { type: NodePort, nodePort: 32333 }
+dnsServer:
+  create: false
+enableProfiling: false
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sock-shop
+  annotations:
+    chaos-mesh.org/inject: enabled
+\end{lstlisting}
+
+Chaos-daemon có quyền can thiệp vào mọi container trên nút. Vì vậy, Chaos Mesh được cài với tùy chọn \texttt{enableFilterNamespace}. Khi bật tùy chọn này, Chaos Mesh chỉ tạo lỗi trong các namespace có chú thích \texttt{chaos-mesh.org/inject=enabled}. Trên \texttt{lab1}, chỉ namespace \texttt{sock-shop} của ứng dụng thử nghiệm có chú thích này, nên các thí nghiệm không thể tác động tới \texttt{k8s-hub}, \texttt{monitoring} hay các namespace khác. Controller chỉ chạy một bản sao vì cụm chỉ có một nút, còn máy chủ DNS của Chaos Mesh không được cài vì đánh giá không dùng lỗi DNS.
+
+Ứng dụng bị tạo lỗi là Sock Shop, một ứng dụng bán hàng mẫu gồm các microservice giao tiếp chủ yếu bằng HTTP \cite{sockshop}. Sock Shop là một trong ba ứng dụng của bộ đánh giá RCAEval và là ứng dụng dùng để đánh giá MicroRCA \cite{rcaeval,microrca}. Ứng dụng được triển khai từ tệp manifest gốc, chỉ sửa một số điểm để chạy được trên \texttt{lab1}, như cố định phiên bản MongoDB 3.4 cho các dịch vụ Java cũ. Một Deployment sinh tải gửi yêu cầu liên tục theo luồng mua hàng gồm xem danh mục, đăng nhập, thêm sản phẩm vào giỏ và đặt hàng. Beyla tự thu metrics HTTP của các dịch vụ này như với các namespace khác, nên RCA có đủ dữ liệu mà không cần sửa ứng dụng. Chaos Mesh và Sock Shop chỉ phục vụ đánh giá và không thuộc hệ thống K8s-Hub, nên không có trong Hình \ref{fig:25-infra-lab1}. Quy trình và kết quả đánh giá được trình bày ở Mục \ref{sec:danhgia-rca}.
 \subsection{Kết nối hệ thống quan sát với backend}
 Backend nhận địa chỉ các kho dữ liệu quan sát qua biến môi trường trong ConfigMap do Helm chart tạo. Mọi địa chỉ đều là tên DNS nội bộ, không đi qua NodePort. Bảng \ref{tab:obs-backend} đối chiếu từng nguồn với nhóm detector của RCA đã trình bày ở Chương \ref{chap:kythuat}.
 \par\medskip\noindent\begin{minipage}{\linewidth}

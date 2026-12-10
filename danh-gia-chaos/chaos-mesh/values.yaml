@@ -1,0 +1,45 @@
+# Helm values for Chaos Mesh 2.8.9 on lab1 (single node, kubeadm, containerd 2.2.2).
+# Installed 10/12/2026 for the RCA evaluation (danh-gia-chaos/README.md):
+#   helm upgrade --install chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh --create-namespace \
+#     --version 2.8.9 -f ~/chaos-mesh-values.yaml --wait --timeout 10m
+#
+# Faults can only be injected into namespaces annotated chaos-mesh.org/inject=enabled
+# (enableFilterNamespace), so the experiments cannot touch k8s-hub, monitoring or any
+# other namespace by mistake. Only the test namespace sock-shop carries the annotation.
+
+controllerManager:
+  # One node: three replicas (the default) would only waste memory.
+  replicaCount: 1
+  enableFilterNamespace: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+
+chaosDaemon:
+  # lab1 runs containerd, not Docker (the chart default).
+  runtime: containerd
+  socketPath: /run/containerd/containerd.sock
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+
+dashboard:
+  create: true
+  # The dashboard asks for a Kubernetes token (default securityMode).
+  securityMode: true
+  service:
+    type: NodePort
+    nodePort: 32333
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+
+# DNSChaos is not used in the evaluation; the DNS server would only take resources.
+dnsServer:
+  create: false
+
+# No pprof endpoints in the controller and daemons.
+enableProfiling: false

@@ -1,6 +1,6 @@
 % FILE: chuong-1.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.001
+% VERSION: 20261210.001 (paragraph on the Multi-source BARO layer, app d89d5cc)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Chapter 1: problem, goals, scope, Kubernetes and observability background, natural-language
@@ -83,9 +83,13 @@ Với các thay đổi hỗ trợ hoàn tác, backend lưu trạng thái ngay tr
 \subsection{Tổ chức bằng chứng và quan hệ nhân quả}
 Phân tích nguyên nhân gốc là quá trình tìm nguyên nhân dẫn tới một triệu chứng trong một khoảng thời gian xác định. K8s-Hub đọc trạng thái hiện tại của các tài nguyên, dựng quan hệ giữa chúng và tìm các phụ thuộc giữa các dịch vụ. Các bộ phát hiện (detector) chuyển dữ liệu thô thành sự kiện gồm loại sự kiện, đối tượng, thời điểm và bằng chứng. Sau đó, tập luật mô tả các quan hệ nhân quả có thể xảy ra dựa trên loại sự kiện, quan hệ tài nguyên và thứ tự thời gian. Chẳng hạn, một lần cập nhật image và một lỗi kéo image chỉ được nối với nhau khi thỏa mãn điều kiện của luật tương ứng. Mỗi cạnh trong đồ thị lưu tên luật và trọng số để kỹ sư có thể kiểm tra chuỗi giải thích.
 \subsection{Xếp hạng và báo cáo}
-Các nguyên nhân ứng viên được xếp hạng bằng thuật toán Personalized PageRank chạy ngược từ triệu chứng về nguyên nhân, kết hợp hệ số theo loại sự kiện và hệ số học từ phản hồi của kỹ sư. Mỗi nguyên nhân đi kèm chuỗi sự kiện giải thích và một điểm chuẩn hóa thể hiện mức ưu tiên tương đối trong lượt phân tích đó. Khi thiếu một nguồn quan sát quan trọng, kết quả đi kèm cảnh báo để kỹ sư đánh giá mức độ đủ căn cứ của kết luận.
+Các nguyên nhân ứng viên được xếp hạng bằng thuật toán Personalized PageRank chạy ngược từ triệu chứng về nguyên nhân, kết hợp hệ số theo loại sự kiện và hệ số học từ phản hồi của kỹ sư. Đồ thị được dựng theo cách của Groot, phương pháp phân tích nguyên nhân gốc đã được các nhóm SRE của eBay sử dụng \cite{groot}. Việc xếp hạng nguyên nhân bằng Personalized PageRank cũng đã được dùng trong MonitorRank, MicroRCA và GrootRank \cite{monitorrank,microrca,groot}. Mỗi nguyên nhân đi kèm chuỗi sự kiện giải thích và một điểm chuẩn hóa thể hiện mức ưu tiên tương đối trong lượt phân tích đó. Khi thiếu một nguồn quan sát quan trọng, kết quả đi kèm cảnh báo để kỹ sư đánh giá mức độ đủ căn cứ của kết luận.
+
+Đồ thị sự kiện chỉ tìm được nguyên nhân khi có luật phù hợp và khi detector đã thấy bất thường. Vì vậy, K8s-Hub chạy thêm Multi-source BARO, phương pháp xác định dịch vụ bị lỗi từ metrics và log của mọi dịch vụ mà không cần luật \cite{baro}. BARO dùng phát hiện điểm thay đổi Bayes trực tuyến để tìm thời điểm bất thường bắt đầu, rồi xếp hạng dịch vụ theo mức lệch của từng chuỗi số liệu so với giai đoạn bình thường \cite{bocpd}. Kết quả của BARO cho biết dịch vụ nào bị lỗi, còn đồ thị sự kiện giải thích chuyện gì đã xảy ra trên dịch vụ đó.
 
 Sau phần xếp hạng tất định, mô hình ngôn ngữ viết báo cáo từ các bằng chứng đã được tổ chức và có thể kiểm chứng thêm bằng một số lời gọi công cụ giới hạn. Báo cáo được kiểm tra cấu trúc và tham chiếu trước khi lưu. Kết quả xếp hạng được lưu riêng nên vẫn còn khi bước viết báo cáo gặp lỗi. Khi mô hình xác nhận nguyên nhân gốc và chọn được một bản sửa phù hợp, bản sửa đó được tự động đưa vào hàng chờ phê duyệt nhưng không bao giờ tự thực thi. Chương \ref{chap:kythuat} trình bày chi tiết các kỹ thuật này.
+\subsection{Kiểm chứng bằng tạo lỗi có chủ đích}
+Để kiểm chứng một phương pháp phân tích nguyên nhân gốc, cần các sự cố đã biết trước nguyên nhân. Chaos engineering là cách chủ động tạo lỗi có kiểm soát trên một hệ thống đang chạy để quan sát phản ứng của hệ thống đó. Chaos Mesh là nền tảng chaos engineering cho Kubernetes do CNCF quản lý. Công cụ này cho phép khai báo các lỗi như stress CPU, stress bộ nhớ, pod hỏng, trễ mạng và mất gói bằng tài nguyên Kubernetes \cite{chaosmesh,cncfchaos}. Các nghiên cứu về phân tích nguyên nhân gốc như DejaVu và TVDiag đã dùng Chaos Mesh để tạo dữ liệu đánh giá \cite{dejavu,tvdiag}. Bộ đánh giá RCAEval định nghĩa các chỉ số AC@k và Avg@k để so sánh kết quả giữa các phương pháp \cite{rcaeval}. K8s-Hub được đánh giá theo cách này trên ứng dụng mẫu Sock Shop, kết quả được trình bày ở Mục \ref{sec:danhgia-rca}.
 
 \section{Kỹ năng, công cụ và khả năng quan sát}
 \subsection{Tái sử dụng quy trình vận hành}
@@ -136,8 +140,10 @@ Backend & Python 3.14, FastAPI 0.141, Uvicorn 0.53, Pydantic 2.13 & REST API, SS
 Lưu trữ & PostgreSQL 18, SQLAlchemy 2.0 (async), asyncpg 0.31, Alembic 1.20 & Lưu tài khoản, hội thoại, đề xuất, kết quả chẩn đoán; migration lược đồ.\\
 Trợ lý AI & LangGraph 1.2, LangChain Core 1.6; Groq, Google Gemini, OpenRouter; MCP 2.2 & Điều phối agent, gọi mô hình và công cụ.\\
 Kết nối cụm & kubernetes-asyncio 36.1 & Đọc tài nguyên, dry-run và thực thi thay đổi.\\
+Xếp hạng dịch vụ & fse-baro 0.2.2, RCAEval 1.12.3 (từ commit \texttt{d89d5cc}) & Mã của tác giả BARO cho tầng thứ nhất của RCA.\\
 Quan sát & Prometheus, Loki, Tempo, Alloy với Beyla; Langfuse 4 (Langfuse Cloud) & Nguồn bằng chứng cho RCA; dấu vết hoạt động LLM.\\
 Triển khai & Docker image, Helm, Jenkins, Argo CD, Kubernetes v1.37 & Đóng gói, CI/CD và môi trường chạy.\\
+Đánh giá RCA & Chaos Mesh 2.8.9, ứng dụng mẫu Sock Shop & Tạo lỗi có nhãn để kiểm chứng phân tích nguyên nhân gốc.\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -152,4 +158,4 @@ Frontend và backend được đóng gói thành hai container image. Khi có co
 \section{Kết luận chương}
 Chương 1 đã trình bày bài toán vận hành ứng dụng trên Kubernetes mà đề tài hướng tới. Khi xử lý sự cố, người vận hành phải kết hợp dữ liệu từ nhiều nguồn và cần một cách tra cứu cụm thuận tiện hơn. Các thay đổi trên cụm cũng cần được kiểm soát chặt chẽ. Từ bài toán đó, K8s-Hub được định hướng với ba nhóm chức năng chính là hội thoại, phê duyệt thay đổi và phân tích nguyên nhân gốc, cùng thư viện kỹ năng, công cụ và khả năng quan sát. Chương cũng giới thiệu các khái niệm DevOps, CI/CD, GitOps và các công nghệ được sử dụng trong hệ thống.
 
-Trên cơ sở đó, Chương \ref{chap:phantich} trình bày quá trình phân tích và thiết kế hệ thống thông qua các use case, mô hình lớp, biểu đồ hoạt động và biểu đồ tuần tự.
+Trên cơ sở đó, Chương \ref{chap:phantich} trình bày quá trình phân tích và thiết kế hệ thống, gồm các use case, mô hình lớp, biểu đồ hoạt động và biểu đồ tuần tự.

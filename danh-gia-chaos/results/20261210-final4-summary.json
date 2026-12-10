@@ -1,0 +1,2008 @@
+{
+  "overall": {
+    "front-end/baro": {
+      "n": 13,
+      "AC@1": 0.46153846153846156,
+      "AC@3": 0.6923076923076923,
+      "Avg@3": 0.5641025641025641,
+      "MRR": 0.5512820512820513
+    },
+    "front-end/earliest": {
+      "n": 13,
+      "AC@1": 0.9230769230769231,
+      "AC@3": 0.9230769230769231,
+      "Avg@3": 0.923076923076923,
+      "MRR": 0.9230769230769231
+    },
+    "front-end/k8s-hub": {
+      "n": 13,
+      "AC@1": 1.0,
+      "AC@3": 1.0,
+      "Avg@3": 1.0,
+      "MRR": 1.0
+    },
+    "front-end/prior": {
+      "n": 13,
+      "AC@1": 0.7692307692307693,
+      "AC@3": 1.0,
+      "Avg@3": 0.8974358974358975,
+      "MRR": 0.8717948717948718
+    },
+    "namespace/baro": {
+      "n": 13,
+      "AC@1": 0.46153846153846156,
+      "AC@3": 0.6923076923076923,
+      "Avg@3": 0.5641025641025641,
+      "MRR": 0.5512820512820513
+    },
+    "namespace/earliest": {
+      "n": 13,
+      "AC@1": 0.9230769230769231,
+      "AC@3": 0.9230769230769231,
+      "Avg@3": 0.923076923076923,
+      "MRR": 0.9230769230769231
+    },
+    "namespace/k8s-hub": {
+      "n": 13,
+      "AC@1": 1.0,
+      "AC@3": 1.0,
+      "Avg@3": 1.0,
+      "MRR": 1.0
+    },
+    "namespace/k8s-hub+llm": {
+      "n": 13,
+      "AC@1": 0.8461538461538461,
+      "AC@3": 0.8461538461538461,
+      "Avg@3": 0.8461538461538461,
+      "MRR": 0.8461538461538461
+    },
+    "namespace/prior": {
+      "n": 13,
+      "AC@1": 0.7692307692307693,
+      "AC@3": 1.0,
+      "Avg@3": 0.8974358974358975,
+      "MRR": 0.8717948717948718
+    }
+  },
+  "by_fault": {
+    "front-end/baro": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 1.0,
+        "Avg@3": 0.7777777777777777,
+        "MRR": 0.7777777777777778
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 0.0,
+        "AC@3": 0.0,
+        "Avg@3": 0.0,
+        "MRR": 0.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 0.0,
+        "AC@3": 0.0,
+        "Avg@3": 0.0,
+        "MRR": 0.0
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 1.0,
+        "Avg@3": 0.7777777777777777,
+        "MRR": 0.7777777777777778
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 1.0,
+        "Avg@3": 0.8888888888888888,
+        "MRR": 0.8333333333333334
+      }
+    },
+    "front-end/earliest": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 0.6666666666666666,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.6666666666666666
+      }
+    },
+    "front-end/k8s-hub": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      }
+    },
+    "front-end/prior": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 0.0,
+        "AC@3": 1.0,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.5
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 0.3333333333333333,
+        "AC@3": 1.0,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.611111111111111
+      }
+    },
+    "namespace/baro": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 1.0,
+        "Avg@3": 0.7777777777777777,
+        "MRR": 0.7777777777777778
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 0.0,
+        "AC@3": 0.0,
+        "Avg@3": 0.0,
+        "MRR": 0.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 0.0,
+        "AC@3": 0.0,
+        "Avg@3": 0.0,
+        "MRR": 0.0
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 1.0,
+        "Avg@3": 0.7777777777777777,
+        "MRR": 0.7777777777777778
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 1.0,
+        "Avg@3": 0.8888888888888888,
+        "MRR": 0.8333333333333334
+      }
+    },
+    "namespace/earliest": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 0.6666666666666666,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.6666666666666666
+      }
+    },
+    "namespace/k8s-hub": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      }
+    },
+    "namespace/k8s-hub+llm": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 0.6666666666666666,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.6666666666666666
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 0.6666666666666666,
+        "AC@3": 0.6666666666666666,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.6666666666666666
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      }
+    },
+    "namespace/prior": {
+      "cpu": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "mem": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "pod-failure": {
+        "n": 1,
+        "AC@1": 0.0,
+        "AC@3": 1.0,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.5
+      },
+      "delay": {
+        "n": 3,
+        "AC@1": 1.0,
+        "AC@3": 1.0,
+        "Avg@3": 1.0,
+        "MRR": 1.0
+      },
+      "loss": {
+        "n": 3,
+        "AC@1": 0.3333333333333333,
+        "AC@3": 1.0,
+        "Avg@3": 0.6666666666666666,
+        "MRR": 0.611111111111111
+      }
+    }
+  },
+  "type_ok": {
+    "front-end/baro": 0.0,
+    "front-end/earliest": 0.6923076923076923,
+    "front-end/k8s-hub": 0.7692307692307693,
+    "front-end/prior": 0.7692307692307693,
+    "namespace/baro": 0.0,
+    "namespace/earliest": 0.6923076923076923,
+    "namespace/k8s-hub": 0.7692307692307693,
+    "namespace/k8s-hub+llm": 0.6923076923076923,
+    "namespace/prior": 0.7692307692307693
+  },
+  "multi": {
+    "front-end/baro": {
+      "cases": 3,
+      "both_in_top3": 2,
+      "one_in_top3": 2,
+      "top1_is_a_cause": 0,
+      "AC@1": 0.0,
+      "AC@3": 0.6666666666666666
+    },
+    "front-end/earliest": {
+      "cases": 3,
+      "both_in_top3": 2,
+      "one_in_top3": 3,
+      "top1_is_a_cause": 3,
+      "AC@1": 1.0,
+      "AC@3": 0.8333333333333334
+    },
+    "front-end/k8s-hub": {
+      "cases": 3,
+      "both_in_top3": 2,
+      "one_in_top3": 3,
+      "top1_is_a_cause": 3,
+      "AC@1": 1.0,
+      "AC@3": 0.8333333333333334
+    },
+    "front-end/prior": {
+      "cases": 3,
+      "both_in_top3": 3,
+      "one_in_top3": 3,
+      "top1_is_a_cause": 3,
+      "AC@1": 1.0,
+      "AC@3": 1.0
+    },
+    "namespace/baro": {
+      "cases": 3,
+      "both_in_top3": 2,
+      "one_in_top3": 2,
+      "top1_is_a_cause": 0,
+      "AC@1": 0.0,
+      "AC@3": 0.6666666666666666
+    },
+    "namespace/earliest": {
+      "cases": 3,
+      "both_in_top3": 1,
+      "one_in_top3": 3,
+      "top1_is_a_cause": 3,
+      "AC@1": 1.0,
+      "AC@3": 0.6666666666666666
+    },
+    "namespace/k8s-hub": {
+      "cases": 3,
+      "both_in_top3": 2,
+      "one_in_top3": 3,
+      "top1_is_a_cause": 3,
+      "AC@1": 1.0,
+      "AC@3": 0.8333333333333334
+    },
+    "namespace/k8s-hub+llm": {
+      "cases": 3,
+      "both_in_top3": 2,
+      "one_in_top3": 3,
+      "top1_is_a_cause": 3,
+      "AC@1": 1.0,
+      "AC@3": 0.8333333333333334
+    },
+    "namespace/prior": {
+      "cases": 3,
+      "both_in_top3": 3,
+      "one_in_top3": 3,
+      "top1_is_a_cause": 3,
+      "AC@1": 1.0,
+      "AC@3": 1.0
+    }
+  },
+  "mean_seconds": 7.430911125,
+  "cases": [
+    {
+      "id": "s01",
+      "faults": [
+        [
+          "cpu",
+          "carts"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "cpu",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s02",
+      "faults": [
+        [
+          "delay",
+          "carts"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s03",
+      "faults": [
+        [
+          "cpu",
+          "orders"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s04",
+      "faults": [
+        [
+          "delay",
+          "orders"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "delay",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s05",
+      "faults": [
+        [
+          "loss",
+          "catalogue"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "loss",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s06",
+      "faults": [
+        [
+          "mem",
+          "catalogue"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "mem",
+            "service": "catalogue",
+            "rank": null,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s09",
+      "faults": [
+        [
+          "mem",
+          "carts"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "mem",
+            "service": "carts",
+            "rank": null,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s10",
+      "faults": [
+        [
+          "loss",
+          "orders"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 2,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "loss",
+            "service": "orders",
+            "rank": 2,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s11",
+      "faults": [
+        [
+          "delay",
+          "catalogue"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "delay",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s12",
+      "faults": [
+        [
+          "loss",
+          "carts"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s13",
+      "faults": [
+        [
+          "pod-failure",
+          "orders"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "pod-failure",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s14",
+      "faults": [
+        [
+          "mem",
+          "orders"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "s15",
+      "faults": [
+        [
+          "cpu",
+          "catalogue"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "m01",
+      "faults": [
+        [
+          "cpu",
+          "catalogue"
+        ],
+        [
+          "delay",
+          "carts"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 2,
+            "type_ok": false
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "cpu",
+            "service": "catalogue",
+            "rank": 2,
+            "type_ok": false
+          },
+          {
+            "fault": "delay",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "m02",
+      "faults": [
+        [
+          "mem",
+          "orders"
+        ],
+        [
+          "pod-failure",
+          "catalogue"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": 3,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": null,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": 3,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "mem",
+            "service": "orders",
+            "rank": null,
+            "type_ok": false
+          },
+          {
+            "fault": "pod-failure",
+            "service": "catalogue",
+            "rank": null,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    },
+    {
+      "id": "m03",
+      "faults": [
+        [
+          "loss",
+          "carts"
+        ],
+        [
+          "cpu",
+          "orders"
+        ]
+      ],
+      "grades": {
+        "front-end/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 3,
+            "type_ok": true
+          }
+        ],
+        "front-end/prior": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": false
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/earliest": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 3,
+            "type_ok": true
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "front-end/baro": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": false
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 3,
+            "type_ok": false
+          }
+        ],
+        "namespace/k8s-hub": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 1,
+            "type_ok": true
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 3,
+            "type_ok": true
+          }
+        ],
+        "namespace/prior": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": false
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/earliest": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": true
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/k8s-hub+llm": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": true
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 1,
+            "type_ok": true
+          }
+        ],
+        "namespace/baro": [
+          {
+            "fault": "loss",
+            "service": "carts",
+            "rank": 2,
+            "type_ok": false
+          },
+          {
+            "fault": "cpu",
+            "service": "orders",
+            "rank": 3,
+            "type_ok": false
+          }
+        ]
+      },
+      "injected": true
+    }
+  ]
+}
