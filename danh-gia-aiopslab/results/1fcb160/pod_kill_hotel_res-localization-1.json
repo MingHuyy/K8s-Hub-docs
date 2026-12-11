@@ -1,0 +1,72 @@
+{
+  "problem": "pod_kill_hotel_res-localization-1",
+  "session": "608d5841-ec7d-46dc-bcdd-7d05783b5534",
+  "target": "user",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T04:40:30.167152+00:00",
+  "injected": "2026-12-11T04:48:28.388561+00:00",
+  "finished": "2026-12-11T04:53:11.959721+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 153.63576984405518,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 607.9828524589539,
+  "k8s_hub": {
+    "algorithm_seconds": 3.3,
+    "report_seconds": 33.5,
+    "run_id": "837c1f15-ad7a-4b28-90d8-fb968350d127",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T04:44:28.695639Z",
+      "2026-12-11T04:50:28.695639Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ContainerConfigError:Pod/test-hotel-reservation/user-68bf55465c-t26s9",
+        "score": 0.4819,
+        "service": "user"
+      },
+      {
+        "rank": 2,
+        "event_id": "CrashLoop:Pod/test-hotel-reservation/user-68bf55465c-t26s9",
+        "score": 0.3012,
+        "service": "user"
+      },
+      {
+        "rank": 3,
+        "event_id": "RestartSpike:Pod/test-hotel-reservation/user-68bf55465c-t26s9",
+        "score": 0.2169,
+        "service": "user"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "confirmed",
+      "3": "confirmed"
+    },
+    "summary": "The user pod failed to start because the container entrypoint 'user' was missing, causing a ContainerConfigError, which triggered a CrashLoopBackOff and repeated restarts.",
+    "tokens": {
+      "input": 5171,
+      "output": 1185
+    },
+    "answer": [
+      "user"
+    ],
+    "answer_llm": [
+      "user"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

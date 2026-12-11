@@ -1,0 +1,72 @@
+{
+  "problem": "k8s_target_port-misconfig-localization-1",
+  "session": "d091dbec-69b6-4f5c-b24b-258bc9dc51db",
+  "target": "user-service",
+  "namespace": "test-social-network",
+  "started": "2026-12-11T05:41:14.275661+00:00",
+  "injected": "2026-12-11T05:49:44.724987+00:00",
+  "finished": "2026-12-11T05:54:10.146214+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 0.0,
+    "TTL": 259.7360861301422,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 9,
+    "success": false,
+    "is_subset": false
+  },
+  "framework_overhead_s": 515.375022649765,
+  "k8s_hub": {
+    "algorithm_seconds": 79.2,
+    "report_seconds": 139.6,
+    "run_id": "a1ff71d4-0e64-4594-bc4b-ed56292343f8",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T05:45:46.025878Z",
+      "2026-12-11T05:51:46.025878Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ErrorRateSpike:Workload/test-social-network/nginx-thrift",
+        "score": 1.0,
+        "service": "nginx-thrift"
+      },
+      {
+        "rank": 2,
+        "event_id": "MetricAnomaly:Workload/test-social-network/user-mention-service",
+        "score": 0.0,
+        "service": "user-mention-service"
+      },
+      {
+        "rank": 3,
+        "event_id": "MetricAnomaly:Workload/kube-system/coredns",
+        "score": 0.0,
+        "service": null
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "refuted",
+      "3": "refuted"
+    },
+    "summary": "nginx-thrift returned 100% 5xx errors due to connection refusals to its localhost backend, causing the observed error-rate spike; memory and CPU anomalies were unrelated.",
+    "tokens": {
+      "input": 17824,
+      "output": 2386
+    },
+    "answer": [
+      "nginx-thrift"
+    ],
+    "answer_llm": [
+      "nginx-thrift"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 0.0,
+    "success": false
+  }
+}

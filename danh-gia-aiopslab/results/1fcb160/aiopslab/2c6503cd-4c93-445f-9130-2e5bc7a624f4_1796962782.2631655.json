@@ -1,0 +1,26 @@
+{
+    "agent": "k8s-hub",
+    "session_id": "2c6503cd-4c93-445f-9130-2e5bc7a624f4",
+    "problem_id": "wrong_bin_usage-localization-1",
+    "start_time": 1796962782.2631655,
+    "end_time": 1796962980.060007,
+    "trace": [
+        {
+            "role": "assistant",
+            "content": "```\nsubmit([\"profile\"])\n```"
+        },
+        {
+            "role": "env",
+            "content": "1"
+        }
+    ],
+    "results": {
+        "Localization Accuracy": 100.0,
+        "TTL": 197.79684162139893,
+        "steps": 1,
+        "in_tokens": 1,
+        "out_tokens": 7,
+        "success": true,
+        "is_subset": true
+    }
+}

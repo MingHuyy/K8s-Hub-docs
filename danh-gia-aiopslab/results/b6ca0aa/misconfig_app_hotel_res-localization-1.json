@@ -1,0 +1,65 @@
+{
+  "problem": "misconfig_app_hotel_res-localization-1",
+  "session": "5c667ec4-da91-4781-9951-d055281b7064",
+  "target": "geo",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T03:00:40.339299+00:00",
+  "injected": "2026-12-11T03:11:05.327456+00:00",
+  "finished": "2026-12-11T03:16:19.037540+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 141.55465245246887,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 797.0328750610352,
+  "k8s_hub": {
+    "algorithm_seconds": 6.3,
+    "report_seconds": 21.5,
+    "run_id": "1204e1c5-4304-4efd-9da1-9ced1601ce72",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T03:07:05.650538Z",
+      "2026-12-11T03:13:05.650538Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "Rollout:Workload/test-hotel-reservation/geo",
+        "score": 0.7969,
+        "service": "geo"
+      },
+      {
+        "rank": 2,
+        "event_id": "RestartSpike:Pod/test-hotel-reservation/geo-8478d4898d-n9qhg",
+        "score": 0.125,
+        "service": "geo"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "confirmed"
+    },
+    "summary": "The geo deployment crashed after a rollout to image yinfangchen/geo:app3 because the container could not connect to the MongoDB service, causing a CrashLoopBackOff and restart spikes.",
+    "tokens": {
+      "input": 9845,
+      "output": 1311
+    },
+    "answer": [
+      "geo"
+    ],
+    "answer_llm": [
+      "geo"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "problem": "k8s_target_port-misconfig-localization-1",
+  "session": "06f0c836-cbf4-42ad-85fb-3d83732d88c3",
+  "target": "user-service",
+  "namespace": "test-social-network",
+  "started": "2026-12-11T06:53:45.109069+00:00",
+  "injected": "2026-12-11T07:01:46.994882+00:00",
+  "finished": "2026-12-11T07:06:05.734434+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 253.81403470039368,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 8,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 486.58367133140564,
+  "k8s_hub": {
+    "algorithm_seconds": 103.4,
+    "report_seconds": 133.7,
+    "run_id": "ef4415b0-becb-4977-b5e3-ab7b3f3f7858",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T06:57:47.312987Z",
+      "2026-12-11T07:03:47.312987Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ServiceChange:Service/test-social-network/user-service",
+        "score": 0.9589,
+        "service": "user-service"
+      },
+      {
+        "rank": 2,
+        "event_id": "MetricAnomaly:Workload/test-social-network/url-shorten-service",
+        "score": 0.0,
+        "service": "url-shorten-service"
+      },
+      {
+        "rank": 3,
+        "event_id": "MetricAnomaly:Workload/test-social-network/user-memcached",
+        "score": 0.0,
+        "service": "user-memcached"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "refuted",
+      "3": "unclear"
+    },
+    "summary": "User-service ServiceChange broke the targetPort, causing nginx‑thrift 5xx errors.",
+    "tokens": {
+      "input": 19702,
+      "output": 2215
+    },
+    "answer": [
+      "user-service"
+    ],
+    "answer_llm": [
+      "user-service"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "problem": "assign_to_non_existent_node_social_net-localization-1",
+  "session": "5455b871-ea35-4e8c-a75c-e26fadc1c5ee",
+  "target": "user-service",
+  "namespace": "test-social-network",
+  "started": "2026-12-11T07:47:27.403488+00:00",
+  "injected": "2026-12-11T07:55:30.783877+00:00",
+  "finished": "2026-12-11T07:58:00.515706+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 143.59519338607788,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 8,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 488.41312646865845,
+  "k8s_hub": {
+    "algorithm_seconds": 3.3,
+    "report_seconds": 23.5,
+    "run_id": "54954544-1403-4fd5-906d-ffe953ba909b",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T07:51:31.135387Z",
+      "2026-12-11T07:57:31.135387Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "Rollout:Workload/test-social-network/user-service",
+        "score": 0.1782,
+        "service": "user-service"
+      },
+      {
+        "rank": 2,
+        "event_id": "Unschedulable:Pod/test-social-network/user-service-8cd6c4479-cvl94",
+        "score": 0.5819,
+        "service": "user-service"
+      },
+      {
+        "rank": 3,
+        "event_id": "ServiceNoEndpoints:Service/test-social-network/user-service",
+        "score": 0.2097,
+        "service": "user-service"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 2,
+    "verdicts": {
+      "1": "unclear",
+      "2": "confirmed",
+      "3": "confirmed"
+    },
+    "summary": "The user-service deployment could not schedule its pod due to a nodeSelector mismatch, resulting in zero ready replicas and a service with no endpoints; an unrelated 5xx spike was observed in nginx‑thrift.",
+    "tokens": {
+      "input": 19415,
+      "output": 2682
+    },
+    "answer": [
+      "user-service"
+    ],
+    "answer_llm": [
+      "user-service"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

@@ -1,6 +1,6 @@
 % FILE: tai-lieu-tham-khao.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261210.001 (BARO, BOCPD and Drain for the RCA chapter, checked on Crossref/arXiv on 10/12/2026)
+% VERSION: 20261211.001 (AIOpsLab, DeathStarBench; entries of the replaced Chaos Mesh evaluation removed)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
@@ -17,6 +17,7 @@
 \bibitem{argocdhooks} Argo Project. \emph{Resource Hooks}. Tài liệu chính thức của Argo CD. URL: \url{https://argo-cd.readthedocs.io/en/stable/user-guide/resource_hooks/}.
 \bibitem{certmanager} cert-manager Authors. \emph{cert-manager documentation}. Tài liệu chính thức. URL: \url{https://cert-manager.io/docs/}.
 \bibitem{chaosmesh} Chaos Mesh Authors. \emph{Chaos Mesh documentation}. Tài liệu chính thức, phiên bản 2.8.9; các trang NetworkChaos, StressChaos và PodChaos. URL: \url{https://chaos-mesh.org/docs/}.
+\bibitem{aiopslab} Yinfang Chen et al. ``AIOpsLab: A Holistic Framework to Evaluate AI Agents for Enabling Autonomous Clouds''. Trong: \emph{Eighth Conference on Machine Learning and Systems (MLSys)}. 2025. URL: \url{https://openreview.net/forum?id=3EXBLwGxtq}.
 \bibitem{cilium} Cilium Authors. \emph{Kubernetes Without kube-proxy}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/}.
 \bibitem{hubble} Cilium Authors. \emph{Network Observability with Hubble}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/observability/hubble/}.
 \bibitem{cncfchaos} Cloud Native Computing Foundation. \emph{Chaos Mesh}. Trang dự án trên CNCF. URL: \url{https://www.cncf.io/projects/chaosmesh/}.
@@ -24,6 +25,7 @@
 \bibitem{aiopsdang} Yingnong Dang, Qingwei Lin và Peng Huang. ``AIOps: Real-World Challenges and Research Innovations''. Trong: \emph{IEEE/ACM 41st International Conference on Software Engineering: Companion Proceedings (ICSE-Companion)}, tr. 4--5. 2019. URL: \url{https://doi.org/10.1109/ICSE-Companion.2019.00023}.
 \bibitem{dennis} Alan Dennis, Barbara Haley Wixom và David Tegarden. \emph{Systems Analysis and Design: An Object-Oriented Approach with UML}. Ấn bản thứ 5. Wiley, 2015.
 \bibitem{fowlerci} Martin Fowler. \emph{Continuous Integration}. martinfowler.com. URL: \url{https://martinfowler.com/articles/continuousIntegration.html}.
+\bibitem{deathstarbench} Yu Gan et al. ``An Open-Source Benchmark Suite for Microservices and Their Hardware-Software Implications for Cloud \& Edge Systems''. Trong: \emph{Proceedings of the Twenty-Fourth International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS)}, tr. 3--18. 2019. URL: \url{https://doi.org/10.1145/3297858.3304013}.
 \bibitem{kaniko} Google. \emph{kaniko -- Build Images In Kubernetes}. Kho mã nguồn chính thức, đã lưu trữ từ 06/2025. URL: \url{https://github.com/GoogleContainerTools/kaniko}.
 \bibitem{alloy} Grafana Labs. \emph{Grafana Alloy}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/alloy/latest/}.
 \bibitem{beyla} Grafana Labs. \emph{Grafana Beyla}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/beyla/latest/}.
@@ -42,11 +44,10 @@
 \bibitem{kubeadm} Kubernetes Authors. \emph{Creating a cluster with kubeadm}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/}.
 \bibitem{k8s} Kubernetes Authors. \emph{Objects in Kubernetes}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/concepts/overview/working-with-objects/}.
 \bibitem{langgraph} LangChain. \emph{LangGraph Graph API overview}. Tài liệu chính thức. URL: \url{https://docs.langchain.com/oss/python/langgraph/graph-api}.
-\bibitem{dejavu} Zeyan Li et al. ``Actionable and Interpretable Fault Localization for Recurring Failures in Online Service Systems''. Trong: \emph{Proceedings of the 30th ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering (ESEC/FSE)}, tr. 996--1008. 2022. URL: \url{https://doi.org/10.1145/3540250.3549092}.
-\bibitem{evalchaos} Nhóm phát triển K8s-Hub. \emph{Đánh giá phân tích nguyên nhân gốc bằng Chaos Mesh}. Cấu hình, kịch bản và kết quả trong thư mục \nolinkurl{danh-gia-chaos} của kho báo cáo. 2026.
+\bibitem{aiopslabcode} Microsoft. \emph{AIOpsLab}. Kho mã nguồn chính thức, commit \texttt{576c3f0}; các ứng dụng ở kho \nolinkurl{xlab-uiuc/aiopslab-applications}, commit \texttt{8038be6}. URL: \url{https://github.com/microsoft/AIOpsLab}.
+\bibitem{evalaiopslab} Nhóm phát triển K8s-Hub. \emph{Đánh giá phân tích nguyên nhân gốc trên bộ bài AIOpsLab}. Script, cấu hình và kết quả trong thư mục \nolinkurl{danh-gia-aiopslab} của kho báo cáo. 2026.
 \bibitem{status} Nhóm phát triển K8s-Hub. \emph{Hiện trạng codebase K8s Hub}. Tệp \nolinkurl{docs/hien-trang-codebase.md} trong kho mã nguồn dự án, commit \texttt{b9d406d}. 2026.
 \bibitem{code} Nhóm phát triển K8s-Hub. \emph{Mã nguồn ứng dụng K8s-Hub}. Kho mã nguồn dự án, commit \texttt{b9d406d} (bản đang chạy trên \texttt{lab1}); các thành phần đối chiếu gồm \nolinkurl{backend/app/modules}, \nolinkurl{backend/app/services} và \nolinkurl{backend/app/db/models}. 2026.
-\bibitem{eval} Nhóm phát triển K8s-Hub. \emph{RCA evaluation}. Dữ liệu và kịch bản trong \nolinkurl{backend/rca_eval}; kết quả lưu tại \nolinkurl{backend/rca_eval/results/20261008-073724.md}. 2026.
 \bibitem{aiopssurvey} Paolo Notaro, Jorge Cardoso và Michael Gerndt. ``A Survey of AIOps Methods for Failure Management''. Trong: \emph{ACM Transactions on Intelligent Systems and Technology} 12(6), bài 81. 2021. URL: \url{https://doi.org/10.1145/3483424}.
 \bibitem{opengitops} OpenGitOps. \emph{GitOps Principles v1.0.0}. CNCF GitOps Working Group. URL: \url{https://opengitops.dev/}.
 \bibitem{pagerank} Lawrence Page et al. ``The PageRank Citation Ranking: Bringing Order to the Web''. Báo cáo kỹ thuật 1999-66, Stanford InfoLab. 1999. URL: \url{http://ilpubs.stanford.edu:8090/422/}.
@@ -58,8 +59,5 @@
 \bibitem{rancher} SUSE. \emph{Rancher Manager documentation}. Tài liệu chính thức. URL: \url{https://ranchermanager.docs.rancher.com/}.
 \bibitem{tailscale} Tailscale. \emph{What is Tailscale?} Tài liệu chính thức. URL: \url{https://tailscale.com/kb/1151/what-is-tailscale}.
 \bibitem{groot} Hanzhang Wang et al. ``Groot: An Event-graph-based Approach for Root Cause Analysis in Industrial Settings''. Trong: \emph{36th IEEE/ACM International Conference on Automated Software Engineering (ASE)}, tr. 419--429. 2021. URL: \url{https://doi.org/10.1109/ASE51524.2021.9678708}.
-\bibitem{sockshop} Weaveworks. \emph{Sock Shop: A Microservices Demo Application}. Kho mã nguồn microservices-demo. URL: \url{https://github.com/microservices-demo/microservices-demo}.
 \bibitem{microrca} Li Wu et al. ``MicroRCA: Root Cause Localization of Performance Issues in Microservices''. Trong: \emph{IEEE/IFIP Network Operations and Management Symposium (NOMS)}, tr. 1--9. 2020. URL: \url{https://doi.org/10.1109/NOMS47738.2020.9110353}.
-\bibitem{tvdiag} Shuaiyu Xie et al. ``TVDiag: A Task-oriented and View-invariant Failure Diagnosis Framework for Microservice-based Systems with Multimodal Data''. Trong: \emph{ACM Transactions on Software Engineering and Methodology} 35(2), tr. 1--39. 2026. URL: \url{https://doi.org/10.1145/3734868}.
-\bibitem{mulan} Lecheng Zheng et al. ``MULAN: Multi-modal Causal Structure Learning and Root Cause Analysis for Microservice Systems''. Trong: \emph{Proceedings of the ACM Web Conference 2024 (WWW)}, tr. 4107--4116. 2024. URL: \url{https://doi.org/10.1145/3589334.3645442}.
 \end{thebibliography}

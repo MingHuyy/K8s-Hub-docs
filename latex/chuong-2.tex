@@ -1,6 +1,6 @@
 % FILE: chuong-2.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.004 (aligned with app b9d406d)
+% VERSION: 20261211.001 (diagnosis: causal graph drawn on the related resources)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, analysis part: requirements, use cases, activity, class, sequence and state diagrams
@@ -59,7 +59,7 @@ Thay đổi tài nguyên & \textbullet\space Yêu cầu thay đổi tài nguyên
 \textbullet\space Theo dõi trạng thái các phiếu đề xuất \\
 \hline
 Chẩn đoán & \textbullet\space Tạo lượt chẩn đoán theo namespace, đối tượng và khoảng thời gian \newline
-\textbullet\space Xem tiến độ, các nguyên nhân, bằng chứng, đồ thị nhân quả và báo cáo AI \newline
+\textbullet\space Xem tiến độ, các nguyên nhân, bằng chứng, đồ thị nhân quả trên các tài nguyên liên quan và báo cáo AI \newline
 \textbullet\space Hỏi tiếp về lượt chẩn đoán trong hội thoại \newline
 \textbullet\space Đề xuất bản sửa và viết lại báo cáo \\
 \hline
@@ -354,7 +354,7 @@ Use case này mô tả quy trình tìm nguyên nhân gốc của một sự cố
 2. Người dùng chọn namespace, đối tượng cần chẩn đoán (tùy chọn), khoảng thời gian nhìn lại và có tạo báo cáo AI hay không. \newline
 3. Hệ thống kiểm tra dữ liệu nhập, tạo lượt chẩn đoán và chạy phân tích ở chế độ nền. \newline
 4. Hệ thống thu thập trạng thái cụm, sự kiện Kubernetes, metrics, log, trace và các thay đổi đã thực thi trong khoảng thời gian đã chọn. \newline
-5. Hệ thống phát hiện các sự kiện bất thường, dựng đồ thị nhân quả và xếp hạng nguyên nhân. \newline
+5. Hệ thống phát hiện các sự kiện bất thường, dựng đồ thị nhân quả, xếp hạng nguyên nhân và xác định các tài nguyên liên quan. \newline
 6. Nếu có yêu cầu báo cáo AI, mô hình ngôn ngữ kiểm chứng các nguyên nhân đứng đầu và viết báo cáo. \newline
 7. Khi mô hình xác nhận được nguyên nhân gốc và một bản sửa phù hợp, hệ thống tự tạo phiếu đề xuất (Mục \ref{sec:tu-de-xuat}). \newline
 8. Giao diện cập nhật tiến độ và hiển thị kết quả cho người dùng. \\
@@ -701,7 +701,7 @@ status & String(16) & \texttt{pending}, \texttt{running}, \texttt{completed} ho�
 \hline
 error & Text & Có thể rỗng & Lỗi phân tích \\
 \hline
-steps, graph, warnings & JSONB & \texttt{steps} và \texttt{warnings} mặc định rỗng & Tiến độ, đồ thị nhân quả, dữ liệu thiếu \\
+steps, graph, warnings & JSONB & \texttt{steps} và \texttt{warnings} mặc định rỗng & Tiến độ, đồ thị nhân quả và các tài nguyên liên quan, dữ liệu thiếu \\
 \hline
 report\_status & String(16) & \texttt{none}, \texttt{running}, \texttt{done} hoặc \texttt{failed} & Trạng thái báo cáo AI \\
 \hline

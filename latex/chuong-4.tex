@@ -1,6 +1,6 @@
 % FILE: chuong-4.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261210.001 (Beyla metrics scraped every 10 s, Alloy helm revision 10)
+% VERSION: 20261211.003 (Beyla paragraph points to the AIOpsLab evaluation)
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 1: deployment model, kubeadm cluster on lab1 and every namespace on it,
@@ -209,7 +209,6 @@ PostgreSQL & 30432 & Kết nối từ máy phát triển khi chạy backend cụ
 Hubble UI & 31235 & Quan sát luồng mạng.\\
 Alloy & 31245 & Giao diện xem pipeline thu thập.\\
 Chaos Dashboard & 32333 & Xem các thí nghiệm tạo lỗi của Chaos Mesh.\\
-Sock Shop (front-end) & 30001 & Giao diện ứng dụng thử nghiệm dùng để đánh giá RCA.\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -393,7 +392,7 @@ Logs trong Loki được xem trên Grafana bằng chức năng Explore. Hình \r
 \subsection{Traces và metrics HTTP bằng Beyla}
 Beyla gắn chương trình eBPF vào nhân Linux để quan sát lời gọi HTTP, gRPC và SQL của các tiến trình, rồi sinh span và metrics theo chuẩn OpenTelemetry \cite{beyla}. Ưu điểm của cách tiếp cận này là không cần sửa mã hay thêm thư viện vào backend và frontend. Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy.
 
-Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, nhằm tránh tự đo chính lưu lượng gửi tới các kho dữ liệu. Trace được lấy mẫu 20\% theo bộ lấy mẫu \texttt{parentbased\_traceidratio}, được \texttt{otelcol.processor.batch} xử lý theo lô rồi gửi sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla mỗi 10 giây và đẩy vào Prometheus qua \texttt{remote\_write}. Chu kỳ mặc định của Alloy là 60 giây. Ngày 10/12/2026, nhóm rút chu kỳ này xuống 10 giây để metrics HTTP có đủ điểm dữ liệu cho các lỗi ngắn trong đánh giá RCA (Mục \ref{sec:danhgia-chaos}). Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium.
+Beyla quan sát mọi namespace trừ các namespace hệ thống và giám sát, nhằm tránh tự đo chính lưu lượng gửi tới các kho dữ liệu. Trace được lấy mẫu 20\% theo bộ lấy mẫu \texttt{parentbased\_traceidratio}, được \texttt{otelcol.processor.batch} xử lý theo lô rồi gửi sang Tempo bằng OTLP gRPC. Metrics được Alloy scrape từ Beyla mỗi 10 giây và đẩy vào Prometheus qua \texttt{remote\_write}. Chu kỳ mặc định của Alloy là 60 giây. Ngày 10/12/2026, nhóm rút chu kỳ này xuống 10 giây để metrics HTTP có đủ điểm dữ liệu cho các lỗi ngắn trong đánh giá RCA (Mục \ref{sec:danhgia-rca}). Tùy chọn \texttt{context\_propagation} được tắt vì chế độ lan truyền ngữ cảnh ở tầng mạng xung đột với chương trình TC của Cilium.
 \begin{lstlisting}[language={},caption={Cấu hình Beyla trong Alloy (trích)},label={lst:alloy-beyla}]
 beyla.ebpf "default" {
   attributes {
@@ -510,7 +509,7 @@ spec:
 \end{lstlisting}
 \subsection{Môi trường tạo lỗi bằng Chaos Mesh}
 \label{sec:chaos-mesh}
-Để đánh giá RCA với các lỗi gần với sự cố thật, nhóm cài Chaos Mesh 2.8.9 lên \texttt{lab1} bằng chart \texttt{chaos-mesh/chaos-mesh}, vào namespace \texttt{chaos-mesh} \cite{chaosmesh}. Chaos Mesh gồm ba thành phần. Thành phần thứ nhất là controller-manager, theo dõi các tài nguyên thí nghiệm như StressChaos, PodChaos, NetworkChaos và điều phối việc tạo lỗi. Thành phần thứ hai là chaos-daemon, chạy trên mỗi nút dưới dạng DaemonSet có đặc quyền và dùng socket của containerd để tìm container cần tạo lỗi. Thành phần thứ ba là Chaos Dashboard, giao diện web ở NodePort 32333. Đoạn mã \ref{lst:chaos-values} là các giá trị chính dùng khi cài và chú thích của namespace được phép tạo lỗi.
+Một phần các bài của bộ AIOpsLab dùng để đánh giá RCA (Mục \ref{sec:danhgia-rca}) tạo lỗi bằng Chaos Mesh, như làm Pod hỏng, dừng container, mất gói và trễ mạng. Vì vậy, nhóm cài Chaos Mesh 2.8.9 lên \texttt{lab1} bằng chart \texttt{chaos-mesh/chaos-mesh}, vào namespace \texttt{chaos-mesh} \cite{chaosmesh}. Chaos Mesh gồm ba thành phần. Thành phần thứ nhất là controller-manager, theo dõi các tài nguyên thí nghiệm như StressChaos, PodChaos, NetworkChaos và điều phối việc tạo lỗi. Thành phần thứ hai là chaos-daemon, chạy trên mỗi nút dưới dạng DaemonSet có đặc quyền và dùng socket của containerd để tìm container cần tạo lỗi. Thành phần thứ ba là Chaos Dashboard, giao diện web ở NodePort 32333. Đoạn mã \ref{lst:chaos-values} là các giá trị chính dùng khi cài và chú thích của namespace được phép tạo lỗi.
 \begin{lstlisting}[language={},caption={Giá trị cài Chaos Mesh và namespace được phép tạo lỗi},label={lst:chaos-values}]
 controllerManager:
   replicaCount: 1
@@ -528,14 +527,14 @@ enableProfiling: false
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: sock-shop
+  name: test-hotel-reservation
   annotations:
     chaos-mesh.org/inject: enabled
 \end{lstlisting}
 
-Chaos-daemon có quyền can thiệp vào mọi container trên nút. Vì vậy, Chaos Mesh được cài với tùy chọn \texttt{enableFilterNamespace}. Khi bật tùy chọn này, Chaos Mesh chỉ tạo lỗi trong các namespace có chú thích \texttt{chaos-mesh.org/inject=enabled}. Trên \texttt{lab1}, chỉ namespace \texttt{sock-shop} của ứng dụng thử nghiệm có chú thích này, nên các thí nghiệm không thể tác động tới \texttt{k8s-hub}, \texttt{monitoring} hay các namespace khác. Controller chỉ chạy một bản sao vì cụm chỉ có một nút, còn máy chủ DNS của Chaos Mesh không được cài vì đánh giá không dùng lỗi DNS.
+Chaos-daemon có quyền can thiệp vào mọi container trên nút. Vì vậy, Chaos Mesh được cài với tùy chọn \texttt{enableFilterNamespace}. Khi bật tùy chọn này, Chaos Mesh chỉ tạo lỗi trong các namespace có chú thích \texttt{chaos-mesh.org/inject=enabled}. Trên \texttt{lab1}, chỉ namespace của ứng dụng thử nghiệm (\texttt{test-hotel-reservation} hoặc \texttt{test-social-network}) được gắn chú thích này trong lúc chạy một bài, nên các thí nghiệm không thể tác động tới \texttt{k8s-hub}, \texttt{monitoring} hay các namespace khác. Controller chỉ chạy một bản sao vì cụm chỉ có một nút, còn máy chủ DNS của Chaos Mesh không được cài vì đánh giá không dùng lỗi DNS.
 
-Ứng dụng bị tạo lỗi là Sock Shop, một ứng dụng bán hàng mẫu gồm các microservice giao tiếp chủ yếu bằng HTTP \cite{sockshop}. Sock Shop là một trong ba ứng dụng của bộ đánh giá RCAEval và là ứng dụng dùng để đánh giá MicroRCA \cite{rcaeval,microrca}. Ứng dụng được triển khai từ tệp manifest gốc, chỉ sửa một số điểm để chạy được trên \texttt{lab1}, như cố định phiên bản MongoDB 3.4 cho các dịch vụ Java cũ. Một Deployment sinh tải gửi yêu cầu liên tục theo luồng mua hàng gồm xem danh mục, đăng nhập, thêm sản phẩm vào giỏ và đặt hàng. Beyla tự thu metrics HTTP của các dịch vụ này như với các namespace khác, nên RCA có đủ dữ liệu mà không cần sửa ứng dụng. Chaos Mesh và Sock Shop chỉ phục vụ đánh giá và không thuộc hệ thống K8s-Hub, nên không có trong Hình \ref{fig:25-infra-lab1}. Quy trình và kết quả đánh giá được trình bày ở Mục \ref{sec:danhgia-rca}.
+Các ứng dụng bị tạo lỗi là HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}. AIOpsLab dựng ứng dụng trong namespace riêng ở đầu mỗi bài và xóa namespace khi bài kết thúc \cite{aiopslab}. Beyla tự thu metrics của các dịch vụ này như với các namespace khác, nên RCA có đủ dữ liệu mà không cần sửa ứng dụng. Chaos Mesh và các ứng dụng thử nghiệm chỉ phục vụ đánh giá và không thuộc hệ thống K8s-Hub, nên không có trong Hình \ref{fig:25-infra-lab1}. Quy trình và kết quả đánh giá được trình bày ở Mục \ref{sec:danhgia-rca}.
 \subsection{Kết nối hệ thống quan sát với backend}
 Backend nhận địa chỉ các kho dữ liệu quan sát qua biến môi trường trong ConfigMap do Helm chart tạo. Mọi địa chỉ đều là tên DNS nội bộ, không đi qua NodePort. Bảng \ref{tab:obs-backend} đối chiếu từng nguồn với nhóm detector của RCA đã trình bày ở Chương \ref{chap:kythuat}.
 \par\medskip\noindent\begin{minipage}{\linewidth}

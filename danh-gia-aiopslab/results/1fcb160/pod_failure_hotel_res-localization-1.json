@@ -1,0 +1,65 @@
+{
+  "problem": "pod_failure_hotel_res-localization-1",
+  "session": "e84f3f39-00d1-4527-a504-9e294eb2c3ae",
+  "target": "user",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T04:26:12.011651+00:00",
+  "injected": "2026-12-11T04:34:36.596373+00:00",
+  "finished": "2026-12-11T04:39:45.399318+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 153.54591846466064,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 659.6513705253601,
+  "k8s_hub": {
+    "algorithm_seconds": 3.2,
+    "report_seconds": 33.5,
+    "run_id": "9c2f72ea-173d-4608-a490-c6242535579e",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T04:30:36.843371Z",
+      "2026-12-11T04:36:36.843371Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ContainerConfigError:Pod/test-hotel-reservation/user-68bf55465c-rmf9z",
+        "score": 0.4929,
+        "service": "user"
+      },
+      {
+        "rank": 2,
+        "event_id": "CrashLoop:Pod/test-hotel-reservation/user-68bf55465c-rmf9z",
+        "score": 0.4777,
+        "service": "user"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "confirmed"
+    },
+    "summary": "The user pod failed to start because the container command \"user\" was not found in the image, causing a ContainerConfigError, crash-loop, and loss of service endpoints.",
+    "tokens": {
+      "input": 5775,
+      "output": 1157
+    },
+    "answer": [
+      "user"
+    ],
+    "answer_llm": [
+      "user"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

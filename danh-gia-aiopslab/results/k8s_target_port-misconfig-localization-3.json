@@ -1,0 +1,72 @@
+{
+  "problem": "k8s_target_port-misconfig-localization-3",
+  "session": "d5c64687-2167-4522-8220-8db0684db819",
+  "target": "post-storage-service",
+  "namespace": "test-social-network",
+  "started": "2026-12-11T07:20:18.196329+00:00",
+  "injected": "2026-12-11T07:27:53.908285+00:00",
+  "finished": "2026-12-11T07:30:55.294946+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 177.23620009422302,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 9,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 459.7076938152313,
+  "k8s_hub": {
+    "algorithm_seconds": 6.5,
+    "report_seconds": 57.1,
+    "run_id": "0ff3264a-81d2-4256-85aa-f32ce0dea63f",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T07:23:54.268235Z",
+      "2026-12-11T07:29:54.268235Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ServiceChange:Service/test-social-network/post-storage-service",
+        "score": 0.9589,
+        "service": "post-storage-service"
+      },
+      {
+        "rank": 2,
+        "event_id": "MetricAnomaly:Workload/test-social-network/user-memcached",
+        "score": 0.0,
+        "service": "user-memcached"
+      },
+      {
+        "rank": 3,
+        "event_id": "MetricAnomaly:Workload/test-social-network/compose-post-service",
+        "score": 0.0,
+        "service": "compose-post-service"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "unclear",
+      "3": "refuted"
+    },
+    "summary": "post-storage-service Service was edited with a wrong targetPort (9999) that does not match the pod's containerPort (9090), causing connection‑refused errors and a 100% 5xx error rate in nginx‑thrift and compose‑post‑service.",
+    "tokens": {
+      "input": 19184,
+      "output": 3219
+    },
+    "answer": [
+      "post-storage-service"
+    ],
+    "answer_llm": [
+      "post-storage-service"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

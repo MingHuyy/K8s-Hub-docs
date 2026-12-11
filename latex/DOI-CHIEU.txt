@@ -417,11 +417,15 @@ Chương 2 viết lại theo khung quyển mẫu (chiều 09/12/2026, app b9d406
     yêu cầu revert-check@k8s-hub); lần kiểm tra hoàn tác ghi ở
     K8s-Hub/docs/hien-trang-codebase.md:814-822. Nhãn Review/Dangerous:
     chat/approval-card.tsx:58-70.
-  - k8shub-rca.png (Hình 2.32): lượt 1de38ede-9d20-4a45-9943-60dd6d78537d (trigger alert,
-    rca-lab/hog, tạo 07/10/2026 07:29:47Z, report done, nguyên nhân hạng 1 "Container
-    OOM-killed"; tóm tắt AI nêu giới hạn bộ nhớ 96 Mi). Tiến độ chỉ hiện khi lượt
-    pending/running/failed: rca/run-detail.tsx:104, 157. Nút Yes/No chỉ cho engineer trở lên:
-    run-detail.tsx:98, rca/hypotheses.tsx:173. Nhãn bộ lọc: rca/rca-list-page.tsx:22-25.
+  - k8shub-rca.png (Hình 2.29, chụp lại 11/12/2026 trên app 84ace0c): lượt 3a258919-c380-4a2c-b8e6-
+    4bd1546c3633 (bài B8 pod_failure_hotel_res-localization-1 của AIOpsLab, namespace
+    test-hotel-reservation, cửa sổ 6 phút tới 15:48 giờ Việt Nam, report done). Nguyên nhân hạng 1
+    "Container config invalid" (ContainerConfigError) trên Pod user-68bf55465c-mglf7; tóm tắt AI nêu
+    thiếu lệnh khởi động "user". Đồ thị: hộp Deployment user (không có sự kiện) nối hộp Pod bằng "owns",
+    hộp Pod có 3 sự kiện (#2 crash-looping, #1 config invalid, #3 restarted). Hộp và quan hệ từ
+    graph.resources (Topology.resources, app 4124911); cách vẽ rca/causal-graph.tsx (app 84ace0c: luôn vẽ
+    mọi sự kiện, thu nhỏ tới 0,75 trước khi cuộn). Khung 1100 px, 2x, cắt 1100x1022 như ảnh trước.
+    Tiến độ chỉ hiện khi lượt pending/running/failed; nút Yes/No chỉ cho engineer trở lên.
   - k8shub-skills.png (Hình 2.33): /skills/diagnose-crashloop, chọn tệp
     scripts/explain_exit_code.py; biểu mẫu Run script hiện khi chọn tệp trong scripts/ và người
     xem là engineer trở lên: skills/skill-detail.tsx:361-362.
@@ -540,6 +544,8 @@ Văn phong Mở đầu, Kết luận, Chương 1, 3, 4 (tối 09/12/2026)
     viết lại để không chép văn bản của mẫu (quy tắc 1).
 
 RCA BA TẦNG VÀ ĐÁNH GIÁ BẰNG CHAOS MESH (10-11/12/2026, app b6ca0aa)
+  [11/12/2026: phần đánh giá bằng Chaos Mesh, Sock Shop và rca_eval đã bỏ khỏi báo cáo theo quyết định của
+  người dùng; báo cáo chỉ còn đánh giá trên AIOpsLab (mục cuối). Ghi chép dưới đây giữ làm lịch sử.]
   Phiên bản đánh giá: K8s-Hub b6ca0aa (main, 11/12/2026 03:24 giờ Việt Nam), image build trên máy phát
   triển, đẩy lên GHCR, GitOps đổi tag, Argo CD đồng bộ lúc 20:27:27 UTC ngày 10/12/2026. Pod backend và
   frontend chạy image :b6ca0aa (kubectl get pods -n k8s-hub). Kiểm thử: 589 passed (pytest -q tại b6ca0aa).
@@ -620,3 +626,58 @@ MỤC 2.7 VÀ SƠ ĐỒ ORM, ERD THEO QUYỂN MẪU (11/12/2026)
   - Biên dịch: 161 trang (15 La Mã, 143 nội dung), 47 hình, 50 bảng, 17 đoạn mã; không Overfull. Mục 2.7
     ở trang 62–66: Hình 2.24 (ORM) trang 63, Hình 2.25 (ERD) trang 64, đặt [p] để phần chuẩn hóa liền mạch.
 
+ĐÁNH GIÁ TRÊN BỘ BÀI AIOPSLAB (11/12/2026, Mục 3.11)
+  Quyết định của người dùng (11/12/2026): dùng bộ dữ liệu có sẵn, chứng minh không phải dữ liệu do AI sinh;
+  chọn AIOpsLab của Microsoft; gỡ Sock Shop, bỏ các bài cần kubectl exec; báo cáo chỉ ghi bộ bài này, bỏ mọi
+  bộ test và so sánh khác; bài nào sai thì tìm nguyên nhân chung và sửa, không khớp riêng theo dữ liệu.
+  - Phiên bản: AIOpsLab microsoft/AIOpsLab commit 576c3f080c7ae2459a972afd4a2f8d5f01828430; ứng dụng
+    xlab-uiuc/aiopslab-applications commit 8038be6b4989c647126f27715acc591c47133c2d (submodule mà AIOpsLab
+    ghim). K8s-Hub c219610 (137 luật: len(rules.RULES); 35 loại sự kiện: len(model.EVENT_TYPES); 599 test
+    qua). Các bản triển khai sau c219610 trong lúc chạy (2583448, 61dabcb, c66e8c2, 4124911, fe41ac1) chỉ đổi
+    giao diện đồ thị và dữ liệu lưu kèm: git diff c219610 84ace0c -- backend/ chỉ có model.py (entity.key
+    -> entity.id), pipeline.py (lưu graph.resources), topology.py (thêm Topology.resources) và test;
+    ranking.py, causality.py, rules.py, baro.py, report.py, remediation.py, detectors/ không đổi.
+  - Bảng 3.5 (bài): orchestrator/problems/registry.py; lỗi theo generators/fault/inject_virtual.py
+    (inject_misconfig_k8s: targetPort 9090 -> 9999; inject_assign_to_non_existent_node: nodeSelector, xóa rồi
+    apply lại Deployment; inject_wrong_bin_usage: command ["geo"] thay "profile", xóa rồi apply lại),
+    inject_app.py (inject_misconfig_app: image yinfangchen/geo:app3), inject_symp.py (pod_failure và pod_kill
+    đều action pod-failure, mode one; bài truyền duration "100s"; container_kill: container hotel-reserv-geo,
+    200s). Đáp án: faulty_service của từng bài.
+  - Bỏ network_loss/network_delay của HotelReservation: log Alloy "instrumenting process cmd=/go/bin/frontend
+    type=go"; image yinfangchen/hotelreservation:latest build Go 1.17.3, đã bỏ .symtab, gRPC trong vendor/;
+    Prometheus chỉ có db_client_* cho namespace này (danh-gia-aiopslab/README.md, mục Chọn bài).
+  - Cách K8s-Hub tham gia và 8 sai khác cài đặt: danh-gia-aiopslab/run_aiopslab.py (WAIT_AFTER_FAULT_S 120,
+    LOOKBACK_MINUTES 6, with_report, openrouter openai/gpt-oss-120b; _NoPrometheus; bỏ lệnh openebs; HR cpu
+    50m; wait_for_ready 900; Chaos Mesh sẵn có + chú thích namespace; Docker tùy chọn; tải wrk2 10 rps, làm nóng
+    240 s), socialnetwork-lab1.yaml (clone --depth 1 --filter=blob:none --sparse). Lần chạy thử với 100m:
+    results/trial/ (nút bị request 96% CPU, Pod geo Unschedulable). Tốc độ GitHub 44-165 KB/s: đo bằng curl
+    từ lab1 (ghi trong README).
+  - Bảng 3.6 (các lần sửa), mỗi dòng ứng với commit K8s-Hub trên main: B7 rỗng -> 4d77497 (fill_steps, bước
+    log 15 s, 5xx "or all*0"); B7 nộp frontend -> 1fcb160 (Deployment tạo trong cửa sổ là Rollout yếu,
+    unmapped_peers, 6 luật trọng số 0,4); B1 nộp nginx-thrift -> 26d05ad (ServiceChange, 5 luật
+    service-edit-*, hosts_in_log); B1 vẫn sai -> 3b9b05c (labelled_hosts trong cấu hình, ERROR_PATTERN thêm
+    refused|unreachable); B1 vẫn sai -> c219610 (unmapped_peers bỏ qua kube-system và bộ thu trace). Kết quả
+    các lần trung gian: danh-gia-aiopslab/results/{b6ca0aa,4d77497,1fcb160,26d05ad,3b9b05c}/ (không đưa số
+    liệu vào báo cáo).
+  - Bảng 3.7 (kết quả): lần chạy 06:53-09:24 UTC ngày 11/12/2026 (trường started, finished của
+    results/<mã bài>.json). Nhật ký results/run.log (header "K8s-Hub c219610") chỉ lưu trên máy chạy, không commit
+    vì *.log nằm trong .gitignore; mọi số liệu của bảng có trong các tệp JSON đã commit.
+    Điểm, success, TTL: results/aiopslab/<session>.json (tệp phiên do AIOpsLab ghi) và trường aiopslab_results
+    của results/<mã bài>.json. Nguyên nhân hạng 1, LLM chọn (report.root_cause_rank), Điểm LLM (llm_graded,
+    is_exact_match/is_subset của AIOpsLab): results/<mã bài>.json. Lượt chẩn đoán: B1 ef4415b0, B2 64189cc8,
+    B3 0ff3264a, B4 bfead28d, B5 54954544, B6 99d46e42, B7 21ab19ae, B8 3a258919, B9 753fbbf0, B10 10fabbaa.
+  - Thời gian: phần tất định = finished_at - created_at của lượt (GET /rca/runs/{id}): 68,5; 3,2; 3,5;
+    58,9; 2,6; 72,0; 85,2; 28,8; 2,1; 39,3 s (B1..B10). Lượt đầu sau mỗi lần backend khởi động lại: B1
+    (c219610), B4 (2583448), B6 (61dabcb), B7 (c66e8c2), B8 (4124911), B10 (fe41ac1). Bước báo cáo =
+    report_seconds - algorithm_seconds trong results/<mã bài>.json: 10,1-60,4 s, trung bình 32,8 s.
+    Token và số lần gọi công cụ: report.tokens, report.tool_calls_used (vào 2.655-21.286, trung bình 13.359;
+    ra 1.076-3.219; 0-4 lần gọi).
+  - B7: verdict "unclear" cho Rollout profile, root_cause_rank null; 4 lần gọi: list_events (2 lần),
+    describe_pod profile-695959bbd6 và profile-695959bbd6-448mp (report.tool_evidence của lượt 21ab19ae).
+  - B1: sự kiện trong đồ thị của lượt ef4415b0 chỉ gồm ServiceChange user-service, ErrorRateSpike nginx-thrift
+    (triệu chứng, 5xx 100%) và hai MetricAnomaly; không có sự kiện nào trên Pod của user-service.
+  - Tài liệu tham khảo mới: aiopslab (OpenReview 3EXBLwGxtq, MLSys 2025), deathstarbench (DOI
+    10.1145/3297858.3304013, ASPLOS 2019, tr. 3-18), aiopslabcode, evalaiopslab. Bỏ dejavu, tvdiag, mulan,
+    sockshop, eval, evalchaos (chỉ phần đánh giá cũ dẫn). Từ viết tắt: thêm TTL; bỏ JVM, MRR.
+  - Sau lần chạy: Jenkins scale lại 1 bản sao; xóa job wrk2-job và ConfigMap wrk2-payload-script của AIOpsLab
+    trong namespace default; namespace test-hotel-reservation, test-social-network đã xóa.

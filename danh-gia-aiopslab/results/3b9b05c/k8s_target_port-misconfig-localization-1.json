@@ -1,0 +1,72 @@
+{
+  "problem": "k8s_target_port-misconfig-localization-1",
+  "session": "2a9311b8-9b82-42d1-a0e9-386d9545f9fa",
+  "target": "user-service",
+  "namespace": "test-social-network",
+  "started": "2026-12-11T06:35:32.281692+00:00",
+  "injected": "2026-12-11T06:43:55.556489+00:00",
+  "finished": "2026-12-11T06:48:55.966034+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 0.0,
+    "TTL": 295.62423753738403,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 9,
+    "success": false,
+    "is_subset": false
+  },
+  "framework_overhead_s": 507.7009859085083,
+  "k8s_hub": {
+    "algorithm_seconds": 89.6,
+    "report_seconds": 175.5,
+    "run_id": "91160e3f-c18f-483d-bd25-91e6fa3c45fb",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T06:39:56.631847Z",
+      "2026-12-11T06:45:56.631847Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ErrorRateSpike:Workload/test-social-network/nginx-thrift",
+        "score": 1.0,
+        "service": "nginx-thrift"
+      },
+      {
+        "rank": 2,
+        "event_id": "MetricAnomaly:Workload/test-social-network/compose-post-service",
+        "score": 0.0,
+        "service": "compose-post-service"
+      },
+      {
+        "rank": 3,
+        "event_id": "MetricAnomaly:Workload/kube-system/coredns",
+        "score": 0.0,
+        "service": null
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "unclear",
+      "3": "confirmed"
+    },
+    "summary": "nginx-thrift returned 5xx errors, causing request failures; the error‑rate spike is the primary root cause.",
+    "tokens": {
+      "input": 15673,
+      "output": 3103
+    },
+    "answer": [
+      "nginx-thrift"
+    ],
+    "answer_llm": [
+      "nginx-thrift"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 0.0,
+    "success": false
+  }
+}

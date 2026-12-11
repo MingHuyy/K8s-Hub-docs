@@ -1,6 +1,6 @@
 % FILE: mo-dau.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.001 (three-layer RCA and the Chaos Mesh results of 20261210-final5)
+% VERSION: 20261211.002 (RCA evaluated on the AIOpsLab benchmark only)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Introduction (unnumbered, first arabic pages), with the sections of the reference thesis:
@@ -23,7 +23,7 @@ Khi sự cố xảy ra, người vận hành phải nhanh chóng xác định đ
 
 \section*{Lý do chọn đề tài}
 \addcontentsline{toc}{section}{Lý do chọn đề tài}
-Trong thực tế, để điều tra một sự cố trên Kubernetes, người vận hành thường phải dùng nhiều công cụ khác nhau như \texttt{kubectl} để xem tài nguyên và sự kiện, giao diện giám sát để xem metrics, công cụ tìm kiếm log và trace. Mỗi công cụ có ngôn ngữ truy vấn riêng, còn việc liên kết các bằng chứng theo thời gian và theo quan hệ giữa các tài nguyên vẫn do con người thực hiện. Các công cụ phân tích từng đối tượng có thể chỉ ra Pod đang lỗi, nhưng khó nhận ra nguyên nhân là một thay đổi đã xảy ra trước đó, chẳng hạn một lần sửa ConfigMap hay một lần giảm số bản sao về không. Kết quả đánh giá ở Mục \ref{sec:danhgia-rca} cho thấy k8sgpt bỏ sót đúng hai trường hợp này.
+Trong thực tế, để điều tra một sự cố trên Kubernetes, người vận hành thường phải dùng nhiều công cụ khác nhau như \texttt{kubectl} để xem tài nguyên và sự kiện, giao diện giám sát để xem metrics, công cụ tìm kiếm log và trace. Mỗi công cụ có ngôn ngữ truy vấn riêng, còn việc liên kết các bằng chứng theo thời gian và theo quan hệ giữa các tài nguyên vẫn do con người thực hiện. Các công cụ phân tích từng đối tượng có thể chỉ ra Pod đang lỗi, nhưng khó nhận ra nguyên nhân là một thay đổi đã xảy ra trước đó, chẳng hạn một lần sửa ConfigMap hay một lần giảm số bản sao về không. Ở các bài sửa cổng đích của Service trong bộ bài AIOpsLab (Mục \ref{sec:danhgia-rca}), mọi Pod vẫn chạy bình thường, còn lỗi chỉ xuất hiện ở dịch vụ gọi tới Service đó.
 
 Từ góc độ người vận hành, trợ lý dùng mô hình ngôn ngữ lớn có thể giúp việc tra cứu nhanh hơn, nhưng câu trả lời phải dựa trên dữ liệu thật của cụm và cho người vận hành thấy dữ liệu đó. Kết luận về nguyên nhân sự cố cũng cần có chuỗi bằng chứng để kiểm chứng, thay vì chỉ là suy đoán của mô hình.
 
@@ -46,7 +46,7 @@ Phát triển ứng dụng web với sáu nhóm chức năng cho ba vai trò ng�
 Sử dụng mô hình ngôn ngữ của các nhà cung cấp Groq, Google Gemini và OpenRouter thông qua API; xây dựng frontend bằng Next.js, backend bằng FastAPI và LangGraph, lưu dữ liệu trong PostgreSQL; tích hợp với Kubernetes API, Prometheus, Loki, Tempo, Alertmanager và Langfuse; triển khai trên cụm Kubernetes thật tại máy chủ \texttt{lab1} với quy trình CI/CD dùng Jenkins và Argo CD.
 
 \topic{Giới hạn}
-Hệ thống làm việc với một cụm Kubernetes tại một thời điểm; môi trường triển khai là một cụm một nút, chưa có môi trường staging; backend chạy một bản sao; phân tích nguyên nhân gốc mới được đánh giá trên một ứng dụng mẫu với 18 trường hợp lỗi tạo bằng Chaos Mesh và tám kịch bản lỗi do thay đổi cấu hình; đề tài không huấn luyện hay tinh chỉnh mô hình ngôn ngữ mà sử dụng mô hình của các nhà cung cấp qua API.
+Hệ thống làm việc với một cụm Kubernetes tại một thời điểm; môi trường triển khai là một cụm một nút, chưa có môi trường staging; backend chạy một bản sao; phân tích nguyên nhân gốc mới được đánh giá trên mười bài định vị lỗi của bộ AIOpsLab với hai ứng dụng mẫu; đề tài không huấn luyện hay tinh chỉnh mô hình ngôn ngữ mà sử dụng mô hình của các nhà cung cấp qua API.
 
 Với phạm vi này, đề tài hướng tới việc kết hợp mô hình ngôn ngữ với phân tích tất định và quy trình phê duyệt để hỗ trợ vận hành Kubernetes trên một môi trường chạy thật.
 
@@ -60,7 +60,7 @@ Với phạm vi này, đề tài hướng tới việc kết hợp mô hình ng�
 
 \textbf{Xây dựng hệ thống:} phát triển trợ lý hội thoại, dịch vụ phê duyệt và hoàn tác, mô-đun phân tích nguyên nhân gốc, thư viện kỹ năng và công cụ, giao diện web.
 
-\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD; triển khai hệ thống trên cụm thật; đánh giá phân tích nguyên nhân gốc bằng các lỗi tạo có chủ đích với Chaos Mesh và bộ kịch bản lỗi có nhãn; kiểm thử tự động trong pipeline CI.
+\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD; triển khai hệ thống trên cụm thật; đánh giá phân tích nguyên nhân gốc trên bộ bài định vị lỗi có sẵn đáp án và hàm chấm của AIOpsLab; kiểm thử tự động trong pipeline CI.
 
 \section*{Cấu trúc báo cáo}
 \addcontentsline{toc}{section}{Cấu trúc báo cáo}

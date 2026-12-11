@@ -1,0 +1,58 @@
+{
+  "problem": "wrong_bin_usage-localization-1",
+  "session": "6d0a3e0d-8290-4227-80a1-27ca772b940a",
+  "target": "profile",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T03:46:54.919140+00:00",
+  "injected": "2026-12-11T03:54:31.632869+00:00",
+  "finished": "2026-12-11T03:59:47.742832+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 0.0,
+    "TTL": 173.0269079208374,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": false,
+    "is_subset": false
+  },
+  "framework_overhead_s": 599.6365158557892,
+  "k8s_hub": {
+    "algorithm_seconds": 42.8,
+    "report_seconds": 52.9,
+    "run_id": "8921fe70-40f5-41f7-a731-e602f10588d3",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T03:50:32.246710Z",
+      "2026-12-11T03:56:32.246710Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "LogErrorSpike:Pod/test-hotel-reservation/frontend-5577948c77-rmj5z",
+        "score": 1.0,
+        "service": "frontend"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed"
+    },
+    "summary": "The frontend pod emitted a sudden spike of error logs (91 errors/15s) due to SearchHandler GetProfiles failures, but remained ready with no user‑visible impact.",
+    "tokens": {
+      "input": 4593,
+      "output": 981
+    },
+    "answer": [
+      "frontend"
+    ],
+    "answer_llm": [
+      "frontend"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 0.0,
+    "success": false
+  }
+}

@@ -1,6 +1,6 @@
 % FILE: chuong-2-thiet-ke.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.004 (aligned with app b9d406d)
+% VERSION: 20261211.001 (execute_run stores the graph events' resources)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, design part: architecture, layers, packages, LLM integration, contracts and methods.
@@ -261,7 +261,8 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
   \item Thu thập sự kiện Kubernetes và các thay đổi đã thực thi qua phiếu đề xuất trong khoảng thời gian phân tích.
   \item Chạy các detector trên trạng thái, metrics, log và trace, ghi lại tiến độ của từng bước.
   \item Dựng đồ thị nhân quả từ các luật và trọng số đã học, xếp hạng và giữ lại ba nguyên nhân đứng đầu.
-  \item Lưu đồ thị, các nguyên nhân, cảnh báo và cập nhật trạng thái \texttt{completed}; nếu có lỗi, cập nhật trạng thái \texttt{failed} kèm thông báo lỗi.
+  \item Xác định các tài nguyên chứa sự kiện của đồ thị và quan hệ giữa chúng, gồm workload sở hữu Pod, Service chọn workload và các dịch vụ gọi tới dịch vụ có triệu chứng.
+  \item Lưu đồ thị, các tài nguyên, các nguyên nhân, cảnh báo và cập nhật trạng thái \texttt{completed}; nếu có lỗi, cập nhật trạng thái \texttt{failed} kèm thông báo lỗi.
 \end{enumerate}
 
 \subsubsection{Phương thức write\_report}

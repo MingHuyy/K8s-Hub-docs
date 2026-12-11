@@ -1,0 +1,72 @@
+{
+  "problem": "scale_pod_zero_social_net-localization-1",
+  "session": "0858b77b-9beb-4908-a7ad-cc1489e20ce5",
+  "target": "user-service",
+  "namespace": "test-social-network",
+  "started": "2026-12-11T07:32:49.208907+00:00",
+  "injected": "2026-12-11T07:40:44.788487+00:00",
+  "finished": "2026-12-11T07:44:33.503830+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 220.2157530784607,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 8,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 480.9836564064026,
+  "k8s_hub": {
+    "algorithm_seconds": 64.5,
+    "report_seconds": 100.1,
+    "run_id": "bfead28d-f86e-4a81-99d4-47bc20d18726",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T07:36:45.304249Z",
+      "2026-12-11T07:42:45.304249Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ScaleChange:Workload/test-social-network/user-service",
+        "score": 0.9499,
+        "service": "user-service"
+      },
+      {
+        "rank": 2,
+        "event_id": "MetricAnomaly:Workload/test-social-network/compose-post-service",
+        "score": 0.0,
+        "service": "compose-post-service"
+      },
+      {
+        "rank": 3,
+        "event_id": "MetricAnomaly:Workload/test-social-network/user-mention-service",
+        "score": 0.0,
+        "service": "user-mention-service"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "confirmed",
+      "3": "confirmed"
+    },
+    "summary": "user-service was scaled down to zero replicas, removing its endpoints and causing downstream 5xx errors and connection‑failure logs in nginx‑thrift and compose‑post services.",
+    "tokens": {
+      "input": 11045,
+      "output": 1646
+    },
+    "answer": [
+      "user-service"
+    ],
+    "answer_llm": [
+      "user-service"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

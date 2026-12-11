@@ -1,0 +1,72 @@
+{
+  "problem": "k8s_target_port-misconfig-localization-1",
+  "session": "6dbca15e-cac9-4b68-8531-e7fda04df7b5",
+  "target": "user-service",
+  "namespace": "test-social-network",
+  "started": "2026-12-11T05:08:23.810291+00:00",
+  "injected": "2026-12-11T05:29:26.990096+00:00",
+  "finished": "2026-12-11T05:33:07.725939+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 0.0,
+    "TTL": 217.5486307144165,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 9,
+    "success": false,
+    "is_subset": false
+  },
+  "framework_overhead_s": 1266.1701483726501,
+  "k8s_hub": {
+    "algorithm_seconds": 6.7,
+    "report_seconds": 97.5,
+    "run_id": "2c198b45-c484-4ee4-b825-4de11b5a47d5",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T05:25:27.381594Z",
+      "2026-12-11T05:31:27.381594Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "ErrorRateSpike:Workload/test-social-network/nginx-thrift",
+        "score": 1.0,
+        "service": "nginx-thrift"
+      },
+      {
+        "rank": 2,
+        "event_id": "MetricAnomaly:Workload/test-social-network/compose-post-service",
+        "score": 0.0,
+        "service": "compose-post-service"
+      },
+      {
+        "rank": 3,
+        "event_id": "MetricAnomaly:Workload/test-social-network/user-memcached",
+        "score": 0.0,
+        "service": "user-memcached"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "confirmed",
+      "3": "unclear"
+    },
+    "summary": "nginx-thrift returned 100% 5xx errors because its downstream connection was refused, triggering an error‑rate spike and related log anomalies.",
+    "tokens": {
+      "input": 21937,
+      "output": 3770
+    },
+    "answer": [
+      "nginx-thrift"
+    ],
+    "answer_llm": [
+      "nginx-thrift"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 0.0,
+    "success": false
+  }
+}

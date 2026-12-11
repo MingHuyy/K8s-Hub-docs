@@ -1,0 +1,27 @@
+# Passed to AIOpsLab's `helm install` of SocialNetwork by run_aiopslab.py (setup change 8, README.md).
+# The chart's init containers clone the whole DeathStarBench repository from GitHub to copy a few
+# folders; lab1 reaches GitHub at about 100 KB/s, so the clone outlived the readiness wait. Same
+# repository and branch (master, as in the chart), only the latest commit and only the folders copied.
+nginx-thrift:
+  initContainer:
+    args:
+      - -c
+      - >-
+        git clone --depth 1 --filter=blob:none --sparse https://github.com/delimitrou/DeathStarBench.git /DeathStarBench &&
+        cd /DeathStarBench &&
+        git sparse-checkout set socialNetwork/gen-lua socialNetwork/docker/openresty-thrift/lua-thrift
+        socialNetwork/nginx-web-server/lua-scripts socialNetwork/nginx-web-server/pages socialNetwork/keys &&
+        cp -r /DeathStarBench/socialNetwork/gen-lua/* /gen-lua/ &&
+        cp -r /DeathStarBench/socialNetwork/docker/openresty-thrift/lua-thrift/* /lua-thrift/ &&
+        cp -r /DeathStarBench/socialNetwork/nginx-web-server/lua-scripts/* /lua-scripts/ &&
+        cp -r /DeathStarBench/socialNetwork/nginx-web-server/pages/* /pages/ &&
+        cp /DeathStarBench/socialNetwork/keys/* /keys/
+media-frontend:
+  initContainer:
+    args:
+      - -c
+      - >-
+        git clone --depth 1 --filter=blob:none --sparse https://github.com/delimitrou/DeathStarBench.git /DeathStarBench &&
+        cd /DeathStarBench &&
+        git sparse-checkout set socialNetwork/media-frontend/lua-scripts &&
+        cp -r /DeathStarBench/socialNetwork/media-frontend/lua-scripts/* /lua-scripts/

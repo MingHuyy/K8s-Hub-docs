@@ -1,0 +1,58 @@
+{
+  "problem": "wrong_bin_usage-localization-1",
+  "session": "2c6503cd-4c93-445f-9130-2e5bc7a624f4",
+  "target": "profile",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T04:11:55.731518+00:00",
+  "injected": "2026-12-11T04:19:42.262670+00:00",
+  "finished": "2026-12-11T04:25:26.725977+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 197.79684162139893,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 613.0960514545441,
+  "k8s_hub": {
+    "algorithm_seconds": 7.0,
+    "report_seconds": 77.7,
+    "run_id": "510ccd66-efc2-47c9-a328-ec75886c9db5",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T04:15:43.221451Z",
+      "2026-12-11T04:21:43.221451Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "Rollout:Workload/test-hotel-reservation/profile",
+        "score": 0.9277,
+        "service": "profile"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed"
+    },
+    "summary": "Deployment of a new profile image broke the profile service, causing frontend GetProfiles errors.",
+    "tokens": {
+      "input": 25276,
+      "output": 2418
+    },
+    "answer": [
+      "profile"
+    ],
+    "answer_llm": [
+      "profile"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

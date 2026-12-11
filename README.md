@@ -5,13 +5,13 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 161 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
+- [Báo cáo PDF](latex/main.pdf): 158 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
   (lời cảm ơn, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
-  biểu, danh mục từ viết tắt); 143 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
-  khảo) và một trang trắng cuối quyển; 47 hình, 50 bảng, 17 đoạn mã, 1 thuật toán, 50 tài liệu tham khảo. Bìa theo mẫu của Học
+  biểu, danh mục từ viết tắt); 140 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
+  khảo) và một trang trắng cuối quyển; 47 hình, 48 bảng, 17 đoạn mã, 1 thuật toán, 48 tài liệu tham khảo. Bìa theo mẫu của Học
   viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 11/12/2026. Chương 1, 2, 4
-  được rà theo bản `b9d406d`; phần RCA ba tầng và đánh giá bằng Chaos Mesh của Chương 3 theo bản `b6ca0aa`
-  (kết quả trong `danh-gia-chaos/results/20261210-final5.*`, chấm tay từng trường hợp). Chương 2 viết lại theo đúng khung chương phân tích và
+  được rà theo bản `b9d406d`; phần RCA ba tầng của Chương 3 theo bản `c219610`, đánh giá trên mười bài định vị lỗi
+  của AIOpsLab (kết quả trong `danh-gia-aiopslab/results/`, chấm bằng hàm chấm của AIOpsLab). Chương 2 viết lại theo đúng khung chương phân tích và
   thiết kế của quyển mẫu. Toàn bộ văn bản (mở đầu, bốn chương, kết luận) viết theo văn phong và câu chữ của quyển
   mẫu nhưng không chép văn bản của mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
@@ -48,8 +48,11 @@ uml/
     PlantUML/                 Nguồn PlantUML cũ của BC 01–24 (đã bỏ khỏi báo cáo), chỉ để tham khảo
   K8s-Hub-6-diagrams.vpp      Bộ 6 sơ đồ ở giai đoạn trước
   PlantUML/                   Nguồn và SVG của bộ 6 sơ đồ giai đoạn trước
-danh-gia-chaos/               Đánh giá RCA bằng Chaos Mesh trên lab1 (10/12/2026): giá trị cài Chaos Mesh,
-                              manifest Sock Shop và bộ sinh tải, script run_eval.py, kết quả trong results/
+danh-gia-aiopslab/            Đánh giá RCA trên bộ bài AIOpsLab (11/12/2026), dùng trong Chương 3: Dockerfile của
+                              runner, run_aiopslab.py (tác nhân gọi K8s-Hub), run_all.sh, giá trị Helm cho
+                              SocialNetwork, kết quả trong results/ (README.md ghi phiên bản, sai khác, các lần sửa)
+danh-gia-chaos/               Đánh giá RCA bằng Chaos Mesh và Sock Shop (10/12/2026), đã bỏ khỏi báo cáo theo
+                              quyết định ngày 11/12/2026; giữ làm lịch sử
 Đồ án final KHÔNG CHỈNH SỬA !/ Quyển của khóa trước, chỉ để tham khảo bố cục (không sửa)
 ```
 

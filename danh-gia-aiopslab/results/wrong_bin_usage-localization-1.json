@@ -1,0 +1,56 @@
+{
+  "problem": "wrong_bin_usage-localization-1",
+  "session": "b6e5ea91-627a-4c22-bf57-f567937abfed",
+  "target": "profile",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T08:19:31.189531+00:00",
+  "injected": "2026-12-11T08:28:35.047401+00:00",
+  "finished": "2026-12-11T08:35:47.176721+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 271.1356427669525,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 704.7626261711121,
+  "k8s_hub": {
+    "algorithm_seconds": 90.6,
+    "report_seconds": 151.0,
+    "run_id": "21ab19ae-de90-4aed-85c4-9615f29119f8",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T08:24:35.450342Z",
+      "2026-12-11T08:30:35.450342Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "Rollout:Workload/test-hotel-reservation/profile",
+        "score": 0.9277,
+        "service": "profile"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": null,
+    "verdicts": {
+      "1": "unclear"
+    },
+    "summary": "A new profile deployment was rolled out and shortly after the frontend logged errors when fetching profiles, but no user‑facing failure was observed.",
+    "tokens": {
+      "input": 19635,
+      "output": 1524
+    },
+    "answer": [
+      "profile"
+    ],
+    "answer_llm": []
+  },
+  "llm_graded": {
+    "Localization Accuracy": 0.0,
+    "success": false
+  }
+}

@@ -81,6 +81,16 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 
   Ngoài các việc trên, lab1 vẫn chỉ đọc. Bộ phân loại an toàn đã chặn việc tải k8sgpt lên lab1 nên không có so sánh
   với k8sgpt trong lần đánh giá này.
+- **11/12/2026**: đánh giá RCA trên **bộ bài có sẵn AIOpsLab** (Microsoft, MLSys 2025) để có bằng chứng dữ liệu thật,
+  không do AI sinh. **Báo cáo chỉ ghi bộ bài này**, bỏ mọi bộ test và so sánh khác (Chaos Mesh/Sock Shop, rca_eval,
+  k8sgpt, BARO dùng riêng). Bài nào sai thì tìm nguyên nhân chung và sửa K8s-Hub (best effort, không khớp riêng theo
+  dữ liệu). Được phép trên lab1, chỉ cho việc này: gỡ Sock Shop; tạm scale Jenkins về 0 (đã trả lại 1); để AIOpsLab
+  dựng và xóa HotelReservation, SocialNetwork, tạo lỗi bằng Chaos Mesh và job tải trong `default`; sửa, build và
+  triển khai K8s-Hub qua GHCR, GitOps, Argo CD (main của K8s-Hub nhận commit trực tiếp trong đợt này). Không
+  `kubectl exec`.
+- **11/12/2026**: trang chẩn đoán **không có bản đồ dịch vụ riêng** (đã gỡ); thay vào đó đồ thị nhân quả vẽ mỗi tài
+  nguyên là một hộp chứa sự kiện của nó, nối bằng quan hệ owns/selects/calls; luôn vẽ mọi sự kiện, không có nút
+  "Path of #k / All N events". Nếu cần sửa bảng hay ảnh trong báo cáo cho khớp hệ thống thì sửa luôn.
 
 ## Quy tắc thường trực
 
@@ -332,6 +342,11 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
+Cập nhật 11/12/2026 (tối): 158 trang (2 bìa, 15 La Mã, 140 nội dung, 1 trang trắng cuối), 47 hình, 48 bảng, 17 đoạn
+mã, 1 thuật toán, 48 tài liệu tham khảo; không Overfull, 1 Underfull nhẹ. Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–95
+(Mục 3.11 đánh giá trên AIOpsLab), Ch4 96–134, Kết luận 135–136, Tài liệu tham khảo 137–140. Các đoạn dưới đây là
+lịch sử của các bản trước.
+
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
 lục, danh sách hình vẽ, danh sách bảng biểu, danh mục từ viết tắt), 130 trang nội dung và một trang trắng cuối (trang
@@ -382,6 +397,7 @@ triển, tài liệu tham khảo, trang cuối. Quyển mẫu không dùng lời
 | Chạy `run_eval.py --name 20261210-final5` trên `b6ca0aa` (cửa sổ 6 phút, 18 trường hợp, 20:27–23:45 UTC), chấm tay | xong |
 | Mục 3.10.1 (Quy trình, Cách chấm, Kết quả: Bảng 3.7, 3.8), Kết luận Chương 3, Mở đầu, Kết luận, Chương 1 (đoạn BARO, bảng công nghệ), Chương 4 (Beyla 10 s), 3 tài liệu tham khảo, 3 từ viết tắt, DOI-CHIEU, HUONG-DAN, README | xong (11/12) |
 | Phần prompt injection (luồng mới `c52c0ba`): build Jenkins, chạy thật trên lab1, rồi viết báo cáo | **người dùng tạm dừng** (10/12) |
+| Thay đánh giá bằng bộ bài AIOpsLab: chạy 10 bài trên lab1 (`danh-gia-aiopslab/`), sửa K8s-Hub theo nguyên nhân chung tới `c219610`, viết Mục 3.11, sửa Mở đầu, Kết luận, Ch1, Ch2, Ch4, tài liệu tham khảo, từ viết tắt, DOI-CHIEU, HUONG-DAN, README | xong (11/12), 10/10 bài đạt 100% |
 
 - Người dùng không muốn báo cáo nhắc tới việc thử chạy hai luồng song song; chỉ báo cáo kết quả. Lần thử đó (bản
   `sock-shop-b`) làm ổ HDD của lab1 quá tải (PSI I/O 73%, kube-apiserver khởi động lại), đã xóa `sock-shop-b`;
@@ -805,3 +821,22 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Người dùng hỏi về bộ dữ liệu có sẵn: đã trả lời bộ kịch bản Chaos Mesh do Claude thiết kế trong `run_eval.py`;
     bộ dữ liệu công khai phù hợp là RCAEval RE2 (Zenodo 14504481, có Sock Shop), nhưng không có trạng thái
     Kubernetes nên chỉ chấm được phần xếp hạng dịch vụ. Chờ người dùng quyết định có làm hay không.
+- **11/12/2026 (chiều, tối)**: Người dùng chọn AIOpsLab làm bộ đánh giá duy nhất của báo cáo.
+  - `danh-gia-aiopslab/`: runner Docker (Python 3.11, kubectl, Helm) chạy AIOpsLab 576c3f0 từ máy dev với kubeconfig
+    lab1; `run_aiopslab.py` (tác nhân gọi API K8s-Hub, 8 sai khác cài đặt, mã AIOpsLab không sửa), `run_all.sh` (chờ
+    PSI I/O < 35%), `socialnetwork-lab1.yaml` (clone nông); README ghi phiên bản, sai khác, các lần sửa.
+  - Chọn 10 bài định vị (SocialNetwork: 3 targetPort, scale 0, nút không tồn tại; HotelReservation: image lỗi, nhầm
+    chương trình, pod_failure, pod_kill, container_kill). Bỏ lỗi mạng của HotelReservation vì Beyla không đọc được
+    request Go 1.17/gRPC vendored của image này.
+  - Sửa K8s-Hub theo nguyên nhân chung qua 5 lần (4d77497, 1fcb160, 26d05ad, 3b9b05c, c219610): 137 luật, 35 loại sự
+    kiện, 599 test. Lần chạy dùng cho báo cáo 06:53–09:24 UTC: 10/10 bài 100% theo hàm chấm AIOpsLab; báo cáo LLM 9/10
+    (B7 "unclear"). Giữa đợt triển khai thêm các bản chỉ đổi giao diện: bản đồ dịch vụ (2583448, 61dabcb, 22a8f31,
+    người dùng thấy không hợp lý, gỡ ở c66e8c2), đồ thị nhân quả theo tài nguyên (4124911, `graph.resources`), luôn vẽ
+    mọi sự kiện (fe41ac1), co vừa cột hẹp (84ace0c). Phần xếp hạng không đổi từ c219610.
+  - Báo cáo: Mục 3.11 thay mục đánh giá cũ (Bảng 3.5 bài, 3.6 các lần sửa, 3.7 kết quả); Kết luận Chương 3; số luật
+    35/137; ví dụ của Mục BARO không còn tên Sock Shop; Mở đầu, Kết luận, Ch1 (bảng công nghệ), Ch2 (yêu cầu, đặc tả
+    use case, execute_run, cột graph, mô tả và ảnh trang chẩn đoán chụp lại từ bài B8), Ch4 (Chaos Mesh cho AIOpsLab).
+    Thêm 4 tài liệu (aiopslab, deathstarbench, aiopslabcode, evalaiopslab), bỏ 6; thêm TTL, bỏ JVM, MRR. Dò trùng 8
+    từ: phần mới không trùng.
+  - Sau lần chạy: Jenkins scale lại 1; xóa job wrk2-job, ConfigMap wrk2-payload-script trong `default`. Nhắc người
+    dùng bật lại quét nhánh tự động của Jenkins nếu đã tắt, và card mạng enp1s0 của lab1 chỉ đạt 100 Mbps.

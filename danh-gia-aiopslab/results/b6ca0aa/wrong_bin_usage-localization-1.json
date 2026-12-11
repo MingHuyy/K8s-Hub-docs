@@ -1,0 +1,42 @@
+{
+  "problem": "wrong_bin_usage-localization-1",
+  "session": "c123312f-6be9-430f-a5a2-b05eceac00a5",
+  "target": "profile",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T03:17:08.428339+00:00",
+  "injected": "2026-12-11T03:27:04.874450+00:00",
+  "finished": "2026-12-11T03:31:40.838982+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 0.0,
+    "TTL": 123.4202573299408,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 5,
+    "success": false,
+    "is_subset": false
+  },
+  "framework_overhead_s": 748.8241436481476,
+  "k8s_hub": {
+    "algorithm_seconds": 3.3,
+    "report_seconds": 3.3,
+    "run_id": "920b91b5-62f5-4997-b5e0-32a66486f9d4",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T03:23:05.243401Z",
+      "2026-12-11T03:29:05.243401Z"
+    ],
+    "hypotheses": [],
+    "report_status": "done",
+    "root_cause_rank": null,
+    "verdicts": {},
+    "summary": "No event in the window could be ranked as a cause.",
+    "tokens": null,
+    "answer": [],
+    "answer_llm": []
+  },
+  "llm_graded": {
+    "Localization Accuracy": 0.0,
+    "success": false
+  }
+}

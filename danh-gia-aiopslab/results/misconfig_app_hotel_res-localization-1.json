@@ -1,0 +1,65 @@
+{
+  "problem": "misconfig_app_hotel_res-localization-1",
+  "session": "251182a1-5d1e-485a-91ee-2f8f3419ae6a",
+  "target": "geo",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T08:02:05.218606+00:00",
+  "injected": "2026-12-11T08:10:37.051692+00:00",
+  "finished": "2026-12-11T08:16:41.863359+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 234.17126655578613,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 642.3847045898438,
+  "k8s_hub": {
+    "algorithm_seconds": 98.9,
+    "report_seconds": 114.1,
+    "run_id": "99d46e42-b00a-4dad-91d5-d6ab414ba2b8",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T08:06:37.525049Z",
+      "2026-12-11T08:12:37.525049Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "Rollout:Workload/test-hotel-reservation/geo",
+        "score": 0.7969,
+        "service": "geo"
+      },
+      {
+        "rank": 2,
+        "event_id": "RestartSpike:Pod/test-hotel-reservation/geo-8478d4898d-v7khb",
+        "score": 0.125,
+        "service": "geo"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "confirmed"
+    },
+    "summary": "Deployment geo crashed after rolling out image yinfangchen/geo:app3, causing container exit errors and a crash loop.",
+    "tokens": {
+      "input": 8583,
+      "output": 1346
+    },
+    "answer": [
+      "geo"
+    ],
+    "answer_llm": [
+      "geo"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

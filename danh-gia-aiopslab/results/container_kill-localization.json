@@ -1,0 +1,65 @@
+{
+  "problem": "container_kill-localization",
+  "session": "70419778-246d-452c-9a61-b5a69fb8eb01",
+  "target": "geo",
+  "namespace": "test-hotel-reservation",
+  "started": "2026-12-11T09:09:09.674263+00:00",
+  "injected": "2026-12-11T09:17:49.095161+00:00",
+  "finished": "2026-12-11T09:23:58.161969+00:00",
+  "aiopslab_results": {
+    "Localization Accuracy": 100.0,
+    "TTL": 218.0079185962677,
+    "steps": 1,
+    "in_tokens": 1,
+    "out_tokens": 7,
+    "success": true,
+    "is_subset": true
+  },
+  "framework_overhead_s": 669.2384436130524,
+  "k8s_hub": {
+    "algorithm_seconds": 42.4,
+    "report_seconds": 97.9,
+    "run_id": "10fabbaa-72b3-440a-8caa-20933a11109c",
+    "status": "completed",
+    "run_error": null,
+    "window": [
+      "2026-12-11T09:13:49.468827Z",
+      "2026-12-11T09:19:49.468827Z"
+    ],
+    "hypotheses": [
+      {
+        "rank": 1,
+        "event_id": "CrashLoop:Pod/test-hotel-reservation/geo-78fb4756c6-g8cxv",
+        "score": 0.5814,
+        "service": "geo"
+      },
+      {
+        "rank": 2,
+        "event_id": "RestartSpike:Pod/test-hotel-reservation/geo-78fb4756c6-g8cxv",
+        "score": 0.4186,
+        "service": "geo"
+      }
+    ],
+    "report_status": "done",
+    "root_cause_rank": 1,
+    "verdicts": {
+      "1": "confirmed",
+      "2": "confirmed"
+    },
+    "summary": "The geo service pod entered a CrashLoop; its container exited with code 137 (likely OOM) and was repeatedly restarted.",
+    "tokens": {
+      "input": 21286,
+      "output": 1891
+    },
+    "answer": [
+      "geo"
+    ],
+    "answer_llm": [
+      "geo"
+    ]
+  },
+  "llm_graded": {
+    "Localization Accuracy": 100.0,
+    "success": true
+  }
+}

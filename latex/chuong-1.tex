@@ -1,6 +1,6 @@
 % FILE: chuong-1.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261210.001 (paragraph on the Multi-source BARO layer, app d89d5cc)
+% VERSION: 20261211.002 (evaluation on the AIOpsLab benchmark replaces the Chaos Mesh/Sock Shop one)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Chapter 1: problem, goals, scope, Kubernetes and observability background, natural-language
@@ -88,8 +88,8 @@ Các nguyên nhân ứng viên được xếp hạng bằng thuật toán Person
 Đồ thị sự kiện chỉ tìm được nguyên nhân khi có luật phù hợp và khi detector đã thấy bất thường. Vì vậy, K8s-Hub chạy thêm Multi-source BARO, phương pháp xác định dịch vụ bị lỗi từ metrics và log của mọi dịch vụ mà không cần luật \cite{baro}. BARO dùng phát hiện điểm thay đổi Bayes trực tuyến để tìm thời điểm bất thường bắt đầu, rồi xếp hạng dịch vụ theo mức lệch của từng chuỗi số liệu so với giai đoạn bình thường \cite{bocpd}. Kết quả của BARO cho biết dịch vụ nào bị lỗi, còn đồ thị sự kiện giải thích chuyện gì đã xảy ra trên dịch vụ đó.
 
 Sau phần xếp hạng tất định, mô hình ngôn ngữ viết báo cáo từ các bằng chứng đã được tổ chức và có thể kiểm chứng thêm bằng một số lời gọi công cụ giới hạn. Báo cáo được kiểm tra cấu trúc và tham chiếu trước khi lưu. Kết quả xếp hạng được lưu riêng nên vẫn còn khi bước viết báo cáo gặp lỗi. Khi mô hình xác nhận nguyên nhân gốc và chọn được một bản sửa phù hợp, bản sửa đó được tự động đưa vào hàng chờ phê duyệt nhưng không bao giờ tự thực thi. Chương \ref{chap:kythuat} trình bày chi tiết các kỹ thuật này.
-\subsection{Kiểm chứng bằng tạo lỗi có chủ đích}
-Để kiểm chứng một phương pháp phân tích nguyên nhân gốc, cần các sự cố đã biết trước nguyên nhân. Chaos engineering là cách chủ động tạo lỗi có kiểm soát trên một hệ thống đang chạy để quan sát phản ứng của hệ thống đó. Chaos Mesh là nền tảng chaos engineering cho Kubernetes do CNCF quản lý. Công cụ này cho phép khai báo các lỗi như stress CPU, stress bộ nhớ, pod hỏng, trễ mạng và mất gói bằng tài nguyên Kubernetes \cite{chaosmesh,cncfchaos}. Các nghiên cứu về phân tích nguyên nhân gốc như DejaVu và TVDiag đã dùng Chaos Mesh để tạo dữ liệu đánh giá \cite{dejavu,tvdiag}. Bộ đánh giá RCAEval định nghĩa các chỉ số AC@k và Avg@k để so sánh kết quả giữa các phương pháp \cite{rcaeval}. K8s-Hub được đánh giá theo cách này trên ứng dụng mẫu Sock Shop, kết quả được trình bày ở Mục \ref{sec:danhgia-rca}.
+\subsection{Kiểm chứng trên bộ bài đánh giá có sẵn}
+Để kiểm chứng một phương pháp phân tích nguyên nhân gốc, cần các sự cố đã biết trước nguyên nhân. AIOpsLab là khung đánh giá do Microsoft Research và các cộng sự công bố tại hội nghị MLSys 2025 \cite{aiopslab}. Khung này dựng các ứng dụng microservice của bộ DeathStarBench lên một cụm Kubernetes, tạo lỗi theo kịch bản có sẵn, sinh tải và chấm câu trả lời bằng hàm chấm đi kèm \cite{deathstarbench}. Một phần lỗi của AIOpsLab được tạo bằng Chaos Mesh, nền tảng chaos engineering cho Kubernetes do CNCF quản lý \cite{chaosmesh,cncfchaos}. K8s-Hub được đánh giá trên các bài định vị lỗi của AIOpsLab, kết quả được trình bày ở Mục \ref{sec:danhgia-rca}.
 
 \section{Kỹ năng, công cụ và khả năng quan sát}
 \subsection{Tái sử dụng quy trình vận hành}
@@ -143,7 +143,7 @@ Kết nối cụm & kubernetes-asyncio 36.1 & Đọc tài nguyên, dry-run và t
 Xếp hạng dịch vụ & fse-baro 0.2.2, RCAEval 1.12.3 (từ commit \texttt{d89d5cc}) & Mã của tác giả BARO cho tầng thứ nhất của RCA.\\
 Quan sát & Prometheus, Loki, Tempo, Alloy với Beyla; Langfuse 4 (Langfuse Cloud) & Nguồn bằng chứng cho RCA; dấu vết hoạt động LLM.\\
 Triển khai & Docker image, Helm, Jenkins, Argo CD, Kubernetes v1.37 & Đóng gói, CI/CD và môi trường chạy.\\
-Đánh giá RCA & Chaos Mesh 2.8.9, ứng dụng mẫu Sock Shop & Tạo lỗi có nhãn để kiểm chứng phân tích nguyên nhân gốc.\\
+Đánh giá RCA & AIOpsLab (commit \texttt{576c3f0}), Chaos Mesh 2.8.9 & Bộ bài định vị lỗi có sẵn đáp án và hàm chấm.\\
 \bottomrule
 \end{tabularx}
 \normalsize

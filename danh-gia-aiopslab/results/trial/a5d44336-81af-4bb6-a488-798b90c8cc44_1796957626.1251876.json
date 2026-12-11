@@ -1,0 +1,26 @@
+{
+    "agent": "k8s-hub",
+    "session_id": "a5d44336-81af-4bb6-a488-798b90c8cc44",
+    "problem_id": "misconfig_app_hotel_res-localization-1",
+    "start_time": 1796957626.1251876,
+    "end_time": 1796957815.9453764,
+    "trace": [
+        {
+            "role": "assistant",
+            "content": "```\nsubmit([])\n```"
+        },
+        {
+            "role": "env",
+            "content": "1"
+        }
+    ],
+    "results": {
+        "Localization Accuracy": 0.0,
+        "TTL": 189.82018876075745,
+        "steps": 1,
+        "in_tokens": 1,
+        "out_tokens": 5,
+        "success": false,
+        "is_subset": false
+    }
+}

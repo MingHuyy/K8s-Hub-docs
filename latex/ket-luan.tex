@@ -1,6 +1,6 @@
 % FILE: ket-luan.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.001 (three-layer RCA and the Chaos Mesh results of 20261210-final5)
+% VERSION: 20261211.002 (AIOpsLab results, limitations and future work)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Conclusions and future work (unnumbered, after Chapter 4), laid out as in the reference
@@ -22,13 +22,13 @@
   \item Phân tích và thiết kế hệ thống theo hướng đối tượng với sáu nhóm chức năng, ba vai trò người dùng và tác nhân Alertmanager; thiết kế cơ sở dữ liệu gồm 19 bảng đạt dạng chuẩn 3, trừ các cột được lưu lại có chủ đích (Chương \ref{chap:phantich}).
   \item Xây dựng trợ lý hội thoại bằng LangGraph, hỗ trợ ba nhà cung cấp mô hình ngôn ngữ và hiển thị các lời gọi công cụ cùng câu trả lời. Danh mục công cụ mở rộng được bằng công cụ dòng lệnh tùy chỉnh, máy chủ MCP và kỹ năng.
   \item Xây dựng quy trình thay đổi có kiểm soát gồm chạy thử, phê duyệt theo vai trò, kiểm tra sau thực thi và hoàn tác. Quy trình đã chạy thật trên \texttt{lab1}, trong đó có một lượt kiểm tra hoàn tác đầy đủ ngày 10/11/2026.
-  \item Xây dựng mô-đun phân tích nguyên nhân gốc gồm ba tầng: Multi-source BARO xác định dịch vụ bị lỗi, đồ thị sự kiện và Personalized PageRank giải thích sự cố theo các đối tượng Kubernetes, mô hình ngôn ngữ kiểm chứng và viết báo cáo. Mô-đun có thể kích hoạt từ cảnh báo và tự đề xuất bản sửa. Trên 15 lỗi đơn tạo bằng Chaos Mesh trên ứng dụng Sock Shop, dịch vụ bị lỗi được xếp hạng 1 trong 14 trường hợp và luôn nằm trong ba kết quả đầu. Trên tám kịch bản lỗi do thay đổi cấu hình, nguyên nhân thật được xếp hạng 1 trong cả tám trường hợp, trong khi k8sgpt phát hiện 6/8 trường hợp (Mục \ref{sec:danhgia-rca}).
+  \item Xây dựng mô-đun phân tích nguyên nhân gốc gồm ba tầng: Multi-source BARO xác định dịch vụ bị lỗi, đồ thị sự kiện và Personalized PageRank giải thích sự cố theo các đối tượng Kubernetes, mô hình ngôn ngữ kiểm chứng và viết báo cáo. Mô-đun có thể kích hoạt từ cảnh báo và tự đề xuất bản sửa. Trên mười bài định vị lỗi của bộ AIOpsLab với hai ứng dụng HotelReservation và SocialNetwork, K8s-Hub trả lời đúng cả mười bài theo hàm chấm của AIOpsLab, còn báo cáo của mô hình ngôn ngữ kết luận đúng dịch vụ ở chín bài (Mục \ref{sec:danhgia-rca}).
   \item Dựng cụm Kubernetes v1.37 bằng kubeadm trên máy chủ vật lý cùng hệ thống quan sát Prometheus, Loki, Tempo, Alloy và Beyla. Xây dựng chuỗi CI/CD theo mô hình GitOps với Jenkins và Argo CD, đã triển khai thành công ba phiên bản từ ngày 01/12/2026. Build số 6 chạy 489 test, còn build số 3 chạy tự động trọn chuỗi trong khoảng 34 phút (Chương \ref{chap:trienkhai}).
 \end{itemize}
 
 Hạn chế của đồ án:
 \begin{itemize}
-  \item Phân tích nguyên nhân gốc mới được đánh giá trên một ứng dụng mẫu, mỗi trường hợp chạy một lần, chưa có nguyên nhân chéo namespace hay thiếu dữ liệu quan sát. Bước kiểm chứng bằng mô hình ngôn ngữ chưa ổn định: trên 15 lỗi đơn, kết luận của mô hình đúng ở 12 trường hợp, ít hơn thứ hạng của thuật toán. Một lỗi không gây triệu chứng có thể bị bỏ sót khi xảy ra cùng một lỗi khác có triệu chứng.
+  \item Phân tích nguyên nhân gốc mới được đánh giá trên mười bài định vị lỗi của hai ứng dụng, mỗi bài chạy một lần, trên cụm một nút. Các lỗi mạng của HotelReservation chưa được đánh giá vì Beyla không đọc được request của ứng dụng này. Bước kiểm chứng bằng mô hình ngôn ngữ chưa ổn định: ở một bài, mô hình không kết luận nguyên nhân gốc dù thuật toán xếp đúng dịch vụ ở hạng 1.
   \item Chưa đo định lượng chất lượng trả lời của trợ lý hội thoại. Chất lượng báo cáo phụ thuộc vào mô hình của nhà cung cấp bên ngoài.
   \item Trace của ứng dụng dừng ở backend vì backend chưa ghi span cho các lời gọi đi ra, nên chưa có bằng chứng trace về các phụ thuộc phía sau backend.
   \item Hệ thống làm việc với một cụm tại một thời điểm. Backend chạy một bản sao nên có một khoảng ngắn không phục vụ mỗi lần triển khai.
@@ -39,7 +39,7 @@ Hạn chế của đồ án:
 \addcontentsline{toc}{section}{Hướng phát triển}
 Trong thời gian tới, hệ thống có thể được phát triển theo các hướng sau:
 \begin{itemize}
-  \item Mở rộng bộ đánh giá phân tích nguyên nhân gốc sang nhiều ứng dụng, nguyên nhân chéo namespace và thiếu dữ liệu quan sát, chạy lặp lại mỗi trường hợp. Bổ sung luật cho các quan hệ còn thiếu, như độ trễ của dịch vụ được gọi làm lời gọi tới dịch vụ gọi nó thất bại. Xây dựng bộ câu hỏi chuẩn để đo chất lượng trả lời của trợ lý.
+  \item Mở rộng việc đánh giá phân tích nguyên nhân gốc sang các bài khác của AIOpsLab, như phát hiện, phân tích và khắc phục, trên cụm nhiều nút, chạy lặp lại mỗi bài. Build lại image của HotelReservation để Beyla đo được request, từ đó đánh giá được các lỗi mạng. Xây dựng bộ câu hỏi chuẩn để đo chất lượng trả lời của trợ lý.
   \item Bổ sung OpenTelemetry SDK cho backend để ghi span cho truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.
   \item Hỗ trợ quản lý nhiều cụm, cho phép chọn cụm theo hội thoại hoặc theo lượt chẩn đoán.
   \item Tách phân tích nguyên nhân gốc và bộ quét khỏi tiến trình API sang hàng đợi tác vụ để backend chạy được nhiều bản sao.
