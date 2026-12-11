@@ -585,3 +585,38 @@ RCA BA TẦNG VÀ ĐÁNH GIÁ BẰNG CHAOS MESH (10-11/12/2026, app b6ca0aa)
     dòng "front-end -> completed" và "namespace -> completed" trong results/20261210-final5.log.
   - Mở đầu (Giới hạn, Nội dung nghiên cứu), Kết luận (kết quả, hạn chế, hướng phát triển), Kết luận
     Chương 3: các con số lặp lại Bảng 3.7, 3.8.
+
+MỤC 2.7 VÀ SƠ ĐỒ ORM, ERD THEO QUYỂN MẪU (11/12/2026)
+  - Bố cục theo Mục 4.4 của quyển mẫu (Chapters/04-SystemDesign/44-DataManagementLayer.tex):
+    2.7.1 Lược đồ cơ sở dữ liệu có một sơ đồ ORM và một sơ đồ ERD cho toàn bộ cơ sở dữ liệu, cả hai xoay
+    ngang; 2.7.2 Tối ưu hóa hiệu suất lưu trữ gồm a. 1NF, b. 2NF, c. 3NF, mỗi mục có Tiêu chí, Kiểm tra và
+    dòng kết luận "→". Mẫu không đánh số subsubsection (lớp report, secnumdepth 2) nên ba mục a., b., c.
+    dùng \subsubsection* kèm dòng mục lục. Mục "d. Chỉ mục và ràng buộc toàn vẹn" bỏ vì mẫu không có.
+  - BC 53 (Sơ đồ ORM) và BC 54 (Sơ đồ ERD) thay BC 16–19, 23, 24, dựng bằng build_vp_report.py (bc53,
+    bc54), cùng cách vẽ với ảnh orm.png, erd.png của mẫu:
+    - ORM: 19 lớp stereotype «ORM Persistable», tô xanh (122,207,245); thuộc tính dạng "-tên : Kiểu",
+      khóa chính có <<PK>>; khóa ngoại không thành thuộc tính mà thành liên kết, có tên vai và bội số ở
+      hai đầu; liên kết thường có mũi tên về lớp cha và dấu X ở lớp con như mẫu.
+    - ERD: 19 bảng tô cam (245,182,122) như mẫu, đủ cột và kiểu PostgreSQL; nhãn ở hai đầu mỗi khóa ngoại
+      là fromPhrase/toPhrase của mô hình trong tools/reference-project.xml.
+  - Đối chiếu với mã b9d406d (backend/app/db/models/):
+    - Tên lớp: User, RefreshToken (user.py); ChatThread (thread.py); Message, ToolCall (message.py);
+      Approval (approval.py); RcaRun, RcaHypothesis, RcaWeight (rca.py); SettingOverride, SettingChange
+      (setting.py); SkillRecord, SkillFile, SkillRun (skill.py); ToolSetting, CustomTool, McpServer,
+      McpTool, ToolRun (tool.py).
+    - Quan hệ hợp thành = khóa ngoại ON DELETE CASCADE: refresh_tokens.user_id, chat_threads.user_id,
+      messages.thread_id, tool_calls.message_id, rca_hypotheses.run_id, skill_files.skill_name,
+      mcp_tools.server_id. 17 khóa ngoại còn lại ON DELETE SET NULL, cho phép NULL (bội số 0..1).
+    - Tên vai phía lớp con theo relationship của SQLAlchemy khi có (User.threads, User.refresh_tokens,
+      ChatThread.messages, Message.tool_calls, RcaRun.hypotheses), còn lại là tên bảng con; phía lớp cha
+      là tên cột khóa ngoại bỏ "_id" (requested_by, decided_by, actor, policy_updated_by...).
+    - RcaRun.trigger ánh xạ cột trig (rca.py:52, "trigger" là từ khóa SQL).
+  - Không vẽ ba cột thêm sau b9d406d trong phần bảo mật đang tạm dừng (migration
+    d28a6c9e4102_security_plan_binding: approvals.plan_digest, chat_threads.security_flags,
+    messages.security_flags). Số bảng vẫn là 19.
+  - Dựng lại K8s-Hub.vpp bằng vp_ch4.py --rebuild; bản trước lưu ở
+    uml/_backup/K8s-Hub.20261211-085405-truoc-dung-lai.vpp (không commit). Các hình khác lấy lại bản đã
+    commit; xóa figures 16–19, 23, 24 và SVG tương ứng trong NativeExports.
+  - Biên dịch: 161 trang (15 La Mã, 143 nội dung), 47 hình, 50 bảng, 17 đoạn mã; không Overfull. Mục 2.7
+    ở trang 62–66: Hình 2.24 (ORM) trang 63, Hình 2.25 (ERD) trang 64, đặt [p] để phần chuẩn hóa liền mạch.
+

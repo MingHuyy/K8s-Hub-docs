@@ -1,4 +1,4 @@
-"""Import report diagrams into the VP project and export them for LaTeX (BC 14, 16-19, 23-52).
+"""Import report diagrams into the VP project and export them for LaTeX (BC 14, 25-54).
 
   python vp_ch4.py --rebuild        # back up ../../K8s-Hub.vpp, build it again from the four XML sources, export all
   python vp_ch4.py                  # import bao-cao-ch4-native.xml into ../../K8s-Hub.vpp, export all
@@ -45,17 +45,11 @@ VP_SCRIPTS = next((p / "scripts" for p in (Path(os.environ.get("VP_HOME", "-")),
 EDGE = next((p for p in (Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"),
                          Path(r"C:\Program Files\Microsoft\Edge\Application\msedge.exe")) if p.exists()), None)
 XML = BAOCAO / "bao-cao-ch4-native.xml"
-# Every source of K8s-Hub.vpp, in import order: the reference model (physical tables used by the ERDs),
-# BC 14, 16-19, 23-24 (build_vp_report.py), BC 30-52 (build_vp_ch2.py) and BC 25-29 (build_vp_ch4.py).
+# Every source of K8s-Hub.vpp, in import order: the reference model (physical tables used by the ORM and ERD),
+# BC 14, 53, 54 (build_vp_report.py), BC 30-52 (build_vp_ch2.py) and BC 25-29 (build_vp_ch4.py).
 REBUILD_FROM = (HERE / "reference-project.xml", BAOCAO / "bao-cao-native.xml", BAOCAO / "bao-cao-ch2-native.xml", XML)
-FIGURES = {  # VP diagram name -> file name used by the LaTeX sources (BC 16 is kept but not used)
+FIGURES = {  # VP diagram name -> file name used by the LaTeX sources
     "BC 14 - Triển khai": "14-deployment",
-    "BC 16 - ERD nghiệp vụ lõi": "16-erd-core",
-    "BC 17 - ERD công cụ MCP": "17-erd-tools",
-    "BC 18 - ERD kỹ năng": "18-erd-skills",
-    "BC 19 - ERD cấu hình trọng số": "19-erd-settings",
-    "BC 23 - ERD tài khoản hội thoại": "23-erd-chat",
-    "BC 24 - ERD phê duyệt RCA": "24-erd-rca",
     "BC 25 - Hạ tầng lab1": "25-infra-lab1",
     "BC 26 - Luồng tích hợp và triển khai": "26-cicd-overview",
     "BC 27 - Hoạt động pipeline Jenkins": "27-activity-pipeline",
@@ -84,6 +78,8 @@ FIGURES = {  # VP diagram name -> file name used by the LaTeX sources (BC 16 is 
     "BC 50 - Package modules": "50-pk-modules",
     "BC 51 - Package api và services": "51-pk-api-services",
     "BC 52 - Package frontend": "52-pk-frontend",
+    "BC 53 - Sơ đồ ORM": "53-orm",
+    "BC 54 - Sơ đồ ERD": "54-erd",
 }
 NOISE = ("\tat ", "Caused by", "java.io.IOException: Cannot run program \"wmic\"", "OpenJDK", "WARNING:",
          "start startup", "getLicenseKey", "finish startup", "\t...", "[Key-Mapping]")

@@ -17,14 +17,16 @@ tools/vpxml.py
   Id trùng sẽ báo lỗi. Hỗ trợ: sơ đồ tuần tự kiểu robustness (stereotype boundary/control/entity, thanh kích
   hoạt, số thông điệp đặt tay), làn (swimlane), extension point của «Extend», lớp «enumeration».
 tools/build_vp_report.py
-  Khai báo BC 14 (triển khai) và BC 16–19, 23–24 (ERD). Sinh bao-cao-native.xml, diagram-index.json và
+  Khai báo BC 14 (triển khai), BC 53 (ORM) và BC 54 (ERD). Sinh bao-cao-native.xml, diagram-index.json và
   diagram-list.txt.
 tools/build_vp_ch2.py
   Khai báo BC 30–52 của Chương 2 theo kiểu hình của quyển mẫu. Sinh bao-cao-ch2-native.xml.
 tools/build_vp_ch4.py
   Khai báo BC 25–29 của Chương 4. Sinh bao-cao-ch4-native.xml.
 tools/reference-project.xml
-  Mô hình gốc của project, gồm hai sơ đồ cũ và các bảng vật lý. ERD lấy cột và kiểu PostgreSQL từ đây.
+  Mô hình gốc của project, gồm hai sơ đồ cũ và các bảng vật lý. ORM và ERD lấy cột và kiểu PostgreSQL từ
+  đây. Tên vai ở hai đầu mỗi khóa ngoại (from/to phrase) cũng lưu ở đây, theo hàm roles() của
+  build_vp_report.py.
 tools/vp_ch4.py
   Nạp XML vào VP và xuất hình (xem đầu tệp). Lệnh thường dùng:
     python tools/build_vp_report.py
@@ -35,7 +37,7 @@ tools/vp_ch4.py
     - dời K8s-Hub.vpp sang ../_backup/;
     - nạp reference-project.xml, bao-cao-native.xml, bao-cao-ch2-native.xml và bao-cao-ch4-native.xml vào
       project mới;
-    - xuất 35 hình.
+    - xuất 31 hình.
   Sửa tay trong VP thì không chạy --rebuild, mà chỉ xuất bằng --no-import.
   Mỗi lần xuất, SVG/PDF của mọi hình đổi id clipPath ngẫu nhiên: hình nào không sửa thì lấy lại bản đã commit.
 ../../latex/figures/
@@ -48,10 +50,13 @@ PlantUML/
 ../_backup/
   Các bản K8s-Hub.vpp trước mỗi lần thêm sơ đồ hoặc dựng lại. Chỉ có trên máy, không commit.
 
-Chương 2 dùng BC 30–52, các ERD BC 23, 24, 17–19 và sơ đồ triển khai BC 14. ERD lõi BC 16 không đưa vào báo
-cáo; thay vào đó là hai góc nhìn BC 23 và BC 24. Chương 4 dùng BC 25–29.
+Chương 2 dùng BC 30–52, sơ đồ ORM BC 53, sơ đồ ERD BC 54 và sơ đồ triển khai BC 14. Chương 4 dùng BC 25–29.
+BC 16–19, 23–24 (năm ERD theo nhóm bảng) đã bỏ ngày 11/12/2026, thay bằng BC 53 và BC 54 vẽ cả 19 bảng như
+quyển mẫu.
 BC 01–13, 15, 20–22 (bản Chương 2 cũ) đã bỏ khỏi project và báo cáo ngày 09/12/2026.
-Các ERD vẽ đủ cột với kiểu PostgreSQL:
+Sơ đồ ORM vẽ mỗi bảng thành một lớp «ORM Persistable» (khóa chính đánh <<PK>>, khóa ngoại thành
+liên kết có tên vai và bội số; hợp thành khi ON DELETE CASCADE). ERD (tô cam như mẫu) vẽ đủ cột với kiểu
+PostgreSQL:
   - chìa khóa: khóa chính;
   - mũi tên xanh: khóa ngoại;
   - N: cột cho phép NULL.
@@ -62,12 +67,6 @@ Nội dung đối chiếu với mã nguồn b9d406d (bản đang chạy trên la
 
 DANH MỤC
 BC 14 - Triển khai
-BC 16 - ERD nghiệp vụ lõi
-BC 17 - ERD công cụ MCP
-BC 18 - ERD kỹ năng
-BC 19 - ERD cấu hình trọng số
-BC 23 - ERD tài khoản hội thoại
-BC 24 - ERD phê duyệt RCA
 BC 25 - Hạ tầng lab1
 BC 26 - Luồng tích hợp và triển khai
 BC 27 - Hoạt động pipeline Jenkins
@@ -96,4 +95,6 @@ BC 49 - Package tổng quan
 BC 50 - Package modules
 BC 51 - Package api và services
 BC 52 - Package frontend
+BC 53 - Sơ đồ ORM
+BC 54 - Sơ đồ ERD
 (UC: use case, HĐ: hoạt động, TT: tuần tự, TTh: trạng thái.)

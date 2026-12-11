@@ -1,111 +1,95 @@
 % FILE: chuong-2-du-lieu.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261209.003 (aligned with app b9d406d)
+% VERSION: 20261211.001 (aligned with app b9d406d)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
-% PURPOSE: Chapter 2, database design: ERDs (BC 23, 24, 17-19) and normal forms.
-% REQUIRES: main.tex (float); figures 17-19, 23, 24 from uml/BaoCao/tools/build_vp_report.py.
-% KNOWN WARNINGS: Rewritten on 09/12/2026 in the style and wording of the reference thesis
-%   (44-DataManagementLayer.tex): "Sau khi phân tích, ..." checks and the arrow conclusion per normal form.
+% PURPOSE: Chapter 2, database design: ORM diagram (BC 53), ERD (BC 54) and normal forms.
+% REQUIRES: main.tex (float); figures 53, 54 from uml/BaoCao/tools/build_vp_report.py.
+% KNOWN WARNINGS: Laid out as section 4.4 of the reference thesis (44-DataManagementLayer.tex): one ORM and
+%   one ERD for the whole database, both turned sideways; the normal forms as unnumbered headings a., b.,
+%   c. (the reference thesis does not number subsubsections). The two figures float to pages of their own
+%   ([p]) so that the text of 2.7.2 fills the page instead of leaving it half empty. Columns added after
+%   b9d406d by the security work (approvals.plan_digest, chat_threads.security_flags,
+%   messages.security_flags) are not drawn.
 \section{Thiết kế cơ sở dữ liệu}
 \label{sec:database}
 
 \subsection{Lược đồ cơ sở dữ liệu}
-Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL, gồm 19 bảng được ánh xạ từ các mô hình SQLAlchemy. Lược đồ được quản lý bằng migration Alembic và được cập nhật trước mỗi lần triển khai (Chương \ref{chap:trienkhai}). Các liên kết ổn định giữa các bảng được biểu diễn bằng khóa ngoại, còn các dữ liệu có cấu trúc thay đổi theo từng bản ghi như kế hoạch thay đổi, đồ thị nhân quả, báo cáo và tham số công cụ được lưu bằng kiểu JSONB.
 
-Sơ đồ ERD thể hiện chi tiết các bảng dữ liệu, cột, kiểu dữ liệu, khóa chính, khóa ngoại và quan hệ giữa các bảng. Để chữ trên hình đủ lớn, lược đồ được chia thành năm sơ đồ theo nhóm bảng. Trên sơ đồ, biểu tượng chìa khóa đánh dấu khóa chính, mũi tên xanh đánh dấu khóa ngoại và chữ N đánh dấu cột cho phép giá trị rỗng. Ở mỗi đường nối, phía bảng con là vòng tròn kèm chân chim (không hoặc nhiều bản ghi), phía bảng cha là một vạch khi khóa ngoại bắt buộc và vạch kèm vòng tròn khi khóa ngoại cho phép giá trị rỗng. Các cột lưu tên kỹ năng hoặc tên công cụ trong bảng lịch sử là cột văn bản, không có khóa ngoại nên không có đường nối trên sơ đồ.
+Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL, gồm 19 bảng. Mỗi bảng được ánh xạ thành một lớp SQLAlchemy ở tầng dữ liệu, còn lược đồ được quản lý bằng migration Alembic. Sơ đồ ORM ở Hình \ref{fig:53-orm} thể hiện 19 lớp này cùng các liên kết giữa chúng. Mỗi khóa ngoại được vẽ thành một liên kết có tên vai và bội số ở hai đầu. Quan hệ hợp thành (hình thoi đặc) dùng cho bản ghi con bị xóa cùng bản ghi cha, ví dụ tin nhắn của hội thoại hay nguyên nhân của lượt chẩn đoán.
 
-Hình \ref{fig:23-erd-chat} gồm các bảng tài khoản, phiên đăng nhập, hội thoại, tin nhắn và lời gọi công cụ. Hình \ref{fig:24-erd-rca} gồm các bảng phiếu đề xuất, lượt chẩn đoán và nguyên nhân. Các khóa \texttt{requested\_by}, \texttt{decided\_by} và \texttt{thread\_id} trỏ sang các bảng ở Hình \ref{fig:23-erd-chat}.
-
-\begin{figure}[H]
+\begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{figures/23-erd-chat.pdf}
-\caption{Sơ đồ ERD: tài khoản và hội thoại}\label{fig:23-erd-chat}
+\rotatebox{-90}{\includegraphics[width=0.92\textheight]{figures/53-orm.pdf}}
+\caption{Sơ đồ ORM}\label{fig:53-orm}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{figures/24-erd-rca.pdf}
-\caption{Sơ đồ ERD: phê duyệt và chẩn đoán}\label{fig:24-erd-rca}
-\end{figure}
+Sơ đồ ERD ở Hình \ref{fig:54-erd} thể hiện cấu trúc vật lý của từng bảng, gồm tên cột, kiểu dữ liệu PostgreSQL, khóa chính, khóa ngoại và các cột cho phép giá trị rỗng (đánh dấu N). Những dữ liệu có cấu trúc thay đổi theo từng bản ghi như kế hoạch thay đổi, đồ thị nhân quả, báo cáo chẩn đoán và tham số công cụ được lưu bằng kiểu JSONB.
 
-Ba sơ đồ còn lại thể hiện các nhóm bảng phụ trợ: danh mục công cụ, máy chủ MCP và lịch sử chạy công cụ (Hình \ref{fig:17-erd-tools}); kỹ năng, tệp và lịch sử chạy script (Hình \ref{fig:18-erd-skills}); cấu hình, lịch sử cấu hình và trọng số học từ đánh giá của kỹ sư (Hình \ref{fig:19-erd-settings}).
-
-\begin{figure}[H]
+\begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/17-erd-tools.pdf}
-\caption{Sơ đồ ERD: công cụ, MCP và lịch sử chạy}\label{fig:17-erd-tools}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/18-erd-skills.pdf}
-\caption{Sơ đồ ERD: kỹ năng, tệp và lịch sử chạy}\label{fig:18-erd-skills}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth,height=0.78\textheight,keepaspectratio]{figures/19-erd-settings.pdf}
-\caption{Sơ đồ ERD: cấu hình và trọng số}\label{fig:19-erd-settings}
+\rotatebox{-90}{\includegraphics[width=0.92\textheight]{figures/54-erd.pdf}}
+\caption{Sơ đồ ERD}\label{fig:54-erd}
 \end{figure}
 
 \subsection{Tối ưu hóa hiệu suất lưu trữ}
 \label{subsec:chuanhoa}
 
-\subsubsection{a. Dạng chuẩn hóa thứ 1 (1NF)}
+\subsubsection*{a. Dạng chuẩn hóa thứ 1 (1NF)}
+\addcontentsline{toc}{subsubsection}{a. Dạng chuẩn hóa thứ 1 (1NF)}
 
 \textbf{Tiêu chí}
-\begin{itemize}[noitemsep]
-  \item Không có thuộc tính đa trị, không có nhóm lặp.
-  \item Mỗi ô chứa đúng một giá trị nguyên tử của miền dữ liệu.
+
+\begin{itemize}
+\item Không có thuộc tính đa trị.
+\item Không có nhóm lặp.
+\item Mỗi ô chứa đúng một giá trị nguyên tử của miền dữ liệu.
 \end{itemize}
 
 \textbf{Kiểm tra}
-\begin{itemize}[noitemsep]
-  \item Sau khi phân tích, các cột kiểu số, chuỗi, thời gian và UUID của cả 19 bảng đều chỉ chứa một giá trị. Các danh sách có thể lặp được tách thành bảng riêng như tin nhắn của hội thoại, lời gọi công cụ của tin nhắn, nguyên nhân của lượt chẩn đoán, tệp của kỹ năng và công cụ của máy chủ MCP.
-  \item Các cột JSONB như kế hoạch của phiếu đề xuất, đồ thị và báo cáo của lượt chẩn đoán hay tham số của lời gọi công cụ lưu một tài liệu hoàn chỉnh. Hệ thống luôn đọc và ghi toàn bộ giá trị, không truy vấn theo từng phần tử bên trong, nên mỗi giá trị JSONB được xem là một giá trị nguyên tử.
+
+\begin{itemize}
+\item Sau khi phân tích, các cột kiểu số, chuỗi, thời gian và UUID của cả 19 bảng đều chỉ chứa một giá trị. Các danh sách có thể lặp được tách thành bảng riêng như tin nhắn của hội thoại, lời gọi công cụ của tin nhắn, nguyên nhân của lượt chẩn đoán, tệp của kỹ năng và công cụ của máy chủ MCP.
+\item Các cột JSONB như kế hoạch của phiếu đề xuất, đồ thị và báo cáo của lượt chẩn đoán hay tham số của lời gọi công cụ lưu một tài liệu hoàn chỉnh. Hệ thống luôn đọc và ghi toàn bộ giá trị, không truy vấn theo từng phần tử bên trong $\rightarrow$ mỗi giá trị JSONB được xem là một giá trị nguyên tử $\rightarrow$ không vi phạm 1NF.
 \end{itemize}
+
 $\rightarrow$ Các bảng đều tuân thủ 1NF.
 
-\subsubsection{b. Dạng chuẩn hóa thứ 2 (2NF)}
+\subsubsection*{b. Dạng chuẩn hóa thứ 2 (2NF)}
+\addcontentsline{toc}{subsubsection}{b. Dạng chuẩn hóa thứ 2 (2NF)}
 
 \textbf{Tiêu chí}
-\begin{itemize}[noitemsep]
-  \item Đạt 1NF.
-  \item Mọi thuộc tính không khóa phụ thuộc hoàn toàn vào khóa chính, không phụ thuộc vào một phần của khóa.
+
+\begin{itemize}
+\item Đạt 1NF.
+\item Mọi thuộc tính không khóa phụ thuộc hoàn toàn vào khóa chính, không phụ thuộc vào một phần của khóa.
 \end{itemize}
 
 \textbf{Kiểm tra}
-\begin{itemize}[noitemsep]
-  \item Sau khi phân tích, 17 bảng sử dụng khóa chính một cột (UUID, hoặc tên đối với \texttt{skills}, \texttt{tool\_settings}, \texttt{custom\_tools}, \texttt{settings\_overrides}, \texttt{rca\_weights}) nên không có phụ thuộc bộ phận.
-  \item Hai bảng \texttt{skill\_files} và \texttt{mcp\_tools} dùng khóa chính ghép. Nội dung của một tệp chỉ xác định được khi biết cả kỹ năng và đường dẫn, còn thông tin của một công cụ MCP chỉ xác định được khi biết cả máy chủ và tên công cụ, nên hai bảng này cũng tuân thủ 2NF.
+
+\begin{itemize}
+\item Sau khi phân tích, 17 bảng sử dụng khóa chính một cột (UUID, hoặc tên đối với \texttt{skills}, \texttt{tool\_settings}, \texttt{custom\_tools}, \texttt{settings\_overrides}, \texttt{rca\_weights}) $\rightarrow$ không có phụ thuộc bộ phận.
+\item Hai bảng \texttt{skill\_files} và \texttt{mcp\_tools} dùng khóa chính ghép. Nội dung của một tệp chỉ xác định được khi biết cả kỹ năng và đường dẫn, còn thông tin của một công cụ MCP chỉ xác định được khi biết cả máy chủ và tên công cụ $\rightarrow$ hai bảng này cũng tuân thủ 2NF.
 \end{itemize}
+
 $\rightarrow$ Các bảng đều tuân thủ 2NF.
 
-\subsubsection{c. Dạng chuẩn hóa thứ 3 (3NF)}
+\subsubsection*{c. Dạng chuẩn hóa thứ 3 (3NF)}
+\addcontentsline{toc}{subsubsection}{c. Dạng chuẩn hóa thứ 3 (3NF)}
 
 \textbf{Tiêu chí}
-\begin{itemize}[noitemsep]
-  \item Đạt 2NF.
-  \item Không có thuộc tính không khóa phụ thuộc bắc cầu vào khóa chính qua một thuộc tính không khóa khác.
+
+\begin{itemize}
+\item Đạt 2NF.
+\item Không có thuộc tính không khóa phụ thuộc bắc cầu vào khóa chính qua một thuộc tính không khóa khác.
 \end{itemize}
 
 \textbf{Kiểm tra}
-\begin{itemize}[noitemsep]
-  \item Sau khi phân tích, thông tin của đối tượng được tham chiếu không bị chép sang bảng tham chiếu: hội thoại chỉ lưu \texttt{user\_id}, tin nhắn chỉ lưu \texttt{thread\_id}, nguyên nhân chỉ lưu \texttt{run\_id}.
-  \item Các bảng phiếu đề xuất, lượt chẩn đoán và lịch sử chạy có lưu thêm email của người thực hiện (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}, \texttt{feedback\_by\_email}) bên cạnh khóa ngoại tới tài khoản. Theo lý thuyết chuẩn hóa, đây là dữ liệu dư thừa. Tuy nhiên, hệ thống cần lưu lại email tại thời điểm thực hiện để lịch sử vẫn đọc được khi tài khoản thay đổi hoặc liên kết bị đặt rỗng. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nên chỉ có email đánh dấu nguồn. Đây là cách lưu phù hợp với yêu cầu truy vết của hệ thống.
-  \item Bảng \texttt{approvals} lưu thêm tiêu đề, namespace và đối tượng được tách từ kế hoạch để lọc và đánh chỉ mục. Kế hoạch không thay đổi sau khi lưu nên các cột này không bị lệch với kế hoạch.
+
+\begin{itemize}
+\item Sau khi phân tích, thông tin của đối tượng được tham chiếu không bị chép sang bảng tham chiếu: hội thoại chỉ lưu \texttt{user\_id}, tin nhắn chỉ lưu \texttt{thread\_id}, nguyên nhân chỉ lưu \texttt{run\_id}.
+\item Các bảng phiếu đề xuất, lượt chẩn đoán và lịch sử chạy có lưu thêm email của người thực hiện (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}, \texttt{feedback\_by\_email}) bên cạnh khóa ngoại tới tài khoản. Theo lý thuyết chuẩn hóa, đây là dữ liệu dư thừa. Tuy nhiên, hệ thống cần lưu lại email tại thời điểm thực hiện để lịch sử vẫn đọc được khi tài khoản thay đổi hoặc liên kết bị đặt rỗng. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nên chỉ có email đánh dấu nguồn. Đây là cách lưu phù hợp với yêu cầu truy vết của hệ thống.
+\item Bảng \texttt{approvals} lưu thêm tiêu đề, namespace và đối tượng được tách từ kế hoạch để lọc và đánh chỉ mục. Kế hoạch không thay đổi sau khi lưu nên các cột này không bị lệch với kế hoạch.
 \end{itemize}
+
 $\rightarrow$ Các bảng tuân thủ 3NF, trừ các cột được lưu lại có chủ đích nêu trên để giữ lịch sử và phục vụ truy vấn.
-
-\subsubsection{d. Chỉ mục và ràng buộc toàn vẹn}
-Các chỉ mục được tạo theo những truy vấn thường dùng của hệ thống:
-\begin{itemize}[noitemsep]
-  \item Bảng \texttt{chat\_threads} có chỉ mục ghép (\texttt{user\_id}, \texttt{last\_message\_at}) để lấy danh sách hội thoại mới nhất của một người dùng.
-  \item Bảng \texttt{approvals} có chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{reverts\_id}, phục vụ trang phê duyệt và việc tìm phiếu hoàn tác.
-  \item Bảng \texttt{rca\_runs} có chỉ mục trên trạng thái, namespace, thời điểm tạo và \texttt{alert\_fingerprint}, phục vụ danh sách chẩn đoán và việc bỏ qua cảnh báo trùng lặp.
-  \item Các bảng lịch sử có chỉ mục trên mã trace của tin nhắn, tên công cụ và tên kỹ năng của các lượt chạy.
-  \item Email tài khoản, giá trị băm của refresh token và tên máy chủ MCP có ràng buộc duy nhất.
-\end{itemize}
-
-Tính toàn vẹn dữ liệu được đảm bảo ngay trong cơ sở dữ liệu. Các cột trạng thái và vai trò có ràng buộc \texttt{CHECK}. Khóa ngoại của quan hệ hợp thành được xóa theo bảng cha (\texttt{ON DELETE CASCADE}), còn khóa ngoại tham chiếu tới tài khoản, hội thoại, phiếu đề xuất hay lượt chẩn đoán được đặt rỗng (\texttt{ON DELETE SET NULL}) để lịch sử vẫn còn khi đối tượng được tham chiếu bị xóa.

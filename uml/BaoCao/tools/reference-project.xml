@@ -45383,8 +45383,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="requested_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="approvals"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45441,8 +45441,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="decided_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="approvals"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45499,8 +45499,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="thread"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="approvals"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45557,8 +45557,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="reverts"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="reverted_by"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45615,8 +45615,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Cascade"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="user"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="threads"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="1"/>
@@ -45673,8 +45673,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="rca_run"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="threads"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45731,8 +45731,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="requested_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="rca_runs"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45789,8 +45789,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="approval"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="rca_runs"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45847,8 +45847,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="created_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="custom_tools"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45905,8 +45905,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="created_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="mcp_servers"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -45963,8 +45963,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Cascade"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="thread"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="messages"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="1"/>
@@ -46021,8 +46021,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Cascade"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="run"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="hypotheses"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="1"/>
@@ -46079,8 +46079,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Cascade"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="user"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="refresh_tokens"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="1"/>
@@ -46137,8 +46137,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="actor"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="settings_changes"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -46195,8 +46195,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="updated_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="settings_overrides"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -46253,8 +46253,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="created_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="skills"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -46311,8 +46311,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="updated_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="skills"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -46369,8 +46369,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="actor"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="tool_runs"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -46427,8 +46427,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="updated_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="tool_settings"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -46485,8 +46485,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Cascade"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="server"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="mcp_tools"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="1"/>
@@ -46543,8 +46543,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="policy_updated_by"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="mcp_tools"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>
@@ -46601,8 +46601,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Cascade"/>
 								<StringProperty displayName="On Update" name="onUpdate" value="Cascade"/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="skill"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="skill_files"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="1"/>
@@ -46659,8 +46659,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Cascade"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="message"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="tool_calls"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="1"/>
@@ -46717,8 +46717,8 @@
 								<BooleanProperty displayName="Subtype" name="subtype" value="false"/>
 								<StringProperty displayName="On Delete" name="onDelete" value="Set null"/>
 								<StringProperty displayName="On Update" name="onUpdate" value=""/>
-								<StringProperty displayName="From Phrase" name="fromPhrase"/>
-								<StringProperty displayName="To Phrase" name="toPhrase"/>
+								<StringProperty displayName="From Phrase" name="fromPhrase" value="approval"/>
+								<StringProperty displayName="To Phrase" name="toPhrase" value="tool_calls"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<StringProperty displayName="To Multiplicity" name="toMultiplicity" value="0..*"/>
 								<StringProperty displayName="From Multiplicity" name="fromMultiplicity" value="0..1"/>

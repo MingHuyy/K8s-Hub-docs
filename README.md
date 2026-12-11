@@ -5,17 +5,17 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 165 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
+- [Báo cáo PDF](latex/main.pdf): 161 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
   (lời cảm ơn, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
-  biểu, danh mục từ viết tắt); 147 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
-  khảo) và một trang trắng cuối quyển; 50 hình, 50 bảng, 17 đoạn mã, 1 thuật toán, 50 tài liệu tham khảo. Bìa theo mẫu của Học
+  biểu, danh mục từ viết tắt); 143 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
+  khảo) và một trang trắng cuối quyển; 47 hình, 50 bảng, 17 đoạn mã, 1 thuật toán, 50 tài liệu tham khảo. Bìa theo mẫu của Học
   viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 11/12/2026. Chương 1, 2, 4
   được rà theo bản `b9d406d`; phần RCA ba tầng và đánh giá bằng Chaos Mesh của Chương 3 theo bản `b6ca0aa`
   (kết quả trong `danh-gia-chaos/results/20261210-final5.*`, chấm tay từng trường hợp). Chương 2 viết lại theo đúng khung chương phân tích và
   thiết kế của quyển mẫu. Toàn bộ văn bản (mở đầu, bốn chương, kết luận) viết theo văn phong và câu chữ của quyển
   mẫu nhưng không chép văn bản của mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
-- [Project Visual Paradigm](uml/K8s-Hub.vpp): 37 sơ đồ, gồm 2 sơ đồ cũ, BC 14, 16–19, 23–24 (triển khai và ERD),
+- [Project Visual Paradigm](uml/K8s-Hub.vpp): 33 sơ đồ, gồm 2 sơ đồ cũ, BC 14, 53, 54 (triển khai, ORM và ERD),
   BC 30–52 (Chương 2) và BC 25–29 (Chương 4).
 - [Danh mục sơ đồ](uml/BaoCao/diagram-index.json).
 - [Đối chiếu nghiệp vụ và mã nguồn](latex/DOI-CHIEU.txt).
@@ -81,14 +81,15 @@ xelatex -interaction=nonstopmode -halt-on-error main.tex
 ## Sửa sơ đồ
 
 Mọi sơ đồ của báo cáo là phần tử UML/ERD gốc trong `uml/K8s-Hub.vpp`, mở được bằng Visual Paradigm 18.1. Hình,
-toạ độ, đường nối và vị trí nhãn được khai báo bằng Python: BC 14, 16–19, 23–24 trong
+toạ độ, đường nối và vị trí nhãn được khai báo bằng Python: BC 14, 53, 54 trong
 `uml/BaoCao/tools/build_vp_report.py`, BC 30–52 trong `build_vp_ch2.py`, BC 25–29 trong `build_vp_ch4.py`. Ba script
-dùng chung `vpxml.py`. Các ERD lấy bảng và kiểu cột PostgreSQL từ mô hình vật lý trong `tools/reference-project.xml`.
+dùng chung `vpxml.py`. Sơ đồ ORM và ERD lấy bảng và kiểu cột PostgreSQL từ mô hình vật lý trong
+`tools/reference-project.xml`; tên vai ở hai đầu mỗi khóa ngoại của ERD cũng lưu trong tệp này.
 
 Quy trình sửa một sơ đồ:
 
 ```powershell
-python uml/BaoCao/tools/build_vp_report.py   # sinh bao-cao-native.xml (BC 14, 16–19, 23–24)
+python uml/BaoCao/tools/build_vp_report.py   # sinh bao-cao-native.xml (BC 14, 53, 54)
 python uml/BaoCao/tools/build_vp_ch2.py      # sinh bao-cao-ch2-native.xml (BC 30–52)
 python uml/BaoCao/tools/build_vp_ch4.py      # sinh bao-cao-ch4-native.xml (BC 25–29)
 # đóng project trong Visual Paradigm, rồi:
@@ -97,7 +98,7 @@ python uml/BaoCao/tools/vp_ch4.py --rebuild
 
 `--rebuild` dời `K8s-Hub.vpp` sang `uml/_backup/` (không commit). Sau đó script nạp lần lượt
 `reference-project.xml`, `bao-cao-native.xml`, `bao-cao-ch2-native.xml` và `bao-cao-ch4-native.xml` vào một project
-mới, rồi xuất 35 hình. Nên luôn dựng lại như vậy. Nếu nạp lại vào project cũ, VP chỉ cập nhật phần tử cùng id và vẫn
+mới, rồi xuất 31 hình. Nên luôn dựng lại như vậy. Nếu nạp lại vào project cũ, VP chỉ cập nhật phần tử cùng id và vẫn
 giữ hình cũ không còn trong XML.
 
 Nếu sửa tay trong VP thì không chạy `--rebuild`, vì lệnh này dựng lại từ XML và làm mất thay đổi tay. Khi đó
@@ -109,11 +110,12 @@ PDF do VP xuất trực tiếp, vì PDF đó làm mất chữ tiếng Việt có
 Visual Paradigm Community Edition luôn in dòng "Powered By Visual Paradigm Community Edition" ở mép dưới. Script
 giữ nguyên dòng này và dời nó xuống một dải trống thêm dưới hình để không đè lên sơ đồ.
 
-Chương 2 dùng 35 hình theo khung của quyển mẫu:
+Chương 2 dùng 32 hình theo khung của quyển mẫu:
 - 7 sơ đồ use case (tổng quan và 6 nhóm chức năng), 4 sơ đồ hoạt động có làn, 1 sơ đồ lớp pha phân tích;
 - 4 sơ đồ tuần tự kiểu robustness (actor, boundary Web, control Hệ thống, entity Cơ sở dữ liệu; số thông điệp
   phân cấp, khối alt/opt/loop), 3 sơ đồ trạng thái, 4 sơ đồ package;
-- 5 ERD (BC 23, 24, 17–19) và sơ đồ triển khai BC 14; ERD lõi tổng thể BC 16 không đưa vào báo cáo;
+- sơ đồ ORM (BC 53) và sơ đồ ERD (BC 54) của toàn bộ 19 bảng, xoay ngang như quyển mẫu, và sơ đồ triển khai
+  BC 14;
 - 6 ảnh giao diện: trang đăng nhập và 5 trang sau đăng nhập (Chat, Approvals, chi tiết chẩn đoán, chi tiết kỹ
   năng, mục Connections của Settings), chụp trên `lab1` ngày 09/12/2026 với dữ liệu thật.
 

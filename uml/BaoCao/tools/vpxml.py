@@ -63,15 +63,16 @@ def text_width(s, bold=False, size=12, pad=16):
     return widest * size / 1000 * (1.08 if bold else 1.0) + pad
 
 
-def end_label(p, q, text):
+def end_label(p, q, text, other_side=False):
     """Box for a multiplicity at end p of the segment p-q: above a horizontal line, right of a vertical
     one, 6 px from the end so that it stays off the shape the line touches. (VP places these labels
-    itself when no box is stored, sometimes inside the shape.)"""
+    itself when no box is stored, sometimes inside the shape.) other_side: below / left instead, for the
+    role name drawn opposite the multiplicity."""
     w, h = text_width(text, pad=6), 18
     (x, y), (qx, qy) = p, q
     if abs(qx - x) >= abs(qy - y):
-        return (x + 6 if qx > x else x - 6 - w), y - h - 1, w, h
-    return x + 4, (y + 4 if qy > y else y - 4 - h), w, h
+        return (x + 6 if qx > x else x - 6 - w), (y + 1 if other_side else y - h - 1), w, h
+    return (x - 4 - w if other_side else x + 4), (y + 4 if qy > y else y - 4 - h), w, h
 
 
 class Project:
@@ -319,10 +320,14 @@ class Diagram:
 
     # ---- connectors ---------------------------------------------------
     def link(self, kind, a, b, pts, name="", label=None, returning=False, ends=None, guard=None,
-             model_id=None, show_name=None, dashed=False, props=None, seq=None, extension_point=None):
+             model_id=None, show_name=None, dashed=False, props=None, seq=None, extension_point=None,
+             roles=None, nav=None, phrases=None):
         """pts: absolute polyline. label: (x, y) top-left of the caption, or None for the default.
         ends: for an Association, ((multiplicity, aggregation), (multiplicity, aggregation)) of the
-        from and to ends. guard: guard text of a ControlFlow or Transition2 (drawn in brackets).
+        from and to ends. roles: role names of the from and to ends, drawn opposite the multiplicities.
+        nav: navigability of the from and to ends ("true": arrow, "false": cross; VP ignores other words).
+        phrases: for a DBForeignKey, the from and to phrases its model holds, drawn at the two ends.
+        guard: guard text of a ControlFlow or Transition2 (drawn in brackets).
         model_id: draw an existing relationship of the project (no new model is written).
         seq: sequence number of a Message ("3.1.2"); by default 1, 2, 3 in drawing order.
         extension_point: for an Extend (a = the extended use case), the extension point it uses;
@@ -340,13 +345,14 @@ class Diagram:
                 ref(p, "endRelationshipToMetaModelElement", bm)
                 end_kind = "MessageEnd" if kind == "Message" else "AssociationEnd"
                 for i, (side, target) in enumerate((("FromEnd", am), ("ToEnd", bm))):
-                    em = self.P.model(end_kind, "", self.key + "/" + key + "/" + side, E.SubElement(m, side))
+                    em = self.P.model(end_kind, roles[i] if roles else "", self.key + "/" + key + "/" + side,
+                                      E.SubElement(m, side))
                     ep = em.find("ModelProperties")
                     ref(ep, "EndModelElement", target)
                     if kind == "Association":
                         mult, agg = (ends or (("", "None"), ("", "None")))[i]
                         prop(ep, "multiplicity", mult or "Unspecified")
-                        prop(ep, "navigable", "Unspecified")
+                        prop(ep, "navigable", nav[i] if nav else "Unspecified")
                         prop(ep, "aggregationKind", agg)
                 if kind == "Message":
                     self.nmsg += 1
@@ -397,6 +403,18 @@ class Diagram:
                     x, y, w, h = end_label(p, q, mult)
                     prop(cp, f"hasMultiplicity{side}Shape", True, "BooleanProperty")
                     prop(cp, f"multiplicity{side}Rectangle", f"Re:{x:.1f},{y:.1f},{w:.1f},{h:.1f}", "RectangleProperty")
+        if kind == "Association" and roles:
+            for side, (p, q), role in (("A", (pts[0], pts[1]), roles[0]), ("B", (pts[-1], pts[-2]), roles[1])):
+                x, y, w, h = end_label(p, q, role, other_side=True)
+                prop(cp, f"hasRole{side}Shape", True, "BooleanProperty")
+                prop(cp, f"role{side}Rectangle", f"Re:{x:.1f},{y:.1f},{w:.1f},{h:.1f}", "RectangleProperty")
+            prop(cp, "showFromRoleVisibility", False, "BooleanProperty")
+            prop(cp, "showToRoleVisibility", False, "BooleanProperty")
+        if phrases:
+            for side, (p, q), text in (("From", (pts[0], pts[1]), phrases[0]), ("To", (pts[-1], pts[-2]), phrases[1])):
+                x, y, w, h = end_label(p, q, text)
+                prop(cp, f"has{side}Label", True, "BooleanProperty")
+                prop(cp, f"{side.lower()}LabelRect", f"Re:{x:.1f},{y:.1f},{w:.1f},{h:.1f}", "RectangleProperty")
         for k, (v, t) in (props or {}).items():
             prop(cp, k, v, t)
         E.SubElement(c, "ElementFont", {"color": BLACK, "name": "Arial", "size": "12", "style": "0"})

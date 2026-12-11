@@ -11,8 +11,8 @@ Cuối mỗi phiên: ghi vào **Nhật ký thay đổi** và cập nhật cột 
 | Đường dẫn | Nội dung | Quyền |
 |---|---|---|
 | `K8s-Hub-docs/latex/` | `main.tex`, `chuong-*.tex`, `tai-lieu-tham-khao.tex`, `figures/` (PDF vector + SVG) | sửa |
-| `K8s-Hub-docs/uml/K8s-Hub.vpp` | dự án Visual Paradigm, **nguồn gốc của mọi sơ đồ** (BC 14, 16–19, 23–52), định dạng VP 18.1 | sửa bằng VP hoặc `tools/` |
-| `K8s-Hub-docs/uml/BaoCao/tools/` | `vpxml.py` (thư viện chung ghi XML của VP), `build_vp_report.py` (sinh XML cho BC 14, 16–19, 23–24), `build_vp_ch2.py` (sinh XML cho BC 30–52 của Chương 2), `build_vp_ch4.py` (sinh XML cho BC 25–29), `vp_ch4.py` (nạp XML vào VP, `--rebuild`, xuất hình), `reference-project.xml` (mô hình gốc, có các bảng vật lý dùng cho ERD) | sửa |
+| `K8s-Hub-docs/uml/K8s-Hub.vpp` | dự án Visual Paradigm, **nguồn gốc của mọi sơ đồ** (BC 14, 25–54), định dạng VP 18.1 | sửa bằng VP hoặc `tools/` |
+| `K8s-Hub-docs/uml/BaoCao/tools/` | `vpxml.py` (thư viện chung ghi XML của VP), `build_vp_report.py` (sinh XML cho BC 14, 53, 54), `build_vp_ch2.py` (sinh XML cho BC 30–52 của Chương 2), `build_vp_ch4.py` (sinh XML cho BC 25–29), `vp_ch4.py` (nạp XML vào VP, `--rebuild`, xuất hình), `reference-project.xml` (mô hình gốc, có các bảng vật lý và tên vai của khóa ngoại dùng cho ORM, ERD) | sửa |
 | `K8s-Hub-docs/uml/BaoCao/PlantUML/` | nguồn PlantUML cũ của BC 01–24 (bản Chương 2 cũ), không còn dùng để làm hình; **không thêm sơ đồ PlantUML mới** | chỉ đọc |
 | `K8s-Hub-docs/uml/_backup/` | bản sao `K8s-Hub.vpp` trước khi thêm BC 25–28, BC 29 và trước mỗi lần `vp_ch4.py --rebuild`; các tệp sao lưu VP tự tạo. **Không commit** (đã có trong `.gitignore`) | giữ nguyên |
 | `K8s-Hub-docs/Đồ án final KHÔNG CHỈNH SỬA !/` | quyển của khóa trước (đề tài tuyển dụng, lớp `IPLeiriaThesis`), chỉ để tham khảo bố cục | **chỉ đọc** |
@@ -180,10 +180,11 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 
 ## Quy ước sơ đồ (Visual Paradigm)
 
-- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **53**. BC 01–13,
-  15, 20–22 (Chương 2 cũ) đã bỏ ngày 09/12/2026; số của chúng không dùng lại.
-- Cả 35 hình (BC 14, 16–19, 23–52) đều vẽ trong VP theo cùng một cách:
-  1. Khai báo hình, toạ độ, đường nối và vị trí nhãn bằng Python: BC 14, 16–19, 23–24 trong
+- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **55**. BC 01–13,
+  15, 20–22 (Chương 2 cũ) đã bỏ ngày 09/12/2026, BC 16–19, 23, 24 (năm ERD theo nhóm bảng) bỏ ngày
+  11/12/2026; số của chúng không dùng lại.
+- Cả 31 hình (BC 14, 25–54) đều vẽ trong VP theo cùng một cách:
+  1. Khai báo hình, toạ độ, đường nối và vị trí nhãn bằng Python: BC 14, 53, 54 trong
      `uml/BaoCao/tools/build_vp_report.py`, BC 30–52 trong `build_vp_ch2.py`, BC 25–29 trong `build_vp_ch4.py`. Cả ba
      dùng `vpxml.py`. Chạy script để sinh `uml/BaoCao/bao-cao-native.xml` (kèm `diagram-index.json`,
      `diagram-list.txt`), `bao-cao-ch2-native.xml` và `bao-cao-ch4-native.xml`. Không có gì được dàn tự động: mọi
@@ -216,6 +217,17 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - Ký hiệu ERD: chìa khóa = PK, mũi tên xanh = FK, N = cho phép NULL. Phía bảng con là vòng tròn kèm chân
     chim. Phía bảng cha là một vạch khi FK bắt buộc, vạch kèm vòng tròn khi FK cho phép NULL. Đường nối nét đứt.
   - VP tự tạo tệp `.bak_*` cạnh `.vpp` khi nạp; `.gitignore` đã bỏ qua các tệp này.
+- Sơ đồ ORM và ERD như quyển mẫu (BC 53, 54; tên thuộc tính tra trong `lib/openapi.jar` của VP, các lớp
+  `IHasRoleConnectorUIModel`, `IAssociationUIModel`, `ILabeledConnectorUIModel`, `IDBForeignKey`):
+  - Lớp ORM: stereotype `ORM Persistable` (base Class); thuộc tính khóa chính gắn stereotype `PK` (base
+    Attribute); `visibilityStyle=1` vẽ dấu UML "-" (0 là icon, 2 tắt).
+  - Tên vai = tên của `AssociationEnd`; vị trí bằng `hasRoleAShape`/`roleARectangle` (B tương tự); thêm
+    `showFromRoleVisibility=false`, `showToRoleVisibility=false` để bỏ dấu "-" trước tên vai.
+  - Chiều điều hướng của đầu liên kết: `navigable` "true" vẽ mũi tên, "false" vẽ dấu X; giá trị khác bị bỏ qua.
+    `link_pad = 14` để hình thoi, mũi tên, dấu X không bị cắt.
+  - Nhãn hai đầu khóa ngoại ERD: chữ nằm ở `fromPhrase`/`toPhrase` của model DBForeignKey (lưu trong
+    `reference-project.xml`), vị trí bằng `hasFromLabel`/`fromLabelRect`, `hasToLabel`/`toLabelRect` của connector.
+  - Bảng ERD tô cam (245,182,122) như ảnh erd.png của mẫu (tham số `fill` của `table()`).
 - Kiểu hình của quyển mẫu (dựng BC 30–52, các công thức đã thử trong VP CE 18.1):
   - **Tuần tự kiểu robustness**: sơ đồ có `showSequenceNumbers=true`, `displayLifeLinesAsRobustnessAnalysisIcon=0`,
     `sequenceNumberHandling=1` (đánh số tay), `sequenceNumbering=0`; lifeline gắn stereotype boundary/control/entity
@@ -236,7 +248,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     chữ thành "…".
   - Package: loại sơ đồ `PackageDiagram`, package tô xanh lồng nhau, ô lá cao ≥ 40 px; phụ thuộc nét đứt.
 - Cỡ chữ trên trang: chữ trong sơ đồ là 9 pt nhân với tỉ lệ thu hình vào vùng chữ A4 (khoảng 448 × 708 pt). Hiện
-  BC 30–52 ở 7,5–8,5 pt (package chữ 11 px: 7,2–7,5 pt), ERD 8,5–10,4 pt, BC 25–29 ở 7,2–7,6 pt. Sơ đồ mới nên
+  BC 30–52 ở 7,5–8,5 pt (package chữ 11 px: 7,2–7,5 pt), BC 25–29 ở 7,2–7,6 pt. Riêng ORM (khoảng 4,7 pt) và
+  ERD (khoảng 3,7 pt) gộp cả 19 bảng trong một trang xoay ngang như quyển mẫu (ảnh của mẫu khoảng 3,8 pt). Sơ đồ mới nên
   giữ từ khoảng 7,5 pt trở lên: sơ đồ quá cao thì dời ghi chú vào chỗ trống hoặc tách góc nhìn.
 - **Không dùng PDF do VP xuất trực tiếp.** iText trong VP dùng WinAnsi nên làm mất các chữ như "ạ", "ề",
   "ữ", "đ".
@@ -354,7 +367,7 @@ triển, tài liệu tham khảo, trang cuối. Quyển mẫu không dùng lời
 | 2.4 | Mô hình hóa hành vi: 4 biểu đồ tuần tự kiểu robustness (BC 42–45), 3 biểu đồ trạng thái (BC 46–48) | xong |
 | 2.5 | Kiến trúc tổng thể: lựa chọn, phân tầng, package (BC 49–52), tích hợp mô hình ngôn ngữ và SSE | xong |
 | 2.6 | Thiết kế lớp và phương thức: hợp đồng, đặc tả phương thức | xong |
-| 2.7 | Thiết kế cơ sở dữ liệu: 5 ERD, 1NF–3NF, chỉ mục và ràng buộc | xong |
+| 2.7 | Thiết kế cơ sở dữ liệu theo Mục 4.4 của mẫu: sơ đồ ORM (BC 53) và ERD (BC 54) cho cả 19 bảng, xoay ngang; a. 1NF, b. 2NF, c. 3NF không đánh số như mẫu (sửa 11/12) | xong |
 | 2.8 | Thiết kế giao diện: ảnh trang đăng nhập + 5 ảnh trang sau đăng nhập (chụp 09/12 trên lab1, dữ liệu thật) | xong |
 | 2.9–2.10 | Kiến trúc vật lý (BC 14, luồng giao tiếp), kết luận | xong |
 
@@ -776,3 +789,19 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     nguyên nhân gốc khi xác nhận hai trạng thái (s09, s14). Không sửa thêm để tránh khớp theo bộ test.
   - Biên dịch: 165 trang (15 La Mã, 147 nội dung), 50 hình, 50 bảng, 17 đoạn mã, 1 thuật toán, 50 tài liệu tham khảo;
     không Overfull (Bảng 3.6 chuyển sang longtable). Dò trùng 8 từ: chỉ còn tên đề mục như mẫu.
+- **11/12/2026 (sáng)**: Người dùng yêu cầu sửa Mục 2.7 "y hệt mẫu", vẽ lại cả hình theo mẫu.
+  - Đối chiếu Mục 4.4 của mẫu (`44-DataManagementLayer.tex`, ảnh `orm.png`, `erd.png`): một sơ đồ ORM và một ERD cho
+    cả cơ sở dữ liệu, xoay ngang; 1NF–3NF là mục a., b., c. không đánh số (mẫu dùng lớp report, secnumdepth 2).
+  - `build_vp_report.py`: bỏ BC 16–19, 23, 24; thêm BC 53 (ORM: 19 lớp «ORM Persistable», <<PK>>, tên vai, bội
+    số, hợp thành cho ON DELETE CASCADE, mũi tên và dấu X như mẫu) và BC 54 (ERD tô cam, nhãn hai đầu khóa ngoại).
+    `vpxml.py` thêm `roles`, `nav`, `phrases` cho `link()` (mặc định giữ nguyên XML của các sơ đồ khác).
+    `reference-project.xml` thêm fromPhrase/toPhrase cho 24 khóa ngoại. Thử trên dự án nháp trước khi dựng thật.
+  - `vp_ch4.py --rebuild`; sao lưu `uml/_backup/K8s-Hub.20261211-085405-truoc-dung-lai.vpp`. Lấy lại bản commit của
+    các hình khác; xóa hình và SVG của BC 16–19, 23, 24.
+  - `chuong-2-du-lieu.tex` viết lại theo khung mẫu; bỏ mục "d. Chỉ mục và ràng buộc" (mẫu không có); hai hình đặt
+    `[p]` để trang 62 không bỏ trống. Không vẽ ba cột bảo mật thêm sau b9d406d (phần prompt injection đang dừng).
+  - Biên dịch: 161 trang (15 La Mã, 143 nội dung), 47 hình, 50 bảng, 17 đoạn mã; không Overfull. Dò trùng 8 từ:
+    chỉ còn tên đề mục và các câu định nghĩa chuẩn hóa ngắn.
+  - Người dùng hỏi về bộ dữ liệu có sẵn: đã trả lời bộ kịch bản Chaos Mesh do Claude thiết kế trong `run_eval.py`;
+    bộ dữ liệu công khai phù hợp là RCAEval RE2 (Zenodo 14504481, có Sock Shop), nhưng không có trạng thái
+    Kubernetes nên chỉ chấm được phần xếp hạng dịch vụ. Chờ người dùng quyết định có làm hay không.

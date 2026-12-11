@@ -7,45 +7,17 @@
     "connectors": 9
   },
   {
-    "key": "16-erd-core",
-    "name": "BC 16 - ERD nghiệp vụ lõi",
-    "id": "3466e242a9bfb78c",
-    "shapes": 8,
-    "connectors": 13
+    "key": "53-orm",
+    "name": "BC 53 - Sơ đồ ORM",
+    "id": "d0a39f45d3f08606",
+    "shapes": 19,
+    "connectors": 24
   },
   {
-    "key": "17-erd-tools",
-    "name": "BC 17 - ERD công cụ MCP",
-    "id": "58ec92d4323465e0",
-    "shapes": 6,
-    "connectors": 1
-  },
-  {
-    "key": "18-erd-skills",
-    "name": "BC 18 - ERD kỹ năng",
-    "id": "24f751204d64e418",
-    "shapes": 5,
-    "connectors": 4
-  },
-  {
-    "key": "19-erd-settings",
-    "name": "BC 19 - ERD cấu hình trọng số",
-    "id": "7e6707711ca2572c",
-    "shapes": 5,
-    "connectors": 3
-  },
-  {
-    "key": "23-erd-chat",
-    "name": "BC 23 - ERD tài khoản hội thoại",
-    "id": "9bcd65719fa105d0",
-    "shapes": 5,
-    "connectors": 4
-  },
-  {
-    "key": "24-erd-rca",
-    "name": "BC 24 - ERD phê duyệt RCA",
-    "id": "96834d93aaf50bc2",
-    "shapes": 3,
-    "connectors": 3
+    "key": "54-erd",
+    "name": "BC 54 - Sơ đồ ERD",
+    "id": "b4b18b18f5e05976",
+    "shapes": 19,
+    "connectors": 24
   }
 ]

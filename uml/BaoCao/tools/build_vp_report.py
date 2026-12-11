@@ -1,10 +1,11 @@
-"""Build native, editable Visual Paradigm XML for the report diagrams BC 14, 16-19 and 23-24 (Chapter 2:
-deployment and ERDs). The other Chapter 2 diagrams (BC 30-52) are built by build_vp_ch2.py.
+"""Build native, editable Visual Paradigm XML for the report diagrams BC 14 (deployment), BC 53 (ORM) and
+BC 54 (ERD) of Chapter 2. The other Chapter 2 diagrams (BC 30-52) are built by build_vp_ch2.py.
 
 Every shape, connector and label position is authored here; nothing is converted from
-PlantUML (the old sources in ../PlantUML are kept read-only for reference). The ERDs show
-the physical tables of tools/reference-project.xml, the model the project was started
-from: they are drawn, not copied, so the tables keep every column and constraint.
+PlantUML (the old sources in ../PlantUML are kept read-only for reference). The ORM and the ERD
+show the physical tables of tools/reference-project.xml, the model the project was started
+from: they are drawn, not copied, so the tables keep every column and constraint. The phrases
+at the two ends of each foreign key (the roles of roles()) are stored in that file.
 
   python build_vp_report.py      # writes ../bao-cao-native.xml, ../diagram-index.json, ../diagram-list.txt
 
@@ -68,21 +69,19 @@ for _m in _ref.iter("Model"):
 ROW, HEAD = 18, 24  # DB table row height and header height drawn by VP (Arial 12)
 
 
-def table_size(name, mode="all"):
+def table_size(name):
     cols = TABLES[name]["cols"]
-    if mode == "keys":
-        keyed = {c for (t, c) in FKS if t == name}
-        cols = [c for c in cols if c[2] or c[0] in keyed]
     wname = max(text_width(n, bold=pk, pad=0) for n, _, pk in cols)
     wtype = max(text_width(t, bold=pk, pad=0) for _, t, pk in cols)
     w = max(24 + wname + 22 + wtype + 30, text_width(name, bold=True) + 20)
     return round(w), HEAD + ROW * len(cols) + 6
 
 
-def table(d, name, x, y, mode="all", key=None):
-    w, h = table_size(name, mode)
-    d.shape("DBTable", key or name, name, x, y, w, h, model_id=TABLES[name]["id"],
-            props={"showColumnsMode": (1 if mode == "all" else 5, "IntegerProperty")})
+def table(d, name, x, y, w=None, fill=None):
+    w0, h = table_size(name)
+    w = w or w0
+    d.shape("DBTable", name, name, x, y, w, h, model_id=TABLES[name]["id"], fill=fill,
+            props={"showColumnsMode": (1, "IntegerProperty")})
     dp = d.e.find("DiagramProperties")
     if dp.find("BooleanProperty[@name='_showColumnUserType']") is None:
         # Draw the PostgreSQL type of each column (jsonb, timestamptz, UUID) instead of the generic one.
@@ -90,23 +89,9 @@ def table(d, name, x, y, mode="all", key=None):
     return x, y, w, h
 
 
-def fk(d, child, col, pts, parent_key=None, child_key=None):
-    mid, parent = FKS[(child, col)]
-    d.link("DBForeignKey", parent_key or parent, child_key or child, pts, model_id=mid)
-
-
 # ---------------------------------------------------------------------------
 # Small helpers shared by the diagrams
 # ---------------------------------------------------------------------------
-def note(d, key, x, y, text, anchor=None, pts=None, w=None):
-    lines = text.split("\n")
-    w = w or round(text_width(text) + 14)
-    d.shape("NOTE", key, "", x, y, w, 16 * len(lines) + 16)
-    d.documentation(key, text)
-    if anchor:
-        d.link("Anchor", key, anchor, pts, dashed=True)
-
-
 def pt(d, key, side, at=None):
     """A point on the edge of a shape: side t, b, l or r; at is the absolute x (t, b) or y (l, r),
     the middle of the edge by default. Connectors start and end on edges, never inside a box."""
@@ -153,103 +138,157 @@ def bc14():
 
 
 # ===========================================================================
-# BC 16-19, 23, 24 - ERD (physical tables of the reference model)
+# BC 53 - ORM, BC 54 - ERD: the whole database in one diagram each, drawn as the reference thesis
+# draws them (ORM classes «ORM Persistable» in blue, ERD tables in orange, role names at both ends)
 # ===========================================================================
-def bc16():
-    """Overview of the core tables, keys only, with all 14 foreign keys among them (the report shows the
-    same tables with every column in BC 23 and BC 24). One crossing: thread_id passes run_id."""
-    d = Diagram(P, "16-erd-core", "BC 16 - ERD nghiệp vụ lõi", "ERDiagram")
-    pos = {"refresh_tokens": (20, 10), "users": (260, 10), "chat_threads": (20, 130), "messages": (20, 260),
-           "tool_calls": (20, 370), "rca_runs": (260, 130), "rca_hypotheses": (260, 300), "approvals": (500, 130)}
+CLASS = {"users": "User", "refresh_tokens": "RefreshToken", "chat_threads": "ChatThread", "messages": "Message",
+         "tool_calls": "ToolCall", "approvals": "Approval", "rca_runs": "RcaRun", "rca_hypotheses": "RcaHypothesis",
+         "rca_weights": "RcaWeight", "settings_overrides": "SettingOverride", "settings_changes": "SettingChange",
+         "skills": "SkillRecord", "skill_files": "SkillFile", "skill_runs": "SkillRun", "tool_settings": "ToolSetting",
+         "custom_tools": "CustomTool", "mcp_servers": "McpServer", "mcp_tools": "McpTool", "tool_runs": "ToolRun"}
+ORM_TYPE = {"UUID": "UUID", "text": "Text", "jsonb": "JSON", "int4": "Integer", "float8": "Float", "bool": "Boolean",
+            "timestamptz": "DateTime", "bytea": "Bytes"}
+# ON DELETE CASCADE: the child lives and dies with its parent, drawn as a composition.
+COMPOSED = {("refresh_tokens", "user_id"), ("chat_threads", "user_id"), ("messages", "thread_id"),
+            ("tool_calls", "message_id"), ("rca_hypotheses", "run_id"), ("skill_files", "skill_name"),
+            ("mcp_tools", "server_id")}
+# Child-end roles named by a SQLAlchemy relationship (the others take the child table's name).
+CHILD_ROLE = {("refresh_tokens", "user_id"): "refresh_tokens", ("chat_threads", "user_id"): "threads",
+              ("chat_threads", "rca_run_id"): "threads", ("messages", "thread_id"): "messages",
+              ("tool_calls", "message_id"): "tool_calls", ("rca_hypotheses", "run_id"): "hypotheses",
+              ("approvals", "reverts_id"): "reverted_by"}
+ERD_FILL = "Cr:245,182,122,255"  # the orange of the reference thesis' ERD
+
+
+def roles(child, col):
+    """(parent role, child role): the foreign key names the parent (user_id -> user), the child end the rows."""
+    parent = {"skill_name": "skill", "reverts_id": "reverts"}.get(col, col[:-3] if col.endswith("_id") else col)
+    return parent, CHILD_ROLE.get((child, col), child)
+
+
+def orm_class(d, t, x, y, w=None):
+    """An «ORM Persistable» class: the columns of table t but its foreign keys (drawn as associations)."""
+    fk = {c for (tt, c) in FKS if tt == t}
+    attrs = [("trigger" if n == "trig" else n, "String" if ty.startswith("varchar") else ORM_TYPE[ty], pk)
+             for n, ty, pk in TABLES[t]["cols"] if n not in fk]
+    texts = ["<<ORM Persistable>>"] + [("<<PK>> " if pk else "") + f"-{n} : {ty}" for n, ty, pk in attrs]
+    w = w or round(max(max(text_width(s) for s in texts), text_width(CLASS[t], bold=True)) + 12)
+    h = 44 + 14 * len(attrs)
+    d.shape("Class", t, CLASS[t], x, y, w, h, props={"visibilityStyle": (1, "IntegerProperty"),
+                                                       "requestResetCaptionSize": (True, "BooleanProperty")})
+    d.stereotype(t, "ORM Persistable", "Class")
+    m = d.items[t]["model"]
+    for i, (n, ty, pk) in enumerate(attrs):
+        ap = d.model("Attribute", n, f"{t}/attr{i}", m).find("ModelProperties")
+        E.SubElement(prop(ap, "type", typ="TextModelProperty"), "StringValue", {"value": ty})
+        prop(ap, "visibility", "private")
+        if pk:
+            E.SubElement(prop(ap, "stereotypes", typ="ModelRefsProperty"), "ModelRef",
+                         {"id": P.stereotype("PK", "Attribute")})
+    return x, y, w, h
+
+
+def orm_link(d, child, col, pts):
+    """pts run from the parent (the referenced class) to the child."""
+    parent = FKS[(child, col)][1]
+    if (child, col) in COMPOSED:
+        d.link("Association", parent, child, pts, ends=(("1", "Composited"), ("0..*", "None")), roles=roles(child, col))
+    else:
+        d.link("Association", parent, child, pts, ends=(("0..1", "None"), ("0..*", "None")), roles=roles(child, col),
+               nav=("true", "false"))
+
+
+def bc53():
+    d = Diagram(P, "53-orm", "BC 53 - Sơ đồ ORM", "ClassDiagram")
+    d.link_pad = 14  # keeps the arrowheads, crosses and diamonds whole
+    pos = {"settings_changes": (10, 10), "settings_overrides": (190, 10), "tool_settings": (370, 10),
+           "custom_tools": (560, 10), "tool_runs": (780, 10), "mcp_servers": (980, 10), "mcp_tools": (1270, 10),
+           "skills": (1520, 200), "skill_files": (1520, 420), "skill_runs": (1520, 560), "refresh_tokens": (150, 380),
+           "rca_hypotheses": (10, 560), "rca_weights": (10, 800), "rca_runs": (320, 520), "chat_threads": (640, 520),
+           "messages": (643, 720), "tool_calls": (965, 760), "approvals": (1260, 560)}
+    orm_class(d, "users", 520, 250, w=420)
     for t, (x, y) in pos.items():
-        table(d, t, x, y, mode="keys")
-    fk(d, "refresh_tokens", "user_id", [pt(d, "users", "l", 34), pt(d, "refresh_tokens", "r", 34)])
-    fk(d, "chat_threads", "user_id", [pt(d, "users", "b", 280), (280, 100), (100, 100), pt(d, "chat_threads", "t", 100)])
-    fk(d, "rca_runs", "requested_by", [pt(d, "users", "b", 330), pt(d, "rca_runs", "t", 330)])
-    fk(d, "approvals", "requested_by", [pt(d, "users", "r", 24), (640, 24), pt(d, "approvals", "t", 640)])
-    fk(d, "approvals", "decided_by", [pt(d, "users", "r", 44), (600, 44), pt(d, "approvals", "t", 600)])
-    fk(d, "chat_threads", "rca_run_id", [pt(d, "rca_runs", "l", 172), pt(d, "chat_threads", "r", 172)])
-    fk(d, "rca_runs", "approval_id", [pt(d, "approvals", "l", 172), pt(d, "rca_runs", "r", 172)])
-    fk(d, "approvals", "thread_id", [pt(d, "chat_threads", "r", 200), (225, 200), (225, 262), (540, 262),
-                                     pt(d, "approvals", "b", 540)])
+        orm_class(d, t, x, y)
+    E_ = lambda k, s, at=None: pt(d, k, s, at)  # noqa: E731
+    L = lambda c, col, pts: orm_link(d, c, col, pts)  # noqa: E731
+    L("tool_settings", "updated_by", [E_("users", "l", 280), (430, 280), E_("tool_settings", "b", 430)])
+    L("settings_overrides", "updated_by", [E_("users", "l", 320), (300, 320), E_("settings_overrides", "b", 300)])
+    L("settings_changes", "actor_id", [E_("users", "l", 360), (130, 360), E_("settings_changes", "b", 130)])
+    L("refresh_tokens", "user_id", [E_("users", "l", 400), E_("refresh_tokens", "r", 400)])
+    L("custom_tools", "created_by", [E_("users", "t", 640), E_("custom_tools", "b", 640)])
+    L("tool_runs", "actor_id", [E_("users", "t", 850), E_("tool_runs", "b", 850)])
+    L("mcp_servers", "created_by", [E_("users", "r", 268), (1060, 268), E_("mcp_servers", "b", 1060)])
+    L("mcp_tools", "policy_updated_by", [E_("users", "r", 306), (1300, 306), E_("mcp_tools", "b", 1300)])
+    L("skills", "created_by", [E_("users", "r", 344), (1380, 344), (1380, 230), E_("skills", "l", 230)])
+    L("skills", "updated_by", [E_("users", "r", 382), (1420, 382), (1420, 270), E_("skills", "l", 270)])
+    L("mcp_tools", "server_id", [E_("mcp_servers", "r", 90), E_("mcp_tools", "l", 90)])
+    L("skill_files", "skill_name", [E_("skills", "b", 1597), E_("skill_files", "t", 1597)])
+    L("rca_runs", "requested_by", [E_("users", "b", 560), (560, 470), (410, 470), E_("rca_runs", "t", 410)])
+    L("chat_threads", "user_id", [E_("users", "b", 700), E_("chat_threads", "t", 700)])
+    L("approvals", "requested_by", [E_("users", "b", 800), (800, 480), (1290, 480), E_("approvals", "t", 1290)])
+    L("approvals", "decided_by", [E_("users", "b", 920), (920, 460), (1400, 460), E_("approvals", "t", 1400)])
+    L("chat_threads", "rca_run_id", [E_("rca_runs", "r", 580), E_("chat_threads", "l", 580)])
+    L("rca_hypotheses", "run_id", [E_("rca_runs", "l", 650), E_("rca_hypotheses", "r", 650)])
+    L("approvals", "thread_id", [E_("chat_threads", "r", 600), E_("approvals", "l", 600)])
+    L("messages", "thread_id", [E_("chat_threads", "b", 732), E_("messages", "t", 732)])
+    L("tool_calls", "message_id", [E_("messages", "r", 860), E_("tool_calls", "l", 860)])
+    L("tool_calls", "approval_id", [E_("approvals", "l", 860), E_("tool_calls", "r", 860)])
     ax, ay, aw, ah = d.box("approvals")
-    fk(d, "approvals", "reverts_id", [(ax + aw, 160), (ax + aw + 28, 160), (ax + aw + 28, 205), (ax + aw, 205)])
-    fk(d, "messages", "thread_id", [pt(d, "chat_threads", "b", 100), pt(d, "messages", "t", 100)])
-    fk(d, "tool_calls", "message_id", [pt(d, "messages", "b", 100), pt(d, "tool_calls", "t", 100)])
-    fk(d, "tool_calls", "approval_id", [pt(d, "approvals", "b", 640), (640, 420), pt(d, "tool_calls", "r", 420)])
-    fk(d, "rca_hypotheses", "run_id", [pt(d, "rca_runs", "b", 330), pt(d, "rca_hypotheses", "t", 330)])
+    L("rca_runs", "approval_id", [E_("approvals", "b", 1300), (1300, ay + ah + 66), (410, ay + ah + 66),
+                                  E_("rca_runs", "b", 410)])
+    L("approvals", "reverts_id", [(ax + aw, 790), (ax + aw + 95, 790), (ax + aw + 95, 880), (ax + aw, 880)])
     return d
 
 
-def bc17():
-    """Two columns: the built-in and custom tools with their run history, then the MCP catalogue."""
-    d = Diagram(P, "17-erd-tools", "BC 17 - ERD công cụ MCP", "ERDiagram")
-    left = ("tool_settings", "custom_tools", "tool_runs")
-    y = 10
-    for t in left:
-        _, _, w, h = table(d, t, 20, y)
-        y += h + 50
-    x2 = 20 + max(table_size(t)[0] for t in left) + 70
-    sx, sy, sw, sh = table(d, "mcp_servers", x2, 10)
-    mx, my, mw, mh = table(d, "mcp_tools", x2, sy + sh + 60)
-    fk(d, "mcp_tools", "server_id", [(x2 + 60, sy + sh), (x2 + 60, my)])
-    note(d, "n", x2, my + mh + 40, "updated_by, created_by, actor_id\nvà policy_updated_by là khóa ngoại\ntới bảng users.")
+def bc54():
+    """The same layout as BC 53, with the bigger tables. The phrases at the two ends of each foreign key
+    (its parent and child roles, see roles()) are stored in reference-project.xml."""
+    d = Diagram(P, "54-erd", "BC 54 - Sơ đồ ERD", "ERDiagram")
+    d.link_pad = 12
+    pos = {"settings_changes": (10, 10), "settings_overrides": (250, 10), "tool_settings": (490, 10),
+           "custom_tools": (730, 10), "tool_runs": (1010, 10), "mcp_servers": (1260, 10), "mcp_tools": (1620, 10),
+           "skills": (1920, 250), "skill_files": (1920, 460), "skill_runs": (1920, 900), "refresh_tokens": (220, 470),
+           "rca_hypotheses": (10, 680), "rca_weights": (10, 980), "rca_runs": (420, 620), "chat_threads": (830, 620),
+           "messages": (826, 880), "tool_calls": (1230, 940), "approvals": (1600, 660)}
+    table(d, "users", 700, 330, w=420, fill=ERD_FILL)
+    for t, (x, y) in pos.items():
+        table(d, t, x, y, fill=ERD_FILL)
+    E_ = lambda k, s, at=None: pt(d, k, s, at)  # noqa: E731
+
+    def L(child, col, pts):
+        mid, parent = FKS[(child, col)]
+        d.link("DBForeignKey", parent, child, pts, model_id=mid, phrases=roles(child, col))
+
+    L("tool_settings", "updated_by", [E_("users", "l", 360), (600, 360), E_("tool_settings", "b", 600)])
+    L("settings_overrides", "updated_by", [E_("users", "l", 400), (420, 400), E_("settings_overrides", "b", 420)])
+    L("settings_changes", "actor_id", [E_("users", "l", 440), (180, 440), E_("settings_changes", "b", 180)])
+    L("refresh_tokens", "user_id", [E_("users", "l", 490), E_("refresh_tokens", "r", 490)])
+    L("custom_tools", "created_by", [E_("users", "t", 850), E_("custom_tools", "b", 850)])
+    L("tool_runs", "actor_id", [E_("users", "t", 1060), E_("tool_runs", "b", 1060)])
+    L("mcp_servers", "created_by", [E_("users", "r", 360), (1300, 360), E_("mcp_servers", "b", 1300)])
+    L("mcp_tools", "policy_updated_by", [E_("users", "r", 400), (1660, 400), E_("mcp_tools", "b", 1660)])
+    L("skills", "created_by", [E_("users", "r", 440), (1760, 440), (1760, 290), E_("skills", "l", 290)])
+    L("skills", "updated_by", [E_("users", "r", 480), (1800, 480), (1800, 330), E_("skills", "l", 330)])
+    L("mcp_tools", "server_id", [E_("mcp_servers", "r", 110), E_("mcp_tools", "l", 110)])
+    L("skill_files", "skill_name", [E_("skills", "b", 2020), E_("skill_files", "t", 2020)])
+    L("rca_runs", "requested_by", [E_("users", "b", 740), (740, 575), (540, 575), E_("rca_runs", "t", 540)])
+    L("chat_threads", "user_id", [E_("users", "b", 900), E_("chat_threads", "t", 900)])
+    L("approvals", "requested_by", [E_("users", "b", 1000), (1000, 590), (1660, 590), E_("approvals", "t", 1660)])
+    L("approvals", "decided_by", [E_("users", "b", 1100), (1100, 565), (1760, 565), E_("approvals", "t", 1760)])
+    L("chat_threads", "rca_run_id", [E_("rca_runs", "r", 660), E_("chat_threads", "l", 660)])
+    L("rca_hypotheses", "run_id", [E_("rca_runs", "l", 760), E_("rca_hypotheses", "r", 760)])
+    L("approvals", "thread_id", [E_("chat_threads", "r", 700), E_("approvals", "l", 700)])
+    L("messages", "thread_id", [E_("chat_threads", "b", 940), E_("messages", "t", 940)])
+    L("tool_calls", "message_id", [E_("messages", "r", 1050), E_("tool_calls", "l", 1050)])
+    L("tool_calls", "approval_id", [E_("approvals", "l", 1050), E_("tool_calls", "r", 1050)])
+    ax, ay, aw, ah = d.box("approvals")
+    L("rca_runs", "approval_id", [E_("approvals", "b", 1640), (1640, ay + ah + 48), (540, ay + ah + 48),
+                                  E_("rca_runs", "b", 540)])
+    L("approvals", "reverts_id", [(ax + aw, 760), (ax + aw + 95, 760), (ax + aw + 95, 860), (ax + aw, 860)])
     return d
 
 
-def bc18():
-    d = Diagram(P, "18-erd-skills", "BC 18 - ERD kỹ năng", "ERDiagram")
-    ux, uy, uw, uh = table(d, "users", 20, 10)
-    sx, sy, sw, sh = table(d, "skills", 20, uy + uh + 70)
-    fx, fy, fw, fh = table(d, "skill_files", 20, sy + sh + 60)
-    rx, ry, rw, rh = table(d, "skill_runs", max(ux + uw, sx + sw) + 90, 10)
-    fk(d, "skills", "created_by", [(60, uy + uh), (60, sy)])
-    fk(d, "skills", "updated_by", [(140, uy + uh), (140, sy)])
-    fk(d, "skill_files", "skill_name", [(80, sy + sh), (80, fy)])
-    note(d, "n", rx, ry + rh + 40, "skill là tên lưu lịch sử, không phải FK.\nLịch sử còn giữ khi kỹ năng thay đổi.",
-         anchor="skill_runs", pts=[(rx + 60, ry + rh + 40), (rx + 60, ry + rh)])
-    return d
-
-
-def bc19():
-    d = Diagram(P, "19-erd-settings", "BC 19 - ERD cấu hình trọng số", "ERDiagram")
-    ux, uy, uw, uh = table(d, "users", 20, 10)
-    cx, cy, cw, ch = table(d, "settings_changes", ux + uw + 70, 10)
-    ox, oy, ow, oh = table(d, "settings_overrides", 20, uy + uh + 70)
-    wx, wy, ww, wh = table(d, "rca_weights", cx, oy)
-    fk(d, "settings_overrides", "updated_by", [pt(d, "users", "b", 80), pt(d, "settings_overrides", "t", 80)])
-    fk(d, "settings_changes", "actor_id", [pt(d, "users", "r", 60), pt(d, "settings_changes", "l", 60)])
-    note(d, "n", wx, wy + wh + 40, "key nhận diện loại sự kiện\nhoặc luật. Không có FK\ntới rca_hypotheses.",
-         anchor="rca_weights", pts=[(wx + 60, wy + wh + 40), pt(d, "rca_weights", "b", wx + 60)])
-    return d
-
-
-def bc23():
-    d = Diagram(P, "23-erd-chat", "BC 23 - ERD tài khoản hội thoại", "ERDiagram")
-    ux, uy, uw, uh = table(d, "users", 20, 10)
-    rx, ry, rw, rh = table(d, "refresh_tokens", 20, uy + uh + 70)
-    tx, ty, tw, th = table(d, "chat_threads", max(ux + uw, rx + rw) + 90, 10)
-    mx, my, mw, mh = table(d, "messages", tx, ty + th + 70)
-    cx, cy, cw, ch = table(d, "tool_calls", 20, ry + rh + 70)
-    fk(d, "refresh_tokens", "user_id", [(80, uy + uh), (80, ry)])
-    fk(d, "chat_threads", "user_id", [(ux + uw, 60), (tx, 60)])
-    fk(d, "messages", "thread_id", [(tx + 80, ty + th), (tx + 80, my)])
-    fk(d, "tool_calls", "message_id", [(mx, my + mh - 60), (cx + cw + 45, my + mh - 60), (cx + cw + 45, cy + 40), (cx + cw, cy + 40)])
-    return d
-
-
-def bc24():
-    d = Diagram(P, "24-erd-rca", "BC 24 - ERD phê duyệt RCA", "ERDiagram")
-    ax, ay, aw, ah = table(d, "approvals", 60, 10)
-    rx, ry, rw, rh = table(d, "rca_runs", ax + aw + 90, 10)
-    hx, hy, hw, hh = table(d, "rca_hypotheses", rx, ry + rh + 70)
-    fk(d, "approvals", "reverts_id", [(ax, 60), (25, 60), (25, 120), (ax, 120)])
-    fk(d, "rca_runs", "approval_id", [(ax + aw, 60), (rx, 60)])
-    fk(d, "rca_hypotheses", "run_id", [(rx + 80, ry + rh), (rx + 80, hy)])
-    return d
-
-
-BUILDERS = [bc14, bc16, bc17, bc18, bc19, bc23, bc24]
+BUILDERS = [bc14, bc53, bc54]
 
 if __name__ == "__main__":
     built = []

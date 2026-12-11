@@ -4,28 +4,28 @@ theo bản b9d406d ngày 08/12, dựng lại sơ đồ trong VP và trình bày 
 mẫu ngày 09/12, viết lại Chương 2 theo khung quyển mẫu chiều 09/12/2026,
 chụp ảnh K8s-Hub, Jenkins và Argo CD ngày 09/12/2026, viết lại toàn bộ văn bản
 theo văn phong quyển mẫu tối 09/12/2026, RCA ba tầng và kết quả đánh giá bằng
-Chaos Mesh ngày 11/12/2026)
+Chaos Mesh ngày 11/12/2026, sơ đồ ORM và ERD theo quyển mẫu ngày 11/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-11/12/2026 và có 165 trang, đủ các phần như quyển mẫu:
+11/12/2026 và có 161 trang, đủ các phần như quyển mẫu:
 - bìa (bia.tex) và một trang trắng, không in số trang;
 - 15 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), nhận xét của giảng
   viên hướng dẫn và giảng viên phản biện (nhan-xet.tex), mục lục, danh sách
   hình vẽ, danh sách bảng biểu, danh mục từ viết tắt (tu-viet-tat.tex);
-- 147 trang nội dung đánh số Ả Rập;
+- 143 trang nội dung đánh số Ả Rập;
 - một trang trắng cuối quyển (bia-sau.tex).
-Báo cáo có 50 hình, 50 bảng, 17 đoạn mã, 1 thuật toán và 50 tài liệu tham khảo;
+Báo cáo có 47 hình, 50 bảng, 17 đoạn mã, 1 thuật toán và 50 tài liệu tham khảo;
 mọi hình đều
 có tệp thật. Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt
 số trang cố định.
 
 - Mở đầu (mo-dau.tex): trang 1–3.
 - Chương 1: trang 4–13.
-- Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 14–78.
-- Chương 3 (kỹ thuật agent, RCA ba tầng và đánh giá bằng Chaos Mesh): trang 79–101.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 102–141.
-- Kết luận và hướng phát triển (ket-luan.tex): trang 142–143.
-- Tài liệu tham khảo: trang 144–147.
+- Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 14–74.
+- Chương 3 (kỹ thuật agent, RCA ba tầng và đánh giá bằng Chaos Mesh): trang 75–97.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 98–137.
+- Kết luận và hướng phát triển (ket-luan.tex): trang 138–139.
+- Tài liệu tham khảo: trang 140–143.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex. Chương 2 gồm bốn tệp:
 chuong-2.tex (phân tích), chuong-2-thiet-ke.tex (kiến trúc, package, hợp
@@ -34,22 +34,25 @@ chuong-2.tex (phân tích), chuong-2-thiet-ke.tex (kiến trúc, package, hợp
 Biên dịch: tectonic --keep-logs main.tex, hoặc XeLaTeX hai lần.
 Cần font Times New Roman, Arial, Consolas.
 Chương 2 đặt hình bằng [H] (gói float) như quyển mẫu; sơ đồ use case tổng
-quan, sơ đồ lớp và sơ đồ package backend.modules xoay -90 độ trong trang đứng.
+quan, sơ đồ lớp, sơ đồ package backend.modules, sơ đồ ORM và sơ đồ ERD xoay
+-90 độ trong trang đứng; riêng ORM và ERD đặt trên trang riêng ([p]) để phần
+chuẩn hóa không bị bỏ trống nửa trang.
 Hình trong figures/ là PDF vector, được tham chiếu tương đối trong LaTeX.
 Mọi sơ đồ xuất từ Visual Paradigm. Nguồn và cách dựng lại ghi trong
 ../uml/BaoCao/README.txt.
 
 PROJECT VISUAL PARADIGM
-../uml/K8s-Hub.vpp có 37 sơ đồ: hai sơ đồ có trước, BC 14, 16–19, 23–24, BC 25–29
+../uml/K8s-Hub.vpp có 33 sơ đồ: hai sơ đồ có trước, BC 14, 53, 54, BC 25–29
 và BC 30–52. Tất cả là phần tử UML/ERD chỉnh sửa được; không đặt ảnh vào canvas VP.
 Các sơ đồ được khai báo bằng Python:
-- BC 14, 16–19, 23–24 (triển khai, ERD) trong ../uml/BaoCao/tools/build_vp_report.py;
+- BC 14, 53, 54 (triển khai, ORM, ERD) trong ../uml/BaoCao/tools/build_vp_report.py;
 - BC 30–52 (Chương 2) trong build_vp_ch2.py;
 - BC 25–29 (Chương 4) trong build_vp_ch4.py.
 BC 01–13, 15, 20–22 của bản Chương 2 cũ đã bỏ ngày 09/12/2026.
 Project được dựng lại bằng vp_ch4.py --rebuild.
-BC 16 giữ ERD lõi tổng thể; báo cáo dùng hai góc nhìn BC 23 và BC 24.
-Các ERD vẽ đủ cột với kiểu PostgreSQL của mô hình vật lý.
+BC 16–19, 23–24 (năm ERD theo nhóm bảng) đã bỏ ngày 11/12/2026, thay bằng một
+sơ đồ ORM (BC 53) và một sơ đồ ERD (BC 54) cho cả 19 bảng như quyển mẫu. ERD
+vẽ đủ cột với kiểu PostgreSQL của mô hình vật lý.
 Hình xuất bằng Visual Paradigm Community Edition 18.1, không có chữ chìm. SVG
 gốc của VP nằm trong ../uml/BaoCao/NativeExports/.
 Bản sao lưu .vpp nằm trong ../uml/_backup/ trên máy, không đưa vào repo này.
