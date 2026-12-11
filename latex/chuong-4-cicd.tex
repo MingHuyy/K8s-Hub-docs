@@ -240,7 +240,7 @@ Hình \ref{fig:28-sequence-deploy} mô tả luồng tương tác từ khi lập 
 
 \section{Kết quả vận hành luồng CI/CD}
 \label{sec:ketqua}
-Luồng CI/CD đã chạy thật trên \texttt{lab1} từ ngày 01/12/2026. Phần này trình bày các lần triển khai thành công, phân tích chi tiết build số 6, sau đó kiểm chứng trạng thái ứng dụng sau triển khai bằng dữ liệu của chính hệ thống quan sát ở Mục \ref{sec:quansat}.
+Luồng CI/CD đã chạy thật trên \texttt{lab1} từ ngày 01/12/2026. Phần này trình bày các lần triển khai thành công, phân tích chi tiết build số 19, sau đó kiểm chứng trạng thái ứng dụng sau triển khai bằng dữ liệu của chính hệ thống quan sát ở Mục \ref{sec:quansat}.
 \subsection{Lịch sử triển khai}
 Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng qua pipeline. Mỗi dòng nối một build Jenkins với một commit mã nguồn, một commit GitOps và một lần đồng bộ của Argo CD. Thời điểm đồng bộ được lấy từ lịch sử mà Argo CD lưu trong trường \texttt{status.history} của Application. Trường này chỉ giữ mười lần đồng bộ gần nhất, nên thời điểm đồng bộ của các build số 9, 12 và 14 được lấy từ sự kiện của Application mà Alloy lưu trong Loki. Số test đạt tăng dần qua các lần triển khai, do kiểm thử được bổ sung cùng với tính năng.
 \par\medskip\noindent\begin{minipage}{\linewidth}
@@ -257,6 +257,7 @@ Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng 
 \#12 & \texttt{620bb5d} & \texttt{55a6f3d} & 2313 s & 573 & 17:34:19, 10/12\\
 \#14 & \texttt{42d2e3e} & \texttt{99ee990} & 2471 s & 589 & 08:55:52, 11/12\\
 \#16 & \texttt{3f58ec7} & \texttt{6ca59a2} & 1497 s & 599 & 17:27:33, 11/12\\
+\#19 & \texttt{731696c} & \texttt{a5dcd84} & 1016 s & 599 & 23:42:15, 11/12\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -264,61 +265,61 @@ Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng 
 
 Ngoài các lần triển khai image mới, ngày 02/12/2026 có một thay đổi chỉ về cấu hình qua Git (commit \texttt{0af317f}). Argo CD đồng bộ thay đổi này trong 37 giây. Mã băm \texttt{checksum/settings} thay đổi nên Deployment tạo Pod backend mới với cùng image. Ví dụ này cho thấy cấu hình cũng đi qua Git và được áp dụng tự động như mã nguồn. Lần đồng bộ gần nhất có pha \texttt{Succeeded} với thông điệp \texttt{successfully synced (all tasks run)}.
 
-Jenkins và Argo CD đều ghi lại nguyên nhân khởi chạy. Build số 3 chỉ có nguyên nhân \textit{Branch indexing}, tức Jenkins tự phát hiện commit mới khi quét nhánh. Lần đồng bộ revision \texttt{44d5a6c} của build này do chính sách tự đồng bộ của Argo CD khởi chạy. Như vậy, cả chuỗi không có thao tác thủ công và mất khoảng 34 phút từ lúc build bắt đầu đến khi đồng bộ xong. Build số 14 và số 16 cũng chạy trọn chuỗi tự động theo cách này. Build số 16 bắt đầu lúc 16:57:36 ngày 11/12/2026, Jenkins tạo commit \texttt{6ca59a2} trong kho GitOps lúc 17:22, Argo CD tự đồng bộ từ 17:25:27 và xong lúc 17:27:33, tổng cộng khoảng 30 phút. Build số 4 và số 6 ghi thêm nguyên nhân \textit{Started by user Jenkins Admin}, còn build số 9 do quản trị viên khởi chạy từ giao diện Jenkins. Ở phía Argo CD, các revision \texttt{0af317f} và \texttt{2e3f420} cũng do chính sách tự đồng bộ khởi chạy. Revision \texttt{0fd28bf} của build số 6 do tài khoản \texttt{admin} khởi chạy từ giao diện, 16 giây sau khi build kết thúc, và revision của build số 9, số 12 cũng do tài khoản này khởi chạy. Hình \ref{fig:screen-argocd-history} là hai mục mới nhất trong lịch sử đồng bộ của Application tại thời điểm chụp ngày 09/12/2026.
+Jenkins và Argo CD đều ghi lại nguyên nhân khởi chạy. Build số 3 chỉ có nguyên nhân \textit{Branch indexing}, tức Jenkins tự phát hiện commit mới khi quét nhánh. Lần đồng bộ revision \texttt{44d5a6c} của build này do chính sách tự đồng bộ của Argo CD khởi chạy. Như vậy, cả chuỗi không có thao tác thủ công và mất khoảng 34 phút từ lúc build bắt đầu đến khi đồng bộ xong. Các build số 14, 16 và 19 cũng chạy trọn chuỗi tự động theo cách này. Build số 4 và số 6 ghi thêm nguyên nhân \textit{Started by user Jenkins Admin}, còn build số 9 do quản trị viên khởi chạy từ giao diện Jenkins. Ở phía Argo CD, các revision \texttt{0af317f} và \texttt{2e3f420} cũng do chính sách tự đồng bộ khởi chạy. Revision \texttt{0fd28bf} của build số 6 do tài khoản \texttt{admin} khởi chạy từ giao diện, 16 giây sau khi build kết thúc, và revision của build số 9, số 12 cũng do tài khoản này khởi chạy. Hình \ref{fig:screen-argocd-history} là mục của build số 19 trong lịch sử đồng bộ của Application. Revision \texttt{a5dcd84} do tài khoản \texttt{k8s-hub-ci} của Jenkins tạo, lần đồng bộ do chính sách tự đồng bộ khởi chạy và hoàn tất trong 1 phút 49 giây.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/screens/argocd-history.png}
-\caption{Hai lần đồng bộ gần nhất trong lịch sử của Application k8s-hub trên Argo CD (ảnh chụp ngày 09/12/2026)}\label{fig:screen-argocd-history}
+\caption{Lần đồng bộ revision a5dcd84 trong lịch sử của Application k8s-hub trên Argo CD (ảnh chụp)}\label{fig:screen-argocd-history}
 \end{figure}
-
-Hình \ref{fig:screen-jenkins} là stage view của job \texttt{k8shub/main} gồm ba build gần nhất, cắt đến hàng của build số 16. Mỗi ô là thời lượng Jenkins đo cho một stage. Ở build số 16, stage \texttt{Test} chứa hai nhánh song song \texttt{Backend} (4 phút 48 giây) và \texttt{Frontend} (2 phút 34 giây), còn stage build và đẩy image mất 18 phút 18 giây. Build số 17 do Jenkins tự khởi chạy khi quét nhánh, build số 18 do quản trị viên khởi chạy. Cả hai chạy commit \texttt{9386fd6}, đạt 599 test và đẩy image lên GHCR. Ở stage cập nhật kho GitOps, tệp \texttt{values.yaml} đã mang tag \texttt{9386fd6} từ commit \texttt{c573644} trước đó, nên hai build này không tạo commit mới và Argo CD không phải đồng bộ lại.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/screens/jenkins-stage-view.png}
-\caption{Stage view của các build số 16 đến 18 trên Jenkins (ảnh chụp)}\label{fig:screen-jenkins}
-\end{figure}
-\subsection{Diễn biến build số 6}
-Build số 6 triển khai commit \texttt{b9d406d}, là bản chạy trên \texttt{lab1} từ ngày 06/12 đến ngày 10/12/2026. Bảng \ref{tab:build6} ghi mốc thời gian của từng giai đoạn, lấy từ dữ liệu build lưu trên volume của Jenkins.
+\subsection{Diễn biến build số 19}
+Build số 19 triển khai commit \texttt{731696c} ngày 11/12/2026, là bản đang chạy trên \texttt{lab1} khi hoàn thiện báo cáo. Build do Jenkins tự khởi chạy khi quét nhánh \texttt{main}. Bảng \ref{tab:build19} ghi mốc thời gian của từng giai đoạn, lấy từ dữ liệu build lưu trên volume của Jenkins và lịch sử đồng bộ của Argo CD.
 \par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Các giai đoạn của build số 6 (06/12/2026)}\label{tab:build6}
+\captionof{table}{Các giai đoạn của build số 19 (11/12/2026)}\label{tab:build19}
 \small
 \begin{tabularx}{\textwidth}{@{}lrrY@{}}
 \toprule
 \textbf{Giai đoạn} & \textbf{Bắt đầu} & \textbf{Thời lượng} & \textbf{Ghi chú}\\
 \midrule
-Tạo agent Pod & 20:46:17 & 55 s & Kéo image các container.\\
-Checkout & 20:47:12 & 41 s & Commit \texttt{b9d406d}, nhánh \texttt{main}.\\
-Prepare & 20:47:53 & 6 s & \texttt{IMAGE\_TAG=b9d406d}.\\
-Test song song & 20:47:59 & 4 phút 44 s & ruff đạt, 489 test đạt trong 11,91 s.\\
-Build và đẩy image & 20:52:43 & 24 phút 33 s & Frontend đẩy xong ở giây 941, backend ở giây 1460 của kaniko.\\
-Cập nhật tag GitOps & 21:17:16 & 17 s & Commit \texttt{0fd28bf}.\\
-Công bố JUnit & 21:17:33 & 14 s & Build kết thúc lúc 21:17:47, tổng 1890 s.\\
-Argo CD đồng bộ & 21:18:03 & 73 s & Do \texttt{admin} khởi chạy, gồm cả Job migration.\\
+Tạo agent Pod & 23:22:17 & 28 s & Jenkins tạo Pod agent trên cụm.\\
+Checkout & 23:22:45 & 13 s & Commit \texttt{731696c}, nhánh \texttt{main}.\\
+Prepare & 23:22:58 & 3 s & Đặt \texttt{IMAGE\_TAG} theo mã commit rút gọn.\\
+Test song song & 23:23:01 & 3 phút 26 s & ruff đạt, 599 test đạt trong 15,59 s.\\
+Build và đẩy image & 23:26:27 & 12 phút 13 s & Frontend đẩy xong ở giây 585, backend ở giây 718 của kaniko.\\
+Cập nhật tag GitOps & 23:38:40 & 19 s & Commit \texttt{a5dcd84}.\\
+Công bố JUnit & 23:38:59 & 14 s & Build kết thúc lúc 23:39:13, tổng 1016 s.\\
+Argo CD đồng bộ & 23:40:26 & 1 phút 49 s & Do chính sách tự đồng bộ khởi chạy, gồm cả Job migration.\\
 \bottomrule
 \end{tabularx}
 \normalsize
 \end{minipage}\par\medskip
 
-Từ lúc build bắt đầu đến khi Argo CD báo đồng bộ xong mất khoảng 33 phút, trong đó lần đồng bộ được khởi chạy bằng tay ngay sau khi build kết thúc. Giai đoạn build và đẩy image chiếm khoảng 78\% thời gian build, do kaniko build trong Pod có giới hạn tài nguyên, trên một nút đang chạy toàn bộ dịch vụ. Kiểm thử chỉ chiếm khoảng 5 phút. Đoạn mã \ref{lst:jenkins-log} trích các dòng chính trong log của build.
-\begin{lstlisting}[language={},caption={Trích log build số 6 của job k8shub/main},label={lst:jenkins-log}]
-Obtained Jenkinsfile from b9d406df0058f20f7d7d2543ccfb722ad9ba6e01
-Created Pod: kubernetes jenkins/k8shub-main-6-9kb8s-djbz6-hzklr
-Checking out Revision b9d406df0058f20f7d7d2543ccfb722ad9ba6e01 (main)
-Commit message: "Merge pull request #11 from hoango277/feat/rca-auto-propose-fix"
+Từ lúc build bắt đầu đến khi Argo CD báo đồng bộ xong mất khoảng 20 phút, không có thao tác thủ công nào. Argo CD phát hiện commit GitOps mới sau khoảng một phút rưỡi kể từ khi Jenkins đẩy commit. Giai đoạn build và đẩy image chiếm khoảng 72\% thời gian build, do kaniko build trong Pod có giới hạn tài nguyên, trên một nút đang chạy toàn bộ dịch vụ. Kiểm thử chiếm khoảng 3,5 phút. Đoạn mã \ref{lst:jenkins-log} trích các dòng chính trong log của build.
+\begin{lstlisting}[language={},caption={Trích log build số 19 của job k8shub/main},label={lst:jenkins-log}]
+Obtained Jenkinsfile from 731696c89e963875df50d61fd5eadfe5d8b3fab0
+Created Pod: kubernetes jenkins/k8shub-main-19-7w4nj-lmg3r-zb786
+Checking out Revision 731696c89e963875df50d61fd5eadfe5d8b3fab0 (main)
+Commit message: "Chat: tool cards say show/hide like the block around them"
 All checks passed!                                  # ruff
-489 passed, 2 warnings in 11.91s                    # pytest
-INFO[0925] Pushing image to ghcr.io/hoango277/k8s-hub-frontend:b9d406d
-INFO[0941] Pushed ghcr.io/hoango277/k8s-hub-frontend@sha256:b03238145b3d...
-INFO[1445] Pushing image to ghcr.io/hoango277/k8s-hub-backend:b9d406d
-INFO[1460] Pushed ghcr.io/hoango277/k8s-hub-backend@sha256:0cef80a003b4...
-Pushed b9d406d to the GitOps repo - Argo CD (application k8s-hub) will sync it.
+599 passed, 2 warnings in 15.59s                    # pytest
+INFO[0578] Pushing image to ghcr.io/hoango277/k8s-hub-frontend:731696c
+INFO[0585] Pushed ghcr.io/hoango277/k8s-hub-frontend@sha256:6e4fc2883550...
+INFO[0670] Pushing image to ghcr.io/hoango277/k8s-hub-backend:731696c
+INFO[0718] Pushed ghcr.io/hoango277/k8s-hub-backend@sha256:74ceae84de2d...
+Pushed 731696c to the GitOps repo - Argo CD (application k8s-hub) will sync it.
 Finished: SUCCESS
 \end{lstlisting}
 
+Hình \ref{fig:screen-jenkins} là stage view của job \texttt{k8shub/main}, hàng trên cùng là build số 19. Mỗi ô là thời lượng Jenkins đo cho một stage, nên lệch vài giây so với Bảng \ref{tab:build19}, vốn lấy hiệu giữa các mốc bắt đầu liên tiếp. Stage \texttt{Test} chứa hai nhánh song song \texttt{Backend} (3 phút 21 giây) và \texttt{Frontend} (2 phút 1 giây). Stage build và đẩy image mất 12 phút 12 giây. Ba hàng bên dưới là các build số 16 đến 18. Build số 17 và số 18 cùng chạy commit \texttt{9386fd6}, kiểm thử đạt và đẩy image lên GHCR, nhưng không tạo commit GitOps mới vì tệp \texttt{values.yaml} đã mang tag này từ commit \texttt{c573644} trước đó.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/screens/jenkins-stage-view.png}
+\caption{Stage view của các build số 16 đến 19 trên Jenkins (ảnh chụp)}\label{fig:screen-jenkins}
+\end{figure}
 \subsection{Commit triển khai trong kho GitOps}
-Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps. Commit \texttt{0fd28bf} do build số 6 tạo và trùng với revision mà Argo CD đồng bộ. Mỗi commit chỉ thay một dòng, còn phần thân commit dẫn về commit mã nguồn và build Jenkins đã tạo ra nó. Vì vậy, từ một lần triển khai có thể truy ngược về đúng mã nguồn và kết quả kiểm thử tương ứng.
+Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps. Commit \texttt{a5dcd84} do build số 19 tạo và trùng với revision mà Argo CD đồng bộ. Mỗi commit chỉ thay một dòng, còn phần thân commit dẫn về commit mã nguồn và build Jenkins đã tạo ra nó. Vì vậy, từ một lần triển khai có thể truy ngược về đúng mã nguồn và kết quả kiểm thử tương ứng.
 \begin{lstlisting}[language={},caption={Commit của Jenkins trong kho K8s-Hub-Gitops},label={lst:gitops-log}]
 $ git log --author=k8s-hub-ci --format='%h %ad %s' --date=short
+a5dcd84 2026-12-11 ci: deploy k8s-hub 731696c to lab1
 6ca59a2 2026-12-11 ci: deploy k8s-hub 3f58ec7 to lab1
 99ee990 2026-12-11 ci: deploy k8s-hub 42d2e3e to lab1
 55a6f3d 2026-12-10 ci: deploy k8s-hub 620bb5d to lab1
@@ -328,56 +329,54 @@ d3ac39b 2026-12-10 ci: deploy k8s-hub 33573ed to lab1
 44d5a6c 2026-12-01 ci: deploy k8s-hub 8d08305 to lab1
 627f40d 2026-11-30 ci: deploy k8s-hub 0d9f08a to lab1
 
-$ git show 0fd28bf
-    ci: deploy k8s-hub b9d406d to lab1
+$ git show a5dcd84
+    ci: deploy k8s-hub 731696c to lab1
 
-    Source: https://github.com/hoango277/K8s-Hub/commit/b9d406df0058...
-    Build: http://lab1.taild5cf9f.ts.net:30081/job/k8shub/job/main/6/
+    Source: https://github.com/hoango277/K8s-Hub/commit/731696c89e96...
+    Build: http://lab1.taild5cf9f.ts.net:30081/job/k8shub/job/main/19/
  environments/lab1/values.yaml | 2 +-
--  tag: "d4919eb"
-+  tag: "b9d406d"
+-  tag: "9386fd6"
++  tag: "731696c"
 \end{lstlisting}
 \subsection{Đồng bộ trên cụm}
-Khi đồng bộ revision \texttt{0fd28bf}, Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên được đồng bộ, gồm ServiceAccount, Secret, ConfigMap, ClusterRole, hai ClusterRoleBinding, hai Service, hai Deployment và ServiceMonitor. Vì Alloy lưu sự kiện Kubernetes vào Loki, diễn biến của lần triển khai vẫn truy vấn được sau khi API server đã xóa các Event gốc. Hình \ref{fig:screen-grafana-events} là kết quả truy vấn LogQL trên Grafana cho namespace \texttt{k8s-hub} trong lúc đồng bộ, thời gian theo giờ Việt Nam. Biểu thức lọc chỉ giữ các sự kiện tạo đối tượng, kéo image, khởi động container và co giãn ReplicaSet.
+Khi đồng bộ revision \texttt{a5dcd84}, Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên được đồng bộ, gồm ServiceAccount, Secret, ConfigMap, ClusterRole, hai ClusterRoleBinding, hai Service, hai Deployment và ServiceMonitor. Vì Alloy lưu sự kiện Kubernetes vào Loki, diễn biến của lần triển khai vẫn truy vấn được sau khi API server đã xóa các Event gốc. Hình \ref{fig:screen-grafana-events} là kết quả truy vấn LogQL trên Grafana cho namespace \texttt{k8s-hub} trong lúc đồng bộ, thời gian theo giờ Việt Nam. Biểu thức lọc chỉ giữ các sự kiện tạo đối tượng, kéo image, khởi động container và co giãn ReplicaSet.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-loki-events.png}
-\caption{Sự kiện Kubernetes của lần triển khai b9d406d, truy vấn từ Loki (ảnh chụp Grafana)}\label{fig:screen-grafana-events}
+\caption{Sự kiện Kubernetes của lần triển khai 731696c, truy vấn từ Loki (ảnh chụp Grafana)}\label{fig:screen-grafana-events}
 \end{figure}
 
-Trình tự các sự kiện khớp với Hình \ref{fig:28-sequence-deploy}. Job migration chạy và hoàn tất trước. Backend theo chiến lược \texttt{Recreate} nên dừng Pod cũ rồi mới tạo Pod mới. Frontend theo chiến lược \texttt{RollingUpdate} nên tạo Pod mới trước và chỉ xóa Pod cũ khi Pod mới đã sẵn sàng. Pod backend mới không phải kéo lại image vì Job migration đã kéo cùng image lên nút trước đó. Từ khi Argo CD bắt đầu đồng bộ đến khi Pod frontend cũ bị thay thế mất khoảng 2 phút.
+Trình tự các sự kiện khớp với Hình \ref{fig:28-sequence-deploy}. Job migration chạy và hoàn tất trước, trong đó việc kéo image backend lên nút mất khoảng 59 giây. Backend theo chiến lược \texttt{Recreate} nên dừng Pod cũ rồi mới tạo Pod mới. Frontend theo chiến lược \texttt{RollingUpdate} nên tạo Pod mới trước và chỉ xóa Pod cũ khi Pod mới đã sẵn sàng. Pod backend mới không phải kéo lại image vì Job migration đã kéo cùng image lên nút trước đó. Từ khi Argo CD bắt đầu đồng bộ đến khi Pod frontend cũ bị thay thế mất khoảng 2,5 phút.
 
-Hình \ref{fig:screen-argocd} là trang của Application \texttt{k8s-hub} trên Argo CD sau lần đồng bộ này. Ứng dụng ở trạng thái \texttt{Healthy} và \texttt{Synced} tới revision \texttt{0fd28bf}, chế độ tự đồng bộ đang bật. Cây tài nguyên gồm đúng 11 tài nguyên do chart sinh ra. Job migration không còn trong cây vì đã bị xóa sau khi chạy xong.
+Hình \ref{fig:screen-argocd} là trang của Application \texttt{k8s-hub} trên Argo CD sau lần đồng bộ này. Ứng dụng ở trạng thái \texttt{Healthy} và \texttt{Synced} tới revision \texttt{a5dcd84}, chế độ tự đồng bộ đang bật, và tác giả của commit là tài khoản \texttt{k8s-hub-ci} của Jenkins. Cây tài nguyên gồm đúng 11 tài nguyên do chart sinh ra. Job migration không còn trong cây vì đã bị xóa sau khi chạy xong.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{figures/screens/argocd-k8s-hub.png}
 \caption{Cây tài nguyên của Application k8s-hub trên Argo CD (ảnh chụp)}\label{fig:screen-argocd}
 \end{figure}
 \subsection{Kiểm tra sau triển khai}
+Đoạn mã \ref{lst:after-deploy} là trạng thái các Application và Pod của ứng dụng sau triển khai. Mọi Application trên cụm đều ở trạng thái \texttt{Synced} và \texttt{Healthy}. Hai Pod của ứng dụng chạy image \texttt{731696c} và chưa khởi động lại lần nào.
+\begin{lstlisting}[language={},caption={Trạng thái sau triển khai (11/12/2026)},label={lst:after-deploy}]
+$ kubectl -n argocd get applications
+NAME              SYNC STATUS   HEALTH STATUS
+cnpg              Synced        Healthy
+k8s-hub           Synced        Healthy
+k8s-hub-sandbox   Synced        Healthy
+tempo             Synced        Healthy
+
+$ kubectl -n k8s-hub get pods
+NAME                                READY   STATUS    RESTARTS   AGE
+k8s-hub-backend-6cddd4c49c-4xztc    1/1     Running   0          103s
+k8s-hub-frontend-6f59c8f4b5-gkfqg   1/1     Running   0          2m1s
+\end{lstlisting}
+
+Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 1.585 request HTTP tới backend trong 24 giờ. Giao diện đăng nhập, truy cập qua \texttt{lab1:30800}, được trình bày ở Hình \ref{fig:screen-login} của Mục \ref{sec:giaodien}.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/hubble.png}
 \caption{Luồng mạng của namespace k8s-hub ghi nhận bởi Hubble (ảnh chụp)}\label{fig:screen-hubble}
 \end{figure}
-Đoạn mã \ref{lst:after-deploy} là trạng thái các Application và Pod của ứng dụng sau triển khai. Mọi Application trên cụm đều ở trạng thái \texttt{Synced} và \texttt{Healthy}. Hai Pod của ứng dụng chạy image \texttt{b9d406d} và chưa khởi động lại lần nào. ReplicaSet của backend còn giữ lịch sử ba image \texttt{8d08305}, \texttt{d4919eb} và \texttt{b9d406d}.
-\begin{lstlisting}[language={},caption={Trạng thái sau triển khai (07/12/2026)},label={lst:after-deploy}]
-$ kubectl -n argocd get applications
-NAME                  SYNC STATUS   HEALTH STATUS
-cert-manager          Synced        Healthy
-clickhouse-operator   Synced        Healthy
-cnpg                  Synced        Healthy
-k8s-hub               Synced        Healthy
-k8s-hub-sandbox       Synced        Healthy
-tempo                 Synced        Healthy
-
-$ kubectl -n k8s-hub get pods
-NAME                                READY   STATUS    RESTARTS   AGE
-k8s-hub-backend-75d6f44b58-bppgp    1/1     Running   0          25h
-k8s-hub-frontend-556b4d4b75-2s7gh   1/1     Running   0          25h
-\end{lstlisting}
-
-Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 931 request HTTP tới backend trong 24 giờ. Giao diện đăng nhập, truy cập qua \texttt{lab1:30800}, được trình bày ở Hình \ref{fig:screen-login} của Mục \ref{sec:giaodien}.
-
 Hubble cho thấy các luồng mạng thật của ứng dụng. Hình \ref{fig:screen-hubble} là bản đồ dịch vụ của namespace \texttt{k8s-hub}, gồm ba luồng. Luồng thứ nhất đi từ bên ngoài vào frontend ở cổng 3000. Luồng thứ hai là Prometheus scrape backend ở cổng 8000. Luồng thứ ba là backend kết nối PostgreSQL trong namespace \texttt{database} ở cổng 5432. Bảng phía dưới ảnh liệt kê các luồng gần nhất, tất cả có kết quả \texttt{forwarded}. Bản đồ chỉ được dựng từ các luồng trong khoảng thời gian chụp, nên không có lời gọi từ frontend tới backend. Tuy nhiên, metrics client của Beyla cho thấy lời gọi này vẫn diễn ra thường xuyên, với khoảng 886 request tới \texttt{k8s-hub-backend:8000} trong 7 ngày tính đến 08/12/2026, nhiều nhất trên các route \texttt{/api/v1/rca/runs} và \texttt{/api/v1/approvals}. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
 
 \section{Hạn chế và hướng phát triển}
@@ -401,4 +400,4 @@ Chương 4 đã trình bày quá trình xây dựng môi trường chạy thật
 
 Hệ thống quan sát phục vụ trực tiếp cho trợ lý và RCA. Alloy đưa log và sự kiện Kubernetes vào Loki, Beyla sinh trace và metrics HTTP bằng eBPF, Prometheus thu metrics của cụm và ứng dụng, còn Alertmanager gửi cảnh báo tới webhook RCA. Dữ liệu của từng thành phần đã được kiểm chứng bằng truy vấn và ảnh chụp trên cụm. Để đánh giá RCA trên bộ bài AIOpsLab, cụm còn có Chaos Mesh, chỉ được phép tạo lỗi trong các namespace có chú thích cho phép.
 
-Chuỗi CI/CD theo mô hình GitOps được tách thành hai phần rõ ràng. Jenkins kiểm thử, build image bằng kaniko và ghi tag vào kho GitOps, còn Argo CD là thành phần duy nhất cập nhật tài nguyên của ứng dụng trên cụm. Từ ngày 01/12 đến ngày 11/12/2026, chuỗi này đã triển khai thành công bảy phiên bản, và mỗi lần đều truy được từ commit mã nguồn tới sự kiện trên cụm. Ở các build số 3, 14 và 16, cả chuỗi chạy tự động từ lúc Jenkins phát hiện commit trên nhánh \texttt{main} đến khi Argo CD đồng bộ xong, build số 16 mất khoảng 30 phút.
+Chuỗi CI/CD theo mô hình GitOps được tách thành hai phần rõ ràng. Jenkins kiểm thử, build image bằng kaniko và ghi tag vào kho GitOps, còn Argo CD là thành phần duy nhất cập nhật tài nguyên của ứng dụng trên cụm. Từ ngày 01/12 đến ngày 11/12/2026, chuỗi này đã triển khai thành công tám phiên bản, và mỗi lần đều truy được từ commit mã nguồn tới sự kiện trên cụm. Ở các build số 3, 14, 16 và 19, cả chuỗi chạy tự động từ lúc Jenkins phát hiện commit trên nhánh \texttt{main} đến khi Argo CD đồng bộ xong, build số 19 mất khoảng 20 phút.

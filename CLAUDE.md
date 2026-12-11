@@ -600,6 +600,7 @@ Langfuse không còn chạy trên cụm; ứng dụng dùng Langfuse Cloud.
 | #12 | `620bb5d` | 2313 s | 573 | `55a6f3d` | 10/12, 10:31:10 → 10:34:19 (admin) |
 | #14 | `42d2e3e` | 2471 s | 589 | `99ee990` | 11/12, 01:51:22 → 01:55:52 (automated) |
 | #16 | `3f58ec7` | 1497 s | 599 | `6ca59a2` | 11/12, 10:25:27 → 10:27:33 (automated) |
+| #19 | `731696c` | 1016 s | 599 | `a5dcd84` | 11/12, 16:40:26 → 16:42:15 (automated) |
 
 Thêm một lần đổi cấu hình qua Git: GitOps `0af317f` (02/12, đồng bộ trong 37 s, pod khởi động lại với cùng image).
 
@@ -862,3 +863,9 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   thay `jenkins-build-6.png`. Mục 4.10: Bảng 4.17 thêm build #9, #12, #14, #16 (đồng bộ của #9, #12, #14 lấy từ sự kiện
   Argo CD trong Loki vì `status.history` chỉ giữ 10 mục); chuỗi tự động trọn vẹn của #16 khoảng 30 phút; Kết luận ghi bảy
   phiên bản. Biên dịch 159 trang (141 nội dung), không Overfull.
+- **11/12/2026 (gần nửa đêm)**: Người dùng gửi tài khoản Argo CD để chụp lại ảnh Argo CD theo build mới (không ghi ra tệp).
+  Revision đang chạy là commit tay `c573644` (email cá nhân hiện trên trang Argo CD), nên đẩy commit `731696c` của
+  K8s-Hub (nhãn show/hide của thẻ công cụ) để pipeline tự triển khai: build #19 do Branch indexing, GitOps `a5dcd84`
+  của `k8s-hub-ci`, Argo CD tự đồng bộ, cả chuỗi khoảng 20 phút. Chụp lại 4 ảnh Mục 4.10 (lịch sử Argo CD chỉ mục
+  `a5dcd84`, stage view #16–#19, sự kiện Loki, cây Argo CD), viết lại 4.10.2–4.10.5 theo build #19, tám phiên bản.
+  Biên dịch 159 trang, không Overfull.

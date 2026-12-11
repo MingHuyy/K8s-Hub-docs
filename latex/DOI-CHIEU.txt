@@ -748,3 +748,37 @@ RÀ SOÁT GIAO DIỆN K8S-HUB VÀ CHỤP LẠI ẢNH (11/12/2026, khuya)
     đang chạy khi viết báo cáo" của build số 6 đổi thành "chạy trên lab1 từ ngày 06/12 đến ngày 10/12/2026"
     (33573ed đồng bộ xong 14:45:28 ngày 10/12). Chú thích Hình 4.11 ghi rõ ảnh chụp ngày 09/12/2026. Hình Hubble
     (4.15) đặt ở đầu Mục 4.10.5 để không để trống nửa trang 133.
+
+MỤC 4.10 VIẾT LẠI THEO BUILD #19 (11/12/2026, gần nửa đêm)
+  - Lý do: trang Application của Argo CD hiện tác giả và nội dung commit đang đồng bộ. Revision lúc đó là c573644
+    (commit tay, ghi chú "images built locally", tác giả kèm email cá nhân) nên không chụp được. Commit 731696c
+    của K8s-Hub (thẻ công cụ trong chat ghi show/hide như khối bao ngoài) được đẩy lên main để pipeline tự triển khai.
+  - Build #19 (/job/k8shub/job/main/19/wfapi/describe, consoleText): cause Branch indexing; bắt đầu 23:22:17, kết thúc
+    23:39:13 (1016 s). Stage: Checkout 23:22:45 (10 s), Prepare 23:22:58, Test 23:23:01 (Backend 201 s, Frontend
+    121 s), Build & push 23:26:27 (733 s), GitOps 23:38:40 (19 s), Post 23:38:59 (6 s). Log: "All checks passed!",
+    "599 passed, 2 warnings in 15.59s", kaniko frontend Pushing 0578/Pushed 0585, backend Pushing 0670/Pushed 0718,
+    "Pushed 731696c to the GitOps repo — Argo CD (application k8s-hub) will sync it." (báo cáo đổi gạch dài thành
+    "-" vì đoạn mã chỉ dùng ASCII). Bảng 4.18 lấy hiệu giữa các mốc bắt đầu; ô stage view: 9s 2s 1s 3min21s
+    2min1s 12min12s 18s 5s. Prepare đặt IMAGE_TAG (Jenkinsfile), log không in giá trị; image mang tag 731696c.
+  - GitOps a5dcd84 (k8s-hub-ci <jenkins@k8s-hub.invalid>, 16:38:54Z): tag "9386fd6" → "731696c"; thân commit có
+    Source .../K8s-Hub/commit/731696c89e96… và Build .../job/main/19/.
+  - Argo CD (kubectl get application k8s-hub -n argocd -o json): status.history id 33, revision a5dcd84,
+    deployStartedAt 16:40:26Z, deployedAt 16:42:15Z, initiatedBy automated; operationState Succeeded "successfully
+    synced (all tasks run)"; syncResult 12 mục: Job k8s-hub-migrate (PreSync, Succeeded) và 11 tài nguyên (SA, Secret,
+    ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMonitor). Commit GitOps lúc 23:38:54,
+    Argo CD bắt đầu 23:40:26 (khoảng 1,5 phút). Cả chuỗi 23:22:17 → 23:42:15, khoảng 20 phút.
+  - Sự kiện Loki (cùng truy vấn LogQL của Hình 4.13 cũ), cửa sổ 16:40:00 → 16:43:10Z: Job SuccessfulCreate 23:40:29,
+    kéo image backend 58,718 s, Job Completed 23:42:10; frontend scale up RS 6f59c8f4b5 23:42:14; backend scale down
+    RS 8578549bfb 23:42:15, scale up RS 6cddd4c49c 23:42:33, image "already present on machine" 23:42:37; frontend
+    kéo image 19,089 s, Started 23:42:44, RS cũ d9b55894d scale down 23:42:55 (2 phút 29 giây sau khi đồng bộ bắt đầu).
+  - Sau triển khai (11/12, khoảng 23:44): kubectl -n argocd get applications (cnpg, k8s-hub, k8s-hub-sandbox, tempo
+    đều Synced/Healthy), kubectl -n k8s-hub get pods (backend 6cddd4c49c-4xztc 103s, frontend 6f59c8f4b5-gkfqg 2m1s,
+    0 restart); /login 200, /api/backend/health {"status":"ok"}; Prometheus up{namespace="k8s-hub"}=1 và
+    sum by (job)(increase(http_requests_total{namespace="k8s-hub"}[24h])) = 1585 (job k8s-hub-backend).
+  - Ảnh (đăng nhập Argo CD bằng tài khoản người dùng gửi trong hội thoại, Jenkins và Grafana bằng Secret, chỉ trong bộ
+    nhớ): argocd-k8s-hub.png (Hình 4.14, sidebar thu gọn, Synced to main (a5dcd84), tác giả k8s-hub-ci);
+    argocd-history.png (Hình 4.11, chỉ mục đầu a5dcd84: mục thứ hai là c573644 có email cá nhân); jenkins-stage-view.png
+    (Hình 4.12, build #19 → #16, cắt trên hàng #15 lỗi); grafana-loki-events.png (Hình 4.13, cửa sổ trên).
+  - Văn bản: Bảng 4.17 thêm #19; Mục 4.10.2 thành "Diễn biến build số 19" (Bảng 4.18, Đoạn mã 4.15); Đoạn mã 4.16 thêm
+    a5dcd84 và git show a5dcd84; Mục 4.10.4, 4.10.5 theo lần đồng bộ a5dcd84; kết luận Chương 4 và Kết luận: tám phiên
+    bản, build số 19 chạy tự động khoảng 20 phút. Đoạn Hubble và Hình 4.15 giữ dữ liệu ngày 08/12.
