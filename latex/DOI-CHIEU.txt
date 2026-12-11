@@ -782,3 +782,5 @@ MỤC 4.10 VIẾT LẠI THEO BUILD #19 (11/12/2026, gần nửa đêm)
   - Văn bản: Bảng 4.17 thêm #19; Mục 4.10.2 thành "Diễn biến build số 19" (Bảng 4.18, Đoạn mã 4.15); Đoạn mã 4.16 thêm
     a5dcd84 và git show a5dcd84; Mục 4.10.4, 4.10.5 theo lần đồng bộ a5dcd84; kết luận Chương 4 và Kết luận: tám phiên
     bản, build số 19 chạy tự động khoảng 20 phút. Đoạn Hubble và Hình 4.15 giữ dữ liệu ngày 08/12.
+  - k8shub-chat.png (Hình 2.27) chụp lại trên 731696c: thẻ công cụ nay ghi show/hide như khối "Used N tools"
+    (trước là details/collapse); bước mở thẻ list_pods bấm chữ "show" đầu tiên thay cho "details".
