@@ -1,6 +1,6 @@
 % FILE: chuong-2-giao-dien.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.001 (diagnosis page retaken on app 84ace0c, AIOpsLab problem B8)
+% VERSION: 20261211.002 (diagnosis page retaken on app bc15ba9, AIOpsLab problem B9)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, user interface design, physical architecture and chapter conclusion.
@@ -60,7 +60,7 @@ Trang phê duyệt hiển thị danh sách các phiếu đề xuất thay đổi
 \subsubsection{Trang chi tiết chẩn đoán}
 Trang chi tiết chẩn đoán hiển thị kết quả của một lượt phân tích nguyên nhân gốc. Phần đầu trang là bản tóm tắt do AI viết. Bên dưới là danh sách nguyên nhân được xếp hạng, mỗi nguyên nhân có các bước xử lý tiếp theo, kỹ năng gợi ý và bằng chứng. Bên cạnh danh sách là đồ thị nhân quả, trong đó mỗi tài nguyên như Deployment, Pod hay Service là một hộp chứa các sự kiện xảy ra trên tài nguyên đó. Mũi tên nối sự kiện nguyên nhân với sự kiện hệ quả, còn đường mảnh giữa các hộp cho biết quan hệ giữa các tài nguyên, như Deployment sở hữu Pod hay Service chọn workload. Các nút ở đầu trang cho phép mở hội thoại để hỏi tiếp về lượt chẩn đoán hoặc chạy lại phân tích.
 
-Hình \ref{fig:screen-rca} là lượt chẩn đoán của bài B8 ở Mục \ref{sec:danhgia-rca}, khi Chaos Mesh làm Pod của dịch vụ \texttt{user} không phục vụ được. Nguyên nhân hạng 1 là cấu hình container không hợp lệ trên Pod \texttt{user-68bf55465c-mglf7}. Trong đồ thị, hộp Deployment \texttt{user} không có sự kiện nào và được nối với hộp của Pod bằng quan hệ sở hữu. Hộp của Pod chứa ba sự kiện xảy ra trên Pod này, trong đó sự kiện của nguyên nhân đang chọn được tô nổi.
+Hình \ref{fig:screen-rca} là lượt chẩn đoán của bài B9 ở Mục \ref{sec:danhgia-rca}, khi Chaos Mesh làm Pod của dịch vụ \texttt{user} không phục vụ được. Nguyên nhân hạng 1 là cấu hình container không hợp lệ trên Pod \texttt{user-68bf55465c-bd5qv}. Trong đồ thị, hộp của Pod nằm trên cùng và chứa hai sự kiện xảy ra trên Pod này. Bên dưới là hộp Service \texttt{user} với sự kiện không còn endpoint sẵn sàng và hộp Deployment \texttt{user} với sự kiện thiếu bản sao sẵn sàng. Đường mảnh cho biết Service chọn Deployment và Deployment sở hữu Pod, còn mũi tên được tô nổi nối nguyên nhân hạng 1 với sự kiện thiếu bản sao của Deployment.
 
 \begin{figure}[H]
 \centering

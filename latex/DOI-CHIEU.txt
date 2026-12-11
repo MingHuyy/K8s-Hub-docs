@@ -417,15 +417,16 @@ Chương 2 viết lại theo khung quyển mẫu (chiều 09/12/2026, app b9d406
     yêu cầu revert-check@k8s-hub); lần kiểm tra hoàn tác ghi ở
     K8s-Hub/docs/hien-trang-codebase.md:814-822. Nhãn Review/Dangerous:
     chat/approval-card.tsx:58-70.
-  - k8shub-rca.png (Hình 2.29, chụp lại 11/12/2026 trên app 84ace0c): lượt 3a258919-c380-4a2c-b8e6-
-    4bd1546c3633 (bài B8 pod_failure_hotel_res-localization-1 của AIOpsLab, namespace
-    test-hotel-reservation, cửa sổ 6 phút tới 15:48 giờ Việt Nam, report done). Nguyên nhân hạng 1
-    "Container config invalid" (ContainerConfigError) trên Pod user-68bf55465c-mglf7; tóm tắt AI nêu
-    thiếu lệnh khởi động "user". Đồ thị: hộp Deployment user (không có sự kiện) nối hộp Pod bằng "owns",
-    hộp Pod có 3 sự kiện (#2 crash-looping, #1 config invalid, #3 restarted). Hộp và quan hệ từ
-    graph.resources (Topology.resources, app 4124911); cách vẽ rca/causal-graph.tsx (app 84ace0c: luôn vẽ
-    mọi sự kiện, thu nhỏ tới 0,75 trước khi cuộn). Khung 1100 px, 2x, cắt 1100x1022 như ảnh trước.
-    Tiến độ chỉ hiện khi lượt pending/running/failed; nút Yes/No chỉ cho engineer trở lên.
+  - k8shub-rca.png (Hình 2.29, chụp lại 11/12/2026 trên app bc15ba9): lượt 753fbbf0-8363-4bc1-adb1-
+    66fce3ab9bf7 (bài B9 pod_kill_hotel_res-localization-1 của AIOpsLab, namespace test-hotel-reservation,
+    cửa sổ 6 phút tới 16:03 giờ Việt Nam, report done). Nguyên nhân hạng 1 "Container config invalid"
+    (ContainerConfigError) trên Pod user-68bf55465c-bd5qv; tóm tắt AI nêu không tìm thấy lệnh "user".
+    Đồ thị: hộp Pod (crash-looping #2, config invalid #1) ở trên; hộp Service user (Service has no ready
+    endpoints) "selects" hộp Deployment user (Replicas unavailable); Deployment "owns" Pod; mũi tên tô nổi
+    nối #1 với Replicas unavailable. Hộp và quan hệ từ graph.resources (Topology.resources, lượt chạy trên
+    app 4124911); cách vẽ rca/causal-graph.tsx của bc15ba9 (luôn vẽ mọi sự kiện, co vừa cột tới 0,75,
+    liên kết không cắt ngang hộp). Khung 1100 px, 2x, cắt 1100x1022 như ảnh trước. Tiến độ chỉ hiện khi
+    lượt pending/running/failed; nút Yes/No chỉ cho engineer trở lên.
   - k8shub-skills.png (Hình 2.33): /skills/diagnose-crashloop, chọn tệp
     scripts/explain_exit_code.py; biểu mẫu Run script hiện khi chọn tệp trong scripts/ và người
     xem là engineer trở lên: skills/skill-detail.tsx:361-362.
