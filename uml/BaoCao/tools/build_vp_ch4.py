@@ -42,9 +42,9 @@ def bc25():
     S("Node", "ghcr", "GHCR", 586, 10, 126, 90)
     S("Artifact", "images", "Image backend,\nfrontend", 594, 40, 110, 52, parent="ghcr")
     # The host and its layers
-    S("Node", "lab1", "Máy chủ lab1 · HP ProDesk 400 G4", 10, 150, 700, 515, align=0)
-    S("Node", "os", "Ubuntu 26.04 LTS · containerd 2.2", 25, 180, 670, 470, parent="lab1", align=0)
-    S("Node", "k8s", "Kubernetes v1.37 (kubeadm, một nút)", 40, 210, 640, 425, parent="os", align=0)
+    S("Node", "lab1", "Máy chủ lab1 · HP ProDesk 400 G4", 10, 150, 700, 560, align=0)
+    S("Node", "os", "Ubuntu 26.04 LTS · containerd 2.2", 25, 180, 670, 515, parent="lab1", align=0)
+    S("Node", "k8s", "Kubernetes v1.37 (kubeadm, một nút)", 40, 210, 640, 470, parent="os", align=0)
     # Namespaces grouped by role. The platform group sits bottom-left so its Rancher agent
     # can reach the Rancher server below without crossing another group.
     S("Package", "g-data", "Dữ liệu và quan sát", 55, 245, 300, 140, parent="k8s", align=0)
@@ -67,13 +67,17 @@ def bc25():
     S("Component", "fe", "Frontend\n(Next.js)", 377, 460, 105, 48, parent="g-app", own=True)
     S("Component", "be", "Backend\n(FastAPI)", 540, 460, 115, 48, parent="g-app", own=True)
     S("Component", "sb", "Sandbox\n(công cụ CLI)", 377, 513, 105, 48, parent="g-app", own=True)
+    # Chaos Mesh (namespace chaos-mesh, 10/12/2026) creates the faults of the AIOpsLab problems.
+    # Narrower than g-app so the backend -> external services line at x=630 passes beside it.
+    S("Package", "g-eval", "Đánh giá RCA", 365, 577, 245, 90, parent="k8s", align=0)
+    S("Component", "chaos", "Chaos Mesh 2.8.9\n(tạo lỗi cho AIOpsLab)", 377, 610, 221, 48, parent="g-eval", own=True)
     # Bottom row, outside lab1. The Rancher node reaches lower than the external services, so the
     # "Powered By" line of the Community Edition lands in empty space at the bottom right.
-    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 705, 300, 110)
-    S("Component", "rserver", "Rancher v2.15.2", 75, 745, 170, 48, parent="rancher")
-    S("Node", "ext", "Dịch vụ bên ngoài", 365, 705, 345, 90)
-    S("Component", "llm", "LLM API\n(Groq, Google)", 380, 737, 150, 48, parent="ext")
-    S("Component", "langfuse", "Langfuse Cloud", 545, 737, 150, 48, parent="ext")
+    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 750, 300, 110)
+    S("Component", "rserver", "Rancher v2.15.2", 75, 790, 170, 48, parent="rancher")
+    S("Node", "ext", "Dịch vụ bên ngoài", 365, 750, 345, 90)
+    S("Component", "llm", "LLM API\n(Groq, Google)", 380, 782, 150, 48, parent="ext")
+    S("Component", "langfuse", "Langfuse Cloud", 545, 782, 150, 48, parent="ext")
 
     L = d.link
     L("Dependency", "ws", "lab1", [(210, 55), (300, 55), (300, 150)], "HTTP qua NodePort", label=(306, 112))
@@ -83,8 +87,8 @@ def bc25():
     L("Dependency", "argocd", "g-app", [(507, 381), (507, 425)], "đồng bộ", label=(513, 395))
     L("Dependency", "fe", "be", [(482, 484), (540, 484)], "HTTP/SSE", label=(483, 466))
     L("Dependency", "be", "sb", [(560, 508), (560, 537), (482, 537)], "exec", label=(500, 539))
-    L("Dependency", "be", "ext", [(630, 508), (630, 705)], "HTTPS", label=(636, 676))
-    L("Dependency", "ragent", "rancher", [(277, 614), (277, 705)], "đăng ký cụm", label=(283, 676))
+    L("Dependency", "be", "ext", [(630, 508), (630, 750)], "HTTPS", label=(636, 721))
+    L("Dependency", "ragent", "rancher", [(277, 614), (277, 750)], "đăng ký cụm", label=(283, 721))
     return d
 
 

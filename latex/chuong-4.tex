@@ -35,12 +35,13 @@ Tách quyền & Jenkins chỉ ghi vào registry và kho GitOps, không có quy�
 \end{bang}
 \end{minipage}\par\medskip
 
-Hình \ref{fig:25-infra-lab1} thể hiện hạ tầng triển khai ở mức nút. Toàn bộ hệ thống chạy trên một máy chủ vật lý gồm ba lớp là phần cứng, hệ điều hành Ubuntu với containerd và cụm Kubernetes một nút. Các thành phần trong cụm được chia thành bốn nhóm chính:
+Hình \ref{fig:25-infra-lab1} thể hiện hạ tầng triển khai ở mức nút. Toàn bộ hệ thống chạy trên một máy chủ vật lý gồm ba lớp là phần cứng, hệ điều hành Ubuntu với containerd và cụm Kubernetes một nút. Các thành phần trong cụm được chia thành năm nhóm chính:
 \begin{itemize}
 \item \textbf{Nền tảng cụm:} control plane do kubeadm dựng, Cilium, CoreDNS, metrics-server, local-path-provisioner và các thành phần của Rancher (agent, webhook).
 \item \textbf{Dữ liệu và quan sát:} PostgreSQL do CloudNativePG quản lý, Prometheus, Alertmanager, Grafana, Loki, Tempo, Alloy và Beyla.
 \item \textbf{Chuỗi CI/CD:} Jenkins controller, các Pod agent được tạo theo từng build và Argo CD.
 \item \textbf{Ứng dụng K8s-Hub:} frontend Next.js, backend FastAPI và sandbox chạy công cụ dòng lệnh.
+\item \textbf{Đánh giá RCA:} Chaos Mesh 2.8.9, dùng để tạo lỗi cho các bài của AIOpsLab (Mục \ref{sec:chaos-mesh}).
 \end{itemize}
 Ngoài cụm, GitHub lưu hai kho mã, GitHub Container Registry (GHCR) lưu image và máy chủ Rancher trong mạng LAN dùng để quản lý cụm. Backend gọi các API mô hình ngôn ngữ và Langfuse Cloud qua HTTPS. Người quản trị truy cập các giao diện web từ máy trạm qua NodePort.
 \begin{figure}[htbp]

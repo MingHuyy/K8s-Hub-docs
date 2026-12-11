@@ -682,3 +682,19 @@ MỤC 2.7 VÀ SƠ ĐỒ ORM, ERD THEO QUYỂN MẪU (11/12/2026)
     sockshop, eval, evalchaos (chỉ phần đánh giá cũ dẫn). Từ viết tắt: thêm TTL; bỏ JVM, MRR.
   - Sau lần chạy: Jenkins scale lại 1 bản sao; xóa job wrk2-job và ConfigMap wrk2-payload-script của AIOpsLab
     trong namespace default; namespace test-hotel-reservation, test-social-network đã xóa.
+
+RÀ SOÁT TOÀN BỘ HÌNH (11/12/2026, tối)
+  - 47 hình đã xem lại trên bảng thu nhỏ các trang và đối chiếu với hệ thống đang chạy (app bc15ba9).
+  - Hình 2.21 (BC 50, package backend.modules): thêm gói baro vào rca (backend/app/modules/rca/baro.py, tầng
+    Multi-source BARO của Chương 3). Ba package hàng trên cao thêm một hàng (238), hàng dưới dời xuống 48.
+  - Hình 4.1 (BC 25, hạ tầng lab1): thêm package "Đánh giá RCA" với Chaos Mesh 2.8.9 (namespace chaos-mesh,
+    cài ngày 10/12/2026, Mục 4.4.5 Môi trường tạo lỗi bằng Chaos Mesh); đoạn mô tả Hình 4.1 nay là năm nhóm.
+  - Dựng lại VP bằng vp_ch4.py --rebuild; sao lưu uml/_backup/K8s-Hub.20261211-170809-truoc-dung-lai.vpp. Các
+    hình khác lấy lại bản đã commit.
+  - Ảnh K8s-Hub chụp ngày 09/12 (đăng nhập, hội thoại, phê duyệt, kỹ năng, cấu hình): chụp lại trên bc15ba9 để so
+    sánh, bố cục giống hệt, chỉ khác thời gian tương đối và độ trễ đo được; mã các trang này không đổi từ b9d406d
+    (riêng trang hội thoại thêm khối cảnh báo bảo mật, chỉ hiện khi tin nhắn có cờ bảo mật). Giữ ảnh cũ.
+  - Hình 4.4 (Alloy): ảnh rộng, chữ in khoảng 4 pt vì giao diện Alloy không phóng to quá 100%; cấu hình đầy đủ ở
+    Đoạn mã 4.7. Giữ nguyên.
+  - Các hình còn lại (use case, hoạt động, tuần tự, trạng thái, ORM, ERD, ảnh Grafana, Prometheus, Jenkins, Argo
+    CD, Hubble) khớp với hệ thống và văn bản; không sửa.

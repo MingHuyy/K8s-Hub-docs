@@ -931,31 +931,31 @@ def bc49():
 
 def bc50():
     d = Diagram(P, "50-pk-modules", "BC 50 - Package modules", "PackageDiagram")
-    pkg(d, "m", "backend.modules", 10, 10, 980, 450, align=0)
+    pkg(d, "m", "backend.modules", 10, 10, 980, 498, align=0)
     W, H, G = 98, 40, 8
-    pkg(d, "rca", "rca", 30, 50, 336, 190, parent="m")
+    pkg(d, "rca", "rca", 30, 50, 336, 238, parent="m")
     leaves(d, "rca", ["pipeline", "triggers", "scanner", "snapshot", "detectors", "causality", "ranking", "report",
-                      "remediation"], 45, 88, 3, W, H, 10, G)
-    pkg(d, "nl", "nl_command", 386, 50, 336, 190, parent="m")
+                      "remediation", "baro"], 45, 88, 3, W, H, 10, G)
+    pkg(d, "nl", "nl_command", 386, 50, 336, 238, parent="m")
     leaves(d, "nl", ["agent", "planner", "guardrails", "dry_run", "executor", "verifier", "revert", "injection",
                      "intent"], 401, 88, 3, W, H, 10, G)
-    pkg(d, "tools", "tools", 742, 50, 236, 190, parent="m")
+    pkg(d, "tools", "tools", 742, 50, 236, 238, parent="m")
     leaves(d, "tools", ["registry", "guard", "custom", "mcp", "builtin", "redact"], 757, 88, 2, W, H, 10, G)
-    pkg(d, "obs", "observability", 30, 290, 336, 100, parent="m")
-    leaves(d, "obs", ["tracing", "langfuse_client"], 45, 328, 2, 130, H)
-    pkg(d, "skills", "skills", 386, 290, 336, 150, parent="m")
-    leaves(d, "skills", ["store", "parser", "scripts", "agent_tools", "matching"], 401, 328, 3, W, H, 10, G)
-    pkg(d, "sb", "sandbox", 742, 290, 236, 150, parent="m")
-    leaves(d, "sb", ["base", "kubernetes", "local"], 757, 328, 2, W, H, 10, G)
+    pkg(d, "obs", "observability", 30, 338, 336, 100, parent="m")
+    leaves(d, "obs", ["tracing", "langfuse_client"], 45, 376, 2, 130, H)
+    pkg(d, "skills", "skills", 386, 338, 336, 150, parent="m")
+    leaves(d, "skills", ["store", "parser", "scripts", "agent_tools", "matching"], 401, 376, 3, W, H, 10, G)
+    pkg(d, "sb", "sandbox", 742, 338, 236, 150, parent="m")
+    leaves(d, "sb", ["base", "kubernetes", "local"], 757, 376, 2, W, H, 10, G)
     dep(d, "rca", "nl", [(366, 110), (386, 110)])
     dep(d, "nl", "tools", [(722, 110), (742, 110)])
     dep(d, "tools", "nl", [(742, 200), (722, 200)])
     dep(d, "rca", "tools", [(200, 50), (200, 36), (860, 36), (860, 50)])
-    dep(d, "rca", "obs", [(198, 240), (198, 290)])
-    dep(d, "nl", "skills", [(554, 240), (554, 290)])
-    dep(d, "nl", "sb", [(700, 240), (700, 265), (790, 265), (790, 290)])
-    dep(d, "tools", "sb", [(900, 240), (900, 290)])
-    dep(d, "skills", "sb", [(722, 380), (742, 380)])
+    dep(d, "rca", "obs", [(198, 288), (198, 338)])
+    dep(d, "nl", "skills", [(554, 288), (554, 338)])
+    dep(d, "nl", "sb", [(700, 288), (700, 313), (790, 313), (790, 338)])
+    dep(d, "tools", "sb", [(900, 288), (900, 338)])
+    dep(d, "skills", "sb", [(722, 428), (742, 428)])
     return d
 
 

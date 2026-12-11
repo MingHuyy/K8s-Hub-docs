@@ -132,8 +132,9 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
      dùng "nhóm" như mẫu. Phân biệt rõ "thiết kế", "đã kiểm cục bộ" và "đã chạy trên lab1".
    - Theo văn phong không có nghĩa là chép (quy tắc 1). Được dùng lại tiêu đề mục và câu công thức ngắn của mẫu
      (khoảng 8 từ trở xuống, ví dụ "Biểu đồ mô tả vòng đời của… từ khi được tạo đến khi kết thúc"), không chép cả câu
-     hay mệnh đề dài. Sau khi viết, dò các chuỗi 8 từ trở lên trùng với tệp `.tex` của mẫu (bỏ qua `loi-cam-on.tex`)
-     và viết lại những câu trùng. Ngày 09/12/2026 đã dò toàn bộ báo cáo theo cách này.
+     hay mệnh đề dài. Ngày 09/12/2026 đã dò toàn bộ báo cáo theo chuỗi 8 từ trùng với mẫu.
+   - **11/12/2026 (người dùng quyết định): trùng chuỗi với mẫu cũng được, không cần dò hay viết lại câu trùng; điều
+     bắt buộc là văn phong giống quyển mẫu.**
 
 ## Quy ước LaTeX (theo `main.tex`)
 
@@ -840,3 +841,9 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     từ: phần mới không trùng.
   - Sau lần chạy: Jenkins scale lại 1; xóa job wrk2-job, ConfigMap wrk2-payload-script trong `default`. Nhắc người
     dùng bật lại quét nhánh tự động của Jenkins nếu đã tắt, và card mạng enp1s0 của lab1 chỉ đạt 100 Mbps.
+- **11/12/2026 (tối, sau cùng)**: Người dùng cho phép trùng chuỗi với mẫu (chỉ cần văn phong giống mẫu; sửa quy tắc 7)
+  và yêu cầu rà soát mọi hình. Xem 47 hình trên bảng thu nhỏ, đối chiếu với app bc15ba9. Sửa hai sơ đồ: BC 50 thêm gói
+  `baro` trong `rca`; BC 25 thêm package "Đánh giá RCA" (Chaos Mesh 2.8.9), đoạn mô tả Hình 4.1 nay là năm nhóm. Dựng lại VP
+  (`--rebuild`, sao lưu `uml/_backup/K8s-Hub.20261211-170809-truoc-dung-lai.vpp`), lấy lại bản commit của các hình
+  khác. Ảnh K8s-Hub cũ chụp lại để so: bố cục giống hệt nên giữ. Hình 2.29 chụp lại từ bài B9 trên bc15ba9 (đồ thị
+  nhân quả theo tài nguyên). Biên dịch vẫn 158 trang, không Overfull.
