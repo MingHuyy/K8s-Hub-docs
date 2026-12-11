@@ -698,3 +698,23 @@ RÀ SOÁT TOÀN BỘ HÌNH (11/12/2026, tối)
     Đoạn mã 4.7. Giữ nguyên.
   - Các hình còn lại (use case, hoạt động, tuần tự, trạng thái, ORM, ERD, ảnh Grafana, Prometheus, Jenkins, Argo
     CD, Hubble) khớp với hệ thống và văn bản; không sửa.
+
+RÀ SOÁT GIAO DIỆN K8S-HUB VÀ CHỤP LẠI ẢNH (11/12/2026, khuya)
+  - Chụp mọi trang của K8s-Hub trên lab1 ở khung 1100 px (Chat, Diagnosis và hộp thoại New diagnosis, Skills với
+    bốn mục, Approvals với các bộ lọc, Users, My account, Settings với bảy mục), đăng nhập local@k8s-hub.dev, chỉ xem.
+  - Sửa trong K8s-Hub commit 9386fd6 (build bằng docker trên máy dev, GHCR, GitOps c573644, Argo CD tự đồng bộ;
+    backend và frontend chạy :9386fd6). Bảng Người dùng: cột Last sign-in không xuống dòng, mọi hàng cùng ba nút
+    icon. Thẻ nguyên nhân RCA: hiện đủ tên đối tượng (trước bị cắt thành "user-6..."), dòng đầu trang "Looked back
+    6 min from ...". Settings > Cluster access: nhãn Recommended không tràn khỏi thẻ. Settings: bỏ câu "Defaults
+    come from the server's .env file" (trên cụm giá trị mặc định là biến môi trường do Helm đặt, image không có
+    .env), nút Reload .env thành Reload defaults. Thẻ kỹ năng: tên dài xuống dòng sau dấu gạch nối. Trang chi tiết
+    kỹ năng: bỏ nhãn Enabled trùng với công tắc. Thẻ đề xuất: dòng Rejected/Expired cùng cỡ chữ các dòng trạng thái
+    khác; backend ghi "1 object back to how it was" thay cho "1 object(s) ...". 599 test backend đạt, tsc và eslint
+    sạch. Chi tiết: K8s-Hub/docs/hien-trang-codebase.md mục 3.4.
+  - Chụp lại trên 9386fd6 bốn ảnh có phần giao diện vừa sửa, cùng khung và cùng kích thước với ảnh cũ:
+    k8shub-chat.png (Hình 2.27, dòng "Nobody decided in time" của thẻ đề xuất nhỏ lại), k8shub-rca.png (Hình 2.29,
+    lượt 753fbbf0 của bài B9: tên Pod user-68bf55465c-bd5qv hiện đủ, dòng "Looked back 6 min from Dec 11, 16:03"),
+    k8shub-skills.png (Hình 2.30, bỏ nhãn Enabled trùng), k8shub-settings.png (Hình 2.31, câu mô tả trang nay ghi
+    "server's environment variables"). Đoạn mô tả các hình trong chuong-2-giao-dien.tex vẫn đúng, không sửa.
+  - Giữ ảnh cũ: k8shub-login.png (trang đăng nhập không đổi), k8shub-approvals.png (thẻ Executed không đổi; chữ
+    "1 object(s) back to how they were." là dòng đã lưu trong CSDL từ trước nên vẫn hiện như cũ).

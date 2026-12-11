@@ -847,3 +847,9 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   (`--rebuild`, sao lưu `uml/_backup/K8s-Hub.20261211-170809-truoc-dung-lai.vpp`), lấy lại bản commit của các hình
   khác. Ảnh K8s-Hub cũ chụp lại để so: bố cục giống hệt nên giữ. Hình 2.29 chụp lại từ bài B9 trên bc15ba9 (đồ thị
   nhân quả theo tài nguyên). Biên dịch vẫn 158 trang, không Overfull.
+- **11/12/2026 (khuya)**: Người dùng yêu cầu tự rà giao diện K8s-Hub, sửa chỗ không hợp lý rồi chụp lại ảnh báo cáo
+  nếu cần. Mật khẩu K8s-Hub người dùng nhập lại trong hội thoại, chỉ truyền qua biến môi trường của lệnh chụp. Chụp mọi
+  trang ở 1100 px, sửa K8s-Hub `9386fd6` (bảng Users, tên đối tượng trên thẻ nguyên nhân RCA, nhãn Recommended, chữ
+  ".env" của Settings, tên kỹ năng dài, nhãn Enabled trùng, cỡ chữ thẻ đề xuất, "object(s)"), build docker trên máy dev,
+  GitOps `c573644`, Argo CD tự đồng bộ. Chụp lại 4 ảnh (Hình 2.27, 2.29, 2.30, 2.31); giữ ảnh đăng nhập và phê duyệt.
+  Biên dịch vẫn 158 trang, không Overfull.
