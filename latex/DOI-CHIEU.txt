@@ -718,3 +718,33 @@ RÀ SOÁT GIAO DIỆN K8S-HUB VÀ CHỤP LẠI ẢNH (11/12/2026, khuya)
     "server's environment variables"). Đoạn mô tả các hình trong chuong-2-giao-dien.tex vẫn đúng, không sửa.
   - Giữ ảnh cũ: k8shub-login.png (trang đăng nhập không đổi), k8shub-approvals.png (thẻ Executed không đổi; chữ
     "1 object(s) back to how they were." là dòng đã lưu trong CSDL từ trước nên vẫn hiện như cũ).
+
+ẢNH JENKINS CHỤP LẠI VÀ LỊCH SỬ TRIỂN KHAI TỚI BUILD #16 (11/12/2026, khuya)
+  - jenkins-stage-view.png (Hình 4.12) thay cho jenkins-build-6.png: /job/k8shub/job/main/workflow-stage/ (Full Stage
+    View), chụp sau khi build #18 xong, cắt 2 px trên mép dưới hàng #16 (đo bằng DOM) để không lộ hàng #15 (FAILURE),
+    con trỏ đặt ở tiêu đề trang. Ô của từng stage (Checkout, Prepare, Test, Backend, Frontend, Build & push,
+    GitOps, Post): #18 9s 4s 1s 3min32s 1min50s 16min31s 19s 6s; #17 8s 2s 1s 4min49s 2min19s 14min30s 15s 6s;
+    #16 12s 4s 2s 4min48s 2min34s 18min18s 18s 11s. Hàng #16 do Jenkins tô sẫm hơn, không phải do trỏ chuột.
+  - Build từ #6 tới #18, API /job/k8shub/job/main/api/json và /<n>/wfapi/describe, log /<n>/consoleText (đọc bằng
+    tài khoản admin lấy từ Secret jenkins/jenkins, chỉ trong bộ nhớ). Thành công: #9 33573ed 1306 s (Started by user
+    Jenkins Admin, 561 passed), #12 620bb5d 2313 s (Branch indexing, 573 passed), #14 42d2e3e 2471 s (Branch
+    indexing, 589 passed), #16 3f58ec7 1497 s (Branch indexing, 599 passed, bắt đầu 16:57:36 ngày 11/12, stage
+    GitOps "Pushed 3f58ec7 to the GitOps repo"), #17 9386fd6 1243 s (Branch indexing, 599 passed), #18 9386fd6
+    1288 s (Started by user Jenkins Admin, 599 passed). #17 và #18 ở stage GitOps in "environments/lab1/values.yaml
+    already at 9386fd6" (kho GitOps đã ở tag này từ commit c573644 của hoango277). Các build #7, #8, #10, #11, #13,
+    #15 lỗi hoặc bị hủy, không đưa vào báo cáo.
+  - Commit GitOps của k8s-hub-ci: git log --author=k8s-hub-ci trong K8s-Hub-Gitops (d3ac39b, 55a6f3d, 99ee990,
+    6ca59a2; thân commit có Source và Build, ví dụ 6ca59a2 trỏ build /job/k8shub/job/main/16/).
+  - Thời điểm đồng bộ (giờ Việt Nam): #16 từ status.history của Application k8s-hub (id 31, revision 6ca59a2,
+    deployStartedAt 10:25:27Z, deployedAt 10:27:33Z, initiatedBy automated). status.history chỉ giữ 10 mục (id
+    23–32 khi đọc), nên #9, #12, #14 lấy từ sự kiện của Application trong Loki ({job="kubernetes-events"}):
+    "admin initiated sync to main (d3ac39b…)" 07:43:56Z, "Sync operation to d3ac39b… succeeded" 07:45:28Z ngày 10/12;
+    "admin initiated sync to main (55a6f3d…)" 10:31:10Z, succeeded 10:34:19Z ngày 10/12; "Initiated automated sync
+    to '99ee990…'" 01:51:22Z, succeeded 01:55:52Z ngày 11/12.
+  - Chuỗi tự động trọn vẹn của #16: build bắt đầu 16:57:36, commit GitOps 6ca59a2 lúc 17:22, Argo CD tự đồng bộ
+    17:25:27 → 17:27:33, khoảng 30 phút. #14: 08:07:47 → 08:55:52.
+  - Văn bản: Bảng 4.17 thêm bốn dòng; đoạn nguyên nhân khởi chạy, Đoạn mã 4.16, kết luận Chương 4 và mục kết quả
+    của Kết luận (bảy phiên bản, build số 16 chạy 599 test, khoảng 30 phút) sửa theo các dữ kiện trên. Câu "là bản
+    đang chạy khi viết báo cáo" của build số 6 đổi thành "chạy trên lab1 từ ngày 06/12 đến ngày 10/12/2026"
+    (33573ed đồng bộ xong 14:45:28 ngày 10/12). Chú thích Hình 4.11 ghi rõ ảnh chụp ngày 09/12/2026. Hình Hubble
+    (4.15) đặt ở đầu Mục 4.10.5 để không để trống nửa trang 133.

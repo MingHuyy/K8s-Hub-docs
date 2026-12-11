@@ -7,12 +7,12 @@ theo văn phong quyển mẫu tối 09/12/2026, RCA ba tầng ngày 10/12/2026, 
 trên bộ bài AIOpsLab ngày 11/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-11/12/2026 và có 158 trang, đủ các phần như quyển mẫu:
+11/12/2026 và có 159 trang, đủ các phần như quyển mẫu:
 - bìa (bia.tex) và một trang trắng, không in số trang;
 - 15 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), nhận xét của giảng
   viên hướng dẫn và giảng viên phản biện (nhan-xet.tex), mục lục, danh sách
   hình vẽ, danh sách bảng biểu, danh mục từ viết tắt (tu-viet-tat.tex);
-- 140 trang nội dung đánh số Ả Rập;
+- 141 trang nội dung đánh số Ả Rập;
 - một trang trắng cuối quyển (bia-sau.tex).
 Báo cáo có 47 hình, 48 bảng, 17 đoạn mã, 1 thuật toán và 48 tài liệu tham khảo;
 mọi hình đều
@@ -23,9 +23,9 @@ số trang cố định.
 - Chương 1: trang 4–13.
 - Chương 2 (phân tích và thiết kế, khung của quyển mẫu): trang 14–74.
 - Chương 3 (kỹ thuật agent, RCA ba tầng và đánh giá trên bộ bài AIOpsLab): trang 75–95.
-- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 96–134.
-- Kết luận và hướng phát triển (ket-luan.tex): trang 135–136.
-- Tài liệu tham khảo: trang 137–140.
+- Chương 4 (môi trường lab1, hệ thống quan sát, CI/CD): trang 96–135.
+- Kết luận và hướng phát triển (ket-luan.tex): trang 136–137.
+- Tài liệu tham khảo: trang 138–141.
 
 Mã nguồn chính: main.tex và các tệp chuong-*.tex. Chương 2 gồm bốn tệp:
 chuong-2.tex (phân tích), chuong-2-thiet-ke.tex (kiến trúc, package, hợp

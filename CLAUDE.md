@@ -343,9 +343,9 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 11/12/2026 (tối): 158 trang (2 bìa, 15 La Mã, 140 nội dung, 1 trang trắng cuối), 47 hình, 48 bảng, 17 đoạn
+Cập nhật 11/12/2026 (khuya): 159 trang (2 bìa, 15 La Mã, 141 nội dung, 1 trang trắng cuối), 47 hình, 48 bảng, 17 đoạn
 mã, 1 thuật toán, 48 tài liệu tham khảo; không Overfull, 1 Underfull nhẹ. Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–95
-(Mục 3.11 đánh giá trên AIOpsLab), Ch4 96–134, Kết luận 135–136, Tài liệu tham khảo 137–140. Các đoạn dưới đây là
+(Mục 3.11 đánh giá trên AIOpsLab), Ch4 96–135, Kết luận 136–137, Tài liệu tham khảo 138–141. Các đoạn dưới đây là
 lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
@@ -596,6 +596,10 @@ Langfuse không còn chạy trên cụm; ứng dụng dùng Langfuse Cloud.
 | #3 | `8d08305` | 1108 s | 460 | `44d5a6c` | 01/12, 05:01:56 → 05:14:52 |
 | #4 | `d4919eb` | 1647 s | 478 | `2e3f420` | 02/12, 08:16:32 → 08:18:32 |
 | #6 | `b9d406d` | 1890 s | 489 | `0fd28bf` | 06/12, 14:18:03 → 14:19:16 (73 s) |
+| #9 | `33573ed` | 1306 s | 561 | `d3ac39b` | 10/12, 07:43:56 → 07:45:28 (admin) |
+| #12 | `620bb5d` | 2313 s | 573 | `55a6f3d` | 10/12, 10:31:10 → 10:34:19 (admin) |
+| #14 | `42d2e3e` | 2471 s | 589 | `99ee990` | 11/12, 01:51:22 → 01:55:52 (automated) |
+| #16 | `3f58ec7` | 1497 s | 599 | `6ca59a2` | 11/12, 10:25:27 → 10:27:33 (automated) |
 
 Thêm một lần đổi cấu hình qua Git: GitOps `0af317f` (02/12, đồng bộ trong 37 s, pod khởi động lại với cùng image).
 
@@ -853,3 +857,8 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   ".env" của Settings, tên kỹ năng dài, nhãn Enabled trùng, cỡ chữ thẻ đề xuất, "object(s)"), build docker trên máy dev,
   GitOps `c573644`, Argo CD tự đồng bộ. Chụp lại 4 ảnh (Hình 2.27, 2.29, 2.30, 2.31); giữ ảnh đăng nhập và phê duyệt.
   Biên dịch vẫn 158 trang, không Overfull.
+- **11/12/2026 (khuya, sau)**: Người dùng build lại trên Jenkins và yêu cầu chụp lại. Mật khẩu Jenkins đọc từ Secret
+  `jenkins/jenkins`, chỉ trong bộ nhớ. Ảnh stage view mới `jenkins-stage-view.png` (build #16–#18, cắt trên hàng #15 lỗi)
+  thay `jenkins-build-6.png`. Mục 4.10: Bảng 4.17 thêm build #9, #12, #14, #16 (đồng bộ của #9, #12, #14 lấy từ sự kiện
+  Argo CD trong Loki vì `status.history` chỉ giữ 10 mục); chuỗi tự động trọn vẹn của #16 khoảng 30 phút; Kết luận ghi bảy
+  phiên bản. Biên dịch 159 trang (141 nội dung), không Overfull.
