@@ -263,7 +263,7 @@ Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng 
 \normalsize
 \end{minipage}\par\medskip
 
-Ngoài các lần triển khai image mới, ngày 02/12/2026 có một thay đổi chỉ về cấu hình qua Git (commit \texttt{0af317f}). Argo CD đồng bộ thay đổi này trong 37 giây. Mã băm \texttt{checksum/settings} thay đổi nên Deployment tạo Pod backend mới với cùng image. Ví dụ này cho thấy cấu hình cũng đi qua Git và được áp dụng tự động như mã nguồn. Lần đồng bộ gần nhất có pha \texttt{Succeeded} với thông điệp \texttt{successfully synced (all tasks run)}.
+Ngoài các lần triển khai image mới, có hai thay đổi chỉ về cấu hình qua Git. Ngày 02/12/2026, Argo CD đồng bộ commit \texttt{0af317f} trong 37 giây. Ngày 13/12/2026, commit \texttt{d6b2f58} thêm cấu hình của dịch vụ phân loại Prompt Guard 2 (Mục \ref{sec:pi-trang-thai}) và được Argo CD tự đồng bộ trong 34 giây. Ở cả hai lần, mã băm \texttt{checksum/settings} thay đổi nên Deployment tạo Pod backend mới với cùng image. Ví dụ này cho thấy cấu hình cũng đi qua Git và được áp dụng tự động như mã nguồn. Lần đồng bộ gần nhất có pha \texttt{Succeeded} với thông điệp \texttt{successfully synced (all tasks run)}.
 
 Jenkins và Argo CD đều ghi lại nguyên nhân khởi chạy. Build số 3 chỉ có nguyên nhân \textit{Branch indexing}, tức Jenkins tự phát hiện commit mới khi quét nhánh. Lần đồng bộ revision \texttt{44d5a6c} của build này do chính sách tự đồng bộ của Argo CD khởi chạy. Như vậy, cả chuỗi không có thao tác thủ công và mất khoảng 34 phút từ lúc build bắt đầu đến khi đồng bộ xong. Các build số 14, 16 và 19 cũng chạy trọn chuỗi tự động theo cách này. Build số 4 và số 6 ghi thêm nguyên nhân \textit{Started by user Jenkins Admin}, còn build số 9 do quản trị viên khởi chạy từ giao diện Jenkins. Ở phía Argo CD, các revision \texttt{0af317f} và \texttt{2e3f420} cũng do chính sách tự đồng bộ khởi chạy. Revision \texttt{0fd28bf} của build số 6 do tài khoản \texttt{admin} khởi chạy từ giao diện, 16 giây sau khi build kết thúc, và revision của build số 9, số 12 cũng do tài khoản này khởi chạy. Hình \ref{fig:screen-argocd-history} là mục của build số 19 trong lịch sử đồng bộ của Application. Revision \texttt{a5dcd84} do tài khoản \texttt{k8s-hub-ci} của Jenkins tạo, lần đồng bộ do chính sách tự đồng bộ khởi chạy và hoàn tất trong 1 phút 49 giây.
 \begin{figure}[htbp]
@@ -391,7 +391,8 @@ Build image chiếm phần lớn thời gian & Tách nút build riêng hoặc d�
 Secret tạo thủ công & Quản lý bằng Sealed Secrets hoặc External Secrets Operator để Secret cũng đi qua Git ở dạng mã hóa. Hiện một số khóa vẫn nằm trong kho GitOps riêng tư.\\
 Chỉ có một môi trường & Thêm môi trường staging và bước kiểm thử sau triển khai trước khi đưa lên môi trường chính.\\
 Backend chạy \texttt{Recreate} & Có khoảng ngắn backend không phục vụ khi triển khai. Cần tách trạng thái RCA khỏi tiến trình để chạy nhiều bản sao.\\
-Trace dừng ở backend, chưa có lời gọi đi ra & Thêm OpenTelemetry SDK vào backend để ghi span cho truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.
+Trace dừng ở backend, chưa có lời gọi đi ra & Thêm OpenTelemetry SDK vào backend để ghi span cho truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.\\
+Prompt Guard 2 chạy trên máy cá nhân, gọi qua Tailscale & Chạy dịch vụ phân loại trong cụm theo chart bảo mật ở nhánh \texttt{huylm}, kèm NetworkPolicy và kho mô hình riêng.
 \end{bang}
 \end{minipage}\par\medskip
 

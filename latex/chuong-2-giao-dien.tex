@@ -106,7 +106,7 @@ Người dùng truy cập hệ thống bằng trình duyệt qua giao thức HTT
 
 Backend kết nối tới cơ sở dữ liệu PostgreSQL trong namespace \texttt{database} ở cổng 5432. Với cụm Kubernetes, backend dùng ServiceAccount của mình để đọc tài nguyên, chạy thử và thực hiện các thay đổi đã được duyệt, cũng như chạy lệnh trong Pod sandbox.
 
-Để thu thập bằng chứng cho trợ lý và cho phân tích nguyên nhân gốc, backend gọi Prometheus, Loki và Tempo qua địa chỉ dịch vụ nội bộ của cụm. Các dịch vụ bên ngoài gồm nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud được gọi qua HTTPS.
+Để thu thập bằng chứng cho trợ lý và cho phân tích nguyên nhân gốc, backend gọi Prometheus, Loki và Tempo qua địa chỉ dịch vụ nội bộ của cụm. Các dịch vụ bên ngoài gồm nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud được gọi qua HTTPS. Dịch vụ phân loại Prompt Guard 2 chạy riêng, không có quyền truy cập cụm hay cơ sở dữ liệu, và được backend gọi để quét kết quả công cụ (Mục \ref{sec:pi-prompt-guard}).
 
 Cuối cùng, Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend kèm bearer token, để hệ thống tự động mở lượt chẩn đoán khi có sự cố.
 

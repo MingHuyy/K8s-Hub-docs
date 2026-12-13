@@ -43,7 +43,7 @@ Hình \ref{fig:25-infra-lab1} thể hiện hạ tầng triển khai ở mức n�
 \item \textbf{Ứng dụng K8s-Hub:} frontend Next.js, backend FastAPI và sandbox chạy công cụ dòng lệnh.
 \item \textbf{Đánh giá RCA:} Chaos Mesh 2.8.9, dùng để tạo lỗi cho các bài của AIOpsLab (Mục \ref{sec:chaos-mesh}).
 \end{itemize}
-Ngoài cụm, GitHub lưu hai kho mã, GitHub Container Registry (GHCR) lưu image và máy chủ Rancher trong mạng LAN dùng để quản lý cụm. Backend gọi các API mô hình ngôn ngữ và Langfuse Cloud qua HTTPS. Người quản trị truy cập các giao diện web từ máy trạm qua NodePort.
+Ngoài cụm, GitHub lưu hai kho mã, GitHub Container Registry (GHCR) lưu image và máy chủ Rancher trong mạng LAN dùng để quản lý cụm. Backend gọi các API mô hình ngôn ngữ và Langfuse Cloud qua HTTPS. Từ ngày 13/12/2026, backend còn gọi dịch vụ phân loại Prompt Guard 2 chạy trên máy của một thành viên trong nhóm qua mạng Tailscale (Mục \ref{sec:pi-trang-thai}). Người quản trị truy cập các giao diện web từ máy trạm qua NodePort.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/25-infra-lab1.pdf}

@@ -75,9 +75,12 @@ def bc25():
     # "Powered By" line of the Community Edition lands in empty space at the bottom right.
     S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 750, 300, 110)
     S("Component", "rserver", "Rancher v2.15.2", 75, 790, 170, 48, parent="rancher")
-    S("Node", "ext", "Dịch vụ bên ngoài", 365, 750, 345, 90)
-    S("Component", "llm", "LLM API\n(Groq, Google)", 380, 782, 150, 48, parent="ext")
-    S("Component", "langfuse", "Langfuse Cloud", 545, 782, 150, 48, parent="ext")
+    # Wider than before (365 -> 330) for the third service; the Rancher node still ends at x = 310.
+    S("Node", "ext", "Dịch vụ bên ngoài", 330, 750, 380, 90)
+    S("Component", "llm", "LLM API\n(Groq, Google)", 338, 782, 116, 48, parent="ext")
+    S("Component", "langfuse", "Langfuse Cloud", 462, 782, 116, 48, parent="ext")
+    # Prompt Guard 2 runs on a team member's machine, reached over Tailscale (GitOps d6b2f58, 13/12/2026).
+    S("Component", "guard", "Prompt Guard 2\n(qua Tailscale)", 586, 782, 116, 48, parent="ext")
 
     L = d.link
     L("Dependency", "ws", "lab1", [(210, 55), (300, 55), (300, 150)], "HTTP qua NodePort", label=(306, 112))
@@ -87,7 +90,7 @@ def bc25():
     L("Dependency", "argocd", "g-app", [(507, 381), (507, 425)], "đồng bộ", label=(513, 395))
     L("Dependency", "fe", "be", [(482, 484), (540, 484)], "HTTP/SSE", label=(483, 466))
     L("Dependency", "be", "sb", [(560, 508), (560, 537), (482, 537)], "exec", label=(500, 539))
-    L("Dependency", "be", "ext", [(630, 508), (630, 750)], "HTTPS", label=(636, 721))
+    L("Dependency", "be", "ext", [(630, 508), (630, 750)], "HTTPS, HTTP\nqua Tailscale", label=(532, 714))
     L("Dependency", "ragent", "rancher", [(277, 614), (277, 750)], "đăng ký cụm", label=(283, 721))
     return d
 

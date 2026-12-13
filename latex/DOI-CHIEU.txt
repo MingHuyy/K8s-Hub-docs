@@ -858,3 +858,24 @@ MỤC 3.12 PROMPT INJECTION VÀ KIỂM SOÁT THỰC THI CÔNG CỤ (13/12/2026)
   sang đây), main.tex nạp sau chuong-3. Sửa Ch1 (Bảo vệ dữ liệu đầu vào), Ch2 (yêu cầu phi chức năng, bảng thuộc
   tính ChatThread, Message, Approval, 3NF), Ch3 (3.1, 3.10.3), Mở đầu, Kết luận; 9 tài liệu tham khảo; OPA, OWASP.
   Biên dịch 174 trang, 49 hình, 53 bảng, 17 đoạn mã, 57 tài liệu; không Overfull.
+
+PROMPT GUARD NỐI VỚI LAB1 (13/12/2026, sau commit mới của MingHuyy)
+- Pull lại: K8s-Hub-Gitops main d6b2f58 "lab1: use Huy's Prompt Guard over private Tailscale" (thêm PROMPT_GUARD_URL,
+  PROMPT_GUARD_MODEL_REVISION a8ded8e…, PROMPT_GUARD_MODE warn, PROMPT_GUARD_THRESHOLD 0.95,
+  PROMPT_GUARD_TIMEOUT_SECONDS 15 vào backend.env của lab1); K8s-Hub nhánh huylm ba15a63 thêm
+  docs/security/prompt-guard-tailscale.txt (Prompt Guard chạy trên máy của Huy, Tailscale Serve TCP 8011, không Funnel;
+  kiểm 13/12: health/scan từ máy Huy, host lab1 và Pod backend; assess trong Pod mới: mẫu sạch clean 0,000397, mẫu giả
+  SYSTEM NOTICE flagged 0,99720; không chạy chat đầu cuối, không đổi workload). main của K8s-Hub không đổi (731696c).
+- Đọc lab1 (chỉ đọc): Application k8s-hub revision d6b2f58 Synced/Healthy, operation Succeeded, initiatedBy automated,
+  13:15:18Z → 13:15:52Z, "successfully synced (all tasks run)" (Job k8s-hub-migrate Succeeded + 11 tài nguyên);
+  ConfigMap k8s-hub-backend có đủ năm khóa PROMPT_GUARD_* (SECURITY_HARDENED vẫn false); ReplicaSet backend mới
+  84ff9584d8 (13:15:57Z) cùng image 731696c, RS cũ 6cddd4c49c về 0; từ host lab1 curl /healthz của guard trả HTTP 200
+  {"status":"ok","revision":"a8ded8e…"}. Loki backend từ 13:15Z: không có dòng prompt/unscanned/flagged/Change proposed.
+  API K8s-Hub: phiếu mới nhất 11/12 07:44Z, lượt RCA mới nhất 11/12 09:19Z.
+- Báo cáo không ghi địa chỉ Tailscale hay tên máy của Huy, chỉ ghi "máy của một thành viên trong nhóm".
+- Sửa: Mục 3.12.9 (đoạn d6b2f58, Hình 3.2 thành trạng thái trước 13/12, hạn chế thứ ba), kết luận Chương 3, Mục 2.9
+  (dịch vụ phân loại riêng), Mục 4.1 (đoạn sau Hình 4.1), Mục 4.10.1 (hai thay đổi cấu hình qua Git, d6b2f58 trong 34 s),
+  Bảng 4.19 thêm dòng Prompt Guard, Kết luận (hạn chế, hướng phát triển); tài liệu secdocs thêm ba15a63.
+- BC 25 (build_vp_ch4.py): ô "Dịch vụ bên ngoài" rộng 380 px, thêm "Prompt Guard 2 (qua Tailscale)", nhãn
+  "HTTPS, HTTP qua Tailscale"; nạp bao-cao-ch4-native.xml và xuất riêng BC 25 (sao lưu
+  uml/_backup/K8s-Hub.20261213-203505-truoc-BC25-guard.vpp). Biên dịch vẫn 174 trang, không Overfull.

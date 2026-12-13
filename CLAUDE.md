@@ -402,7 +402,7 @@ triển, tài liệu tham khảo, trang cuối. Quyển mẫu không dùng lời
 | RCA ba tầng (Multi-source BARO + đồ thị sự kiện + LLM), sửa qua nhiều lần chạy, bản đánh giá `b6ca0aa` (build trên máy dev, GitOps, Argo CD) | xong |
 | Chạy `run_eval.py --name 20261210-final5` trên `b6ca0aa` (cửa sổ 6 phút, 18 trường hợp, 20:27–23:45 UTC), chấm tay | xong |
 | Mục 3.10.1 (Quy trình, Cách chấm, Kết quả: Bảng 3.7, 3.8), Kết luận Chương 3, Mở đầu, Kết luận, Chương 1 (đoạn BARO, bảng công nghệ), Chương 4 (Beyla 10 s), 3 tài liệu tham khảo, 3 từ viết tắt, DOI-CHIEU, HUONG-DAN, README | xong (11/12) |
-| Phần prompt injection (luồng mới `c52c0ba`): build Jenkins, chạy thật trên lab1, rồi viết báo cáo | báo cáo **xong** (13/12): Mục 3.12 viết từ mã `731696c` và biên bản `docs/security/`, chưa chạy demo mới trên lab1; ứng dụng chính vẫn `SECURITY_HARDENED: false`, chưa có Prompt Guard |
+| Phần prompt injection (luồng mới `c52c0ba`): build Jenkins, chạy thật trên lab1, rồi viết báo cáo | báo cáo **xong** (13/12): Mục 3.12 viết từ mã `731696c` và biên bản `docs/security/`, chưa chạy demo mới trên lab1; ứng dụng chính vẫn `SECURITY_HARDENED: false`. Từ GitOps `d6b2f58` (13/12) backend gọi Prompt Guard trên máy Huy qua Tailscale, đã cập nhật 3.12.9, BC 25, Ch2, Ch4, Kết luận |
 | Thay đánh giá bằng bộ bài AIOpsLab: chạy 10 bài trên lab1 (`danh-gia-aiopslab/`), sửa K8s-Hub theo nguyên nhân chung tới `c219610`, viết Mục 3.11, sửa Mở đầu, Kết luận, Ch1, Ch2, Ch4, tài liệu tham khảo, từ viết tắt, DOI-CHIEU, HUONG-DAN, README | xong (11/12), 10/10 bài đạt 100% |
 
 - Người dùng không muốn báo cáo nhắc tới việc thử chạy hai luồng song song; chỉ báo cáo kết quả. Lần thử đó (bản
@@ -470,6 +470,10 @@ Việc còn lại: không còn. Kết luận và hướng phát triển, mở đ
   merge PR.
 - GitOps `ce49b21` (người dùng thêm, Claude commit): `SECURITY_HARDENED: false`, `K8S_ALLOW_LOCAL_EXECUTOR: true` trong
   `backend.env` để giữ hành vi trước khi có executor/Prompt Guard.
+- GitOps `d6b2f58` (MingHuyy, 13/12/2026): năm khóa `PROMPT_GUARD_*` (chế độ `warn`, ngưỡng 0,95, chờ 15 s) trỏ tới
+  Prompt Guard chạy trên máy của Huy qua Tailscale; Argo CD tự đồng bộ 13:15:18 → 13:15:52Z, RS backend `84ff9584d8`.
+  Máy đó tắt thì bằng chứng thành `unscanned` và giao diện khóa nút phê duyệt. Báo cáo không ghi địa chỉ hay tên máy
+  của Huy. Biên bản: `K8s-Hub/docs/security/prompt-guard-tailscale.txt` (nhánh `huylm`, `ba15a63`).
 
 ## Dữ kiện lab1 (đọc qua SSH ngày 07/12/2026)
 
@@ -890,3 +894,8 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - Sửa Ch1 (Bảo vệ dữ liệu đầu vào), Ch2 (yêu cầu phi chức năng, bảng thuộc tính ChatThread, Message, Approval, 3NF),
     Ch3 (3.1, 3.10.3), Mở đầu, Kết luận (kết quả, hạn chế, hướng phát triển); 9 tài liệu tham khảo; từ viết tắt OPA, OWASP.
   - Biên dịch 174 trang, 49 hình, 53 bảng; không Overfull. Ghi nguồn vào `latex/DOI-CHIEU.txt`.
+- **13/12/2026 (tối)**: Huy đẩy GitOps `d6b2f58` (Prompt Guard cho lab1 qua Tailscale) và K8s-Hub `huylm` `ba15a63`
+  (biên bản). Pull lại; đọc lab1 (Argo CD Synced `d6b2f58`, ConfigMap có `PROMPT_GUARD_*`, `/healthz` 200 từ host lab1;
+  chưa có lượt chẩn đoán hay phiếu mới). Sửa Mục 3.12.9, kết luận Chương 3, Mục 2.9, 4.1, 4.10.1, Bảng 4.19, Kết luận;
+  BC 25 thêm Prompt Guard 2 trong ô "Dịch vụ bên ngoài" (nạp XML Chương 4, xuất riêng BC 25, sao lưu
+  `uml/_backup/K8s-Hub.20261213-203505-truoc-BC25-guard.vpp`). Biên dịch 174 trang, không Overfull.

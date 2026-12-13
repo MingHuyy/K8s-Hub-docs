@@ -283,6 +283,12 @@
             <StringProperty name="name" displayName="name" value="Langfuse Cloud" />
           </ModelProperties>
         </Model>
+        <Model id="5d4896bc9e103a4f" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Prompt Guard 2&#10;(qua Tailscale)">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="Component" />
+            <StringProperty name="name" displayName="name" value="Prompt Guard 2&#10;(qua Tailscale)" />
+          </ModelProperties>
+        </Model>
         <Model id="fe30bf97ab9956ea" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="HTTP qua NodePort">
           <ModelProperties>
             <StringProperty name="modelType" displayName="modelType" value="Dependency" />
@@ -367,10 +373,10 @@
             </ModelRefProperty>
           </ModelProperties>
         </Model>
-        <Model id="8d624fac60c67adc" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="HTTPS">
+        <Model id="8d624fac60c67adc" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="HTTPS, HTTP&#10;qua Tailscale">
           <ModelProperties>
             <StringProperty name="modelType" displayName="modelType" value="Dependency" />
-            <StringProperty name="name" displayName="name" value="HTTPS" />
+            <StringProperty name="name" displayName="name" value="HTTPS, HTTP&#10;qua Tailscale" />
             <ModelRefProperty name="from" displayName="from">
               <ModelRef id="3b7dc9d76aef4e5a" />
             </ModelRefProperty>
@@ -2628,14 +2634,14 @@
             </Shape>
           </ChildShapes>
         </Shape>
-        <Shape shapeType="Node" name="Dịch vụ bên ngoài" id="a4f2a8df2da20b43" model="6539f1f07e52cdae" x="365" y="750" width="345" height="90" zorder="44">
+        <Shape shapeType="Node" name="Dịch vụ bên ngoài" id="a4f2a8df2da20b43" model="6539f1f07e52cdae" x="330" y="750" width="380" height="90" zorder="44">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="6539f1f07e52cdae" />
             </ModelRefProperty>
-            <IntegerProperty name="x" displayName="x" value="365" />
+            <IntegerProperty name="x" displayName="x" value="330" />
             <IntegerProperty name="y" displayName="y" value="750" />
-            <IntegerProperty name="width" displayName="width" value="345" />
+            <IntegerProperty name="width" displayName="width" value="380" />
             <IntegerProperty name="height" displayName="height" value="90" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="44" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2647,17 +2653,17 @@
           <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
             <Stroke />
           </Line>
-          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="341" height="20" side="FreeMove" visible="true" />
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="376" height="20" side="FreeMove" visible="true" />
           <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
           <ChildShapes>
-            <Shape shapeType="Component" name="LLM API&#10;(Groq, Google)" id="8ead19cf25fe2ada" model="6216ca7aa6d242e9" x="380" y="782" width="150" height="48" zorder="45">
+            <Shape shapeType="Component" name="LLM API&#10;(Groq, Google)" id="8ead19cf25fe2ada" model="6216ca7aa6d242e9" x="338" y="782" width="116" height="48" zorder="45">
               <DiagramElementProperties>
                 <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
                   <ModelRef id="6216ca7aa6d242e9" />
                 </ModelRefProperty>
-                <IntegerProperty name="x" displayName="x" value="380" />
+                <IntegerProperty name="x" displayName="x" value="338" />
                 <IntegerProperty name="y" displayName="y" value="782" />
-                <IntegerProperty name="width" displayName="width" value="150" />
+                <IntegerProperty name="width" displayName="width" value="116" />
                 <IntegerProperty name="height" displayName="height" value="48" />
                 <IntegerProperty name="zOrder" displayName="zOrder" value="45" />
                 <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2669,17 +2675,17 @@
               <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
                 <Stroke />
               </Line>
-              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="146" height="46" side="FreeMove" visible="true" />
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="112" height="46" side="FreeMove" visible="true" />
               <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
             </Shape>
-            <Shape shapeType="Component" name="Langfuse Cloud" id="ff05ea5d11d8bb0f" model="60803072182d7333" x="545" y="782" width="150" height="48" zorder="46">
+            <Shape shapeType="Component" name="Langfuse Cloud" id="ff05ea5d11d8bb0f" model="60803072182d7333" x="462" y="782" width="116" height="48" zorder="46">
               <DiagramElementProperties>
                 <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
                   <ModelRef id="60803072182d7333" />
                 </ModelRefProperty>
-                <IntegerProperty name="x" displayName="x" value="545" />
+                <IntegerProperty name="x" displayName="x" value="462" />
                 <IntegerProperty name="y" displayName="y" value="782" />
-                <IntegerProperty name="width" displayName="width" value="150" />
+                <IntegerProperty name="width" displayName="width" value="116" />
                 <IntegerProperty name="height" displayName="height" value="48" />
                 <IntegerProperty name="zOrder" displayName="zOrder" value="46" />
                 <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2691,7 +2697,29 @@
               <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
                 <Stroke />
               </Line>
-              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="146" height="46" side="FreeMove" visible="true" />
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="112" height="46" side="FreeMove" visible="true" />
+              <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
+            </Shape>
+            <Shape shapeType="Component" name="Prompt Guard 2&#10;(qua Tailscale)" id="b611b31396903dcd" model="5d4896bc9e103a4f" x="586" y="782" width="116" height="48" zorder="47">
+              <DiagramElementProperties>
+                <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+                  <ModelRef id="5d4896bc9e103a4f" />
+                </ModelRefProperty>
+                <IntegerProperty name="x" displayName="x" value="586" />
+                <IntegerProperty name="y" displayName="y" value="782" />
+                <IntegerProperty name="width" displayName="width" value="116" />
+                <IntegerProperty name="height" displayName="height" value="48" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="47" />
+                <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+                <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+                <ColorProperty name="background" displayName="background" value="Cr:255,255,255,255" />
+                <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+              </DiagramElementProperties>
+              <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+              <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+                <Stroke />
+              </Line>
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="112" height="46" side="FreeMove" visible="true" />
               <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
             </Shape>
           </ChildShapes>
@@ -2854,7 +2882,7 @@
             <Point x="482" y="537" />
           </Points>
         </Connector>
-        <Connector shapeType="Dependency" connectorStyle="Follow Diagram" from="529bd03dcb46f71a" to="a4f2a8df2da20b43" name="HTTPS" id="7cdb9146c4aee418" model="8d624fac60c67adc" x="630" y="508" width="1" height="242" zorder="500">
+        <Connector shapeType="Dependency" connectorStyle="Follow Diagram" from="529bd03dcb46f71a" to="a4f2a8df2da20b43" name="HTTPS, HTTP&#10;qua Tailscale" id="7cdb9146c4aee418" model="8d624fac60c67adc" x="630" y="508" width="1" height="242" zorder="500">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="8d624fac60c67adc" />
@@ -2870,7 +2898,7 @@
           <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
             <Stroke />
           </Line>
-          <Caption x="636" y="721" width="55" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Caption x="532" y="714" width="93" height="32" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
           <Points>
             <Point x="630" y="508" />
             <Point x="630" y="750" />
