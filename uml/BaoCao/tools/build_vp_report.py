@@ -115,6 +115,10 @@ def bc14():
     S("Node", "n-be", "Backend Pod (1 replica)", 210, 270, 240, 100, align=0)
     S("Artifact", "a", "FastAPI (1 worker)\nAgent / RCA / Scanner", 225, 305, 210, 50, parent="n-be")
     S("Node", "db", "PostgreSQL", 20, 290, 130, 60, align=0)
+    # K8s-Hub's own classifier service (self-hosted Prompt Guard 2, on a machine of the team reached over
+    # Tailscale since GitOps d6b2f58, 13/12/2026); not one of the third-party services on the right.
+    S("Node", "n-pg", "Máy chạy Prompt Guard", 20, 140, 180, 85, align=0)
+    S("Artifact", "pg", "Prompt Guard 2 86M", 32, 172, 156, 40, parent="n-pg")
     S("Node", "llm", "LLM / MCP /\nLangfuse", 510, 150, 150, 70, align=0)
     S("Node", "n-sb", "Sandbox Pod\n(tùy cấu hình)", 20, 430, 180, 105, align=0)
     S("Artifact", "sb", "runner / CLI", 35, 480, 150, 40, parent="n-sb")
@@ -125,7 +129,9 @@ def bc14():
     L = d.link
     L("Dependency", "b", "f", [pt(d, "b", "b", 385), pt(d, "f", "t", 385)], "HTTP", label=(391, 112))
     L("Dependency", "f", "a", [pt(d, "f", "b", 385), pt(d, "a", "t", 385)], "HTTP / SSE", label=(391, 238))
-    L("Dependency", "a", "db", [pt(d, "a", "l", 320), pt(d, "db", "r", 320)], "SQL", label=(160, 300))
+    L("Dependency", "a", "db", [pt(d, "a", "l", 340), pt(d, "db", "r", 340)], "SQL", label=(158, 344))
+    L("Dependency", "a", "n-pg", [pt(d, "a", "l", 315), (175, 315), pt(d, "n-pg", "b", 175)], "HTTP qua\nTailscale",
+      label=(108, 248))
     L("Dependency", "a", "llm", [pt(d, "a", "r", 320), (585, 320), pt(d, "llm", "b", 585)], "HTTPS", label=(591, 262))
     L("Dependency", "a", "sb", [pt(d, "a", "b", 255), (255, 400), (160, 400), pt(d, "sb", "t", 160)], "exec",
       label=(166, 404))

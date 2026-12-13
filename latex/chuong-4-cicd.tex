@@ -392,7 +392,7 @@ Secret tạo thủ công & Quản lý bằng Sealed Secrets hoặc External Secr
 Chỉ có một môi trường & Thêm môi trường staging và bước kiểm thử sau triển khai trước khi đưa lên môi trường chính.\\
 Backend chạy \texttt{Recreate} & Có khoảng ngắn backend không phục vụ khi triển khai. Cần tách trạng thái RCA khỏi tiến trình để chạy nhiều bản sao.\\
 Trace dừng ở backend, chưa có lời gọi đi ra & Thêm OpenTelemetry SDK vào backend để ghi span cho truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.\\
-Prompt Guard 2 chạy trên máy cá nhân, gọi qua Tailscale & Chạy dịch vụ phân loại trong cụm theo chart bảo mật ở nhánh \texttt{huylm}, kèm NetworkPolicy và kho mô hình riêng.
+Dịch vụ Prompt Guard 2 chạy trên máy riêng ngoài \texttt{lab1}, gọi qua Tailscale & Chạy dịch vụ phân loại ngay trong cụm theo chart bảo mật ở nhánh \texttt{huylm}, kèm NetworkPolicy và kho mô hình riêng.
 \end{bang}
 \end{minipage}\par\medskip
 

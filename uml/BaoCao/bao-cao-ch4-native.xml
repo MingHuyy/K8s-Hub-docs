@@ -186,7 +186,7 @@
                 <StringProperty name="name" displayName="name" value="Rancher agent, webhook" />
               </ModelProperties>
               <FromSimpleRelationships>
-                <RelationshipRef id="5bc56b92cd811624" from="dbd99ae4fa1fb126" to="3050939fbb5d188c" />
+                <RelationshipRef id="fbb1eb393fcce1ac" from="dbd99ae4fa1fb126" to="3050939fbb5d188c" />
               </FromSimpleRelationships>
             </Model>
           </ChildModels>
@@ -217,6 +217,7 @@
               <FromSimpleRelationships>
                 <RelationshipRef id="6c4dd74e26331d48" from="3b7dc9d76aef4e5a" to="c32f011e6d0e3be4" />
                 <RelationshipRef id="8d624fac60c67adc" from="3b7dc9d76aef4e5a" to="6539f1f07e52cdae" />
+                <RelationshipRef id="5bc56b92cd811624" from="3b7dc9d76aef4e5a" to="1f0e58c3e398d96c" />
               </FromSimpleRelationships>
             </Model>
             <Model id="c32f011e6d0e3be4" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Sandbox&#10;(công cụ CLI)">
@@ -253,7 +254,7 @@
             <StringProperty name="name" displayName="name" value="Máy chủ Rancher (LAN)" />
           </ModelProperties>
           <ToSimpleRelationships>
-            <RelationshipRef id="5bc56b92cd811624" from="dbd99ae4fa1fb126" to="3050939fbb5d188c" />
+            <RelationshipRef id="fbb1eb393fcce1ac" from="dbd99ae4fa1fb126" to="3050939fbb5d188c" />
           </ToSimpleRelationships>
         </Model>
         <Model id="7a18c51a2d4bb5d4" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Rancher v2.15.2">
@@ -277,17 +278,28 @@
             <StringProperty name="name" displayName="name" value="LLM API&#10;(Groq, Google)" />
           </ModelProperties>
         </Model>
-        <Model id="60803072182d7333" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Langfuse Cloud">
+        <Model id="60803072182d7333" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Langfuse&#10;Cloud">
           <ModelProperties>
             <StringProperty name="modelType" displayName="modelType" value="Component" />
-            <StringProperty name="name" displayName="name" value="Langfuse Cloud" />
+            <StringProperty name="name" displayName="name" value="Langfuse&#10;Cloud" />
           </ModelProperties>
         </Model>
-        <Model id="5d4896bc9e103a4f" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Prompt Guard 2&#10;(qua Tailscale)">
+        <Model id="1f0e58c3e398d96c" modelType="Node" displayModelType="Node" composite="false" considerDefaultProperties="false" name="Máy chạy Prompt Guard">
           <ModelProperties>
-            <StringProperty name="modelType" displayName="modelType" value="Component" />
-            <StringProperty name="name" displayName="name" value="Prompt Guard 2&#10;(qua Tailscale)" />
+            <StringProperty name="modelType" displayName="modelType" value="Node" />
+            <StringProperty name="name" displayName="name" value="Máy chạy Prompt Guard" />
           </ModelProperties>
+          <ChildModels>
+            <Model id="823fa8c9885006e4" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Prompt Guard 2 86M&#10;(dịch vụ phân loại)">
+              <ModelProperties>
+                <StringProperty name="modelType" displayName="modelType" value="Component" />
+                <StringProperty name="name" displayName="name" value="Prompt Guard 2 86M&#10;(dịch vụ phân loại)" />
+              </ModelProperties>
+            </Model>
+          </ChildModels>
+          <ToSimpleRelationships>
+            <RelationshipRef id="5bc56b92cd811624" from="3b7dc9d76aef4e5a" to="1f0e58c3e398d96c" />
+          </ToSimpleRelationships>
         </Model>
         <Model id="fe30bf97ab9956ea" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="HTTP qua NodePort">
           <ModelProperties>
@@ -373,10 +385,10 @@
             </ModelRefProperty>
           </ModelProperties>
         </Model>
-        <Model id="8d624fac60c67adc" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="HTTPS, HTTP&#10;qua Tailscale">
+        <Model id="8d624fac60c67adc" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="HTTPS">
           <ModelProperties>
             <StringProperty name="modelType" displayName="modelType" value="Dependency" />
-            <StringProperty name="name" displayName="name" value="HTTPS, HTTP&#10;qua Tailscale" />
+            <StringProperty name="name" displayName="name" value="HTTPS" />
             <ModelRefProperty name="from" displayName="from">
               <ModelRef id="3b7dc9d76aef4e5a" />
             </ModelRefProperty>
@@ -385,7 +397,19 @@
             </ModelRefProperty>
           </ModelProperties>
         </Model>
-        <Model id="5bc56b92cd811624" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="đăng ký cụm">
+        <Model id="5bc56b92cd811624" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="HTTP qua&#10;Tailscale">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="Dependency" />
+            <StringProperty name="name" displayName="name" value="HTTP qua&#10;Tailscale" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="3b7dc9d76aef4e5a" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="1f0e58c3e398d96c" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="fbb1eb393fcce1ac" modelType="Dependency" displayModelType="Dependency" composite="false" considerDefaultProperties="false" name="đăng ký cụm">
           <ModelProperties>
             <StringProperty name="modelType" displayName="modelType" value="Dependency" />
             <StringProperty name="name" displayName="name" value="đăng ký cụm" />
@@ -2536,14 +2560,14 @@
                         </Shape>
                       </ChildShapes>
                     </Shape>
-                    <Shape shapeType="Package" name="Đánh giá RCA" id="d0bd2b01a8fa9741" model="36a1f2d08a68eef1" x="365" y="577" width="245" height="90" zorder="40">
+                    <Shape shapeType="Package" name="Đánh giá RCA" id="d0bd2b01a8fa9741" model="36a1f2d08a68eef1" x="365" y="577" width="225" height="90" zorder="40">
                       <DiagramElementProperties>
                         <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
                           <ModelRef id="36a1f2d08a68eef1" />
                         </ModelRefProperty>
                         <IntegerProperty name="x" displayName="x" value="365" />
                         <IntegerProperty name="y" displayName="y" value="577" />
-                        <IntegerProperty name="width" displayName="width" value="245" />
+                        <IntegerProperty name="width" displayName="width" value="225" />
                         <IntegerProperty name="height" displayName="height" value="90" />
                         <IntegerProperty name="zOrder" displayName="zOrder" value="40" />
                         <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2555,17 +2579,17 @@
                       <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
                         <Stroke />
                       </Line>
-                      <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="241" height="20" side="FreeMove" visible="true" />
+                      <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="221" height="20" side="FreeMove" visible="true" />
                       <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
                       <ChildShapes>
-                        <Shape shapeType="Component" name="Chaos Mesh 2.8.9&#10;(tạo lỗi cho AIOpsLab)" id="2e659ee2bb669ef9" model="1b42d43b91675281" x="377" y="610" width="221" height="48" zorder="41">
+                        <Shape shapeType="Component" name="Chaos Mesh 2.8.9&#10;(tạo lỗi cho AIOpsLab)" id="2e659ee2bb669ef9" model="1b42d43b91675281" x="377" y="610" width="201" height="48" zorder="41">
                           <DiagramElementProperties>
                             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
                               <ModelRef id="1b42d43b91675281" />
                             </ModelRefProperty>
                             <IntegerProperty name="x" displayName="x" value="377" />
                             <IntegerProperty name="y" displayName="y" value="610" />
-                            <IntegerProperty name="width" displayName="width" value="221" />
+                            <IntegerProperty name="width" displayName="width" value="201" />
                             <IntegerProperty name="height" displayName="height" value="48" />
                             <IntegerProperty name="zOrder" displayName="zOrder" value="41" />
                             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2577,7 +2601,7 @@
                           <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
                             <Stroke />
                           </Line>
-                          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="217" height="46" side="FreeMove" visible="true" />
+                          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="197" height="46" side="FreeMove" visible="true" />
                           <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
                         </Shape>
                       </ChildShapes>
@@ -2588,14 +2612,14 @@
             </Shape>
           </ChildShapes>
         </Shape>
-        <Shape shapeType="Node" name="Máy chủ Rancher (LAN)" id="db2252290aedc17d" model="3050939fbb5d188c" x="10" y="750" width="300" height="110" zorder="42">
+        <Shape shapeType="Node" name="Máy chủ Rancher (LAN)" id="db2252290aedc17d" model="3050939fbb5d188c" x="10" y="750" width="240" height="110" zorder="42">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="3050939fbb5d188c" />
             </ModelRefProperty>
             <IntegerProperty name="x" displayName="x" value="10" />
             <IntegerProperty name="y" displayName="y" value="750" />
-            <IntegerProperty name="width" displayName="width" value="300" />
+            <IntegerProperty name="width" displayName="width" value="240" />
             <IntegerProperty name="height" displayName="height" value="110" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="42" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2607,15 +2631,15 @@
           <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
             <Stroke />
           </Line>
-          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="296" height="20" side="FreeMove" visible="true" />
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="236" height="20" side="FreeMove" visible="true" />
           <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
           <ChildShapes>
-            <Shape shapeType="Component" name="Rancher v2.15.2" id="5efe16e37a1127ad" model="7a18c51a2d4bb5d4" x="75" y="790" width="170" height="48" zorder="43">
+            <Shape shapeType="Component" name="Rancher v2.15.2" id="5efe16e37a1127ad" model="7a18c51a2d4bb5d4" x="45" y="790" width="170" height="48" zorder="43">
               <DiagramElementProperties>
                 <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
                   <ModelRef id="7a18c51a2d4bb5d4" />
                 </ModelRefProperty>
-                <IntegerProperty name="x" displayName="x" value="75" />
+                <IntegerProperty name="x" displayName="x" value="45" />
                 <IntegerProperty name="y" displayName="y" value="790" />
                 <IntegerProperty name="width" displayName="width" value="170" />
                 <IntegerProperty name="height" displayName="height" value="48" />
@@ -2634,14 +2658,14 @@
             </Shape>
           </ChildShapes>
         </Shape>
-        <Shape shapeType="Node" name="Dịch vụ bên ngoài" id="a4f2a8df2da20b43" model="6539f1f07e52cdae" x="330" y="750" width="380" height="90" zorder="44">
+        <Shape shapeType="Node" name="Dịch vụ bên ngoài" id="a4f2a8df2da20b43" model="6539f1f07e52cdae" x="265" y="750" width="235" height="90" zorder="44">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="6539f1f07e52cdae" />
             </ModelRefProperty>
-            <IntegerProperty name="x" displayName="x" value="330" />
+            <IntegerProperty name="x" displayName="x" value="265" />
             <IntegerProperty name="y" displayName="y" value="750" />
-            <IntegerProperty name="width" displayName="width" value="380" />
+            <IntegerProperty name="width" displayName="width" value="235" />
             <IntegerProperty name="height" displayName="height" value="90" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="44" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2653,17 +2677,17 @@
           <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
             <Stroke />
           </Line>
-          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="376" height="20" side="FreeMove" visible="true" />
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="231" height="20" side="FreeMove" visible="true" />
           <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
           <ChildShapes>
-            <Shape shapeType="Component" name="LLM API&#10;(Groq, Google)" id="8ead19cf25fe2ada" model="6216ca7aa6d242e9" x="338" y="782" width="116" height="48" zorder="45">
+            <Shape shapeType="Component" name="LLM API&#10;(Groq, Google)" id="8ead19cf25fe2ada" model="6216ca7aa6d242e9" x="272" y="782" width="108" height="48" zorder="45">
               <DiagramElementProperties>
                 <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
                   <ModelRef id="6216ca7aa6d242e9" />
                 </ModelRefProperty>
-                <IntegerProperty name="x" displayName="x" value="338" />
+                <IntegerProperty name="x" displayName="x" value="272" />
                 <IntegerProperty name="y" displayName="y" value="782" />
-                <IntegerProperty name="width" displayName="width" value="116" />
+                <IntegerProperty name="width" displayName="width" value="108" />
                 <IntegerProperty name="height" displayName="height" value="48" />
                 <IntegerProperty name="zOrder" displayName="zOrder" value="45" />
                 <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2675,17 +2699,17 @@
               <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
                 <Stroke />
               </Line>
-              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="112" height="46" side="FreeMove" visible="true" />
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="104" height="46" side="FreeMove" visible="true" />
               <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
             </Shape>
-            <Shape shapeType="Component" name="Langfuse Cloud" id="ff05ea5d11d8bb0f" model="60803072182d7333" x="462" y="782" width="116" height="48" zorder="46">
+            <Shape shapeType="Component" name="Langfuse&#10;Cloud" id="ff05ea5d11d8bb0f" model="60803072182d7333" x="386" y="782" width="108" height="48" zorder="46">
               <DiagramElementProperties>
                 <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
                   <ModelRef id="60803072182d7333" />
                 </ModelRefProperty>
-                <IntegerProperty name="x" displayName="x" value="462" />
+                <IntegerProperty name="x" displayName="x" value="386" />
                 <IntegerProperty name="y" displayName="y" value="782" />
-                <IntegerProperty name="width" displayName="width" value="116" />
+                <IntegerProperty name="width" displayName="width" value="108" />
                 <IntegerProperty name="height" displayName="height" value="48" />
                 <IntegerProperty name="zOrder" displayName="zOrder" value="46" />
                 <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
@@ -2697,19 +2721,43 @@
               <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
                 <Stroke />
               </Line>
-              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="112" height="46" side="FreeMove" visible="true" />
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="104" height="46" side="FreeMove" visible="true" />
               <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
             </Shape>
-            <Shape shapeType="Component" name="Prompt Guard 2&#10;(qua Tailscale)" id="b611b31396903dcd" model="5d4896bc9e103a4f" x="586" y="782" width="116" height="48" zorder="47">
+          </ChildShapes>
+        </Shape>
+        <Shape shapeType="Node" name="Máy chạy Prompt Guard" id="b47058200311ac0c" model="1f0e58c3e398d96c" x="515" y="750" width="195" height="90" zorder="47">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="1f0e58c3e398d96c" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="515" />
+            <IntegerProperty name="y" displayName="y" value="750" />
+            <IntegerProperty name="width" displayName="width" value="195" />
+            <IntegerProperty name="height" displayName="height" value="90" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="47" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:255,255,255,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="191" height="20" side="FreeMove" visible="true" />
+          <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
+          <ChildShapes>
+            <Shape shapeType="Component" name="Prompt Guard 2 86M&#10;(dịch vụ phân loại)" id="2090661b75f55f36" model="823fa8c9885006e4" x="525" y="782" width="175" height="48" zorder="48">
               <DiagramElementProperties>
                 <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
-                  <ModelRef id="5d4896bc9e103a4f" />
+                  <ModelRef id="823fa8c9885006e4" />
                 </ModelRefProperty>
-                <IntegerProperty name="x" displayName="x" value="586" />
+                <IntegerProperty name="x" displayName="x" value="525" />
                 <IntegerProperty name="y" displayName="y" value="782" />
-                <IntegerProperty name="width" displayName="width" value="116" />
+                <IntegerProperty name="width" displayName="width" value="175" />
                 <IntegerProperty name="height" displayName="height" value="48" />
-                <IntegerProperty name="zOrder" displayName="zOrder" value="47" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="48" />
                 <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
                 <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
                 <ColorProperty name="background" displayName="background" value="Cr:255,255,255,255" />
@@ -2719,7 +2767,7 @@
               <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
                 <Stroke />
               </Line>
-              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="112" height="46" side="FreeMove" visible="true" />
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="171" height="46" side="FreeMove" visible="true" />
               <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
             </Shape>
           </ChildShapes>
@@ -2882,10 +2930,34 @@
             <Point x="482" y="537" />
           </Points>
         </Connector>
-        <Connector shapeType="Dependency" connectorStyle="Follow Diagram" from="529bd03dcb46f71a" to="a4f2a8df2da20b43" name="HTTPS, HTTP&#10;qua Tailscale" id="7cdb9146c4aee418" model="8d624fac60c67adc" x="630" y="508" width="1" height="242" zorder="500">
+        <Connector shapeType="Dependency" connectorStyle="Follow Diagram" from="529bd03dcb46f71a" to="a4f2a8df2da20b43" name="HTTPS" id="7cdb9146c4aee418" model="8d624fac60c67adc" x="440" y="508" width="160" height="242" zorder="500">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="8d624fac60c67adc" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="440" />
+            <IntegerProperty name="y" displayName="y" value="508" />
+            <IntegerProperty name="width" displayName="width" value="160" />
+            <IntegerProperty name="height" displayName="height" value="242" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="2" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="505" y="713" width="55" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="600" y="508" />
+            <Point x="600" y="730" />
+            <Point x="440" y="730" />
+            <Point x="440" y="750" />
+          </Points>
+        </Connector>
+        <Connector shapeType="Dependency" connectorStyle="Follow Diagram" from="529bd03dcb46f71a" to="b47058200311ac0c" name="HTTP qua&#10;Tailscale" id="882778435457e3b1" model="5bc56b92cd811624" x="630" y="508" width="1" height="242" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="5bc56b92cd811624" />
             </ModelRefProperty>
             <IntegerProperty name="x" displayName="x" value="630" />
             <IntegerProperty name="y" displayName="y" value="508" />
@@ -2898,18 +2970,18 @@
           <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
             <Stroke />
           </Line>
-          <Caption x="532" y="714" width="93" height="32" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Caption x="636" y="712" width="71" height="32" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
           <Points>
             <Point x="630" y="508" />
             <Point x="630" y="750" />
           </Points>
         </Connector>
-        <Connector shapeType="Dependency" connectorStyle="Follow Diagram" from="eb1970f8c8c388c3" to="db2252290aedc17d" name="đăng ký cụm" id="882778435457e3b1" model="5bc56b92cd811624" x="277" y="614" width="1" height="136" zorder="500">
+        <Connector shapeType="Dependency" connectorStyle="Follow Diagram" from="eb1970f8c8c388c3" to="db2252290aedc17d" name="đăng ký cụm" id="e97c8b7474559bc1" model="fbb1eb393fcce1ac" x="200" y="614" width="1" height="136" zorder="500">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
-              <ModelRef id="5bc56b92cd811624" />
+              <ModelRef id="fbb1eb393fcce1ac" />
             </ModelRefProperty>
-            <IntegerProperty name="x" displayName="x" value="277" />
+            <IntegerProperty name="x" displayName="x" value="200" />
             <IntegerProperty name="y" displayName="y" value="614" />
             <IntegerProperty name="width" displayName="width" value="1" />
             <IntegerProperty name="height" displayName="height" value="136" />
@@ -2920,10 +2992,10 @@
           <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
             <Stroke />
           </Line>
-          <Caption x="283" y="721" width="84" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Caption x="206" y="721" width="84" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
           <Points>
-            <Point x="277" y="614" />
-            <Point x="277" y="750" />
+            <Point x="200" y="614" />
+            <Point x="200" y="750" />
           </Points>
         </Connector>
       </Connectors>

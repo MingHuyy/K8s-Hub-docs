@@ -93,7 +93,7 @@ Phần này trình bày cách bố trí các thành phần của K8s-Hub trên h
 \subsection{Sơ đồ triển khai}
 K8s-Hub chạy trên một cụm Kubernetes. Frontend và backend là hai ứng dụng riêng, trong đó backend là ứng dụng đơn khối chia mô-đun và gọi tới một số dịch vụ bên ngoài cụm. Hệ thống có ít thành phần nên việc triển khai và cập nhật trên một cụm nhỏ được giữ ở mức đơn giản.
 
-Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Backend chỉ chạy một bản sao vì các tác vụ nền như phân tích nguyên nhân gốc chạy ngay trong tiến trình của backend. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ của hệ thống. Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi. Trên \texttt{lab1}, cụm đích cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
+Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Backend chỉ chạy một bản sao vì các tác vụ nền như phân tích nguyên nhân gốc chạy ngay trong tiến trình của backend. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ của hệ thống. Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend. Dịch vụ phân loại Prompt Guard 2 là thành phần của hệ thống dùng để quét kết quả công cụ, chạy mô hình offline trên một máy riêng của nhóm và được backend gọi qua mạng Tailscale. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi. Trên \texttt{lab1}, cụm đích cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
 
 \begin{figure}[H]
 \centering
@@ -106,7 +106,7 @@ Người dùng truy cập hệ thống bằng trình duyệt qua giao thức HTT
 
 Backend kết nối tới cơ sở dữ liệu PostgreSQL trong namespace \texttt{database} ở cổng 5432. Với cụm Kubernetes, backend dùng ServiceAccount của mình để đọc tài nguyên, chạy thử và thực hiện các thay đổi đã được duyệt, cũng như chạy lệnh trong Pod sandbox.
 
-Để thu thập bằng chứng cho trợ lý và cho phân tích nguyên nhân gốc, backend gọi Prometheus, Loki và Tempo qua địa chỉ dịch vụ nội bộ của cụm. Các dịch vụ bên ngoài gồm nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud được gọi qua HTTPS. Dịch vụ phân loại Prompt Guard 2 chạy riêng, không có quyền truy cập cụm hay cơ sở dữ liệu, và được backend gọi để quét kết quả công cụ (Mục \ref{sec:pi-prompt-guard}).
+Để thu thập bằng chứng cho trợ lý và cho phân tích nguyên nhân gốc, backend gọi Prometheus, Loki và Tempo qua địa chỉ dịch vụ nội bộ của cụm. Các dịch vụ bên ngoài gồm nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud được gọi qua HTTPS. Với dịch vụ phân loại Prompt Guard 2 của hệ thống, backend gửi kết quả công cụ đã che giá trị nhạy cảm qua HTTP trong mạng Tailscale và nhận lại điểm phân loại. Dịch vụ này không có quyền truy cập cụm hay cơ sở dữ liệu (Mục \ref{sec:pi-prompt-guard}).
 
 Cuối cùng, Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend kèm bearer token, để hệ thống tự động mở lượt chẩn đoán khi có sự cố.
 

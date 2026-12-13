@@ -92,6 +92,10 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - **11/12/2026**: trang chẩn đoán **không có bản đồ dịch vụ riêng** (đã gỡ); thay vào đó đồ thị nhân quả vẽ mỗi tài
   nguyên là một hộp chứa sự kiện của nó, nối bằng quan hệ owns/selects/calls; luôn vẽ mọi sự kiện, không có nút
   "Path of #k / All N events". Nếu cần sửa bảng hay ảnh trong báo cáo cho khớp hệ thống thì sửa luôn.
+- **13/12/2026**: **Prompt Guard 2 là thành phần của K8s-Hub** (hạ tầng và dịch vụ của hệ thống, mô hình nhóm tự chạy
+  offline), **không phải dịch vụ bên ngoài**. Trong hình và văn bản, nó là nút "Máy chạy Prompt Guard" riêng (BC 14, BC
+  25), tách khỏi nhóm "Dịch vụ bên ngoài" (chỉ LLM API, MCP, Langfuse Cloud). Văn bản gọi là "máy riêng của nhóm",
+  không ghi địa chỉ hay tên máy.
 
 ## Quy tắc thường trực
 
@@ -899,3 +903,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   chưa có lượt chẩn đoán hay phiếu mới). Sửa Mục 3.12.9, kết luận Chương 3, Mục 2.9, 4.1, 4.10.1, Bảng 4.19, Kết luận;
   BC 25 thêm Prompt Guard 2 trong ô "Dịch vụ bên ngoài" (nạp XML Chương 4, xuất riêng BC 25, sao lưu
   `uml/_backup/K8s-Hub.20261213-203505-truoc-BC25-guard.vpp`). Biên dịch 174 trang, không Overfull.
+- **13/12/2026 (khuya)**: Người dùng sửa hướng: Prompt Guard 2 thuộc hạ tầng và dịch vụ K8s-Hub, mô hình nhóm tự chạy,
+  không phải dịch vụ bên ngoài. BC 25: nút "Máy chạy Prompt Guard" riêng (Prompt Guard 2 86M, dịch vụ phân loại), ô
+  "Dịch vụ bên ngoài" chỉ còn LLM API và Langfuse Cloud, hai đường từ backend (HTTPS; HTTP qua Tailscale), g-eval hẹp
+  lại 20 px. BC 14: thêm nút "Máy chạy Prompt Guard" ở góc trên trái, đường SQL dời xuống y 340. `--rebuild` (sao lưu
+  trong `uml/_backup/`), lấy lại bản commit của các hình khác. Văn bản: Mục 1.9.1 (bảng công nghệ thêm dòng Phát hiện
+  prompt injection), 1.9.2, 2.9.1, 2.9.2, 3.12.4, 3.12.9, 4.1 ("Phần lớn hệ thống chạy trên một máy chủ"), Bảng 4.19, Kết
+  luận. Biên dịch 174 trang, không Overfull.

@@ -879,3 +879,12 @@ PROMPT GUARD NỐI VỚI LAB1 (13/12/2026, sau commit mới của MingHuyy)
 - BC 25 (build_vp_ch4.py): ô "Dịch vụ bên ngoài" rộng 380 px, thêm "Prompt Guard 2 (qua Tailscale)", nhãn
   "HTTPS, HTTP qua Tailscale"; nạp bao-cao-ch4-native.xml và xuất riêng BC 25 (sao lưu
   uml/_backup/K8s-Hub.20261213-203505-truoc-BC25-guard.vpp). Biên dịch vẫn 174 trang, không Overfull.
+
+PROMPT GUARD 2 LÀ THÀNH PHẦN CỦA K8S-HUB (13/12/2026, quyết định của người dùng)
+- Người dùng: Prompt Guard 2 thuộc hạ tầng và dịch vụ K8s-Hub, là mô hình nhóm tự chạy, không phải dịch vụ bên ngoài.
+  Căn cứ kỹ thuật: app/prompt_guard_main.py và backend/Dockerfile.guard nằm trong kho K8s-Hub; chart bảo mật nhánh
+  huylm có templates/prompt-guard.yaml; mô hình tải theo revision ghim và chạy offline (HF_HUB_OFFLINE=1).
+- BC 25 (build_vp_ch4.py bc25) và BC 14 (build_vp_report.py bc14) vẽ nút "Máy chạy Prompt Guard" riêng; "Dịch vụ bên
+  ngoài" chỉ còn LLM API, MCP, Langfuse Cloud. Bảng 1.4 thêm dòng Phát hiện prompt injection: Prompt Guard 2 86M
+  (revision a8ded8e), Transformers 4.57, PyTorch 2.15 CPU (phiên bản môi trường chạy ghi trong
+  docs/security/prompt-guard-live.txt: PyTorch 2.15.0+cpu, Transformers 4.57.6).

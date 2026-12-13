@@ -68,19 +68,19 @@ def bc25():
     S("Component", "be", "Backend\n(FastAPI)", 540, 460, 115, 48, parent="g-app", own=True)
     S("Component", "sb", "Sandbox\n(công cụ CLI)", 377, 513, 105, 48, parent="g-app", own=True)
     # Chaos Mesh (namespace chaos-mesh, 10/12/2026) creates the faults of the AIOpsLab problems.
-    # Narrower than g-app so the backend -> external services line at x=630 passes beside it.
-    S("Package", "g-eval", "Đánh giá RCA", 365, 577, 245, 90, parent="k8s", align=0)
-    S("Component", "chaos", "Chaos Mesh 2.8.9\n(tạo lỗi cho AIOpsLab)", 377, 610, 221, 48, parent="g-eval", own=True)
-    # Bottom row, outside lab1. The Rancher node reaches lower than the external services, so the
-    # "Powered By" line of the Community Edition lands in empty space at the bottom right.
-    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 750, 300, 110)
-    S("Component", "rserver", "Rancher v2.15.2", 75, 790, 170, 48, parent="rancher")
-    # Wider than before (365 -> 330) for the third service; the Rancher node still ends at x = 310.
-    S("Node", "ext", "Dịch vụ bên ngoài", 330, 750, 380, 90)
-    S("Component", "llm", "LLM API\n(Groq, Google)", 338, 782, 116, 48, parent="ext")
-    S("Component", "langfuse", "Langfuse Cloud", 462, 782, 116, 48, parent="ext")
-    # Prompt Guard 2 runs on a team member's machine, reached over Tailscale (GitOps d6b2f58, 13/12/2026).
-    S("Component", "guard", "Prompt Guard 2\n(qua Tailscale)", 586, 782, 116, 48, parent="ext")
+    # Narrower than g-app so the two backend lines (x=600 to the external services, x=630 to Prompt Guard)
+    # pass beside it.
+    S("Package", "g-eval", "Đánh giá RCA", 365, 577, 225, 90, parent="k8s", align=0)
+    S("Component", "chaos", "Chaos Mesh 2.8.9\n(tạo lỗi cho AIOpsLab)", 377, 610, 201, 48, parent="g-eval", own=True)
+    # Bottom row, outside lab1: Rancher, the third-party services, and the machine that runs K8s-Hub's own
+    # Prompt Guard 2 service (self-hosted model, part of K8s-Hub; reached over Tailscale, GitOps d6b2f58).
+    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 750, 240, 110)
+    S("Component", "rserver", "Rancher v2.15.2", 45, 790, 170, 48, parent="rancher")
+    S("Node", "ext", "Dịch vụ bên ngoài", 265, 750, 235, 90)
+    S("Component", "llm", "LLM API\n(Groq, Google)", 272, 782, 108, 48, parent="ext")
+    S("Component", "langfuse", "Langfuse\nCloud", 386, 782, 108, 48, parent="ext")
+    S("Node", "pg-host", "Máy chạy Prompt Guard", 515, 750, 195, 90)
+    S("Component", "pguard", "Prompt Guard 2 86M\n(dịch vụ phân loại)", 525, 782, 175, 48, parent="pg-host", own=True)
 
     L = d.link
     L("Dependency", "ws", "lab1", [(210, 55), (300, 55), (300, 150)], "HTTP qua NodePort", label=(306, 112))
@@ -90,8 +90,9 @@ def bc25():
     L("Dependency", "argocd", "g-app", [(507, 381), (507, 425)], "đồng bộ", label=(513, 395))
     L("Dependency", "fe", "be", [(482, 484), (540, 484)], "HTTP/SSE", label=(483, 466))
     L("Dependency", "be", "sb", [(560, 508), (560, 537), (482, 537)], "exec", label=(500, 539))
-    L("Dependency", "be", "ext", [(630, 508), (630, 750)], "HTTPS, HTTP\nqua Tailscale", label=(532, 714))
-    L("Dependency", "ragent", "rancher", [(277, 614), (277, 750)], "đăng ký cụm", label=(283, 721))
+    L("Dependency", "be", "ext", [(600, 508), (600, 730), (440, 730), (440, 750)], "HTTPS", label=(505, 713))
+    L("Dependency", "be", "pg-host", [(630, 508), (630, 750)], "HTTP qua\nTailscale", label=(636, 712))
+    L("Dependency", "ragent", "rancher", [(200, 614), (200, 750)], "đăng ký cụm", label=(206, 721))
     return d
 
 

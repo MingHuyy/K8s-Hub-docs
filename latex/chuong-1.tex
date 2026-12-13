@@ -141,6 +141,7 @@ Lưu trữ & PostgreSQL 18, SQLAlchemy 2.0 (async), asyncpg 0.31, Alembic 1.20 &
 Trợ lý AI & LangGraph 1.2, LangChain Core 1.6; Groq, Google Gemini, OpenRouter; MCP 2.2 & Điều phối agent, gọi mô hình và công cụ.\\
 Kết nối cụm & kubernetes-asyncio 36.1 & Đọc tài nguyên, dry-run và thực thi thay đổi.\\
 Xếp hạng dịch vụ & fse-baro 0.2.2, RCAEval 1.12.3 (từ commit \texttt{d89d5cc}) & Mã của tác giả BARO cho tầng thứ nhất của RCA.\\
+Phát hiện prompt injection & Llama Prompt Guard 2 86M (revision \texttt{a8ded8e}), Transformers 4.57, PyTorch 2.15 (CPU) & Dịch vụ phân loại do nhóm tự chạy, quét kết quả công cụ trước khi gửi cho mô hình.\\
 Quan sát & Prometheus, Loki, Tempo, Alloy với Beyla; Langfuse 4 (Langfuse Cloud) & Nguồn bằng chứng cho RCA; dấu vết hoạt động LLM.\\
 Triển khai & Docker image, Helm, Jenkins, Argo CD, Kubernetes v1.37 & Đóng gói, CI/CD và môi trường chạy.\\
 Đánh giá RCA & AIOpsLab (commit \texttt{576c3f0}), Chaos Mesh 2.8.9 & Bộ bài định vị lỗi có sẵn đáp án và hàm chấm.\\
@@ -149,7 +150,7 @@ Triển khai & Docker image, Helm, Jenkins, Argo CD, Kubernetes v1.37 & Đóng g
 \normalsize
 \end{minipage}\par\medskip
 \subsection{Cấu trúc ứng dụng}
-Frontend dùng Next.js để tổ chức các trang Chat, Approvals, RCA, Skills, Users và Settings, mọi yêu cầu tới backend đều đi qua một route proxy. Backend FastAPI gồm tầng API, các dịch vụ nghiệp vụ, mô-đun hội thoại, mô-đun RCA, các tích hợp và tầng lưu trữ SQLAlchemy. PostgreSQL lưu tài khoản, hội thoại, đề xuất và kết quả chẩn đoán.
+Frontend dùng Next.js để tổ chức các trang Chat, Approvals, RCA, Skills, Users và Settings, mọi yêu cầu tới backend đều đi qua một route proxy. Backend FastAPI gồm tầng API, các dịch vụ nghiệp vụ, mô-đun hội thoại, mô-đun RCA, các tích hợp và tầng lưu trữ SQLAlchemy. PostgreSQL lưu tài khoản, hội thoại, đề xuất và kết quả chẩn đoán. Ngoài hai ứng dụng này, hệ thống có một dịch vụ phân loại Prompt Guard 2 chạy riêng, dùng để quét kết quả công cụ trước khi gửi cho mô hình ngôn ngữ.
 
 RCA và bộ quét định kỳ chạy ngay trong tiến trình backend, và một phần trạng thái khi chạy cùng luồng SSE được giữ trong bộ nhớ. Vì vậy, backend được triển khai với một worker và một bản sao. Khi backend khởi động lại, các lượt chẩn đoán bị gián đoạn được nhận diện và chuyển sang trạng thái kết thúc phù hợp.
 \subsection{Đóng gói và triển khai}
