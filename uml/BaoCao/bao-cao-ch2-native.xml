@@ -11575,6 +11575,563 @@
         </Model>
       </ChildModels>
     </Model>
+    <Model id="8fc810874423874f" modelType="Package" displayModelType="Package" composite="false" considerDefaultProperties="false" name="BC 55 - HĐ Kiểm soát dữ liệu công cụ và đề xuất thay đổi">
+      <ModelProperties>
+        <StringProperty name="modelType" displayName="modelType" value="Package" />
+        <StringProperty name="name" displayName="name" value="BC 55 - HĐ Kiểm soát dữ liệu công cụ và đề xuất thay đổi" />
+      </ModelProperties>
+      <ChildModels>
+        <Model id="f7212507df23b830" modelType="ActivitySwimlane2" displayModelType="ActivitySwimlane2" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivitySwimlane2" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelsProperty name="verticalPartitions" displayName="verticalPartitions">
+              <Model id="8767a4679d1ee60e" modelType="ActivityPartition" displayModelType="ActivityPartition" composite="false" considerDefaultProperties="false" name="Mô hình ngôn ngữ">
+                <ModelProperties>
+                  <StringProperty name="modelType" displayName="modelType" value="ActivityPartition" />
+                  <StringProperty name="name" displayName="name" value="Mô hình ngôn ngữ" />
+                  <ModelRefsProperty name="containedElements" displayName="containedElements">
+                    <ModelRef id="c6811ac9ed0a79b6" />
+                    <ModelRef id="a493cc8a48789e91" />
+                    <ModelRef id="dd27e3f96cd118f2" />
+                    <ModelRef id="f11bf8498fc6c0ff" />
+                  </ModelRefsProperty>
+                </ModelProperties>
+              </Model>
+              <Model id="fe773749a9746254" modelType="ActivityPartition" displayModelType="ActivityPartition" composite="false" considerDefaultProperties="false" name="Hệ thống">
+                <ModelProperties>
+                  <StringProperty name="modelType" displayName="modelType" value="ActivityPartition" />
+                  <StringProperty name="name" displayName="name" value="Hệ thống" />
+                  <ModelRefsProperty name="containedElements" displayName="containedElements">
+                    <ModelRef id="b9d3f965cc9d61ac" />
+                    <ModelRef id="eaa6087b6c3cca49" />
+                    <ModelRef id="950a84affd389c4d" />
+                    <ModelRef id="a9c96dba631433f3" />
+                    <ModelRef id="519cd64a26dc8dcf" />
+                    <ModelRef id="3a35c7e53cf279be" />
+                    <ModelRef id="6035ae5df3a1ef58" />
+                    <ModelRef id="eefa6ee4303f16c1" />
+                    <ModelRef id="2b42bd5558358e7a" />
+                    <ModelRef id="89acfb5b1b13f2f2" />
+                    <ModelRef id="e21a1aaea3d94001" />
+                    <ModelRef id="8e2220b79ac8ec18" />
+                    <ModelRef id="a4b4cc9f5e28bad2" />
+                    <ModelRef id="7aba7cd08ffb7b52" />
+                    <ModelRef id="098ce9cb0f3ec969" />
+                    <ModelRef id="9f4e621366227955" />
+                  </ModelRefsProperty>
+                </ModelProperties>
+              </Model>
+              <Model id="c536820a64603c4e" modelType="ActivityPartition" displayModelType="ActivityPartition" composite="false" considerDefaultProperties="false" name="Kỹ sư">
+                <ModelProperties>
+                  <StringProperty name="modelType" displayName="modelType" value="ActivityPartition" />
+                  <StringProperty name="name" displayName="name" value="Kỹ sư" />
+                  <ModelRefsProperty name="containedElements" displayName="containedElements">
+                    <ModelRef id="aa48f8b74509b8aa" />
+                  </ModelRefsProperty>
+                </ModelProperties>
+              </Model>
+            </ModelsProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="c6811ac9ed0a79b6" modelType="InitialNode" displayModelType="InitialNode" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="InitialNode" />
+            <StringProperty name="name" displayName="name" value="" />
+          </ModelProperties>
+          <FromSimpleRelationships>
+            <RelationshipRef id="e8e4cdcee7ebc98b" from="c6811ac9ed0a79b6" to="a493cc8a48789e91" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="a493cc8a48789e91" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Yêu cầu gọi&#10;công cụ đọc">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Yêu cầu gọi&#10;công cụ đọc" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="e8e4cdcee7ebc98b" from="c6811ac9ed0a79b6" to="a493cc8a48789e91" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="ea6859d6f9764e81" from="a493cc8a48789e91" to="b9d3f965cc9d61ac" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="b9d3f965cc9d61ac" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Gọi công cụ trong&#10;phạm vi namespace">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Gọi công cụ trong&#10;phạm vi namespace" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="ea6859d6f9764e81" from="a493cc8a48789e91" to="b9d3f965cc9d61ac" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="d7dafc08a502aa04" from="b9d3f965cc9d61ac" to="eaa6087b6c3cca49" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="eaa6087b6c3cca49" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Che giá trị nhạy cảm">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Che giá trị nhạy cảm" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="d7dafc08a502aa04" from="b9d3f965cc9d61ac" to="eaa6087b6c3cca49" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="a6a35144318c113a" from="eaa6087b6c3cca49" to="950a84affd389c4d" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="950a84affd389c4d" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Quét bằng bộ mẫu&#10;và Prompt Guard 2">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Quét bằng bộ mẫu&#10;và Prompt Guard 2" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="a6a35144318c113a" from="eaa6087b6c3cca49" to="950a84affd389c4d" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="309f4e44ba38816c" from="950a84affd389c4d" to="a9c96dba631433f3" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="a9c96dba631433f3" modelType="DecisionNode" displayModelType="DecisionNode" composite="false" considerDefaultProperties="false" name="Bị gắn cờ?">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="DecisionNode" />
+            <StringProperty name="name" displayName="name" value="Bị gắn cờ?" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="309f4e44ba38816c" from="950a84affd389c4d" to="a9c96dba631433f3" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="15a2855c7746b3dd" from="a9c96dba631433f3" to="519cd64a26dc8dcf" />
+            <RelationshipRef id="4984f38af105b65d" from="a9c96dba631433f3" to="3a35c7e53cf279be" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="519cd64a26dc8dcf" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Lưu cờ vào hội thoại,&#10;gửi cảnh báo">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Lưu cờ vào hội thoại,&#10;gửi cảnh báo" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="15a2855c7746b3dd" from="a9c96dba631433f3" to="519cd64a26dc8dcf" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="38025ab1f4a5912d" from="519cd64a26dc8dcf" to="3a35c7e53cf279be" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="3a35c7e53cf279be" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Bọc dữ liệu untrusted,&#10;thêm thông báo nếu có cờ">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Bọc dữ liệu untrusted,&#10;thêm thông báo nếu có cờ" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="4984f38af105b65d" from="a9c96dba631433f3" to="3a35c7e53cf279be" />
+            <RelationshipRef id="38025ab1f4a5912d" from="519cd64a26dc8dcf" to="3a35c7e53cf279be" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="b88354c58c84e447" from="3a35c7e53cf279be" to="dd27e3f96cd118f2" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="dd27e3f96cd118f2" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Đọc dữ liệu đã bọc,&#10;viết câu trả lời">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Đọc dữ liệu đã bọc,&#10;viết câu trả lời" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="b88354c58c84e447" from="3a35c7e53cf279be" to="dd27e3f96cd118f2" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="bdfeed225539005c" from="dd27e3f96cd118f2" to="f11bf8498fc6c0ff" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="f11bf8498fc6c0ff" modelType="DecisionNode" displayModelType="DecisionNode" composite="false" considerDefaultProperties="false" name="Đề xuất&#10;thay đổi?">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="DecisionNode" />
+            <StringProperty name="name" displayName="name" value="Đề xuất&#10;thay đổi?" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="bdfeed225539005c" from="dd27e3f96cd118f2" to="f11bf8498fc6c0ff" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="abbc24ab50e4c3a7" from="f11bf8498fc6c0ff" to="6035ae5df3a1ef58" />
+            <RelationshipRef id="c0e3d92e17d0c9e8" from="f11bf8498fc6c0ff" to="2b42bd5558358e7a" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="6035ae5df3a1ef58" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Che và phát câu trả lời">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Che và phát câu trả lời" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="abbc24ab50e4c3a7" from="f11bf8498fc6c0ff" to="6035ae5df3a1ef58" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="f8f38afc80c9cfb4" from="6035ae5df3a1ef58" to="eefa6ee4303f16c1" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="eefa6ee4303f16c1" modelType="ActivityFinalNode" displayModelType="ActivityFinalNode" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityFinalNode" />
+            <StringProperty name="name" displayName="name" value="" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="f8f38afc80c9cfb4" from="6035ae5df3a1ef58" to="eefa6ee4303f16c1" />
+          </ToSimpleRelationships>
+        </Model>
+        <Model id="2b42bd5558358e7a" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Kiểm tra kế hoạch,&#10;chạy thử dry-run">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Kiểm tra kế hoạch,&#10;chạy thử dry-run" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="c0e3d92e17d0c9e8" from="f11bf8498fc6c0ff" to="2b42bd5558358e7a" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="73a997b83557db5a" from="2b42bd5558358e7a" to="89acfb5b1b13f2f2" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="89acfb5b1b13f2f2" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Lưu phiếu kèm câu hỏi gốc,&#10;cờ rủi ro và mã băm">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Lưu phiếu kèm câu hỏi gốc,&#10;cờ rủi ro và mã băm" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="73a997b83557db5a" from="2b42bd5558358e7a" to="89acfb5b1b13f2f2" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="1adc25f4e56761c3" from="89acfb5b1b13f2f2" to="aa48f8b74509b8aa" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="aa48f8b74509b8aa" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Xem phiếu, cảnh báo&#10;và bấm phê duyệt">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Xem phiếu, cảnh báo&#10;và bấm phê duyệt" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="1adc25f4e56761c3" from="89acfb5b1b13f2f2" to="aa48f8b74509b8aa" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="edd9df076c439503" from="aa48f8b74509b8aa" to="e21a1aaea3d94001" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="e21a1aaea3d94001" modelType="DecisionNode" displayModelType="DecisionNode" composite="false" considerDefaultProperties="false" name="Đạt các bước&#10;kiểm tra lại?">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="DecisionNode" />
+            <StringProperty name="name" displayName="name" value="Đạt các bước&#10;kiểm tra lại?" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="edd9df076c439503" from="aa48f8b74509b8aa" to="e21a1aaea3d94001" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="f547aa08325755d4" from="e21a1aaea3d94001" to="7aba7cd08ffb7b52" />
+            <RelationshipRef id="926aa3a22b3d6ef2" from="e21a1aaea3d94001" to="8e2220b79ac8ec18" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="8e2220b79ac8ec18" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Từ chối, yêu cầu&#10;đề xuất mới">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Từ chối, yêu cầu&#10;đề xuất mới" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="926aa3a22b3d6ef2" from="e21a1aaea3d94001" to="8e2220b79ac8ec18" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="8183ae45a6e18ec6" from="8e2220b79ac8ec18" to="a4b4cc9f5e28bad2" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="a4b4cc9f5e28bad2" modelType="ActivityFinalNode" displayModelType="ActivityFinalNode" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityFinalNode" />
+            <StringProperty name="name" displayName="name" value="" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="8183ae45a6e18ec6" from="8e2220b79ac8ec18" to="a4b4cc9f5e28bad2" />
+          </ToSimpleRelationships>
+        </Model>
+        <Model id="7aba7cd08ffb7b52" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Executor thực thi,&#10;Gatekeeper kiểm tra">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Executor thực thi,&#10;Gatekeeper kiểm tra" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="f547aa08325755d4" from="e21a1aaea3d94001" to="7aba7cd08ffb7b52" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="1261117d62e73668" from="7aba7cd08ffb7b52" to="098ce9cb0f3ec969" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="098ce9cb0f3ec969" modelType="ActivityAction" displayModelType="ActivityAction" composite="false" considerDefaultProperties="false" name="Xác minh,&#10;ghi kết quả">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityAction" />
+            <StringProperty name="name" displayName="name" value="Xác minh,&#10;ghi kết quả" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="1261117d62e73668" from="7aba7cd08ffb7b52" to="098ce9cb0f3ec969" />
+          </ToSimpleRelationships>
+          <FromSimpleRelationships>
+            <RelationshipRef id="5259b9f14599fcfe" from="098ce9cb0f3ec969" to="9f4e621366227955" />
+          </FromSimpleRelationships>
+        </Model>
+        <Model id="9f4e621366227955" modelType="ActivityFinalNode" displayModelType="ActivityFinalNode" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ActivityFinalNode" />
+            <StringProperty name="name" displayName="name" value="" />
+          </ModelProperties>
+          <ToSimpleRelationships>
+            <RelationshipRef id="5259b9f14599fcfe" from="098ce9cb0f3ec969" to="9f4e621366227955" />
+          </ToSimpleRelationships>
+        </Model>
+        <Model id="e8e4cdcee7ebc98b" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="c6811ac9ed0a79b6" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="a493cc8a48789e91" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="ea6859d6f9764e81" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="a493cc8a48789e91" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="b9d3f965cc9d61ac" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="d7dafc08a502aa04" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="b9d3f965cc9d61ac" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="eaa6087b6c3cca49" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="a6a35144318c113a" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="eaa6087b6c3cca49" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="950a84affd389c4d" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="309f4e44ba38816c" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="950a84affd389c4d" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="a9c96dba631433f3" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="15a2855c7746b3dd" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false" name="Có">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="Có" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="a9c96dba631433f3" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="519cd64a26dc8dcf" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="4984f38af105b65d" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false" name="Không">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="Không" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="a9c96dba631433f3" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="3a35c7e53cf279be" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="38025ab1f4a5912d" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="519cd64a26dc8dcf" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="3a35c7e53cf279be" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="b88354c58c84e447" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="3a35c7e53cf279be" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="dd27e3f96cd118f2" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="bdfeed225539005c" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="dd27e3f96cd118f2" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="f11bf8498fc6c0ff" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="abbc24ab50e4c3a7" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false" name="Không">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="Không" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="f11bf8498fc6c0ff" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="6035ae5df3a1ef58" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="f8f38afc80c9cfb4" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="6035ae5df3a1ef58" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="eefa6ee4303f16c1" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="c0e3d92e17d0c9e8" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false" name="Có">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="Có" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="f11bf8498fc6c0ff" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="2b42bd5558358e7a" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="73a997b83557db5a" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="2b42bd5558358e7a" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="89acfb5b1b13f2f2" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="1adc25f4e56761c3" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="89acfb5b1b13f2f2" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="aa48f8b74509b8aa" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="edd9df076c439503" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="aa48f8b74509b8aa" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="e21a1aaea3d94001" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="f547aa08325755d4" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false" name="Có">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="Có" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="e21a1aaea3d94001" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="7aba7cd08ffb7b52" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="926aa3a22b3d6ef2" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false" name="Không">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="Không" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="e21a1aaea3d94001" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="8e2220b79ac8ec18" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="8183ae45a6e18ec6" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="8e2220b79ac8ec18" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="a4b4cc9f5e28bad2" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="1261117d62e73668" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="7aba7cd08ffb7b52" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="098ce9cb0f3ec969" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+        <Model id="5259b9f14599fcfe" modelType="ControlFlow" displayModelType="ControlFlow" composite="false" considerDefaultProperties="false">
+          <ModelProperties>
+            <StringProperty name="modelType" displayName="modelType" value="ControlFlow" />
+            <StringProperty name="name" displayName="name" value="" />
+            <ModelRefProperty name="from" displayName="from">
+              <ModelRef id="098ce9cb0f3ec969" />
+            </ModelRefProperty>
+            <ModelRefProperty name="to" displayName="to">
+              <ModelRef id="9f4e621366227955" />
+            </ModelRefProperty>
+          </ModelProperties>
+        </Model>
+      </ChildModels>
+    </Model>
   </Models>
   <Diagrams>
     <Diagram name="BC 30 - Use case tổng quan" id="d3c7dfe7062f3ade" diagramType="UseCaseDiagram" displayDiagramType="UseCaseDiagram" connectorStyle="Oblique" documentation="Báo cáo K8s-Hub, chương 2; đối chiếu mã nguồn b9d406d (build Jenkins #6, 06/12/2026)." imageWidth="0" imageHeight="0" imageScale="1.0" trimmedHeight="0" trimmedWidth="0">
@@ -26596,6 +27153,1117 @@
           <Points>
             <Point x="475" y="355" />
             <Point x="475" y="385" />
+          </Points>
+        </Connector>
+      </Connectors>
+    </Diagram>
+    <Diagram name="BC 55 - HĐ Kiểm soát dữ liệu công cụ và đề xuất thay đổi" id="775a4ab9cf596147" diagramType="ActivityDiagram" displayDiagramType="ActivityDiagram" connectorStyle="Oblique" documentation="Báo cáo K8s-Hub, chương 2; đối chiếu mã nguồn b9d406d (build Jenkins #6, 06/12/2026)." imageWidth="0" imageHeight="0" imageScale="1.0" trimmedHeight="0" trimmedWidth="0">
+      <DiagramProperties>
+        <BooleanProperty name="showSequenceNumbers" displayName="showSequenceNumbers" value="false" />
+      </DiagramProperties>
+      <Shapes>
+        <Shape shapeType="ActivitySwimlane2" name="" id="055b84762d8f5a8e" model="f7212507df23b830" x="10" y="10" width="700" height="890" zorder="11">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="f7212507df23b830" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="10" />
+            <IntegerProperty name="y" displayName="y" value="10" />
+            <IntegerProperty name="width" displayName="width" value="700" />
+            <IntegerProperty name="height" displayName="height" value="890" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="11" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:255,255,255,0" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+            <StringArrayProperty name="verticalPartitionIds" displayName="verticalPartitionIds">
+              <Value value="8767a4679d1ee60e" />
+              <Value value="fe773749a9746254" />
+              <Value value="c536820a64603c4e" />
+            </StringArrayProperty>
+            <StringArrayProperty name="horizontalPartitionIds" displayName="horizontalPartitionIds" />
+            <StringArrayProperty name="compartmentIds" displayName="compartmentIds">
+              <Value value="65ac9b34f0225a68" />
+              <Value value="65027690f65d8ad0" />
+              <Value value="212c0b406cca7e62" />
+            </StringArrayProperty>
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line color="Cr:0,0,0,255" weight="2.0" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="696" height="888" side="FreeMove" visible="false" />
+          <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
+          <ChildShapes>
+            <Shape shapeType="ActivityPartitionHeader" name="Mô hình ngôn ngữ" id="14a1c82b967323c8" model="8767a4679d1ee60e" x="10" y="10" width="180" height="22" zorder="12">
+              <DiagramElementProperties>
+                <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+                  <ModelRef id="8767a4679d1ee60e" />
+                </ModelRefProperty>
+                <IntegerProperty name="x" displayName="x" value="10" />
+                <IntegerProperty name="y" displayName="y" value="10" />
+                <IntegerProperty name="width" displayName="width" value="180" />
+                <IntegerProperty name="height" displayName="height" value="22" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="12" />
+                <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+                <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+                <ColorProperty name="background" displayName="background" value="Cr:255,255,255,0" />
+                <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+                <BooleanProperty name="horizontal" displayName="horizontal" value="false" />
+              </DiagramElementProperties>
+              <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="0" />
+              <Line color="Cr:0,0,0,255" weight="2.0" transparency="0" cap="0">
+                <Stroke />
+              </Line>
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="176" height="20" side="FreeMove" visible="true" />
+              <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
+            </Shape>
+            <Shape shapeType="ActivityPartitionHeader" name="Hệ thống" id="d6f4cfd1ce70e903" model="fe773749a9746254" x="190" y="10" width="350" height="22" zorder="13">
+              <DiagramElementProperties>
+                <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+                  <ModelRef id="fe773749a9746254" />
+                </ModelRefProperty>
+                <IntegerProperty name="x" displayName="x" value="190" />
+                <IntegerProperty name="y" displayName="y" value="10" />
+                <IntegerProperty name="width" displayName="width" value="350" />
+                <IntegerProperty name="height" displayName="height" value="22" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="13" />
+                <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+                <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+                <ColorProperty name="background" displayName="background" value="Cr:255,255,255,0" />
+                <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+                <BooleanProperty name="horizontal" displayName="horizontal" value="false" />
+              </DiagramElementProperties>
+              <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="0" />
+              <Line color="Cr:0,0,0,255" weight="2.0" transparency="0" cap="0">
+                <Stroke />
+              </Line>
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="346" height="20" side="FreeMove" visible="true" />
+              <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
+            </Shape>
+            <Shape shapeType="ActivityPartitionHeader" name="Kỹ sư" id="e0780cd72d96ee7a" model="c536820a64603c4e" x="540" y="10" width="170" height="22" zorder="14">
+              <DiagramElementProperties>
+                <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+                  <ModelRef id="c536820a64603c4e" />
+                </ModelRefProperty>
+                <IntegerProperty name="x" displayName="x" value="540" />
+                <IntegerProperty name="y" displayName="y" value="10" />
+                <IntegerProperty name="width" displayName="width" value="170" />
+                <IntegerProperty name="height" displayName="height" value="22" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="14" />
+                <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+                <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+                <ColorProperty name="background" displayName="background" value="Cr:255,255,255,0" />
+                <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+                <BooleanProperty name="horizontal" displayName="horizontal" value="false" />
+              </DiagramElementProperties>
+              <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="0" />
+              <Line color="Cr:0,0,0,255" weight="2.0" transparency="0" cap="0">
+                <Stroke />
+              </Line>
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="166" height="20" side="FreeMove" visible="true" />
+              <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
+            </Shape>
+            <Shape shapeType="ActivitySwimlane2Compartment" name="" id="65ac9b34f0225a68" model="f7212507df23b830" x="10" y="32" width="180" height="868" zorder="15">
+              <DiagramElementProperties>
+                <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+                  <ModelRef id="f7212507df23b830" />
+                </ModelRefProperty>
+                <IntegerProperty name="x" displayName="x" value="10" />
+                <IntegerProperty name="y" displayName="y" value="32" />
+                <IntegerProperty name="width" displayName="width" value="180" />
+                <IntegerProperty name="height" displayName="height" value="868" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="15" />
+                <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+                <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+                <ColorProperty name="background" displayName="background" value="Cr:255,255,255,0" />
+                <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+                <StringProperty name="verticalPartitionId" displayName="verticalPartitionId" value="8767a4679d1ee60e" />
+              </DiagramElementProperties>
+              <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+              <Line color="Cr:0,0,0,255" weight="2.0" transparency="0" cap="0">
+                <Stroke />
+              </Line>
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="176" height="866" side="FreeMove" visible="false" />
+              <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
+            </Shape>
+            <Shape shapeType="ActivitySwimlane2Compartment" name="" id="65027690f65d8ad0" model="f7212507df23b830" x="190" y="32" width="350" height="868" zorder="16">
+              <DiagramElementProperties>
+                <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+                  <ModelRef id="f7212507df23b830" />
+                </ModelRefProperty>
+                <IntegerProperty name="x" displayName="x" value="190" />
+                <IntegerProperty name="y" displayName="y" value="32" />
+                <IntegerProperty name="width" displayName="width" value="350" />
+                <IntegerProperty name="height" displayName="height" value="868" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="16" />
+                <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+                <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+                <ColorProperty name="background" displayName="background" value="Cr:255,255,255,0" />
+                <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+                <StringProperty name="verticalPartitionId" displayName="verticalPartitionId" value="fe773749a9746254" />
+              </DiagramElementProperties>
+              <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+              <Line color="Cr:0,0,0,255" weight="2.0" transparency="0" cap="0">
+                <Stroke />
+              </Line>
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="346" height="866" side="FreeMove" visible="false" />
+              <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
+            </Shape>
+            <Shape shapeType="ActivitySwimlane2Compartment" name="" id="212c0b406cca7e62" model="f7212507df23b830" x="540" y="32" width="170" height="868" zorder="17">
+              <DiagramElementProperties>
+                <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+                  <ModelRef id="f7212507df23b830" />
+                </ModelRefProperty>
+                <IntegerProperty name="x" displayName="x" value="540" />
+                <IntegerProperty name="y" displayName="y" value="32" />
+                <IntegerProperty name="width" displayName="width" value="170" />
+                <IntegerProperty name="height" displayName="height" value="868" />
+                <IntegerProperty name="zOrder" displayName="zOrder" value="17" />
+                <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+                <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+                <ColorProperty name="background" displayName="background" value="Cr:255,255,255,0" />
+                <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+                <StringProperty name="verticalPartitionId" displayName="verticalPartitionId" value="c536820a64603c4e" />
+              </DiagramElementProperties>
+              <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+              <Line color="Cr:0,0,0,255" weight="2.0" transparency="0" cap="0">
+                <Stroke />
+              </Line>
+              <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="166" height="866" side="FreeMove" visible="false" />
+              <FillColor color="Cr:255,255,255,0" style="1" transparency="100" type="1" />
+            </Shape>
+          </ChildShapes>
+        </Shape>
+        <Shape shapeType="InitialNode" name="" id="4b2e5de377cd32fe" model="c6811ac9ed0a79b6" x="90" y="45" width="20" height="20" zorder="18">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="c6811ac9ed0a79b6" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="90" />
+            <IntegerProperty name="y" displayName="y" value="45" />
+            <IntegerProperty name="width" displayName="width" value="20" />
+            <IntegerProperty name="height" displayName="height" value="20" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="18" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:0,0,0,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="16" height="18" side="FreeMove" visible="false" />
+          <FillColor color="Cr:0,0,0,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Yêu cầu gọi&#10;công cụ đọc" id="a96aaf5ec04870e8" model="a493cc8a48789e91" x="50" y="80" width="100" height="46" zorder="19">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="a493cc8a48789e91" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="50" />
+            <IntegerProperty name="y" displayName="y" value="80" />
+            <IntegerProperty name="width" displayName="width" value="100" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="19" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="96" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Gọi công cụ trong&#10;phạm vi namespace" id="43683ca3707066fe" model="b9d3f965cc9d61ac" x="229" y="80" width="142" height="46" zorder="20">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="b9d3f965cc9d61ac" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="229" />
+            <IntegerProperty name="y" displayName="y" value="80" />
+            <IntegerProperty name="width" displayName="width" value="142" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="20" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="138" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Che giá trị nhạy cảm" id="2b7d4e13b09db5f6" model="eaa6087b6c3cca49" x="228" y="150" width="145" height="32" zorder="21">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="eaa6087b6c3cca49" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="228" />
+            <IntegerProperty name="y" displayName="y" value="150" />
+            <IntegerProperty name="width" displayName="width" value="145" />
+            <IntegerProperty name="height" displayName="height" value="32" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="21" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="141" height="30" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Quét bằng bộ mẫu&#10;và Prompt Guard 2" id="7a3a09827b0fdd5b" model="950a84affd389c4d" x="232" y="206" width="136" height="46" zorder="22">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="950a84affd389c4d" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="232" />
+            <IntegerProperty name="y" displayName="y" value="206" />
+            <IntegerProperty name="width" displayName="width" value="136" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="22" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="132" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="DecisionNode" name="Bị gắn cờ?" id="c1b8d925b5bc31af" model="a9c96dba631433f3" x="287" y="277" width="26" height="26" zorder="23">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="a9c96dba631433f3" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="287" />
+            <IntegerProperty name="y" displayName="y" value="277" />
+            <IntegerProperty name="width" displayName="width" value="26" />
+            <IntegerProperty name="height" displayName="height" value="26" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="23" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="220" y="306" width="72" height="19" side="None" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Lưu cờ vào hội thoại,&#10;gửi cảnh báo" id="149dfc6b2bb7b97a" model="519cd64a26dc8dcf" x="377" y="314" width="146" height="46" zorder="24">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="519cd64a26dc8dcf" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="377" />
+            <IntegerProperty name="y" displayName="y" value="314" />
+            <IntegerProperty name="width" displayName="width" value="146" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="24" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="142" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Bọc dữ liệu untrusted,&#10;thêm thông báo nếu có cờ" id="21b53406970eb998" model="3a35c7e53cf279be" x="214" y="384" width="173" height="46" zorder="25">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="3a35c7e53cf279be" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="214" />
+            <IntegerProperty name="y" displayName="y" value="384" />
+            <IntegerProperty name="width" displayName="width" value="173" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="25" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="169" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Đọc dữ liệu đã bọc,&#10;viết câu trả lời" id="6c08d296c9202252" model="dd27e3f96cd118f2" x="31" y="384" width="138" height="46" zorder="26">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="dd27e3f96cd118f2" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="31" />
+            <IntegerProperty name="y" displayName="y" value="384" />
+            <IntegerProperty name="width" displayName="width" value="138" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="26" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="134" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="DecisionNode" name="Đề xuất&#10;thay đổi?" id="08234f249522c61c" model="f11bf8498fc6c0ff" x="87" y="457" width="26" height="26" zorder="27">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="f11bf8498fc6c0ff" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="87" />
+            <IntegerProperty name="y" displayName="y" value="457" />
+            <IntegerProperty name="width" displayName="width" value="26" />
+            <IntegerProperty name="height" displayName="height" value="26" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="27" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="24" y="486" width="65" height="34" side="None" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Che và phát câu trả lời" id="2d0683b39bc98baf" model="6035ae5df3a1ef58" x="222" y="454" width="155" height="32" zorder="28">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="6035ae5df3a1ef58" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="222" />
+            <IntegerProperty name="y" displayName="y" value="454" />
+            <IntegerProperty name="width" displayName="width" value="155" />
+            <IntegerProperty name="height" displayName="height" value="32" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="28" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="151" height="30" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityFinalNode" name="" id="44d42eec366d2450" model="eefa6ee4303f16c1" x="445" y="459" width="22" height="22" zorder="29">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="eefa6ee4303f16c1" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="445" />
+            <IntegerProperty name="y" displayName="y" value="459" />
+            <IntegerProperty name="width" displayName="width" value="22" />
+            <IntegerProperty name="height" displayName="height" value="22" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="29" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:0,0,0,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="18" height="20" side="FreeMove" visible="false" />
+          <FillColor color="Cr:0,0,0,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Kiểm tra kế hoạch,&#10;chạy thử dry-run" id="c571afaa4b51012a" model="2b42bd5558358e7a" x="232" y="522" width="135" height="46" zorder="30">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="2b42bd5558358e7a" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="232" />
+            <IntegerProperty name="y" displayName="y" value="522" />
+            <IntegerProperty name="width" displayName="width" value="135" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="30" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="131" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Lưu phiếu kèm câu hỏi gốc,&#10;cờ rủi ro và mã băm" id="22836f8d490b3037" model="89acfb5b1b13f2f2" x="210" y="592" width="181" height="46" zorder="31">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="89acfb5b1b13f2f2" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="210" />
+            <IntegerProperty name="y" displayName="y" value="592" />
+            <IntegerProperty name="width" displayName="width" value="181" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="31" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="177" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Xem phiếu, cảnh báo&#10;và bấm phê duyệt" id="6f5bcf7b037ff2fe" model="aa48f8b74509b8aa" x="541" y="592" width="148" height="46" zorder="32">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="aa48f8b74509b8aa" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="541" />
+            <IntegerProperty name="y" displayName="y" value="592" />
+            <IntegerProperty name="width" displayName="width" value="148" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="32" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="144" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="DecisionNode" name="Đạt các bước&#10;kiểm tra lại?" id="602a1cc02080fd60" model="e21a1aaea3d94001" x="437" y="677" width="26" height="26" zorder="33">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="e21a1aaea3d94001" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="437" />
+            <IntegerProperty name="y" displayName="y" value="677" />
+            <IntegerProperty name="width" displayName="width" value="26" />
+            <IntegerProperty name="height" displayName="height" value="26" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="33" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="334" y="650" width="84" height="34" side="None" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Từ chối, yêu cầu&#10;đề xuất mới" id="726dd2bf97c49d69" model="8e2220b79ac8ec18" x="388" y="740" width="123" height="46" zorder="34">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="8e2220b79ac8ec18" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="388" />
+            <IntegerProperty name="y" displayName="y" value="740" />
+            <IntegerProperty name="width" displayName="width" value="123" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="34" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="119" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityFinalNode" name="" id="889eb77f805dd34b" model="a4b4cc9f5e28bad2" x="439" y="814" width="22" height="22" zorder="35">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="a4b4cc9f5e28bad2" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="439" />
+            <IntegerProperty name="y" displayName="y" value="814" />
+            <IntegerProperty name="width" displayName="width" value="22" />
+            <IntegerProperty name="height" displayName="height" value="22" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="35" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:0,0,0,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="18" height="20" side="FreeMove" visible="false" />
+          <FillColor color="Cr:0,0,0,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Executor thực thi,&#10;Gatekeeper kiểm tra" id="107586344eced430" model="7aba7cd08ffb7b52" x="213" y="714" width="144" height="46" zorder="36">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="7aba7cd08ffb7b52" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="213" />
+            <IntegerProperty name="y" displayName="y" value="714" />
+            <IntegerProperty name="width" displayName="width" value="144" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="36" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="140" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityAction" name="Xác minh,&#10;ghi kết quả" id="49163370ff7fb90a" model="098ce9cb0f3ec969" x="235" y="790" width="100" height="46" zorder="37">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="098ce9cb0f3ec969" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="235" />
+            <IntegerProperty name="y" displayName="y" value="790" />
+            <IntegerProperty name="width" displayName="width" value="100" />
+            <IntegerProperty name="height" displayName="height" value="46" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="37" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:122,207,245,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="11" style="1" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="96" height="44" side="FreeMove" visible="true" />
+          <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
+        </Shape>
+        <Shape shapeType="ActivityFinalNode" name="" id="8698e405e6dcdd4b" model="9f4e621366227955" x="274" y="862" width="22" height="22" zorder="38">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="9f4e621366227955" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="274" />
+            <IntegerProperty name="y" displayName="y" value="862" />
+            <IntegerProperty name="width" displayName="width" value="22" />
+            <IntegerProperty name="height" displayName="height" value="22" />
+            <IntegerProperty name="zOrder" displayName="zOrder" value="38" />
+            <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
+            <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
+            <ColorProperty name="background" displayName="background" value="Cr:0,0,0,255" />
+            <IntegerProperty name="modelElementNameAlignment" displayName="modelElementNameAlignment" value="4" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line color="Cr:0,0,0,255" weight="0.75" transparency="0" cap="0">
+            <Stroke />
+          </Line>
+          <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="18" height="20" side="FreeMove" visible="false" />
+          <FillColor color="Cr:0,0,0,255" style="1" transparency="0" type="1" />
+        </Shape>
+      </Shapes>
+      <Connectors>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="4b2e5de377cd32fe" to="a96aaf5ec04870e8" name="" id="8053e5fceeab1659" model="e8e4cdcee7ebc98b" x="88" y="53" width="24" height="39" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="e8e4cdcee7ebc98b" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="88" />
+            <IntegerProperty name="y" displayName="y" value="53" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="39" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="92" y="45" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="100" y="65" />
+            <Point x="100" y="80" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="a96aaf5ec04870e8" to="43683ca3707066fe" name="" id="8ad77d5257f051ed" model="ea6859d6f9764e81" x="138" y="91" width="103" height="24" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="ea6859d6f9764e81" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="138" />
+            <IntegerProperty name="y" displayName="y" value="91" />
+            <IntegerProperty name="width" displayName="width" value="103" />
+            <IntegerProperty name="height" displayName="height" value="24" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="182" y="83" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="150" y="103" />
+            <Point x="229" y="103" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="43683ca3707066fe" to="2b7d4e13b09db5f6" name="" id="ef1125e18856f287" model="d7dafc08a502aa04" x="288" y="114" width="24" height="48" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="d7dafc08a502aa04" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="288" />
+            <IntegerProperty name="y" displayName="y" value="114" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="48" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="292" y="106" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="300" y="126" />
+            <Point x="300" y="150" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="2b7d4e13b09db5f6" to="7a3a09827b0fdd5b" name="" id="e9579f5580e57e86" model="a6a35144318c113a" x="288" y="170" width="24" height="48" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="a6a35144318c113a" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="288" />
+            <IntegerProperty name="y" displayName="y" value="170" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="48" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="292" y="162" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="300" y="182" />
+            <Point x="300" y="206" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="7a3a09827b0fdd5b" to="c1b8d925b5bc31af" name="" id="8f472eb51f69e4af" model="309f4e44ba38816c" x="288" y="240" width="24" height="49" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="309f4e44ba38816c" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="288" />
+            <IntegerProperty name="y" displayName="y" value="240" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="49" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="292" y="232" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="300" y="252" />
+            <Point x="300" y="277" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="c1b8d925b5bc31af" to="149dfc6b2bb7b97a" name="Có" id="18b541d272216c39" model="15a2855c7746b3dd" x="301" y="278" width="161" height="48" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="15a2855c7746b3dd" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="301" />
+            <IntegerProperty name="y" displayName="y" value="278" />
+            <IntegerProperty name="width" displayName="width" value="161" />
+            <IntegerProperty name="height" displayName="height" value="48" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="2" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="380" y="271" width="31" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="313" y="290" />
+            <Point x="450" y="290" />
+            <Point x="450" y="314" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="c1b8d925b5bc31af" to="21b53406970eb998" name="Không" id="53e0e77ba65933d1" model="4984f38af105b65d" x="288" y="291" width="24" height="105" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="4984f38af105b65d" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="288" />
+            <IntegerProperty name="y" displayName="y" value="291" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="105" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="2" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="306" y="330" width="51" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="300" y="303" />
+            <Point x="300" y="384" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="149dfc6b2bb7b97a" to="21b53406970eb998" name="" id="a386c3b9fe530649" model="38025ab1f4a5912d" x="374" y="348" width="88" height="71" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="38025ab1f4a5912d" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="374" />
+            <IntegerProperty name="y" displayName="y" value="348" />
+            <IntegerProperty name="width" displayName="width" value="88" />
+            <IntegerProperty name="height" displayName="height" value="71" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="442" y="340" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="450" y="360" />
+            <Point x="450" y="407" />
+            <Point x="386" y="407" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="21b53406970eb998" to="6c08d296c9202252" name="" id="d678b642db4b0682" model="b88354c58c84e447" x="157" y="395" width="68" height="24" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="b88354c58c84e447" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="157" />
+            <IntegerProperty name="y" displayName="y" value="395" />
+            <IntegerProperty name="width" displayName="width" value="68" />
+            <IntegerProperty name="height" displayName="height" value="24" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="183" y="387" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="214" y="407" />
+            <Point x="169" y="407" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="6c08d296c9202252" to="08234f249522c61c" name="" id="80a3f4084c06b779" model="bdfeed225539005c" x="88" y="418" width="24" height="51" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="bdfeed225539005c" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="88" />
+            <IntegerProperty name="y" displayName="y" value="418" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="51" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="92" y="410" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="100" y="430" />
+            <Point x="100" y="457" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="08234f249522c61c" to="2d0683b39bc98baf" name="Không" id="8f32f54b8780a225" model="abbc24ab50e4c3a7" x="101" y="458" width="134" height="24" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="abbc24ab50e4c3a7" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="101" />
+            <IntegerProperty name="y" displayName="y" value="458" />
+            <IntegerProperty name="width" displayName="width" value="134" />
+            <IntegerProperty name="height" displayName="height" value="24" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="2" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="130" y="452" width="51" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="113" y="470" />
+            <Point x="222" y="470" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="2d0683b39bc98baf" to="44d42eec366d2450" name="" id="e2f1c4a73d661669" model="f8f38afc80c9cfb4" x="366" y="458" width="92" height="24" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="f8f38afc80c9cfb4" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="366" />
+            <IntegerProperty name="y" displayName="y" value="458" />
+            <IntegerProperty name="width" displayName="width" value="92" />
+            <IntegerProperty name="height" displayName="height" value="24" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="403" y="450" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="378" y="470" />
+            <Point x="445" y="470" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="08234f249522c61c" to="c571afaa4b51012a" name="Có" id="a30149fc522fbefd" model="c0e3d92e17d0c9e8" x="88" y="471" width="156" height="86" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="c0e3d92e17d0c9e8" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="88" />
+            <IntegerProperty name="y" displayName="y" value="471" />
+            <IntegerProperty name="width" displayName="width" value="156" />
+            <IntegerProperty name="height" displayName="height" value="86" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="2" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="106" y="505" width="31" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="100" y="483" />
+            <Point x="100" y="545" />
+            <Point x="232" y="545" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="c571afaa4b51012a" to="22836f8d490b3037" name="" id="79e3d45210be3640" model="73a997b83557db5a" x="288" y="556" width="24" height="48" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="73a997b83557db5a" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="288" />
+            <IntegerProperty name="y" displayName="y" value="556" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="48" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="292" y="548" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="300" y="568" />
+            <Point x="300" y="592" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="22836f8d490b3037" to="6f5bcf7b037ff2fe" name="" id="10786347f15f150d" model="1adc25f4e56761c3" x="378" y="603" width="174" height="24" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="1adc25f4e56761c3" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="378" />
+            <IntegerProperty name="y" displayName="y" value="603" />
+            <IntegerProperty name="width" displayName="width" value="174" />
+            <IntegerProperty name="height" displayName="height" value="24" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="458" y="595" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="390" y="615" />
+            <Point x="541" y="615" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="6f5bcf7b037ff2fe" to="602a1cc02080fd60" name="" id="14bae360abbff814" model="edd9df076c439503" x="451" y="626" width="176" height="76" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="edd9df076c439503" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="451" />
+            <IntegerProperty name="y" displayName="y" value="626" />
+            <IntegerProperty name="width" displayName="width" value="176" />
+            <IntegerProperty name="height" displayName="height" value="76" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="607" y="618" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="615" y="638" />
+            <Point x="615" y="690" />
+            <Point x="463" y="690" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="602a1cc02080fd60" to="107586344eced430" name="Có" id="9263cd13bfaa78f8" model="f547aa08325755d4" x="273" y="678" width="176" height="48" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="f547aa08325755d4" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="273" />
+            <IntegerProperty name="y" displayName="y" value="678" />
+            <IntegerProperty name="width" displayName="width" value="176" />
+            <IntegerProperty name="height" displayName="height" value="48" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="2" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="300" y="694" width="31" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="437" y="690" />
+            <Point x="285" y="690" />
+            <Point x="285" y="714" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="602a1cc02080fd60" to="726dd2bf97c49d69" name="Không" id="431bd8d7b4980252" model="926aa3a22b3d6ef2" x="438" y="691" width="24" height="61" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="926aa3a22b3d6ef2" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="438" />
+            <IntegerProperty name="y" displayName="y" value="691" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="61" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="2" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="457" y="712" width="51" height="17" visible="true" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="450" y="703" />
+            <Point x="450" y="740" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="726dd2bf97c49d69" to="889eb77f805dd34b" name="" id="fd9f8a1a8e4cb95a" model="8183ae45a6e18ec6" x="438" y="774" width="24" height="52" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="8183ae45a6e18ec6" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="438" />
+            <IntegerProperty name="y" displayName="y" value="774" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="52" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="442" y="766" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="450" y="786" />
+            <Point x="450" y="814" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="107586344eced430" to="49163370ff7fb90a" name="" id="da62c1a5111b5356" model="1261117d62e73668" x="273" y="748" width="24" height="54" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="1261117d62e73668" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="273" />
+            <IntegerProperty name="y" displayName="y" value="748" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="54" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="277" y="740" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="285" y="760" />
+            <Point x="285" y="790" />
+          </Points>
+        </Connector>
+        <Connector shapeType="ControlFlow" connectorStyle="Follow Diagram" from="49163370ff7fb90a" to="8698e405e6dcdd4b" name="" id="4c22d375cccf6b19" model="5259b9f14599fcfe" x="273" y="824" width="24" height="50" zorder="500">
+          <DiagramElementProperties>
+            <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
+              <ModelRef id="5259b9f14599fcfe" />
+            </ModelRefProperty>
+            <IntegerProperty name="x" displayName="x" value="273" />
+            <IntegerProperty name="y" displayName="y" value="824" />
+            <IntegerProperty name="width" displayName="width" value="24" />
+            <IntegerProperty name="height" displayName="height" value="50" />
+            <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
+            <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
+          </DiagramElementProperties>
+          <ElementFont color="Cr:0,0,0,255" name="Arial" size="12" style="0" />
+          <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
+            <Stroke />
+          </Line>
+          <Caption x="277" y="816" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Points>
+            <Point x="285" y="836" />
+            <Point x="285" y="862" />
           </Points>
         </Connector>
       </Connectors>

@@ -1,6 +1,6 @@
 % FILE: chuong-2-du-lieu.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.001 (aligned with app b9d406d)
+% VERSION: 20261213.001 (aligned with app 731696c)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, database design: ORM diagram (BC 53), ERD (BC 54) and normal forms.
@@ -8,9 +8,9 @@
 % KNOWN WARNINGS: Laid out as section 4.4 of the reference thesis (44-DataManagementLayer.tex): one ORM and
 %   one ERD for the whole database, both turned sideways; the normal forms as unnumbered headings a., b.,
 %   c. (the reference thesis does not number subsubsections). The two figures float to pages of their own
-%   ([p]) so that the text of 2.7.2 fills the page instead of leaving it half empty. Columns added after
-%   b9d406d by the security work (approvals.plan_digest, chat_threads.security_flags,
-%   messages.security_flags) are not drawn.
+%   ([p]) so that the text of 2.7.2 fills the page instead of leaving it half empty. The three columns of
+%   migration d28a6c9e4102 (approvals.plan_digest, chat_threads.security_flags, messages.security_flags)
+%   were added to reference-project.xml and drawn on 13/12/2026; still 19 tables.
 \section{Thiết kế cơ sở dữ liệu}
 \label{sec:database}
 
@@ -89,7 +89,7 @@ $\rightarrow$ Các bảng đều tuân thủ 2NF.
 \begin{itemize}
 \item Sau khi phân tích, thông tin của đối tượng được tham chiếu không bị chép sang bảng tham chiếu: hội thoại chỉ lưu \texttt{user\_id}, tin nhắn chỉ lưu \texttt{thread\_id}, nguyên nhân chỉ lưu \texttt{run\_id}.
 \item Các bảng phiếu đề xuất, lượt chẩn đoán và lịch sử chạy có lưu thêm email của người thực hiện (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}, \texttt{feedback\_by\_email}) bên cạnh khóa ngoại tới tài khoản. Theo lý thuyết chuẩn hóa, đây là dữ liệu dư thừa. Tuy nhiên, hệ thống cần lưu lại email tại thời điểm thực hiện để lịch sử vẫn đọc được khi tài khoản thay đổi hoặc liên kết bị đặt rỗng. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nên chỉ có email đánh dấu nguồn. Đây là cách lưu phù hợp với yêu cầu truy vết của hệ thống.
-\item Bảng \texttt{approvals} lưu thêm tiêu đề, namespace và đối tượng được tách từ kế hoạch để lọc và đánh chỉ mục. Kế hoạch không thay đổi sau khi lưu nên các cột này không bị lệch với kế hoạch.
+\item Bảng \texttt{approvals} lưu thêm tiêu đề, namespace và đối tượng được tách từ kế hoạch để lọc và đánh chỉ mục, cùng mã băm \texttt{plan\_digest} của kế hoạch để kiểm tra kế hoạch không bị sửa. Kế hoạch không thay đổi sau khi lưu, trigger của cơ sở dữ liệu còn từ chối mọi lệnh sửa kế hoạch, mã băm, namespace và đối tượng, nên các cột này không bị lệch với kế hoạch.
 \end{itemize}
 
 $\rightarrow$ Các bảng tuân thủ 3NF, trừ các cột được lưu lại có chủ đích nêu trên để giữ lịch sử và phục vụ truy vấn.

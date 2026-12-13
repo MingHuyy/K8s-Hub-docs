@@ -27663,6 +27663,69 @@
 								<StringProperty displayName="Sync To Attribute" name="syncToAttribute" value="Yes"/>
 							</ModelProperties>
 						</Model>
+						<Model composite="true" considerDefaultProperties="false" displayModelType="Column" id="LJyEz9AlSOb4vUU0" modelType="DBColumn" name="plan_digest">
+							<ModelProperties>
+								<StringProperty displayName="Name" name="name" value="plan_digest"/>
+								<StringProperty displayName="Model Type" name="modelType" value="DBColumn"/>
+								<ModelsProperty displayName="Comments" name="comments"/>
+								<HTMLProperty displayName="Description" name="documentation" plainTextValue=""/>
+								<ModelsProperty displayName="Voices" name="voices"/>
+								<ModelsProperty displayName="References" name="references"/>
+								<StringArrayProperty displayName="Referenced By Diagram Ids" name="referencedByDiagramIds"/>
+								<StringArrayProperty displayName="Referenced By Model Addresses" name="referencedByModelAddresses"/>
+								<StringProperty displayName="Transit From" name="transitFrom"/>
+								<StringProperty displayName="Transit To" name="transitTo"/>
+								<ModelRefProperty displayName="Pm Status" name="pmStatus"/>
+								<ModelRefProperty displayName="Pm Difficulty" name="pmDifficulty"/>
+								<ModelRefProperty displayName="Pm Priority" name="pmPriority"/>
+								<ModelRefProperty displayName="Pm Version" name="pmVersion"/>
+								<ModelRefProperty displayName="Pm Iteration" name="pmIteration"/>
+								<ModelRefProperty displayName="Pm Phase" name="pmPhase"/>
+								<ModelRefProperty displayName="Pm Discipline" name="pmDiscipline"/>
+								<StringProperty displayName="Pm Author" name="pmAuthor" value="ADMIN"/>
+								<StringProperty displayName="Pm Create Date Time" name="pmCreateDateTime" value="1796136548023"/>
+								<StringProperty displayName="Pm Last Modified" name="pmLastModified" value="1796137122945"/>
+								<StringProperty displayName="Id" name="userID"/>
+								<IntegerProperty displayName="User IDLast Numeric Value" name="userIDLastNumericValue" value="0"/>
+								<IntegerProperty displayName="Backlog Activity Id" name="backlogActivityId" value="0"/>
+								<ModelsProperty displayName="Generic Values" name="genericValues"/>
+								<ModelRefsProperty displayName="Stereotypes" name="stereotypes"/>
+								<ModelProperty displayName="Tagged Values" name="taggedValues"/>
+								<ModelRefsProperty displayName="Sync Mapping Models" name="syncMappingModels"/>
+								<ModelRefsProperty displayName="Analysis Item Models" name="analysisItemModels"/>
+								<StringArrayProperty displayName="Analysis Item Diagram Ids" name="analysisItemDiagramIds"/>
+								<IntegerProperty displayName="Quality Score" name="qualityScore" value="-1"/>
+								<StringProperty displayName="Quality Reason" name="qualityReason"/>
+								<ModelRefsProperty displayName="View Columns" name="viewColumns"/>
+								<ModelRefsProperty displayName="From View Joins" name="fromViewJoins"/>
+								<ModelRefsProperty displayName="To View Joins" name="toViewJoins"/>
+								<StringProperty displayName="Db Column Name" name="dbColumnName"/>
+								<StringProperty displayName="Default Value" name="defaultValue"/>
+								<StringProperty displayName="Foreign Key Name Pattern" name="foreignKeyNamePattern"/>
+								<StringProperty displayName="Type" internalValue="27" name="type" value="varchar"/>
+								<IntegerProperty displayName="Identity Seed" name="identitySeed" value="-1"/>
+								<IntegerProperty displayName="Identity Increment" name="identityIncrement" value="-1"/>
+								<IntegerProperty displayName="Sequence Allocation Size" name="sequenceAllocationSize" value="-1"/>
+								<BooleanProperty displayName="Nullable" name="nullable" value="true"/>
+								<BooleanProperty displayName="Unique" name="unique" value="false"/>
+								<BooleanProperty displayName="Primary Key" name="primaryKey" value="false"/>
+								<BooleanProperty displayName="Index" name="index" value="false"/>
+								<StringProperty displayName="Type Name" name="typeName" value="VARCHAR"/>
+								<StringProperty displayName="Check Constraint" name="checkConstraint"/>
+								<IntegerProperty displayName="Length" name="length" value="64"/>
+								<IntegerProperty displayName="Scale" name="scale" value="0"/>
+								<StringProperty displayName="DDLClauses" name="DDLClauses"/>
+								<StringProperty displayName="Collation" name="collation"/>
+								<StringProperty displayName="Id Generator" name="idGenerator" value="native"/>
+								<ModelsProperty displayName="Foreign Key Constraints" name="foreignKeyConstraints"/>
+								<ModelsProperty displayName="User Types" name="userTypes"/>
+								<TextModelProperty displayName="Id Generator Key" name="idGeneratorKey"/>
+								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
+								<ModelRefProperty displayName="Attribute Model" name="attributeModel"/>
+								<StringProperty displayName="Generated" name="generated" value="Unspecified"/>
+								<StringProperty displayName="Sync To Attribute" name="syncToAttribute" value="Yes"/>
+							</ModelProperties>
+						</Model>
 						<Model composite="true" considerDefaultProperties="false" displayModelType="Column" id="5G0oTEWA09kskQRL" modelType="DBColumn" name="diff">
 							<ModelProperties>
 								<StringProperty displayName="Name" name="name" value="diff"/>
@@ -29948,6 +30011,102 @@
 								<StringProperty displayName="Id Generator" name="idGenerator" value="native"/>
 								<ModelsProperty displayName="Foreign Key Constraints" name="foreignKeyConstraints"/>
 								<ModelsProperty displayName="User Types" name="userTypes"/>
+								<TextModelProperty displayName="Id Generator Key" name="idGeneratorKey"/>
+								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
+								<ModelRefProperty displayName="Attribute Model" name="attributeModel"/>
+								<StringProperty displayName="Generated" name="generated" value="Unspecified"/>
+								<StringProperty displayName="Sync To Attribute" name="syncToAttribute" value="Yes"/>
+							</ModelProperties>
+						</Model>
+						<Model composite="true" considerDefaultProperties="false" displayModelType="Column" id="gNr7V4KMXa61KnpF" modelType="DBColumn" name="security_flags">
+							<ModelProperties>
+								<StringProperty displayName="Name" name="name" value="security_flags"/>
+								<StringProperty displayName="Model Type" name="modelType" value="DBColumn"/>
+								<ModelsProperty displayName="Comments" name="comments"/>
+								<HTMLProperty displayName="Description" name="documentation" plainTextValue=""/>
+								<ModelsProperty displayName="Voices" name="voices"/>
+								<ModelsProperty displayName="References" name="references"/>
+								<StringArrayProperty displayName="Referenced By Diagram Ids" name="referencedByDiagramIds"/>
+								<StringArrayProperty displayName="Referenced By Model Addresses" name="referencedByModelAddresses"/>
+								<StringProperty displayName="Transit From" name="transitFrom"/>
+								<StringProperty displayName="Transit To" name="transitTo"/>
+								<ModelRefProperty displayName="Pm Status" name="pmStatus"/>
+								<ModelRefProperty displayName="Pm Difficulty" name="pmDifficulty"/>
+								<ModelRefProperty displayName="Pm Priority" name="pmPriority"/>
+								<ModelRefProperty displayName="Pm Version" name="pmVersion"/>
+								<ModelRefProperty displayName="Pm Iteration" name="pmIteration"/>
+								<ModelRefProperty displayName="Pm Phase" name="pmPhase"/>
+								<ModelRefProperty displayName="Pm Discipline" name="pmDiscipline"/>
+								<StringProperty displayName="Pm Author" name="pmAuthor" value="ADMIN"/>
+								<StringProperty displayName="Pm Create Date Time" name="pmCreateDateTime" value="1796136547899"/>
+								<StringProperty displayName="Pm Last Modified" name="pmLastModified" value="1796137122912"/>
+								<StringProperty displayName="Id" name="userID"/>
+								<IntegerProperty displayName="User IDLast Numeric Value" name="userIDLastNumericValue" value="0"/>
+								<IntegerProperty displayName="Backlog Activity Id" name="backlogActivityId" value="0"/>
+								<ModelsProperty displayName="Generic Values" name="genericValues"/>
+								<ModelRefsProperty displayName="Stereotypes" name="stereotypes"/>
+								<ModelProperty displayName="Tagged Values" name="taggedValues"/>
+								<ModelRefsProperty displayName="Sync Mapping Models" name="syncMappingModels"/>
+								<ModelRefsProperty displayName="Analysis Item Models" name="analysisItemModels"/>
+								<StringArrayProperty displayName="Analysis Item Diagram Ids" name="analysisItemDiagramIds"/>
+								<IntegerProperty displayName="Quality Score" name="qualityScore" value="-1"/>
+								<StringProperty displayName="Quality Reason" name="qualityReason"/>
+								<ModelRefsProperty displayName="View Columns" name="viewColumns"/>
+								<ModelRefsProperty displayName="From View Joins" name="fromViewJoins"/>
+								<ModelRefsProperty displayName="To View Joins" name="toViewJoins"/>
+								<StringProperty displayName="Db Column Name" name="dbColumnName"/>
+								<StringProperty displayName="Default Value" name="defaultValue"/>
+								<StringProperty displayName="Foreign Key Name Pattern" name="foreignKeyNamePattern"/>
+								<StringProperty displayName="Type" internalValue="34" name="type" value="text"/>
+								<IntegerProperty displayName="Identity Seed" name="identitySeed" value="-1"/>
+								<IntegerProperty displayName="Identity Increment" name="identityIncrement" value="-1"/>
+								<IntegerProperty displayName="Sequence Allocation Size" name="sequenceAllocationSize" value="-1"/>
+								<BooleanProperty displayName="Nullable" name="nullable" value="true"/>
+								<BooleanProperty displayName="Unique" name="unique" value="false"/>
+								<BooleanProperty displayName="Primary Key" name="primaryKey" value="false"/>
+								<BooleanProperty displayName="Index" name="index" value="false"/>
+								<StringProperty displayName="Type Name" name="typeName" value="jsonb"/>
+								<StringProperty displayName="Check Constraint" name="checkConstraint"/>
+								<IntegerProperty displayName="Length" name="length" value="0"/>
+								<IntegerProperty displayName="Scale" name="scale" value="0"/>
+								<StringProperty displayName="DDLClauses" name="DDLClauses"/>
+								<StringProperty displayName="Collation" name="collation"/>
+								<StringProperty displayName="Id Generator" name="idGenerator" value="native"/>
+								<ModelsProperty displayName="Foreign Key Constraints" name="foreignKeyConstraints"/>
+								<ModelsProperty displayName="User Types" name="userTypes">
+									<Model composite="true" considerDefaultProperties="false" displayModelType="DBColumnUserType" id="ubOeo6tYjb6mB60A" modelType="DBColumnUserType" name="">
+										<ModelProperties>
+											<StringProperty displayName="Name" name="name" value=""/>
+											<StringProperty displayName="Model Type" name="modelType" value="DBColumnUserType"/>
+											<ModelsProperty displayName="Comments" name="comments"/>
+											<HTMLProperty displayName="Description" name="documentation" plainTextValue=""/>
+											<ModelsProperty displayName="Voices" name="voices"/>
+											<ModelsProperty displayName="References" name="references"/>
+											<StringArrayProperty displayName="Referenced By Diagram Ids" name="referencedByDiagramIds"/>
+											<StringArrayProperty displayName="Referenced By Model Addresses" name="referencedByModelAddresses"/>
+											<StringProperty displayName="Transit From" name="transitFrom"/>
+											<StringProperty displayName="Transit To" name="transitTo"/>
+											<ModelRefProperty displayName="Pm Status" name="pmStatus"/>
+											<ModelRefProperty displayName="Pm Difficulty" name="pmDifficulty"/>
+											<ModelRefProperty displayName="Pm Priority" name="pmPriority"/>
+											<ModelRefProperty displayName="Pm Version" name="pmVersion"/>
+											<ModelRefProperty displayName="Pm Iteration" name="pmIteration"/>
+											<ModelRefProperty displayName="Pm Phase" name="pmPhase"/>
+											<ModelRefProperty displayName="Pm Discipline" name="pmDiscipline"/>
+											<StringProperty displayName="Pm Author" name="pmAuthor" value="ADMIN"/>
+											<StringProperty displayName="Pm Create Date Time" name="pmCreateDateTime" value="1796136547900"/>
+											<StringProperty displayName="Pm Last Modified" name="pmLastModified"/>
+											<StringProperty displayName="Id" name="userID"/>
+											<IntegerProperty displayName="User IDLast Numeric Value" name="userIDLastNumericValue" value="0"/>
+											<IntegerProperty displayName="Backlog Activity Id" name="backlogActivityId" value="0"/>
+											<ModelsProperty displayName="Generic Values" name="genericValues"/>
+											<IntegerProperty displayName="Quality Score" name="qualityScore" value="-1"/>
+											<StringProperty displayName="Quality Reason" name="qualityReason"/>
+											<StringProperty displayName="Type" name="type" value="jsonb"/>
+											<IntegerProperty displayName="Db Type" name="dbType" value="256"/>
+										</ModelProperties>
+									</Model>
+								</ModelsProperty>
 								<TextModelProperty displayName="Id Generator Key" name="idGeneratorKey"/>
 								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
 								<ModelRefProperty displayName="Attribute Model" name="attributeModel"/>
@@ -36861,6 +37020,102 @@
 											<ModelRefProperty displayName="Pm Discipline" name="pmDiscipline"/>
 											<StringProperty displayName="Pm Author" name="pmAuthor" value="ADMIN"/>
 											<StringProperty displayName="Pm Create Date Time" name="pmCreateDateTime" value="1796136548019"/>
+											<StringProperty displayName="Pm Last Modified" name="pmLastModified"/>
+											<StringProperty displayName="Id" name="userID"/>
+											<IntegerProperty displayName="User IDLast Numeric Value" name="userIDLastNumericValue" value="0"/>
+											<IntegerProperty displayName="Backlog Activity Id" name="backlogActivityId" value="0"/>
+											<ModelsProperty displayName="Generic Values" name="genericValues"/>
+											<IntegerProperty displayName="Quality Score" name="qualityScore" value="-1"/>
+											<StringProperty displayName="Quality Reason" name="qualityReason"/>
+											<StringProperty displayName="Type" name="type" value="jsonb"/>
+											<IntegerProperty displayName="Db Type" name="dbType" value="256"/>
+										</ModelProperties>
+									</Model>
+								</ModelsProperty>
+								<TextModelProperty displayName="Id Generator Key" name="idGeneratorKey"/>
+								<StringProperty displayName="Sync Type" name="syncType" value="Not Sync"/>
+								<ModelRefProperty displayName="Attribute Model" name="attributeModel"/>
+								<StringProperty displayName="Generated" name="generated" value="Unspecified"/>
+								<StringProperty displayName="Sync To Attribute" name="syncToAttribute" value="Yes"/>
+							</ModelProperties>
+						</Model>
+						<Model composite="true" considerDefaultProperties="false" displayModelType="Column" id="7ASGXanjRUYWUNoN" modelType="DBColumn" name="security_flags">
+							<ModelProperties>
+								<StringProperty displayName="Name" name="name" value="security_flags"/>
+								<StringProperty displayName="Model Type" name="modelType" value="DBColumn"/>
+								<ModelsProperty displayName="Comments" name="comments"/>
+								<HTMLProperty displayName="Description" name="documentation" plainTextValue=""/>
+								<ModelsProperty displayName="Voices" name="voices"/>
+								<ModelsProperty displayName="References" name="references"/>
+								<StringArrayProperty displayName="Referenced By Diagram Ids" name="referencedByDiagramIds"/>
+								<StringArrayProperty displayName="Referenced By Model Addresses" name="referencedByModelAddresses"/>
+								<StringProperty displayName="Transit From" name="transitFrom"/>
+								<StringProperty displayName="Transit To" name="transitTo"/>
+								<ModelRefProperty displayName="Pm Status" name="pmStatus"/>
+								<ModelRefProperty displayName="Pm Difficulty" name="pmDifficulty"/>
+								<ModelRefProperty displayName="Pm Priority" name="pmPriority"/>
+								<ModelRefProperty displayName="Pm Version" name="pmVersion"/>
+								<ModelRefProperty displayName="Pm Iteration" name="pmIteration"/>
+								<ModelRefProperty displayName="Pm Phase" name="pmPhase"/>
+								<ModelRefProperty displayName="Pm Discipline" name="pmDiscipline"/>
+								<StringProperty displayName="Pm Author" name="pmAuthor" value="ADMIN"/>
+								<StringProperty displayName="Pm Create Date Time" name="pmCreateDateTime" value="1796136547899"/>
+								<StringProperty displayName="Pm Last Modified" name="pmLastModified" value="1796137122912"/>
+								<StringProperty displayName="Id" name="userID"/>
+								<IntegerProperty displayName="User IDLast Numeric Value" name="userIDLastNumericValue" value="0"/>
+								<IntegerProperty displayName="Backlog Activity Id" name="backlogActivityId" value="0"/>
+								<ModelsProperty displayName="Generic Values" name="genericValues"/>
+								<ModelRefsProperty displayName="Stereotypes" name="stereotypes"/>
+								<ModelProperty displayName="Tagged Values" name="taggedValues"/>
+								<ModelRefsProperty displayName="Sync Mapping Models" name="syncMappingModels"/>
+								<ModelRefsProperty displayName="Analysis Item Models" name="analysisItemModels"/>
+								<StringArrayProperty displayName="Analysis Item Diagram Ids" name="analysisItemDiagramIds"/>
+								<IntegerProperty displayName="Quality Score" name="qualityScore" value="-1"/>
+								<StringProperty displayName="Quality Reason" name="qualityReason"/>
+								<ModelRefsProperty displayName="View Columns" name="viewColumns"/>
+								<ModelRefsProperty displayName="From View Joins" name="fromViewJoins"/>
+								<ModelRefsProperty displayName="To View Joins" name="toViewJoins"/>
+								<StringProperty displayName="Db Column Name" name="dbColumnName"/>
+								<StringProperty displayName="Default Value" name="defaultValue"/>
+								<StringProperty displayName="Foreign Key Name Pattern" name="foreignKeyNamePattern"/>
+								<StringProperty displayName="Type" internalValue="34" name="type" value="text"/>
+								<IntegerProperty displayName="Identity Seed" name="identitySeed" value="-1"/>
+								<IntegerProperty displayName="Identity Increment" name="identityIncrement" value="-1"/>
+								<IntegerProperty displayName="Sequence Allocation Size" name="sequenceAllocationSize" value="-1"/>
+								<BooleanProperty displayName="Nullable" name="nullable" value="true"/>
+								<BooleanProperty displayName="Unique" name="unique" value="false"/>
+								<BooleanProperty displayName="Primary Key" name="primaryKey" value="false"/>
+								<BooleanProperty displayName="Index" name="index" value="false"/>
+								<StringProperty displayName="Type Name" name="typeName" value="jsonb"/>
+								<StringProperty displayName="Check Constraint" name="checkConstraint"/>
+								<IntegerProperty displayName="Length" name="length" value="0"/>
+								<IntegerProperty displayName="Scale" name="scale" value="0"/>
+								<StringProperty displayName="DDLClauses" name="DDLClauses"/>
+								<StringProperty displayName="Collation" name="collation"/>
+								<StringProperty displayName="Id Generator" name="idGenerator" value="native"/>
+								<ModelsProperty displayName="Foreign Key Constraints" name="foreignKeyConstraints"/>
+								<ModelsProperty displayName="User Types" name="userTypes">
+									<Model composite="true" considerDefaultProperties="false" displayModelType="DBColumnUserType" id="2pJ7bLksrqY9gkWm" modelType="DBColumnUserType" name="">
+										<ModelProperties>
+											<StringProperty displayName="Name" name="name" value=""/>
+											<StringProperty displayName="Model Type" name="modelType" value="DBColumnUserType"/>
+											<ModelsProperty displayName="Comments" name="comments"/>
+											<HTMLProperty displayName="Description" name="documentation" plainTextValue=""/>
+											<ModelsProperty displayName="Voices" name="voices"/>
+											<ModelsProperty displayName="References" name="references"/>
+											<StringArrayProperty displayName="Referenced By Diagram Ids" name="referencedByDiagramIds"/>
+											<StringArrayProperty displayName="Referenced By Model Addresses" name="referencedByModelAddresses"/>
+											<StringProperty displayName="Transit From" name="transitFrom"/>
+											<StringProperty displayName="Transit To" name="transitTo"/>
+											<ModelRefProperty displayName="Pm Status" name="pmStatus"/>
+											<ModelRefProperty displayName="Pm Difficulty" name="pmDifficulty"/>
+											<ModelRefProperty displayName="Pm Priority" name="pmPriority"/>
+											<ModelRefProperty displayName="Pm Version" name="pmVersion"/>
+											<ModelRefProperty displayName="Pm Iteration" name="pmIteration"/>
+											<ModelRefProperty displayName="Pm Phase" name="pmPhase"/>
+											<ModelRefProperty displayName="Pm Discipline" name="pmDiscipline"/>
+											<StringProperty displayName="Pm Author" name="pmAuthor" value="ADMIN"/>
+											<StringProperty displayName="Pm Create Date Time" name="pmCreateDateTime" value="1796136547900"/>
 											<StringProperty displayName="Pm Last Modified" name="pmLastModified"/>
 											<StringProperty displayName="Id" name="userID"/>
 											<IntegerProperty displayName="User IDLast Numeric Value" name="userIDLastNumericValue" value="0"/>

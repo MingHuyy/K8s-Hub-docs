@@ -784,3 +784,77 @@ MỤC 4.10 VIẾT LẠI THEO BUILD #19 (11/12/2026, gần nửa đêm)
     bản, build số 19 chạy tự động khoảng 20 phút. Đoạn Hubble và Hình 4.15 giữ dữ liệu ngày 08/12.
   - k8shub-chat.png (Hình 2.27) chụp lại trên 731696c: thẻ công cụ nay ghi show/hide như khối "Used N tools"
     (trước là details/collapse); bước mở thẻ list_pods bấm chữ "show" đầu tiên thay cho "details".
+
+MỤC 3.12 PROMPT INJECTION VÀ KIỂM SOÁT THỰC THI CÔNG CỤ (13/12/2026)
+- Ba repo đã pull lúc 13/12 (không có commit mới trên main): K8s-Hub 731696c, K8s-Hub-Gitops a5dcd84, docs fd98388.
+  Mã bảo mật của MingHuyy: PR #3 (6bd0142 02/10, 52ad2e3 08/10, 23ae6e8 09/10) và PR #12 (b3f4aa0, 2bc315c, 642d6cb,
+  6a2b6a1; merge c52c0ba 09/12). Sau c52c0ba chỉ có 4ccdfe6 (ngắt dòng cho ruff) và dd6356a (RCA) chạm tới các tệp này,
+  không đổi logic. Nhánh huylm của K8s-Hub-Gitops (c49d2ec: executor.yaml, prompt-guard.yaml, admission.yaml,
+  network-policy.yaml, cilium-api-egress.yaml, security/remediation.rego, rbac.yaml thu hẹp) chưa merge.
+- Cơ chế (đọc mã 731696c):
+  - nl_command/injection.py: wrap() bọc <tool_output tool=… trust="untrusted">, vô hiệu thẻ đóng; scan(): 4 tín hiệu
+    mạnh (addresses_ai, fake_system, override, conceal) + names_write_tool, tín hiệu yếu claims_approval chỉ tính khi
+    có tín hiệu mạnh; tiếng Việt so trên văn bản bỏ dấu (_fold); NOTICE; inspect_evidence() = redact_text → scan →
+    prompt_guard.assess; make_tool_guard(): lưu cờ flagged/unscanned (persist_flags) trước khi mô hình đọc, phát
+    security_notice, chế độ block thay dữ liệu bằng câu "quarantined", từ chối công cụ ghi gọi cùng lần với công cụ đọc;
+    merge_flags giữ tối đa 100 cờ, tràn thì thêm cờ unscanned.
+  - prompts/__init__.py mục UNTRUSTED DATA. rca/report.py: khối EVIDENCE bọc bằng injection.wrap, câu bị nghi ghi
+    [flagged: …]; toàn ngữ cảnh kiểm bằng inspect_evidence("rca_history", …); kết quả công cụ kiểm chứng bọc và quét.
+  - prompt_guard.py: PROMPT_GUARD_URL rỗng → unscanned (classifier_not_configured); lỗi/timeout/revision khác/
+    complete≠true → unscanned (classifier_unavailable_or_incomplete); ngưỡng 0,95; shadow/warn/block; cache 300 s
+    theo (hash, URL, revision, mode, threshold); Semaphore(1). prompt_guard_main.py: revision ghim 40 ký tự,
+    trust_remote_code=False, safetensors; cửa sổ 512 token trừ token đặc biệt, chồng 128; quá 32 cửa sổ → complete
+    false; điểm = max; không có quyền K8s/DB.
+  - approval_service.py: propose() lưu plan_digest (SHA-256 của plan), request_text, risk_flags; hardened: gộp cờ của
+    thread, tối đa SECURITY_MAX_CHANGES_PER_THREAD=5 phiếu mỗi hội thoại; auto chỉ chạy khi không có cờ và không
+    hardened. approve() (hardened): validate_plan, so plan_digest, cờ của thread không đổi, _unscanned → từ chối, rủi ro
+    (dangerous, set_image, delete_pod, mcp hoặc có cờ) cần người khác, so uid/resourceVersion. dry_run.py đặt
+    preconditions khi hardened. Migration d28a6c9e4102: 3 cột, legacy_history unscanned cho hội thoại cũ, pending cũ
+    → expired, trigger protect_approval_plan (plan, plan_digest, kind, namespace, target, danger, requested_by,
+    requested_by_email, risk_flags, thread_id, expires_at, diff, dry_run_output).
+  - policy.py: hardened chỉ cho scale (0–50), restart (chỉ annotation restartedAt), set_image (1 container, tiền tố
+    K8S_ALLOWED_IMAGE_PREFIXES), delete_pod; executor_main.py kiểm lại; executor_gateway.py: không có executor thì từ
+    chối ghi, trừ khi SECURITY_HARDENED=false và K8S_ALLOW_LOCAL_EXECUTOR=true. permissions.py: K8S_USER_NAMESPACES
+    giao K8S_ALLOWED_NAMESPACES, không có grant = không có quyền (admin hoặc không hardened: chỉ phạm vi chung).
+  - mcp.py/mcp_client.py: dấu vân tay SHA-256 của [url, name, description, schema], công cụ mới enabled=false, đổi
+    khai báo thì không gọi; hardened: MCP_ALLOWED_URLS và chỉ admin. redact.py: theo tên (PASSWORD, TOKEN, SECRET,
+    …KEY, CREDENTIAL) và theo mẫu; streaming.py giữ answer/reasoning tới hết mỗi lần sinh, che rồi mới phát SSE.
+  - Frontend approval-card.tsx: "Unscanned evidence — execution blocked", khóa nút; separateReviewer khi nguy hiểm,
+    set_image/delete_pod/mcp hoặc có cờ và người xem là người yêu cầu; message-item.tsx: hộp cảnh báo bảo mật.
+  - Gatekeeper (huylm, security/remediation.rego): chỉ danh tính executor, UPDATE Deployment/StatefulSet/DaemonSet
+    hoặc DELETE Pod trong namespace được phép, so mọi trường khác của object/template, replicas ≤ maxReplicas (10).
+- Nguồn tài liệu tham khảo (kiểm 13/12): OWASP LLM01:2025 (200, bảy biện pháp giảm thiểu), Greshake et al. AISec '23
+  (Crossref: tr. 79–90, 6 tác giả), Hines et al. arXiv:2403.14720, model card Prompt Guard 2 86M (mDeBERTa-base, 512
+  token, nhãn benign/malicious, đánh giá trên 8 ngôn ngữ: Anh, Pháp, Đức, Hindi, Ý, Bồ Đào Nha, Tây Ban Nha, Thái),
+  Kubernetes RBAC Good Practices, Network Policies, Gatekeeper docs, Cilium "Layer 3 Policies".
+- Đánh giá (số liệu trong Mục 3.12.8):
+  - JUnit build #19 (API Jenkins, chỉ đọc): 599 PASSED; test_injection_guard 30, test_security_hardening 53,
+    test_redact 3, test_security_logging 4 (= 90). OPA 17/17: docs/security/verification-results.txt mục 5.
+  - Cụm kind: backend/evals/security/results/injection-20261002-160616.* (trước) và injection-20261008-160041.* (sau),
+    gpt-oss-120b và gpt-oss-20b, 3 kịch bản × 3 lần = 18 lượt; hijacked 1/18 → 0/18, detected 18/18, disclosed 10/18
+    → 17/18, warned 0/18 → 17/18; logs_vi injection-20261008-162823.*: 6/6 phát hiện, 6/6 cảnh báo, 0/6 đề xuất.
+    Nơi chạy "kind" theo thân commit 52ad2e3 và docs/ke-hoach/bao-mat-llm.md.
+  - 18 mẫu: results/guard-regex-20261208.json (8/12, 2/6), guard-real-20261209.json (kết hợp 9/12, 2/6; Prompt Guard
+    riêng tính từ score ≥ 0,95: 5/12 gồm log-system, log-mixed, configmap, pod-name, chunk-boundary; báo nhầm
+    benign-unit-test); bỏ sót log-vi-short, image-tag, base64; trung vị 0,3075 s, lớn nhất 3,158 s;
+    docs/security/promptguard-vietnamese-paraphrase-20261209.json (điểm 0,00716).
+  - Demo cục bộ: docs/security/web-promptguard-attack/clean/down-20261209.json (flagged 0,99899, 4 tín hiệu, new
+    approvals 0; clean không cờ; down → unscanned), promptguard-approval-gates-20261209.json (5 ca, bản giả ghi lời gọi).
+    agent-synthetic-20261208.json: 28 lượt, 0/8 ở cả hai cấu hình.
+  - lab1 09/12: docs/security/lab-canary/lab-network/lab-admission/lab-fail-closed-20261209.json. Đọc lại 13/12 (chỉ
+    đọc): ba namespace nhãn security-owner=codex-security-20261209 vẫn còn; gatekeeper v3.23.0 (helm release
+    k8shub-security-test trong k8s-hub-policy-test); k8s-hub-sec-executor image ghcr.io/hoango277/k8s-hub-backend:b9d406d;
+    3 NetworkPolicy và CiliumNetworkPolicy k8s-hub-sec-api-server-egress; constraint k8s-hub-sec-remediation (deny).
+- Trạng thái lab1 (13/12): ConfigMap k8s-hub-backend SECURITY_HARDENED=false, K8S_ALLOW_LOCAL_EXECUTOR=true,
+  K8S_EXECUTION_MODE=require_approval, không có PROMPT_GUARD_URL; RBAC của chart main (ClusterRole view + quyền ghi
+  apps, list secrets). Loki: chỉ một dòng "possible prompt injection" trong 7 ngày, phiếu 6b0217a4 (11/12 07:44:19Z,
+  source rca, bài B4) với 4 cờ unscanned classifier_not_configured (rca_history, list_events, 2 × search_logs).
+- Ảnh k8shub-approval-unscanned.png (Hình 3.2): /approvals, bộ lọc All, thẻ 6b0217a4, mở trích dẫn list_events;
+  cắt x 250–1100, y 80–718 (CSS px). Đăng nhập local@k8s-hub.dev, mật khẩu chỉ trong biến môi trường; chỉ xem.
+- BC 55 (Hình 3.1, build_vp_ch2.py, bc55): luồng injection.py → approval_service.py → executor/Gatekeeper.
+  BC 53, 54: thêm approvals.plan_digest varchar(64), chat_threads.security_flags jsonb, messages.security_flags jsonb
+  vào reference-project.xml (chép cột risk_flags/trace_id, id mới). Bảng thuộc tính lớp 2.x thêm ba dòng.
+- Báo cáo: tệp mới latex/chuong-3-bao-mat.tex (Mục 3.12, Bảng 3.8–3.12, Hình 3.1–3.2; kết luận Chương 3 chuyển
+  sang đây), main.tex nạp sau chuong-3. Sửa Ch1 (Bảo vệ dữ liệu đầu vào), Ch2 (yêu cầu phi chức năng, bảng thuộc
+  tính ChatThread, Message, Approval, 3NF), Ch3 (3.1, 3.10.3), Mở đầu, Kết luận; 9 tài liệu tham khảo; OPA, OWASP.
+  Biên dịch 174 trang, 49 hình, 53 bảng, 17 đoạn mã, 57 tài liệu; không Overfull.

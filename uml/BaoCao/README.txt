@@ -20,7 +20,8 @@ tools/build_vp_report.py
   Khai báo BC 14 (triển khai), BC 53 (ORM) và BC 54 (ERD). Sinh bao-cao-native.xml, diagram-index.json và
   diagram-list.txt.
 tools/build_vp_ch2.py
-  Khai báo BC 30–52 của Chương 2 theo kiểu hình của quyển mẫu. Sinh bao-cao-ch2-native.xml.
+  Khai báo BC 30–52 của Chương 2 theo kiểu hình của quyển mẫu và BC 55 (biểu đồ hoạt động của Mục 3.12, dùng
+  cùng lớp Act). Sinh bao-cao-ch2-native.xml.
 tools/build_vp_ch4.py
   Khai báo BC 25–29 của Chương 4. Sinh bao-cao-ch4-native.xml.
 tools/reference-project.xml
@@ -37,7 +38,7 @@ tools/vp_ch4.py
     - dời K8s-Hub.vpp sang ../_backup/;
     - nạp reference-project.xml, bao-cao-native.xml, bao-cao-ch2-native.xml và bao-cao-ch4-native.xml vào
       project mới;
-    - xuất 31 hình.
+    - xuất 32 hình.
   Sửa tay trong VP thì không chạy --rebuild, mà chỉ xuất bằng --no-import.
   Mỗi lần xuất, SVG/PDF của mọi hình đổi id clipPath ngẫu nhiên: hình nào không sửa thì lấy lại bản đã commit.
 ../../latex/figures/
@@ -50,7 +51,9 @@ PlantUML/
 ../_backup/
   Các bản K8s-Hub.vpp trước mỗi lần thêm sơ đồ hoặc dựng lại. Chỉ có trên máy, không commit.
 
-Chương 2 dùng BC 30–52, sơ đồ ORM BC 53, sơ đồ ERD BC 54 và sơ đồ triển khai BC 14. Chương 4 dùng BC 25–29.
+Chương 2 dùng BC 30–52, sơ đồ ORM BC 53, sơ đồ ERD BC 54 và sơ đồ triển khai BC 14. Chương 3 dùng BC 55.
+Chương 4 dùng BC 25–29. Ngày 13/12/2026 BC 53, 54 thêm ba cột của migration d28a6c9e4102 (plan_digest,
+hai cột security_flags).
 BC 16–19, 23–24 (năm ERD theo nhóm bảng) đã bỏ ngày 11/12/2026, thay bằng BC 53 và BC 54 vẽ cả 19 bảng như
 quyển mẫu.
 BC 01–13, 15, 20–22 (bản Chương 2 cũ) đã bỏ khỏi project và báo cáo ngày 09/12/2026.
@@ -97,4 +100,5 @@ BC 51 - Package api và services
 BC 52 - Package frontend
 BC 53 - Sơ đồ ORM
 BC 54 - Sơ đồ ERD
+BC 55 - HĐ Kiểm soát dữ liệu công cụ và đề xuất thay đổi
 (UC: use case, HĐ: hoạt động, TT: tuần tự, TTh: trạng thái.)

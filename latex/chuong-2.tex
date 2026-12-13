@@ -146,13 +146,15 @@ Bảo mật & \textbullet\space Các API thao tác dữ liệu yêu cầu ngư�
 \textbullet\space Phân quyền theo ba vai trò, thay đổi vai trò có hiệu lực ngay \newline
 \textbullet\space Mật khẩu được băm bằng bcrypt \newline
 \textbullet\space Phiên đăng nhập dùng access token 60 phút và refresh token 30 ngày \newline
-\textbullet\space Khóa API của nhà cung cấp mô hình và token máy chủ MCP được mã hóa khi lưu \\
+\textbullet\space Khóa API của nhà cung cấp mô hình và token máy chủ MCP được mã hóa khi lưu \newline
+\textbullet\space Dữ liệu đọc từ cụm và từ máy chủ MCP được xem là không đáng tin, giá trị nhạy cảm được che trước khi gửi cho mô hình \\
 \hline
 An toàn thao tác trên cụm & \textbullet\space Hỗ trợ ba chế độ thực thi \texttt{read\_only}, \texttt{require\_approval} và \texttt{auto}, cụm \texttt{lab1} dùng \texttt{require\_approval} \newline
 \textbullet\space Chỉ thao tác trong các namespace được phép, không thay đổi namespace hệ thống, tài nguyên toàn cụm và RBAC \newline
 \textbullet\space Thay đổi được chạy thử trước khi tạo phiếu, trừ lời gọi tới máy chủ MCP \newline
 \textbullet\space Phiếu đề xuất hết hạn sau 60 phút nếu không có người quyết định \newline
-\textbullet\space Phiếu có dấu hiệu chèn lệnh được gắn cờ và không bao giờ tự thực thi \\
+\textbullet\space Phiếu có dấu hiệu chèn lệnh được gắn cờ và không bao giờ tự thực thi \newline
+\textbullet\space Phiếu được ràng buộc với mã băm của kế hoạch và phiên bản của tài nguyên lúc chạy thử \\
 \hline
 Truy vết & \textbullet\space Phiếu đề xuất lưu câu hỏi gốc, người yêu cầu, người quyết định, kế hoạch, kết quả và không bị xóa \newline
 \textbullet\space Lời gọi công cụ, lượt chạy script và thay đổi cấu hình đều được lưu lại \newline
@@ -572,6 +574,8 @@ cluster & String(120) & Có thể rỗng & Tên cụm, lưu dạng văn bản \\
 \hline
 archived & Boolean & Mặc định \texttt{false} & Ẩn khỏi danh sách \\
 \hline
+security\_flags & JSONB & Có thể rỗng & Cờ bảo mật của bằng chứng đã đọc, giữ qua các lượt \\
+\hline
 rca\_run\_id & UUID & Khóa ngoại tới \texttt{RcaRun}, đặt rỗng khi lượt bị xóa & Lượt chẩn đoán làm ngữ cảnh của hội thoại \\
 \hline
 last\_message\_at & DateTime & Có thể rỗng & Sắp xếp danh sách hội thoại \\
@@ -603,6 +607,8 @@ content & Text & Mặc định rỗng & Nội dung \\
 \hline
 reasoning, reasoning\_steps & Text, JSONB & Có thể rỗng & Phần suy luận mô hình trả về \\
 \hline
+security\_flags & JSONB & Có thể rỗng & Cảnh báo bảo mật của lượt trả lời \\
+\hline
 position & Integer & Duy nhất trong hội thoại & Thứ tự trong hội thoại \\
 \hline
 status & String(16) & \texttt{streaming}, \texttt{complete} hoặc \texttt{error} & Trạng thái sinh câu trả lời \\
@@ -618,7 +624,7 @@ prompt\_tokens, completion\_tokens, latency\_ms & Integer & Có thể rỗng & S
 \end{longtable}
 
 \subsubsection{Approval}
-Lớp \texttt{Approval} đại diện cho phiếu đề xuất thay đổi trên cụm. Phiếu vừa chờ quyết định của kỹ sư, vừa là bản ghi lịch sử của thay đổi nên không bị xóa.
+Lớp \texttt{Approval} đại diện cho phiếu đề xuất thay đổi trên cụm. Phiếu vừa chờ quyết định của kỹ sư, vừa là bản ghi lịch sử của thay đổi nên không bị xóa. Sau khi phiếu được tạo, trigger của cơ sở dữ liệu không cho sửa kế hoạch, mã băm, phạm vi, mức nguy hiểm và cờ rủi ro của phiếu (Mục \ref{sec:pi-phe-duyet}).
 
 \begin{longtable}{|L{3.6cm}|L{2.4cm}|L{3.6cm}|L{4.4cm}|}
 \caption{Thuộc tính lớp Approval}\label{tab:lop-approval} \\
@@ -644,6 +650,8 @@ source & String(64) & Bắt buộc & Công cụ tạo phiếu \\
 \hline
 plan & JSONB & Bắt buộc & Kế hoạch đã kiểm tra \\
 \hline
+plan\_digest & String(64) & Có thể rỗng & Mã băm SHA-256 của kế hoạch \\
+\hline
 diff, dry\_run\_output & Text & Có thể rỗng & Kết quả chạy thử \\
 \hline
 status & String(16) & Sáu giá trị ở Hình \ref{fig:46-st-phieu}; mặc định \texttt{pending}; có chỉ mục & Trạng thái phiếu \\
@@ -654,7 +662,7 @@ verify\_ok, verify\_message & Boolean, Text & Có thể rỗng & Kết quả xá
 \hline
 before\_state & JSONB & Có thể rỗng & Đối tượng trước thay đổi, dùng để hoàn tác \\
 \hline
-risk\_flags & JSONB & Có thể rỗng & Dấu hiệu chèn lệnh trong lượt hội thoại \\
+risk\_flags & JSONB & Có thể rỗng & Bằng chứng có dấu hiệu chèn lệnh hoặc chưa được quét \\
 \hline
 requested\_by, requested\_by\_email & UUID, String(320) & Khóa ngoại tới \texttt{User}; email bắt buộc & Người yêu cầu \\
 \hline

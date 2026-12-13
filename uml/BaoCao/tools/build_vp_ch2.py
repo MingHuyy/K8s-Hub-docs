@@ -992,8 +992,63 @@ def bc52():
     return d
 
 
+# ===========================================================================
+# BC 55 - Chapter 3 (section 3.12): control of tool data and change proposals. Checked against app 731696c:
+# nl_command/injection.py (guard: redact, scan + Prompt Guard, persist flags, wrap), approval_service.py
+# (propose: plan digest, flags, request text; approve: re-checks), executor_main.py, Gatekeeper policy (huylm).
+# ===========================================================================
+def bc55():
+    a = Act("55-hd-kiem-soat", "BC 55 - HĐ Kiểm soát dữ liệu công cụ và đề xuất thay đổi",
+            [("Mô hình ngôn ngữ", 180), ("Hệ thống", 350), ("Kỹ sư", 170)], 890)
+    E_ = a.edge
+    a.start("s", 0, 100, 45)
+    a.action("a1", 0, "Yêu cầu gọi\ncông cụ đọc", 100, 80)
+    a.action("a2", 1, "Gọi công cụ trong\nphạm vi namespace", 300, 80)
+    a.action("a3", 1, "Che giá trị nhạy cảm", 300, 150)
+    a.action("a4", 1, "Quét bằng bộ mẫu\nvà Prompt Guard 2", 300, 206)
+    a.decision("d1", 1, 300, 290, "Bị gắn cờ?", qbox=(220, 306))
+    a.action("a5", 1, "Lưu cờ vào hội thoại,\ngửi cảnh báo", 450, 314)
+    a.action("a6", 1, "Bọc dữ liệu untrusted,\nthêm thông báo nếu có cờ", 300, 384)
+    a.action("a7", 0, "Đọc dữ liệu đã bọc,\nviết câu trả lời", 100, 384)
+    a.decision("d2", 0, 100, 470, "Đề xuất\nthay đổi?", qbox=(24, 486))
+    a.action("a8", 1, "Che và phát câu trả lời", 300, 454)
+    a.end("e1", 1, 456, 459)
+    a.action("a9", 1, "Kiểm tra kế hoạch,\nchạy thử dry-run", 300, 522)
+    a.action("a10", 1, "Lưu phiếu kèm câu hỏi gốc,\ncờ rủi ro và mã băm", 300, 592)
+    a.action("a11", 2, "Xem phiếu, cảnh báo\nvà bấm phê duyệt", 615, 592)
+    a.decision("d3", 1, 450, 690, "Đạt các bước\nkiểm tra lại?", qbox=(334, 650))
+    a.action("a12", 1, "Từ chối, yêu cầu\nđề xuất mới", 450, 740)
+    a.end("e3", 1, 450, 814)
+    a.action("a13", 1, "Executor thực thi,\nGatekeeper kiểm tra", 285, 714)
+    a.action("a14", 1, "Xác minh,\nghi kết quả", 285, 790)
+    a.end("e2", 1, 285, 862)
+    D1, D2, D3 = dia(300, 290), dia(100, 470), dia(450, 690)
+    a.flow("s", "a1", [(100, 65), E_("a1", "t")])
+    a.flow("a1", "a2", [E_("a1", "r", 103), E_("a2", "l", 103)])
+    a.flow("a2", "a3", [E_("a2", "b"), E_("a3", "t")])
+    a.flow("a3", "a4", [E_("a3", "b"), E_("a4", "t")])
+    a.flow("a4", "d1", [E_("a4", "b"), D1["t"]])
+    a.flow("d1", "a5", [D1["r"], (450, 290), E_("a5", "t")], "Có", (380, 271))
+    a.flow("d1", "a6", [D1["b"], E_("a6", "t")], "Không", (306, 330))
+    a.flow("a5", "a6", [E_("a5", "b"), (450, 407), E_("a6", "r", 407)])
+    a.flow("a6", "a7", [E_("a6", "l", 407), E_("a7", "r", 407)])
+    a.flow("a7", "d2", [E_("a7", "b"), D2["t"]])
+    a.flow("d2", "a8", [D2["r"], E_("a8", "l", 470)], "Không", (130, 452))
+    a.flow("a8", "e1", [E_("a8", "r", 470), (445, 470)])
+    a.flow("d2", "a9", [D2["b"], (100, 545), E_("a9", "l", 545)], "Có", (106, 505))
+    a.flow("a9", "a10", [E_("a9", "b"), E_("a10", "t")])
+    a.flow("a10", "a11", [E_("a10", "r", 615), E_("a11", "l", 615)])
+    a.flow("a11", "d3", [E_("a11", "b"), (615, 690), D3["r"]])
+    a.flow("d3", "a13", [D3["l"], (285, 690), E_("a13", "t")], "Có", (300, 694))
+    a.flow("d3", "a12", [D3["b"], E_("a12", "t")], "Không", (457, 712))
+    a.flow("a12", "e3", [E_("a12", "b"), (450, 814)])
+    a.flow("a13", "a14", [E_("a13", "b"), E_("a14", "t")])
+    a.flow("a14", "e2", [E_("a14", "b"), (285, 862)])
+    return a.finish()
+
+
 BUILDERS = [bc30, bc31, bc32, bc33, bc34, bc35, bc36, bc37, bc38, bc39, bc40, bc41, bc42, bc43, bc44, bc45, bc46,
-            bc47, bc48, bc49, bc50, bc51, bc52]
+            bc47, bc48, bc49, bc50, bc51, bc52, bc55]
 
 if __name__ == "__main__":
     built = [fn() for fn in BUILDERS]

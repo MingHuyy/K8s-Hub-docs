@@ -7,14 +7,14 @@ theo văn phong quyển mẫu tối 09/12/2026, RCA ba tầng ngày 10/12/2026, 
 trên bộ bài AIOpsLab ngày 11/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-11/12/2026 và có 159 trang, đủ các phần như quyển mẫu:
+13/12/2026 và có 174 trang, đủ các phần như quyển mẫu:
 - bìa (bia.tex) và một trang trắng, không in số trang;
-- 15 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), nhận xét của giảng
+- 17 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), nhận xét của giảng
   viên hướng dẫn và giảng viên phản biện (nhan-xet.tex), mục lục, danh sách
   hình vẽ, danh sách bảng biểu, danh mục từ viết tắt (tu-viet-tat.tex);
-- 141 trang nội dung đánh số Ả Rập;
+- 154 trang nội dung đánh số Ả Rập;
 - một trang trắng cuối quyển (bia-sau.tex).
-Báo cáo có 47 hình, 48 bảng, 17 đoạn mã, 1 thuật toán và 48 tài liệu tham khảo;
+Báo cáo có 49 hình, 53 bảng, 17 đoạn mã, 1 thuật toán và 57 tài liệu tham khảo;
 mọi hình đều
 có tệp thật. Bố cục chạy theo nội dung, không ngắt trang theo từng đề mục để đạt
 số trang cố định.

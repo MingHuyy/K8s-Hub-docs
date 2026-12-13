@@ -107,7 +107,7 @@ Quan sát trợ lý AI & Langfuse ghi dấu vết lời gọi mô hình, công c
 \end{mapping}
 \end{minipage}\par\medskip
 \topic{Bảo vệ dữ liệu đầu vào}
-Log, annotation và nội dung tài nguyên có thể chứa văn bản do ứng dụng hoặc bên thứ ba tạo ra, kể cả những chỉ dẫn cố ý chèn vào để điều khiển mô hình. Vì vậy, khi đưa văn bản vào ngữ cảnh của mô hình ngôn ngữ, hệ thống xem đó là dữ liệu không đáng tin. Bộ kiểm tra (guard) phát hiện một số chỉ dẫn đáng ngờ, gắn cờ rủi ro và lưu câu hỏi gốc cùng đề xuất, còn các giá trị nhạy cảm được che trước khi gửi cho mô hình. Nhật ký đề xuất ghi lại kế hoạch, người quyết định, kết quả và dữ liệu hoàn tác, giúp liên hệ phản hồi của trợ lý với tác động thực tế trên cụm.
+Log, annotation và nội dung tài nguyên có thể chứa văn bản do ứng dụng hoặc bên thứ ba tạo ra, kể cả những chỉ dẫn cố ý chèn vào để điều khiển mô hình. Dạng tấn công này được gọi là prompt injection gián tiếp. OWASP xếp prompt injection ở mục đầu tiên (LLM01) trong danh sách mười rủi ro của ứng dụng dùng mô hình ngôn ngữ \cite{owaspllm01}. Vì vậy, khi đưa văn bản vào ngữ cảnh của mô hình ngôn ngữ, hệ thống xem đó là dữ liệu không đáng tin. Bộ kiểm tra (guard) dùng một bộ mẫu và mô hình phân loại Prompt Guard 2 \cite{promptguard} để phát hiện chỉ dẫn đáng ngờ, gắn cờ rủi ro và lưu câu hỏi gốc cùng đề xuất, còn các giá trị nhạy cảm được che trước khi gửi cho mô hình. Các lớp kiểm soát này được trình bày ở Mục \ref{sec:prompt-injection}. Nhật ký đề xuất ghi lại kế hoạch, người quyết định, kết quả và dữ liệu hoàn tác, giúp liên hệ phản hồi của trợ lý với tác động thực tế trên cụm.
 
 \section{DevOps, tích hợp và triển khai liên tục theo GitOps}
 \label{sec:devops}

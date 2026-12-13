@@ -5,13 +5,15 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 159 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 15 trang đánh số La Mã
+- [Báo cáo PDF](latex/main.pdf): 174 trang, đủ các phần như quyển mẫu: bìa và một trang trắng; 17 trang đánh số La Mã
   (lời cảm ơn, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
-  biểu, danh mục từ viết tắt); 141 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
-  khảo) và một trang trắng cuối quyển; 47 hình, 48 bảng, 17 đoạn mã, 1 thuật toán, 48 tài liệu tham khảo. Bìa theo mẫu của Học
-  viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 11/12/2026. Chương 1, 2, 4
+  biểu, danh mục từ viết tắt); 154 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
+  khảo) và một trang trắng cuối quyển; 49 hình, 53 bảng, 17 đoạn mã, 1 thuật toán, 57 tài liệu tham khảo. Bìa theo mẫu của Học
+  viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 13/12/2026. Chương 1, 2, 4
   được rà theo bản `b9d406d`; phần RCA ba tầng của Chương 3 theo bản `c219610`, đánh giá trên mười bài định vị lỗi
-  của AIOpsLab (kết quả trong `danh-gia-aiopslab/results/`, chấm bằng hàm chấm của AIOpsLab). Chương 2 viết lại theo đúng khung chương phân tích và
+  của AIOpsLab (kết quả trong `danh-gia-aiopslab/results/`, chấm bằng hàm chấm của AIOpsLab). Mục 3.12 (prompt
+  injection và kiểm soát thực thi công cụ, tệp `latex/chuong-3-bao-mat.tex`) theo bản `731696c` và biên bản trong
+  `K8s-Hub/docs/security/`. Chương 2 viết lại theo đúng khung chương phân tích và
   thiết kế của quyển mẫu. Toàn bộ văn bản (mở đầu, bốn chương, kết luận) viết theo văn phong và câu chữ của quyển
   mẫu nhưng không chép văn bản của mẫu. Mọi hình đã có tệp thật, không còn khung giữ chỗ.
 - [Nguồn LaTeX chính](latex/main.tex) và các tệp `chuong-*.tex` trong `latex/`.
@@ -131,7 +133,9 @@ Chương 4 dùng 15 hình:
 
 Chương 1–4 được đối chiếu với bản đang chạy trên `lab1` (app `b9d406d`, build Jenkins #6, GitOps `0fd28bf`);
 dữ kiện cụm được đọc bằng lệnh chỉ đọc. Chương 4 chỉ trình bày luồng CI/CD thành công.
-Chương 3 có kết quả đánh giá ban đầu lấy từ lần chạy `rca_eval` đã lưu ngày 08/10/2026; không chạy lại.
+Chương 3 đánh giá RCA trên bộ bài AIOpsLab (11/12/2026). Mục 3.12 ghi rõ nơi chạy của từng kết quả về prompt
+injection: cụm kind (10/2026), máy phát triển và bộ thử riêng trên `lab1` (09/12/2026); ứng dụng chính trên `lab1`
+chưa bật chế độ siết quyền và chưa có Prompt Guard.
 Theo quyết định của người dùng ngày 08/12/2026, báo cáo hiện địa chỉ mạng thật của cụm.
 Ảnh K8s-Hub, Jenkins và Argo CD được chụp ngày 09/12/2026 bằng tài khoản người dùng cấp, chỉ xem, không thay đổi gì;
 mật khẩu không nằm trong repo.

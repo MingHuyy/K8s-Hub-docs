@@ -29,7 +29,8 @@ Nguồn để viết phần hạ tầng và CI/CD:
 
 **Bản clone cục bộ.** Trên máy cũ, `K8s-Hub` có HEAD `49410f6` và `K8s-Hub-Gitops` có HEAD `2e3f420`. Trên máy
 `d:/a/New folder/` (08/12/2026), hai bản clone đã ở đúng bản đang chạy trên lab1: app `b9d406d`, GitOps `0fd28bf`.
-Đừng tự `git pull`; nếu cần nội dung mới thì hỏi người dùng.
+Đừng tự `git pull`; nếu cần nội dung mới thì hỏi người dùng. Lần pull gần nhất do người dùng yêu cầu (13/12/2026): cả
+ba repo đã ở bản mới nhất trên main (app `731696c`, GitOps `a5dcd84`), không có commit mới.
 
 Bố cục quyển mẫu gồm: Mở đầu · tổng quan và công nghệ · phân tích thiết kế · kỹ thuật · hệ thống (cài đặt,
 demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự nêu hạn chế "chưa triển khai CI/CD tự động". Đây là
@@ -116,7 +117,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
    tên/IP Tailscale (`lab1.taild5cf9f.ts.net`, `100.79.43.51`), URL Jenkins/Rancher, chủ repo `hoango277`. Ảnh chụp
    màn hình vẫn phải che token và mật khẩu.
 6. **Mốc mã nguồn.** Chương 1–4 đối chiếu với bản đang chạy `b9d406d` (build Jenkins #6, ngày 06/12/2026). Từ
-   `d4919eb` tới `b9d406d` không đổi models/migrations nên ERD Chương 2 vẫn đúng.
+   `d4919eb` tới `b9d406d` không đổi models/migrations nên ERD Chương 2 vẫn đúng. Từ 13/12/2026, Mục 3.12 (prompt
+   injection) đối chiếu với `731696c`; ERD, ORM và bảng thuộc tính lớp đã thêm ba cột của migration `d28a6c9e4102`.
 7. **Văn phong và câu chữ theo quyển mẫu (bắt buộc, người dùng yêu cầu 09/12/2026).** Mọi phần viết theo văn phong
    và cách dùng từ của quyển mẫu; **không tự đổi văn phong**. Trước khi viết một mục, đọc mục tương ứng của mẫu.
    - Câu ngắn, tự nhiên, dùng các cách mở đầu quen thuộc của mẫu: "Use case này mô tả quy trình cho phép…", "Thông
@@ -191,10 +193,11 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 
 ## Quy ước sơ đồ (Visual Paradigm)
 
-- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **55**. BC 01–13,
+- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **56**. BC 01–13,
   15, 20–22 (Chương 2 cũ) đã bỏ ngày 09/12/2026, BC 16–19, 23, 24 (năm ERD theo nhóm bảng) bỏ ngày
   11/12/2026; số của chúng không dùng lại.
-- Cả 31 hình (BC 14, 25–54) đều vẽ trong VP theo cùng một cách:
+- Cả 32 hình (BC 14, 25–55) đều vẽ trong VP theo cùng một cách (BC 55 của Mục 3.12 nằm trong `build_vp_ch2.py`, hàm
+  `bc55`, vì dùng lớp `Act` của biểu đồ hoạt động có làn):
   1. Khai báo hình, toạ độ, đường nối và vị trí nhãn bằng Python: BC 14, 53, 54 trong
      `uml/BaoCao/tools/build_vp_report.py`, BC 30–52 trong `build_vp_ch2.py`, BC 25–29 trong `build_vp_ch4.py`. Cả ba
      dùng `vpxml.py`. Chạy script để sinh `uml/BaoCao/bao-cao-native.xml` (kèm `diagram-index.json`,
@@ -272,7 +275,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   canvas, có thể đè lên hình. `vp_ch4.py` giữ nguyên dòng này, nới canvas thêm 18 px và dời nó xuống dải trống
   (`move_footer_below`). Không xoá dòng này. Khi vẽ sơ đồ mới, để góc dưới phải trống.
 - `--rebuild` tự sao lưu `.vpp`. Nếu nạp mà không kèm `--rebuild`, sao lưu tay sang `uml/_backup/` trước. Bản gần
-  nhất: `K8s-Hub.20261209-094406-truoc-dung-lai.vpp`.
+  nhất: `K8s-Hub.20261213-202245-truoc-dung-lai.vpp`. Các lần `--rebuild` vẫn chạy được khi cửa sổ VP đang mở (tiến
+  trình GUI mở từ 09/12), miễn là dự án `K8s-Hub.vpp` không mở trong VP.
 - Ảnh chụp màn hình (PNG) để trong `latex/figures/screens/`. Giao diện không cần đăng nhập (Prometheus 30090,
   Hubble 31235, Alloy 31245, trang /login của K8s-Hub) chụp được bằng Edge headless:
   `msedge --headless=new --hide-scrollbars --user-data-dir=<scratch> --force-device-scale-factor=2
@@ -343,10 +347,11 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 11/12/2026 (khuya): 159 trang (2 bìa, 15 La Mã, 141 nội dung, 1 trang trắng cuối), 47 hình, 48 bảng, 17 đoạn
-mã, 1 thuật toán, 48 tài liệu tham khảo; không Overfull, 1 Underfull nhẹ. Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–95
-(Mục 3.11 đánh giá trên AIOpsLab), Ch4 96–135, Kết luận 136–137, Tài liệu tham khảo 138–141. Các đoạn dưới đây là
-lịch sử của các bản trước.
+Cập nhật 13/12/2026: 174 trang (2 bìa, 17 La Mã, 154 nội dung, 1 trang trắng cuối), 49 hình, 53 bảng, 17 đoạn mã, 1
+thuật toán, 57 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ (bảng yêu cầu phi chức năng Chương 2, đoạn sau
+triển khai ở 4.10.5). Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–107 (Mục 3.11 đánh giá trên AIOpsLab 89–94, Mục 3.12
+prompt injection 95–106, tệp `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 108–147, Kết luận 148–149, Tài liệu
+tham khảo 150–154. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -397,7 +402,7 @@ triển, tài liệu tham khảo, trang cuối. Quyển mẫu không dùng lời
 | RCA ba tầng (Multi-source BARO + đồ thị sự kiện + LLM), sửa qua nhiều lần chạy, bản đánh giá `b6ca0aa` (build trên máy dev, GitOps, Argo CD) | xong |
 | Chạy `run_eval.py --name 20261210-final5` trên `b6ca0aa` (cửa sổ 6 phút, 18 trường hợp, 20:27–23:45 UTC), chấm tay | xong |
 | Mục 3.10.1 (Quy trình, Cách chấm, Kết quả: Bảng 3.7, 3.8), Kết luận Chương 3, Mở đầu, Kết luận, Chương 1 (đoạn BARO, bảng công nghệ), Chương 4 (Beyla 10 s), 3 tài liệu tham khảo, 3 từ viết tắt, DOI-CHIEU, HUONG-DAN, README | xong (11/12) |
-| Phần prompt injection (luồng mới `c52c0ba`): build Jenkins, chạy thật trên lab1, rồi viết báo cáo | **người dùng tạm dừng** (10/12) |
+| Phần prompt injection (luồng mới `c52c0ba`): build Jenkins, chạy thật trên lab1, rồi viết báo cáo | báo cáo **xong** (13/12): Mục 3.12 viết từ mã `731696c` và biên bản `docs/security/`, chưa chạy demo mới trên lab1; ứng dụng chính vẫn `SECURITY_HARDENED: false`, chưa có Prompt Guard |
 | Thay đánh giá bằng bộ bài AIOpsLab: chạy 10 bài trên lab1 (`danh-gia-aiopslab/`), sửa K8s-Hub theo nguyên nhân chung tới `c219610`, viết Mục 3.11, sửa Mở đầu, Kết luận, Ch1, Ch2, Ch4, tài liệu tham khảo, từ viết tắt, DOI-CHIEU, HUONG-DAN, README | xong (11/12), 10/10 bài đạt 100% |
 
 - Người dùng không muốn báo cáo nhắc tới việc thử chạy hai luồng song song; chỉ báo cáo kết quả. Lần thử đó (bản
@@ -869,3 +874,19 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   của `k8s-hub-ci`, Argo CD tự đồng bộ, cả chuỗi khoảng 20 phút. Chụp lại 4 ảnh Mục 4.10 (lịch sử Argo CD chỉ mục
   `a5dcd84`, stage view #16–#19, sự kiện Loki, cây Argo CD), viết lại 4.10.2–4.10.5 theo build #19, tám phiên bản.
   Biên dịch 159 trang, không Overfull.
+- **13/12/2026**: Người dùng yêu cầu pull cả ba repo (không có commit mới) rồi viết phần prompt injection.
+  - Đọc mã `731696c` (`injection.py`, `prompt_guard.py`, `prompt_guard_main.py`, `policy.py`, `approval_service.py`,
+    `executor_main.py`, `mcp.py`, `redact.py`, `streaming.py`, giao diện thẻ phê duyệt), biên bản của MingHuyy trong
+    `K8s-Hub/docs/security/` và `backend/evals/security/results/`, chart nhánh `huylm` của GitOps (chưa merge).
+  - Đọc lab1 (chỉ đọc): ConfigMap backend `SECURITY_HARDENED=false`, `K8S_ALLOW_LOCAL_EXECUTOR=true`, không có
+    `PROMPT_GUARD_URL`; ba namespace thử ngày 09/12 vẫn còn (Gatekeeper v3.23.0, executor image `b9d406d`); Loki chỉ có
+    phiếu `6b0217a4` (bài B4) mang 4 cờ `unscanned`. JUnit build #19 qua API Jenkins: 599 test, 90 test bảo mật.
+  - Viết `latex/chuong-3-bao-mat.tex`: Mục 3.12 (mô hình mối đe dọa, đối chiếu bảy biện pháp OWASP, đánh dấu và phát
+    hiện, Prompt Guard 2, cờ rủi ro và ràng buộc phê duyệt, giới hạn quyền, che giá trị nhạy cảm, kiểm thử theo nơi chạy,
+    trạng thái trên lab1 và hạn chế), chuyển kết luận Chương 3 sang tệp này. Hình 3.1 là BC 55 (biểu đồ hoạt động), Hình
+    3.2 là ảnh thẻ phê duyệt `6b0217a4` trên lab1 (đăng nhập bằng tài khoản người dùng cấp, chỉ xem).
+  - VP: thêm ba cột bảo mật vào `reference-project.xml` (BC 53, 54), thêm BC 55; `--rebuild` (sao lưu
+    `uml/_backup/K8s-Hub.20261213-202245-truoc-dung-lai.vpp`), lấy lại bản commit của các hình khác.
+  - Sửa Ch1 (Bảo vệ dữ liệu đầu vào), Ch2 (yêu cầu phi chức năng, bảng thuộc tính ChatThread, Message, Approval, 3NF),
+    Ch3 (3.1, 3.10.3), Mở đầu, Kết luận (kết quả, hạn chế, hướng phát triển); 9 tài liệu tham khảo; từ viết tắt OPA, OWASP.
+  - Biên dịch 174 trang, 49 hình, 53 bảng; không Overfull. Ghi nguồn vào `latex/DOI-CHIEU.txt`.

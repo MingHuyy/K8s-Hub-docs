@@ -1,10 +1,11 @@
 % FILE: chuong-3.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.002
+% VERSION: 20261213.001
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Chapter 3: agent orchestration, event model, topology, detectors, causal graph,
 %   Personalized PageRank ranking, feedback, LLM report and automatic fix proposal, evaluation on AIOpsLab.
+%   The prompt-injection section 3.12 and the chapter conclusion are in chuong-3-bao-mat.tex (13/12/2026).
 % REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
 % KNOWN WARNINGS: Agent and report sections checked against app b9d406d; RCA sections (three layers,
 %   rules, Algorithm 3.1) against app c219610, the version the AIOpsLab run ranked with (137 rules,
@@ -18,7 +19,7 @@
 \chapter{Kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc}
 \label{chap:kythuat}
 \section{Tổng quan phương pháp xử lý}
-K8s-Hub sử dụng hai cơ chế xử lý chính. Cơ chế thứ nhất là trợ lý hội thoại (agent), tự chọn công cụ cần gọi dựa trên câu hỏi và dữ liệu thu được ở từng bước. Cơ chế thứ hai là quy trình phân tích nguyên nhân gốc (pipeline RCA), tổ chức sự kiện, áp dụng luật và tính điểm theo một thuật toán xác định. Với cùng một bộ dữ liệu, pipeline RCA luôn cho cùng một kết quả. Sau khi có kết quả xếp hạng, mô hình ngôn ngữ (LLM) được dùng để kiểm chứng lại bằng chứng và viết báo cáo cho người vận hành.
+K8s-Hub sử dụng hai cơ chế xử lý chính. Cơ chế thứ nhất là trợ lý hội thoại (agent), tự chọn công cụ cần gọi dựa trên câu hỏi và dữ liệu thu được ở từng bước. Cơ chế thứ hai là quy trình phân tích nguyên nhân gốc (pipeline RCA), tổ chức sự kiện, áp dụng luật và tính điểm theo một thuật toán xác định. Với cùng một bộ dữ liệu, pipeline RCA luôn cho cùng một kết quả. Sau khi có kết quả xếp hạng, mô hình ngôn ngữ (LLM) được dùng để kiểm chứng lại bằng chứng và viết báo cáo cho người vận hành. Cả hai cơ chế đều đọc dữ liệu do ứng dụng hoặc bên thứ ba tạo ra, nên dùng chung các lớp kiểm soát prompt injection và kiểm soát thực thi công cụ được trình bày ở Mục \ref{sec:prompt-injection}.
 
 Phần RCA gồm ba tầng. Tầng thứ nhất dùng Multi-source BARO \cite{baro,rcaeval} để xác định dịch vụ có metrics và log lệch nhiều nhất so với lúc bình thường. Tầng thứ hai dựng đồ thị sự kiện theo hướng tiếp cận của Groot \cite{groot} và xếp hạng nguyên nhân bằng Personalized PageRank, để giải thích điều đã xảy ra với dịch vụ theo các khái niệm của Kubernetes. Tầng thứ ba dùng mô hình ngôn ngữ để kiểm chứng kết quả bằng các công cụ đọc dữ liệu và viết báo cáo. Cơ sở khoa học của các kỹ thuật này được trình bày ở Mục \ref{sec:co-so-rca}. BARO được chạy bằng mã nguồn của nhóm tác giả. Tập luật, cách ghép hai tầng đầu, hàm xếp hạng và cơ chế học trọng số do nhóm tự xây dựng. Bảng \ref{tab:dau-ra-suy-luan} trình bày đầu vào, biểu diễn trung gian và đầu ra của quá trình phân tích.
 \par\medskip\noindent\begin{minipage}{\linewidth}
@@ -253,7 +254,7 @@ Kết quả xếp hạng được lưu riêng với báo cáo, nên người dù
 \item Bản sửa gắn với một trong ba sự kiện đầu của chuỗi giải thích của nguyên nhân gốc đó.
 \end{itemize}
 
-Đề xuất được tạo bằng cùng một hàm với nút đề xuất thủ công. Hệ thống chạy thử phía máy chủ (server-side dry-run), tạo phần chênh lệch và lưu bản ghi Approval ở trạng thái chờ duyệt, với vai trò người yêu cầu là \texttt{user}. Do đó, bản sửa từ RCA không bao giờ tự thực thi, kể cả khi hệ thống ở chế độ \texttt{auto}. Nếu bằng chứng được trích dẫn có dấu hiệu chứa chỉ dẫn chèn vào (prompt injection), các dấu hiệu này được chuyển thành cờ rủi ro trên thẻ phê duyệt.
+Đề xuất được tạo bằng cùng một hàm với nút đề xuất thủ công. Hệ thống chạy thử phía máy chủ (server-side dry-run), tạo phần chênh lệch và lưu bản ghi Approval ở trạng thái chờ duyệt, với vai trò người yêu cầu là \texttt{user}. Do đó, bản sửa từ RCA không bao giờ tự thực thi, kể cả khi hệ thống ở chế độ \texttt{auto}. Nếu bằng chứng của báo cáo có dấu hiệu chứa chỉ dẫn chèn vào (prompt injection) hoặc chưa được quét, các cờ này được chuyển thành cờ rủi ro trên thẻ phê duyệt (Mục \ref{sec:prompt-injection}).
 
 Kết quả của bước này được lưu trong trường \texttt{auto\_fix} của báo cáo với một trong ba trạng thái là đã đề xuất (kèm mã Approval), bỏ qua (kèm lý do) hoặc thất bại (kèm lỗi). Mỗi lượt chẩn đoán chỉ được tự đề xuất một lần. Lỗi ở bước này không ảnh hưởng tới báo cáo đã tạo.
 
@@ -368,10 +369,3 @@ Báo cáo của mô hình ngôn ngữ kết luận đúng dịch vụ ở 9/10 b
 Thời gian định vị của AIOpsLab gồm 120 giây chờ của tác nhân, thời gian của phần tất định và thời gian viết báo cáo. TTL của mười bài từ 137 đến 271 giây, trung bình 198 giây. Phần tất định của lượt chẩn đoán đầu tiên sau mỗi lần backend khởi động lại mất từ 29 đến 85 giây (B1, B4, B6, B7, B8, B10), các lượt còn lại mất từ 2,1 đến 3,5 giây. Bước viết báo cáo mất từ 10 đến 60 giây, trung bình 33 giây. Mỗi báo cáo dùng từ 2.655 đến 21.286 token đầu vào, trung bình 13.359 token, từ 1.076 đến 3.219 token đầu ra và từ 0 đến 4 lần gọi công cụ.
 
 Đánh giá này còn một số giới hạn. Thứ nhất, mỗi bài chỉ được chạy một lần và số bài còn ít, chỉ gồm nhiệm vụ định vị trên hai ứng dụng. Thứ hai, các lần sửa ở Bảng \ref{tab:aiopslab-sua} được thực hiện khi quan sát chính các bài này. Nhóm chỉ sửa theo nguyên nhân chung, nhưng kết quả trên các bài và ứng dụng khác vẫn có thể thấp hơn. Thứ ba, các lỗi mạng của HotelReservation không được đánh giá vì Beyla không đọc được request của ứng dụng này. Cuối cùng, \texttt{lab1} là cụm một nút, nên các bài cần nhiều nút hoặc nhiều tài nguyên chưa được chạy.
-
-\section{Kết luận chương}
-Chương 3 đã trình bày hai kỹ thuật chính của K8s-Hub là điều phối trợ lý hội thoại và phân tích nguyên nhân gốc. Trợ lý được điều phối bằng đồ thị LangGraph gồm hai nút, có giới hạn số vòng gọi công cụ và điều kiện dừng rõ ràng, nên mỗi lượt hội thoại đều kết thúc sau một số bước giới hạn.
-
-Đối với phân tích nguyên nhân gốc, pipeline chuyển dữ liệu từ trạng thái Kubernetes, sự kiện, metrics, log và trace thành các sự kiện có cấu trúc. Tầng thứ nhất dùng Multi-source BARO để xác định các dịch vụ bị lỗi từ metrics và log. Tầng thứ hai dựng đồ thị nhân quả theo luật có xét quan hệ topology và thứ tự thời gian, rồi xếp hạng nguyên nhân bằng Personalized PageRank kết hợp hệ số ưu tiên và hệ số học từ phản hồi của kỹ sư. Mô hình ngôn ngữ chỉ được dùng sau phần tính toán tất định để kiểm chứng, viết báo cáo và chọn bản sửa trong danh sách cho phép. Bản sửa của nguyên nhân gốc đã được xác nhận được tự động đưa vào hàng chờ phê duyệt, nhưng chỉ được thực thi khi có người phê duyệt.
-
-Mô-đun phân tích nguyên nhân gốc được đánh giá trên mười bài định vị lỗi của AIOpsLab, với hai ứng dụng HotelReservation và SocialNetwork của bộ DeathStarBench chạy trên \texttt{lab1}. Đề bài, cách tạo lỗi và hàm chấm đều lấy nguyên từ AIOpsLab. K8s-Hub trả lời đúng cả mười bài, còn báo cáo của mô hình ngôn ngữ kết luận đúng dịch vụ ở chín bài. Trong quá trình chạy, nhóm đã sửa năm điểm yếu chung của K8s-Hub, như chưa ghi nhận việc sửa một Service hay chưa đọc được tên dịch vụ trong tệp cấu hình của ứng dụng. Chương \ref{chap:trienkhai} trình bày môi trường triển khai và hệ thống quan sát cung cấp dữ liệu cho các kỹ thuật này.

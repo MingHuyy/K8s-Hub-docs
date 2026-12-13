@@ -80,6 +80,7 @@ FIGURES = {  # VP diagram name -> file name used by the LaTeX sources
     "BC 52 - Package frontend": "52-pk-frontend",
     "BC 53 - Sơ đồ ORM": "53-orm",
     "BC 54 - Sơ đồ ERD": "54-erd",
+    "BC 55 - HĐ Kiểm soát dữ liệu công cụ và đề xuất thay đổi": "55-hd-kiem-soat",
 }
 NOISE = ("\tat ", "Caused by", "java.io.IOException: Cannot run program \"wmic\"", "OpenJDK", "WARNING:",
          "start startup", "getLicenseKey", "finish startup", "\t...", "[Key-Mapping]")

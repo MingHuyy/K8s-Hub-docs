@@ -1736,7 +1736,17 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="dec6e9ea7df2698c" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="last_message_at">
+            <Model id="dec6e9ea7df2698c" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="security_flags">
+              <ModelProperties>
+                <StringProperty name="modelType" displayName="modelType" value="Attribute" />
+                <StringProperty name="name" displayName="name" value="security_flags" />
+                <TextModelProperty name="type" displayName="type">
+                  <StringValue value="JSON" />
+                </TextModelProperty>
+                <StringProperty name="visibility" displayName="visibility" value="private" />
+              </ModelProperties>
+            </Model>
+            <Model id="5113a49ab7b142e2" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="last_message_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="last_message_at" />
@@ -1746,7 +1756,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="5113a49ab7b142e2" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="created_at">
+            <Model id="3784475c7d82bdc5" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="created_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="created_at" />
@@ -1756,7 +1766,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="3784475c7d82bdc5" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="updated_at">
+            <Model id="72f70666e25bc791" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="updated_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="updated_at" />
@@ -1838,7 +1848,17 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="0bfa2ed156956b90" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="position">
+            <Model id="0bfa2ed156956b90" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="security_flags">
+              <ModelProperties>
+                <StringProperty name="modelType" displayName="modelType" value="Attribute" />
+                <StringProperty name="name" displayName="name" value="security_flags" />
+                <TextModelProperty name="type" displayName="type">
+                  <StringValue value="JSON" />
+                </TextModelProperty>
+                <StringProperty name="visibility" displayName="visibility" value="private" />
+              </ModelProperties>
+            </Model>
+            <Model id="4a32cfdfa6d3dc7b" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="position">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="position" />
@@ -1848,7 +1868,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="4a32cfdfa6d3dc7b" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="status">
+            <Model id="03be33526ede38cd" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="status">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="status" />
@@ -1858,7 +1878,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="03be33526ede38cd" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="error">
+            <Model id="bf4882dd20d2e6b4" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="error">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="error" />
@@ -1868,7 +1888,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="bf4882dd20d2e6b4" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="trace_id">
+            <Model id="4d70df0ea9dd3fb7" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="trace_id">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="trace_id" />
@@ -1878,7 +1898,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="4d70df0ea9dd3fb7" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="provider">
+            <Model id="c1266e891c2038d4" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="provider">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="provider" />
@@ -1888,7 +1908,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="c1266e891c2038d4" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="model">
+            <Model id="8f72ad1ae8a10615" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="model">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="model" />
@@ -1898,7 +1918,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="8f72ad1ae8a10615" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="prompt_tokens">
+            <Model id="a6db573b6711b42a" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="prompt_tokens">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="prompt_tokens" />
@@ -1908,7 +1928,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="a6db573b6711b42a" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="completion_tokens">
+            <Model id="73726680f685e50c" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="completion_tokens">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="completion_tokens" />
@@ -1918,7 +1938,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="73726680f685e50c" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="latency_ms">
+            <Model id="5ee6a2c10aa32ec8" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="latency_ms">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="latency_ms" />
@@ -1928,7 +1948,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="5ee6a2c10aa32ec8" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="created_at">
+            <Model id="06791e0fa76c7bff" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="created_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="created_at" />
@@ -1938,7 +1958,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="06791e0fa76c7bff" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="updated_at">
+            <Model id="5f2584532a1abd27" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="updated_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="updated_at" />
@@ -2176,7 +2196,17 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="deea5f966d761e83" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="diff">
+            <Model id="deea5f966d761e83" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="plan_digest">
+              <ModelProperties>
+                <StringProperty name="modelType" displayName="modelType" value="Attribute" />
+                <StringProperty name="name" displayName="name" value="plan_digest" />
+                <TextModelProperty name="type" displayName="type">
+                  <StringValue value="String" />
+                </TextModelProperty>
+                <StringProperty name="visibility" displayName="visibility" value="private" />
+              </ModelProperties>
+            </Model>
+            <Model id="defd2cc9c2b9e30a" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="diff">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="diff" />
@@ -2186,7 +2216,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="defd2cc9c2b9e30a" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="dry_run_output">
+            <Model id="5c16ff523bc3408c" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="dry_run_output">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="dry_run_output" />
@@ -2196,7 +2226,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="5c16ff523bc3408c" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="status">
+            <Model id="41a3f3f0cc9d0acf" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="status">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="status" />
@@ -2206,7 +2236,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="41a3f3f0cc9d0acf" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="reason">
+            <Model id="fd2a617b258a24c3" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="reason">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="reason" />
@@ -2216,7 +2246,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="fd2a617b258a24c3" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="result">
+            <Model id="4db4a839cfbed2af" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="result">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="result" />
@@ -2226,7 +2256,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="4db4a839cfbed2af" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="verify_ok">
+            <Model id="1be912d6d16e2d42" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="verify_ok">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="verify_ok" />
@@ -2236,7 +2266,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="1be912d6d16e2d42" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="verify_message">
+            <Model id="3f7eee165a5f8d6b" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="verify_message">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="verify_message" />
@@ -2246,7 +2276,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="3f7eee165a5f8d6b" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="requested_by_email">
+            <Model id="771023e5be3c1783" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="requested_by_email">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="requested_by_email" />
@@ -2256,7 +2286,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="771023e5be3c1783" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="decided_by_email">
+            <Model id="4ce26814a04f629d" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="decided_by_email">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="decided_by_email" />
@@ -2266,7 +2296,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="4ce26814a04f629d" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="decided_at">
+            <Model id="8a082ac255d3e9c3" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="decided_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="decided_at" />
@@ -2276,7 +2306,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="8a082ac255d3e9c3" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="executed_at">
+            <Model id="1fdeb4d3f75ccdfa" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="executed_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="executed_at" />
@@ -2286,7 +2316,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="1fdeb4d3f75ccdfa" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="tool_call_id">
+            <Model id="4608db75392ddc22" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="tool_call_id">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="tool_call_id" />
@@ -2296,7 +2326,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="4608db75392ddc22" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="request_text">
+            <Model id="550eb4112d8b3915" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="request_text">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="request_text" />
@@ -2306,7 +2336,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="550eb4112d8b3915" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="risk_flags">
+            <Model id="2b8896b99d9978c9" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="risk_flags">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="risk_flags" />
@@ -2316,7 +2346,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="2b8896b99d9978c9" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="before_state">
+            <Model id="3f227129b4a4b9a3" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="before_state">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="before_state" />
@@ -2326,7 +2356,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="3f227129b4a4b9a3" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="created_at">
+            <Model id="6cbfe2b0694d3f8b" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="created_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="created_at" />
@@ -2336,7 +2366,7 @@
                 <StringProperty name="visibility" displayName="visibility" value="private" />
               </ModelProperties>
             </Model>
-            <Model id="6cbfe2b0694d3f8b" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="expires_at">
+            <Model id="ebdd9b12e7f41353" modelType="Attribute" displayModelType="Attribute" composite="true" considerDefaultProperties="false" name="expires_at">
               <ModelProperties>
                 <StringProperty name="modelType" displayName="modelType" value="Attribute" />
                 <StringProperty name="name" displayName="name" value="expires_at" />
@@ -4239,7 +4269,7 @@
           <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="177" height="22" side="FreeMove" visible="true" />
           <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
         </Shape>
-        <Shape shapeType="Class" name="ChatThread" id="2a53320e999f1ae3" model="7180ac8142c5c8db" x="640" y="520" width="185" height="142" zorder="26">
+        <Shape shapeType="Class" name="ChatThread" id="2a53320e999f1ae3" model="7180ac8142c5c8db" x="640" y="520" width="185" height="156" zorder="26">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="7180ac8142c5c8db" />
@@ -4247,7 +4277,7 @@
             <IntegerProperty name="x" displayName="x" value="640" />
             <IntegerProperty name="y" displayName="y" value="520" />
             <IntegerProperty name="width" displayName="width" value="185" />
-            <IntegerProperty name="height" displayName="height" value="142" />
+            <IntegerProperty name="height" displayName="height" value="156" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="26" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
             <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
@@ -4263,7 +4293,7 @@
           <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="181" height="22" side="FreeMove" visible="true" />
           <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
         </Shape>
-        <Shape shapeType="Class" name="Message" id="f757a58d2a08e618" model="b76fa624542ba093" x="643" y="720" width="179" height="268" zorder="27">
+        <Shape shapeType="Class" name="Message" id="f757a58d2a08e618" model="b76fa624542ba093" x="643" y="720" width="179" height="282" zorder="27">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="b76fa624542ba093" />
@@ -4271,7 +4301,7 @@
             <IntegerProperty name="x" displayName="x" value="643" />
             <IntegerProperty name="y" displayName="y" value="720" />
             <IntegerProperty name="width" displayName="width" value="179" />
-            <IntegerProperty name="height" displayName="height" value="268" />
+            <IntegerProperty name="height" displayName="height" value="282" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="27" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
             <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
@@ -4311,7 +4341,7 @@
           <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="150" height="22" side="FreeMove" visible="true" />
           <FillColor color="Cr:122,207,245,255" style="1" transparency="0" type="1" />
         </Shape>
-        <Shape shapeType="Class" name="Approval" id="fa42e95ddfe6a0fa" model="4963c6d4a675ede3" x="1260" y="560" width="181" height="394" zorder="29">
+        <Shape shapeType="Class" name="Approval" id="fa42e95ddfe6a0fa" model="4963c6d4a675ede3" x="1260" y="560" width="181" height="408" zorder="29">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="4963c6d4a675ede3" />
@@ -4319,7 +4349,7 @@
             <IntegerProperty name="x" displayName="x" value="1260" />
             <IntegerProperty name="y" displayName="y" value="560" />
             <IntegerProperty name="width" displayName="width" value="181" />
-            <IntegerProperty name="height" displayName="height" value="394" />
+            <IntegerProperty name="height" displayName="height" value="408" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="29" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
             <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
@@ -4960,23 +4990,23 @@
             <Point x="1260" y="600" />
           </Points>
         </Connector>
-        <Connector shapeType="Association" connectorStyle="Follow Diagram" from="2a53320e999f1ae3" to="f757a58d2a08e618" name="" id="e49f6d6b52409d78" model="ad7d745ae4c3a933" x="718" y="648" width="28" height="86" zorder="500">
+        <Connector shapeType="Association" connectorStyle="Follow Diagram" from="2a53320e999f1ae3" to="f757a58d2a08e618" name="" id="e49f6d6b52409d78" model="ad7d745ae4c3a933" x="718" y="662" width="28" height="72" zorder="500">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="ad7d745ae4c3a933" />
             </ModelRefProperty>
             <IntegerProperty name="x" displayName="x" value="718" />
-            <IntegerProperty name="y" displayName="y" value="648" />
+            <IntegerProperty name="y" displayName="y" value="662" />
             <IntegerProperty name="width" displayName="width" value="28" />
-            <IntegerProperty name="height" displayName="height" value="86" />
+            <IntegerProperty name="height" displayName="height" value="72" />
             <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
             <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
             <BooleanProperty name="hasMultiplicityAShape" displayName="hasMultiplicityAShape" value="true" />
-            <RectangleProperty name="multiplicityARectangle" displayName="multiplicityARectangle" value="Re:736.0,666.0,12.7,18.0" />
+            <RectangleProperty name="multiplicityARectangle" displayName="multiplicityARectangle" value="Re:736.0,680.0,12.7,18.0" />
             <BooleanProperty name="hasMultiplicityBShape" displayName="hasMultiplicityBShape" value="true" />
             <RectangleProperty name="multiplicityBRectangle" displayName="multiplicityBRectangle" value="Re:736.0,698.0,24.0,18.0" />
             <BooleanProperty name="hasRoleAShape" displayName="hasRoleAShape" value="true" />
-            <RectangleProperty name="roleARectangle" displayName="roleARectangle" value="Re:688.0,666.0,40.0,18.0" />
+            <RectangleProperty name="roleARectangle" displayName="roleARectangle" value="Re:688.0,680.0,40.0,18.0" />
             <BooleanProperty name="hasRoleBShape" displayName="hasRoleBShape" value="true" />
             <RectangleProperty name="roleBRectangle" displayName="roleBRectangle" value="Re:667.3,698.0,60.7,18.0" />
             <BooleanProperty name="showFromRoleVisibility" displayName="showFromRoleVisibility" value="false" />
@@ -4986,9 +5016,9 @@
           <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
             <Stroke />
           </Line>
-          <Caption x="724" y="642" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Caption x="724" y="656" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
           <Points>
-            <Point x="732" y="662" />
+            <Point x="732" y="676" />
             <Point x="732" y="720" />
           </Points>
         </Connector>
@@ -5056,7 +5086,7 @@
             <Point x="1119" y="860" />
           </Points>
         </Connector>
-        <Connector shapeType="Association" connectorStyle="Follow Diagram" from="fa42e95ddfe6a0fa" to="fa48454354d618a4" name="" id="8986689feeae279f" model="520a0567a4b583ab" x="396" y="830" width="918" height="204" zorder="500">
+        <Connector shapeType="Association" connectorStyle="Follow Diagram" from="fa42e95ddfe6a0fa" to="fa48454354d618a4" name="" id="8986689feeae279f" model="520a0567a4b583ab" x="396" y="830" width="918" height="218" zorder="500">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="520a0567a4b583ab" />
@@ -5064,15 +5094,15 @@
             <IntegerProperty name="x" displayName="x" value="396" />
             <IntegerProperty name="y" displayName="y" value="830" />
             <IntegerProperty name="width" displayName="width" value="918" />
-            <IntegerProperty name="height" displayName="height" value="204" />
+            <IntegerProperty name="height" displayName="height" value="218" />
             <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
             <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
             <BooleanProperty name="hasMultiplicityAShape" displayName="hasMultiplicityAShape" value="true" />
-            <RectangleProperty name="multiplicityARectangle" displayName="multiplicityARectangle" value="Re:1304.0,958.0,26.0,18.0" />
+            <RectangleProperty name="multiplicityARectangle" displayName="multiplicityARectangle" value="Re:1304.0,972.0,26.0,18.0" />
             <BooleanProperty name="hasMultiplicityBShape" displayName="hasMultiplicityBShape" value="true" />
             <RectangleProperty name="multiplicityBRectangle" displayName="multiplicityBRectangle" value="Re:414.0,848.0,24.0,18.0" />
             <BooleanProperty name="hasRoleAShape" displayName="hasRoleAShape" value="true" />
-            <RectangleProperty name="roleARectangle" displayName="roleARectangle" value="Re:1244.0,958.0,52.0,18.0" />
+            <RectangleProperty name="roleARectangle" displayName="roleARectangle" value="Re:1244.0,972.0,52.0,18.0" />
             <BooleanProperty name="hasRoleBShape" displayName="hasRoleBShape" value="true" />
             <RectangleProperty name="roleBRectangle" displayName="roleBRectangle" value="Re:353.3,848.0,52.7,18.0" />
             <BooleanProperty name="showFromRoleVisibility" displayName="showFromRoleVisibility" value="false" />
@@ -5082,11 +5112,11 @@
           <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
             <Stroke />
           </Line>
-          <Caption x="1292" y="934" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Caption x="1292" y="948" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
           <Points>
-            <Point x="1300" y="954" />
-            <Point x="1300" y="1020" />
-            <Point x="410" y="1020" />
+            <Point x="1300" y="968" />
+            <Point x="1300" y="1034" />
+            <Point x="410" y="1034" />
             <Point x="410" y="844" />
           </Points>
         </Connector>
@@ -5477,7 +5507,7 @@
           <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="248" height="22" side="FreeMove" visible="true" />
           <FillColor color="Cr:245,182,122,255" style="1" transparency="0" type="1" />
         </Shape>
-        <Shape shapeType="DBTable" name="chat_threads" id="95deaefd3ed5523b" model="Ym0oTEWA09kskQRq" x="830" y="620" width="235" height="192" zorder="26">
+        <Shape shapeType="DBTable" name="chat_threads" id="95deaefd3ed5523b" model="Ym0oTEWA09kskQRq" x="830" y="620" width="235" height="210" zorder="26">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="Ym0oTEWA09kskQRq" />
@@ -5485,7 +5515,7 @@
             <IntegerProperty name="x" displayName="x" value="830" />
             <IntegerProperty name="y" displayName="y" value="620" />
             <IntegerProperty name="width" displayName="width" value="235" />
-            <IntegerProperty name="height" displayName="height" value="192" />
+            <IntegerProperty name="height" displayName="height" value="210" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="26" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
             <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
@@ -5500,7 +5530,7 @@
           <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="231" height="22" side="FreeMove" visible="true" />
           <FillColor color="Cr:245,182,122,255" style="1" transparency="0" type="1" />
         </Shape>
-        <Shape shapeType="DBTable" name="messages" id="f28407537b5067eb" model="lW0oTEWA09kskQTW" x="826" y="880" width="244" height="336" zorder="27">
+        <Shape shapeType="DBTable" name="messages" id="f28407537b5067eb" model="lW0oTEWA09kskQTW" x="826" y="880" width="244" height="354" zorder="27">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="lW0oTEWA09kskQTW" />
@@ -5508,7 +5538,7 @@
             <IntegerProperty name="x" displayName="x" value="826" />
             <IntegerProperty name="y" displayName="y" value="880" />
             <IntegerProperty name="width" displayName="width" value="244" />
-            <IntegerProperty name="height" displayName="height" value="336" />
+            <IntegerProperty name="height" displayName="height" value="354" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="27" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
             <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
@@ -5546,7 +5576,7 @@
           <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="206" height="22" side="FreeMove" visible="true" />
           <FillColor color="Cr:245,182,122,255" style="1" transparency="0" type="1" />
         </Shape>
-        <Shape shapeType="DBTable" name="approvals" id="dd23668c53a0e04e" model="0G0oTEWA09kskQQ." x="1600" y="660" width="252" height="552" zorder="29">
+        <Shape shapeType="DBTable" name="approvals" id="dd23668c53a0e04e" model="0G0oTEWA09kskQQ." x="1600" y="660" width="252" height="570" zorder="29">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="0G0oTEWA09kskQQ." />
@@ -5554,7 +5584,7 @@
             <IntegerProperty name="x" displayName="x" value="1600" />
             <IntegerProperty name="y" displayName="y" value="660" />
             <IntegerProperty name="width" displayName="width" value="252" />
-            <IntegerProperty name="height" displayName="height" value="552" />
+            <IntegerProperty name="height" displayName="height" value="570" />
             <IntegerProperty name="zOrder" displayName="zOrder" value="29" />
             <BooleanProperty name="requestDefaultSize" displayName="requestDefaultSize" value="false" />
             <ColorProperty name="foreground" displayName="foreground" value="Cr:0,0,0,255" />
@@ -6080,19 +6110,19 @@
             <Point x="1600" y="700" />
           </Points>
         </Connector>
-        <Connector shapeType="DBForeignKey" connectorStyle="Follow Diagram" from="95deaefd3ed5523b" to="f28407537b5067eb" name="" id="a5997bad6291b5b4" model="uu0oTEWA09kskQWS" x="928" y="800" width="24" height="92" zorder="500">
+        <Connector shapeType="DBForeignKey" connectorStyle="Follow Diagram" from="95deaefd3ed5523b" to="f28407537b5067eb" name="" id="a5997bad6291b5b4" model="uu0oTEWA09kskQWS" x="928" y="818" width="24" height="74" zorder="500">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="uu0oTEWA09kskQWS" />
             </ModelRefProperty>
             <IntegerProperty name="x" displayName="x" value="928" />
-            <IntegerProperty name="y" displayName="y" value="800" />
+            <IntegerProperty name="y" displayName="y" value="818" />
             <IntegerProperty name="width" displayName="width" value="24" />
-            <IntegerProperty name="height" displayName="height" value="92" />
+            <IntegerProperty name="height" displayName="height" value="74" />
             <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
             <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
             <BooleanProperty name="hasFromLabel" displayName="hasFromLabel" value="true" />
-            <RectangleProperty name="fromLabelRect" displayName="fromLabelRect" value="Re:944.0,816.0,40.0,18.0" />
+            <RectangleProperty name="fromLabelRect" displayName="fromLabelRect" value="Re:944.0,834.0,40.0,18.0" />
             <BooleanProperty name="hasToLabel" displayName="hasToLabel" value="true" />
             <RectangleProperty name="toLabelRect" displayName="toLabelRect" value="Re:944.0,858.0,60.7,18.0" />
           </DiagramElementProperties>
@@ -6100,9 +6130,9 @@
           <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
             <Stroke />
           </Line>
-          <Caption x="932" y="792" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Caption x="932" y="810" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
           <Points>
-            <Point x="940" y="812" />
+            <Point x="940" y="830" />
             <Point x="940" y="880" />
           </Points>
         </Connector>
@@ -6158,7 +6188,7 @@
             <Point x="1440" y="1050" />
           </Points>
         </Connector>
-        <Connector shapeType="DBForeignKey" connectorStyle="Follow Diagram" from="dd23668c53a0e04e" to="15b590e6c3163fd9" name="" id="b93567e82f54eadf" model="Su0oTEWA09kskQWG" x="528" y="1034" width="1124" height="238" zorder="500">
+        <Connector shapeType="DBForeignKey" connectorStyle="Follow Diagram" from="dd23668c53a0e04e" to="15b590e6c3163fd9" name="" id="b93567e82f54eadf" model="Su0oTEWA09kskQWG" x="528" y="1034" width="1124" height="256" zorder="500">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="Su0oTEWA09kskQWG" />
@@ -6166,11 +6196,11 @@
             <IntegerProperty name="x" displayName="x" value="528" />
             <IntegerProperty name="y" displayName="y" value="1034" />
             <IntegerProperty name="width" displayName="width" value="1124" />
-            <IntegerProperty name="height" displayName="height" value="238" />
+            <IntegerProperty name="height" displayName="height" value="256" />
             <IntegerProperty name="connectorStyle" displayName="connectorStyle" value="3" />
             <IntegerProperty name="showConnectorName" displayName="showConnectorName" value="1" />
             <BooleanProperty name="hasFromLabel" displayName="hasFromLabel" value="true" />
-            <RectangleProperty name="fromLabelRect" displayName="fromLabelRect" value="Re:1644.0,1216.0,52.0,18.0" />
+            <RectangleProperty name="fromLabelRect" displayName="fromLabelRect" value="Re:1644.0,1234.0,52.0,18.0" />
             <BooleanProperty name="hasToLabel" displayName="hasToLabel" value="true" />
             <RectangleProperty name="toLabelRect" displayName="toLabelRect" value="Re:544.0,1050.0,52.7,18.0" />
           </DiagramElementProperties>
@@ -6178,11 +6208,11 @@
           <Line cap="0" color="Cr:0,0,0,255" transparency="0" weight="0.75">
             <Stroke />
           </Line>
-          <Caption x="1632" y="1192" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
+          <Caption x="1632" y="1210" width="16" height="17" visible="false" side="None" internalWidth="-2147483648" internalHeight="-2147483648" />
           <Points>
-            <Point x="1640" y="1212" />
-            <Point x="1640" y="1260" />
-            <Point x="540" y="1260" />
+            <Point x="1640" y="1230" />
+            <Point x="1640" y="1278" />
+            <Point x="540" y="1278" />
             <Point x="540" y="1046" />
           </Points>
         </Connector>

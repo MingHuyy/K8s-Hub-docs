@@ -1,6 +1,6 @@
 % FILE: tai-lieu-tham-khao.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.001 (AIOpsLab, DeathStarBench; entries of the replaced Chaos Mesh evaluation removed)
+% VERSION: 20261213.001 (nine entries for the prompt-injection section 3.12)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
@@ -19,6 +19,7 @@
 \bibitem{chaosmesh} Chaos Mesh Authors. \emph{Chaos Mesh documentation}. Tài liệu chính thức, phiên bản 2.8.9; các trang NetworkChaos, StressChaos và PodChaos. URL: \url{https://chaos-mesh.org/docs/}.
 \bibitem{aiopslab} Yinfang Chen et al. ``AIOpsLab: A Holistic Framework to Evaluate AI Agents for Enabling Autonomous Clouds''. Trong: \emph{Eighth Conference on Machine Learning and Systems (MLSys)}. 2025. URL: \url{https://openreview.net/forum?id=3EXBLwGxtq}.
 \bibitem{cilium} Cilium Authors. \emph{Kubernetes Without kube-proxy}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/network/kubernetes/kubeproxy-free/}.
+\bibitem{ciliumpolicy} Cilium Authors. \emph{Layer 3 Policies}. Tài liệu chính thức về chính sách mạng của Cilium. URL: \url{https://docs.cilium.io/en/stable/security/policy/layer3/}.
 \bibitem{hubble} Cilium Authors. \emph{Network Observability with Hubble}. Tài liệu chính thức. URL: \url{https://docs.cilium.io/en/stable/observability/hubble/}.
 \bibitem{cncfchaos} Cloud Native Computing Foundation. \emph{Chaos Mesh}. Trang dự án trên CNCF. URL: \url{https://www.cncf.io/projects/chaosmesh/}.
 \bibitem{cnpg} CloudNativePG Contributors. \emph{CloudNativePG documentation}. Tài liệu chính thức. URL: \url{https://cloudnative-pg.io/documentation/current/}.
@@ -31,9 +32,11 @@
 \bibitem{beyla} Grafana Labs. \emph{Grafana Beyla}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/beyla/latest/}.
 \bibitem{loki} Grafana Labs. \emph{Grafana Loki}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/loki/latest/}.
 \bibitem{tempo} Grafana Labs. \emph{Grafana Tempo}. Tài liệu chính thức. URL: \url{https://grafana.com/docs/tempo/latest/}.
+\bibitem{greshake} Kai Greshake et al. ``Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection''. Trong: \emph{Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec)}, tr. 79--90. 2023. URL: \url{https://doi.org/10.1145/3605764.3623985}.
 \bibitem{haveliwala} Taher H. Haveliwala. ``Topic-Sensitive PageRank''. Trong: \emph{Proceedings of the 11th International Conference on World Wide Web (WWW)}, tr. 517--526. 2002. URL: \url{https://doi.org/10.1145/511446.511513}.
 \bibitem{drain} Pinjia He et al. ``Drain: An Online Log Parsing Approach with Fixed Depth Tree''. Trong: \emph{IEEE International Conference on Web Services (ICWS)}, tr. 33--40. 2017. URL: \url{https://doi.org/10.1109/ICWS.2017.13}.
 \bibitem{helm} Helm Authors. \emph{Charts}. Tài liệu chính thức. URL: \url{https://helm.sh/docs/topics/charts/}.
+\bibitem{spotlighting} Keegan Hines et al. ``Defending Against Indirect Prompt Injection Attacks With Spotlighting''. arXiv:2403.14720. 2024. URL: \url{https://arxiv.org/abs/2403.14720}.
 \bibitem{contdelivery} Jez Humble và David Farley. \emph{Continuous Delivery: Reliable Software Releases through Build, Test, and Deployment Automation}. Addison-Wesley, 2010.
 \bibitem{jehwidom} Glen Jeh và Jennifer Widom. ``Scaling Personalized Web Search''. Trong: \emph{Proceedings of the 12th International Conference on World Wide Web (WWW)}. 2003. URL: \url{https://doi.org/10.1145/775152.775191}.
 \bibitem{jenkinsk8s} Jenkins Project. \emph{Kubernetes plugin}. Trang plugin chính thức. URL: \url{https://plugins.jenkins.io/kubernetes/}.
@@ -42,14 +45,20 @@
 \bibitem{monitorrank} Myunghwan Kim, Roshan Sumbaly và Sam Shah. ``Root Cause Detection in a Service-Oriented Architecture''. Trong: \emph{Proceedings of the ACM SIGMETRICS International Conference on Measurement and Modeling of Computer Systems}, tr. 93--104. 2013. URL: \url{https://doi.org/10.1145/2465529.2465753}.
 \bibitem{k8sruntime} Kubernetes Authors. \emph{Container Runtimes}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/setup/production-environment/container-runtimes/}.
 \bibitem{kubeadm} Kubernetes Authors. \emph{Creating a cluster with kubeadm}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/}.
+\bibitem{k8snetpol} Kubernetes Authors. \emph{Network Policies}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/concepts/services-networking/network-policies/}.
 \bibitem{k8s} Kubernetes Authors. \emph{Objects in Kubernetes}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/concepts/overview/working-with-objects/}.
+\bibitem{k8srbac} Kubernetes Authors. \emph{Role Based Access Control Good Practices}. Tài liệu chính thức. URL: \url{https://kubernetes.io/docs/concepts/security/rbac-good-practices/}.
 \bibitem{langgraph} LangChain. \emph{LangGraph Graph API overview}. Tài liệu chính thức. URL: \url{https://docs.langchain.com/oss/python/langgraph/graph-api}.
+\bibitem{promptguard} Meta. \emph{Llama Prompt Guard 2 86M}. Thẻ mô hình (model card) trên Hugging Face, revision \texttt{a8ded8e}. URL: \url{https://huggingface.co/meta-llama/Llama-Prompt-Guard-2-86M}.
 \bibitem{aiopslabcode} Microsoft. \emph{AIOpsLab}. Kho mã nguồn chính thức, commit \texttt{576c3f0}; các ứng dụng ở kho \nolinkurl{xlab-uiuc/aiopslab-applications}, commit \texttt{8038be6}. URL: \url{https://github.com/microsoft/AIOpsLab}.
 \bibitem{evalaiopslab} Nhóm phát triển K8s-Hub. \emph{Đánh giá phân tích nguyên nhân gốc trên bộ bài AIOpsLab}. Script, cấu hình và kết quả trong thư mục \nolinkurl{danh-gia-aiopslab} của kho báo cáo. 2026.
 \bibitem{status} Nhóm phát triển K8s-Hub. \emph{Hiện trạng codebase K8s Hub}. Tệp \nolinkurl{docs/hien-trang-codebase.md} trong kho mã nguồn dự án, commit \texttt{b9d406d}. 2026.
+\bibitem{secdocs} Nhóm phát triển K8s-Hub. \emph{Kiểm soát thực thi công cụ và giảm thiểu prompt injection}. Mô hình mối đe dọa, biên bản kiểm tra và kết quả đo trong các thư mục \nolinkurl{docs/security} và \nolinkurl{backend/evals/security} của kho mã nguồn dự án, commit \texttt{731696c}. 2026.
 \bibitem{code} Nhóm phát triển K8s-Hub. \emph{Mã nguồn ứng dụng K8s-Hub}. Kho mã nguồn dự án, commit \texttt{b9d406d} (bản đang chạy trên \texttt{lab1}); các thành phần đối chiếu gồm \nolinkurl{backend/app/modules}, \nolinkurl{backend/app/services} và \nolinkurl{backend/app/db/models}. 2026.
 \bibitem{aiopssurvey} Paolo Notaro, Jorge Cardoso và Michael Gerndt. ``A Survey of AIOps Methods for Failure Management''. Trong: \emph{ACM Transactions on Intelligent Systems and Technology} 12(6), bài 81. 2021. URL: \url{https://doi.org/10.1145/3483424}.
 \bibitem{opengitops} OpenGitOps. \emph{GitOps Principles v1.0.0}. CNCF GitOps Working Group. URL: \url{https://opengitops.dev/}.
+\bibitem{gatekeeper} Open Policy Agent. \emph{Gatekeeper documentation}. Tài liệu chính thức. URL: \url{https://open-policy-agent.github.io/gatekeeper/website/docs/}.
+\bibitem{owaspllm01} OWASP Foundation. \emph{LLM01:2025 Prompt Injection}. OWASP Top 10 for LLM Applications 2025, OWASP Gen AI Security Project. URL: \url{https://genai.owasp.org/llmrisk/llm01-prompt-injection/}.
 \bibitem{pagerank} Lawrence Page et al. ``The PageRank Citation Ranking: Bringing Order to the Web''. Báo cáo kỹ thuật 1999-66, Stanford InfoLab. 1999. URL: \url{http://ilpubs.stanford.edu:8090/422/}.
 \bibitem{baro} Luan Pham, Huong Ha và Hongyu Zhang. ``BARO: Robust Root Cause Analysis for Microservices via Multivariate Bayesian Online Change Point Detection''. Trong: \emph{Proceedings of the ACM on Software Engineering} 1(FSE), tr. 2214--2237. 2024. URL: \url{https://doi.org/10.1145/3660805}.
 \bibitem{rcaeval} Luan Pham et al. ``RCAEval: A Benchmark for Root Cause Analysis of Microservice Systems with Telemetry Data''. Trong: \emph{Companion Proceedings of the ACM Web Conference 2025 (WWW Companion)}, tr. 777--780. 2025. URL: \url{https://doi.org/10.1145/3701716.3715290}.
