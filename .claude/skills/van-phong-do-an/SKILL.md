@@ -23,6 +23,20 @@ xuống); không chép cả câu hay đoạn dài của mẫu.
    (`latex/DOI-CHIEU.txt`, mã nguồn). Không thêm dữ kiện mới khi viết lại. Bớt chi tiết thì được; đổi dữ kiện thì không.
 3. **Áp các quy tắc chung** ở mục dưới, rồi chạy danh sách kiểm tra ở cuối tệp này.
 
+## Vai của từng chương (người dùng chọn 14/12/2026): mỗi ý chỉ nói ở một chỗ
+
+Quyển mẫu chia vai rõ cho từng chương. Báo cáo K8s-Hub theo đúng cách chia này. Khi một ý đã có ở chương "nhà" của nó,
+chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
+
+| Chương | Nội dung thuộc về chương | Không đặt ở đây |
+|---|---|---|
+| Mở đầu | bối cảnh, lý do chọn đề tài, mục tiêu, phạm vi, nội dung, cấu trúc, đều ngắn | mô tả hệ thống làm gì |
+| Ch1 Tổng quan | bài toán, kiến thức nền (Kubernetes, dữ liệu quan sát, LLM agent và gọi công cụ, phê duyệt thay đổi, RCA, DevOps/GitOps), công nghệ sử dụng | chức năng chi tiết của K8s-Hub (Ch2), cơ chế RCA (Ch3) |
+| Ch2 Phân tích thiết kế | hệ thống làm gì, được thiết kế ra sao (yêu cầu, use case, lớp, kiến trúc, dữ liệu, giao diện) | giải thích kỹ thuật, thuật toán |
+| Ch3 Kỹ thuật | các kỹ thuật hoạt động thế nào (điều phối trợ lý, RCA, kiểm soát prompt injection) và đánh giá | kể lại kiến trúc, luồng tích hợp đã có ở Ch2 |
+| Ch4 Hệ thống | môi trường, triển khai, CI/CD, kết quả chạy thật | giải thích lại thiết kế, câu lặp lại nội dung đoạn mã và bảng |
+| Kết luận | kết quả, hạn chế, hướng phát triển, ngắn | số liệu chi tiết |
+
 ## Quy tắc chung (đo trên quyển mẫu)
 
 **Câu và đoạn**

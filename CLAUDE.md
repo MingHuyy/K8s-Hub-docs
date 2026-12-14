@@ -106,6 +106,11 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - **14/12/2026 (tối)**: **kết quả của RCA là ba nguyên nhân đầu do thuật toán xếp hạng**; câu trả lời nộp AIOpsLab là
   hạng 1. Báo cáo LLM chỉ là **phần bổ sung** (nhận định, chọn nguyên nhân gốc, không đổi thứ hạng) và được trình bày
   tách riêng (Bảng 3.6 thuật toán, Bảng 3.7 LLM). Chương 3 có biểu đồ hoạt động của pipeline RCA (BC 56, Hình 3.1).
+- **14/12/2026 (khuya)**: rút gọn bằng cách **giảm văn bản, không đổi định dạng** (cỡ chữ, giãn dòng, lề giữ nguyên).
+  Nội dung chia theo **vai của từng chương như quyển mẫu**, mỗi ý chỉ nói ở một chỗ (bảng "Vai của từng chương" trong
+  skill `van-phong-do-an`): Ch1 chỉ bài toán, kiến thức nền, công nghệ; Ch2 hệ thống làm gì và thiết kế; Ch3 kỹ thuật
+  và đánh giá, không kể lại kiến trúc Ch2; Ch4 môi trường, CI/CD, kết quả, không giải thích lại thiết kế. Đã làm mức
+  "vừa" (Ch1, Ch3, Ch4); mức "mạnh" (Ch2 thiết kế và giao diện, Mở đầu, Kết luận) chưa được yêu cầu.
 
 ## Quy tắc thường trực
 
@@ -362,10 +367,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 14/12/2026 (đêm): 166 trang (2 bìa, 16 La Mã, 147 nội dung, 1 trang trắng cuối), 48 hình, 53 bảng, 15 đoạn
-mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ. Mở đầu 1–3, Ch1 4–12, Ch2 13–73, Ch3 74–102
-(Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 87–91, Mục 3.12 prompt injection 92–102, tệp
-`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 103–140, Kết luận 141–142, Tài liệu tham khảo 143–147. Các đoạn dưới đây là lịch sử của các bản trước.
+Cập nhật 14/12/2026 (khuya): 156 trang (2 bìa, 16 La Mã, 137 nội dung, 1 trang trắng cuối), 48 hình, 52 bảng, 15 đoạn
+mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
+(Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–95, tệp
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–130, Kết luận 131–132, Tài liệu tham khảo 133–137. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -949,3 +954,9 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     tham chiếu). Sáu agent rà từng nhóm tệp theo skill; kiểm lại nhãn, trích dẫn, Underfull, số trang, dữ kiện.
   - Mục 3.12 còn ba mục cơ chế (3.12.3–3.12.5), số mục cũ 3.12.8, 3.12.9 thành 3.12.6, 3.12.7. Mục 3.3, Đặc tả phương
     thức, Chương 4 (văn xuôi) rút gọn; Bảng 1.4 thành float. Biên dịch 166 trang, 48 hình, 53 bảng, 15 đoạn mã.
+- **14/12/2026 (khuya)**: Người dùng muốn giảm văn bản theo cách quyển mẫu chia vai chương, làm mức vừa.
+  - Skill `van-phong-do-an` thêm bảng "Vai của từng chương". Bốn agent rút văn xuôi theo ngân sách chữ: Ch1 3.750 →
+    2.300 (chỉ kiến thức nền, bỏ Bảng chế độ thực thi), Mục 3.12 3.960 → 2.140 (3.12.3–3.12.6), Ch3 RCA 7.080 → 6.140,
+    Ch4 6.820 → 5.230. Giữ mọi đoạn mã, hình, bảng số liệu, nhãn được tham chiếu và trích dẫn; không thêm dữ kiện.
+  - Bảng 3.9, 4.13 thành float; Đoạn mã 4.11 dời sau đoạn văn tag image để trang 116 không trống.
+  - Biên dịch 156 trang (137 nội dung), 48 hình, 52 bảng, 15 đoạn mã; không Overfull, 3 Underfull nhẹ.

@@ -976,3 +976,26 @@ VĂN PHONG THEO QUYỂN MẪU VÀ RÚT GỌN (14/12/2026, đêm)
   "chạy thử thành công, hoặc thao tác không hỗ trợ chạy thử" (dry_run.py trả ok khi CLI không có dry-run).
 - Bảng 1.4 thành float [htbp] để trang 11 không trống nửa dưới. Biên dịch 166 trang (2 bìa, 16 La Mã, 147 nội dung,
   1 trang trắng), 48 hình, 53 bảng, 15 đoạn mã, 56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ.
+
+RÚT GỌN MỨC VỪA THEO VAI CỦA TỪNG CHƯƠNG (14/12/2026, khuya)
+- Người dùng chọn giảm văn bản, không đổi định dạng, theo cách quyển mẫu chia vai chương (mỗi ý chỉ nói ở một
+  chỗ). Bảng "Vai của từng chương" thêm vào skill van-phong-do-an: Chương 1 là bài toán, kiến thức nền và công nghệ;
+  Chương 2 là hệ thống làm gì và thiết kế; Chương 3 là kỹ thuật và đánh giá; Chương 4 là môi trường, CI/CD và kết
+  quả. Đếm chữ văn xuôi (không tính bảng, đoạn mã) bằng script trong scratchpad.
+- Chương 1: 3.750 → 2.300 tiếng. Bỏ chi tiết chức năng của K8s-Hub đã có ở Chương 2, 3 (SSE, ActionPlan, thời
+  điểm rollout, kiểm tra sau thực thi, chi tiết RCA, danh mục công cụ, cấu trúc frontend/backend). Bỏ Bảng chế độ
+  thực thi (nội dung ở yêu cầu, use case Chương 2 và Mục 3.10), giữ một câu nêu ba chế độ. Mục "Kỹ năng, công cụ và
+  khả năng quan sát" gộp vào 1.3 và 1.4. Bảng công nghệ, Bảng nguồn bằng chứng giữ nguyên; 18 trích dẫn giữ nguyên.
+- Chương 3 (RCA): 7.080 → 6.140 tiếng. Mục 3.2 trỏ về luồng đã trình bày ở Chương 2 thay cho kể lại; 3.11.3 bảy gạch đầu dòng
+  thành một đoạn, giữ đủ sai khác cài đặt; mọi hằng số, công thức, Thuật toán 3.1, Bảng 3.1–3.7 không đổi.
+- Mục 3.12: 3.960 → 2.140 tiếng; kết luận chương 250 → 220. Mục 3.12.3 gộp kiểm soát dữ liệu và phê duyệt; 3.12.4
+  giới hạn quyền; 3.12.5 kiểm thử; 3.12.6 trạng thái trên lab1. Mọi bảng số liệu giữ nguyên; bỏ ví dụ chuỗi tấn công,
+  danh sách chi tiết và các câu lặp lại giữa các mục. Nhãn được tham chiếu từ tệp khác giữ nguyên; 9 trích dẫn giữ
+  nguyên.
+- Chương 4: 6.820 → 5.230 tiếng. Mọi đoạn mã, bảng, hình giữ nguyên; bỏ ở văn xuôi các giá trị đã có trong đoạn mã
+  (subnet, hạn chứng chỉ, NodePort, numExecutors…), câu kể lại bảy bước triển khai ở 4.9. Số build, mã commit, thời
+  lượng, số request ở 4.10 giữ nguyên.
+- Dàn trang: Bảng 3.9 (OWASP) và Bảng 4.13 (hai kho Git) thành float [htbp]; Đoạn mã 4.11 (Dockerfile backend) đặt
+  sau đoạn văn về tag image để trang 116 không trống nửa dưới.
+- Biên dịch 156 trang (2 bìa, 16 La Mã, 137 nội dung, 1 trang trắng), 48 hình, 52 bảng, 15 đoạn mã, 1 thuật toán,
+  56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ; mọi tham chiếu và trích dẫn hợp lệ.

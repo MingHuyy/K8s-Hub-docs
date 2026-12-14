@@ -1,6 +1,6 @@
 % FILE: chuong-3.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261214.001
+% VERSION: 20261214.002
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Chapter 3: agent orchestration, event model, topology, detectors, causal graph,
@@ -19,7 +19,7 @@
 \chapter{Kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc}
 \label{chap:kythuat}
 \section{Tổng quan phương pháp xử lý}
-K8s-Hub sử dụng hai cơ chế xử lý chính. Cơ chế thứ nhất là trợ lý hội thoại (agent), tự chọn công cụ cần gọi dựa trên câu hỏi và dữ liệu thu được ở từng bước. Cơ chế thứ hai là quy trình phân tích nguyên nhân gốc (pipeline RCA), tổ chức sự kiện, áp dụng luật và tính điểm theo một thuật toán tất định. Cả hai cơ chế đều đọc dữ liệu do ứng dụng hoặc bên thứ ba tạo ra, nên dùng chung các lớp kiểm soát prompt injection và kiểm soát thực thi công cụ ở Mục \ref{sec:prompt-injection}.
+K8s-Hub sử dụng hai cơ chế xử lý chính. Trợ lý hội thoại (agent) tự chọn công cụ cần gọi theo câu hỏi và dữ liệu thu được ở từng bước, còn quy trình phân tích nguyên nhân gốc (pipeline RCA) áp dụng luật và tính điểm theo một thuật toán tất định. Cả hai cơ chế đều đọc dữ liệu do ứng dụng hoặc bên thứ ba tạo ra, nên dùng chung các lớp kiểm soát prompt injection và kiểm soát thực thi công cụ ở Mục \ref{sec:prompt-injection}.
 
 Phần RCA gồm ba tầng. Tầng thứ nhất dùng Multi-source BARO \cite{baro,rcaeval} để xác định dịch vụ có metrics và log lệch nhiều nhất so với lúc bình thường. Tầng thứ hai dựng đồ thị sự kiện theo hướng tiếp cận của Groot \cite{groot} và xếp hạng nguyên nhân bằng Personalized PageRank, nhằm giải thích điều đã xảy ra với dịch vụ theo các khái niệm của Kubernetes. Tầng thứ ba dùng mô hình ngôn ngữ (LLM) để kiểm chứng kết quả bằng các công cụ đọc dữ liệu và viết báo cáo cho người vận hành.
 
@@ -34,35 +34,31 @@ Biểu diễn trung gian & Thực thể, sự kiện kèm bằng chứng, quan h
 \end{mapping}
 \end{minipage}\par\medskip
 
-Hình \ref{fig:56-hd-pipeline-rca} mô tả luồng xử lý bên trong pipeline phân tích nguyên nhân gốc, bao gồm các bước xác định phạm vi, chạy detector, xếp hạng dịch vụ bằng Multi-source BARO, dựng đồ thị nhân quả, xếp hạng nguyên nhân và lưu kết quả. Khác với Hình \ref{fig:39-hd-chan-doan} mô tả thao tác của người dùng, hình này chỉ gồm các bước của hệ thống. Kết quả của pipeline là ba nguyên nhân đứng đầu, được lưu ngay khi lượt chẩn đoán hoàn tất. Mô hình ngôn ngữ chỉ chạy khi có yêu cầu báo cáo, đọc lại ba nguyên nhân này để nhận định và chọn nguyên nhân gốc, nhưng không thay đổi thứ hạng.
+Hình \ref{fig:56-hd-pipeline-rca} mô tả luồng xử lý bên trong pipeline phân tích nguyên nhân gốc, từ bước xác định phạm vi tới bước lưu kết quả. Khác với Hình \ref{fig:39-hd-chan-doan} mô tả thao tác của người dùng, hình này chỉ gồm các bước của hệ thống. Kết quả của pipeline là ba nguyên nhân đứng đầu, được lưu ngay khi lượt chẩn đoán hoàn tất. Mô hình ngôn ngữ chỉ chạy khi có yêu cầu báo cáo, đọc lại ba nguyên nhân này để nhận định và chọn nguyên nhân gốc, nhưng không thay đổi thứ hạng.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/56-hd-pipeline-rca.pdf}
 \caption{Biểu đồ hoạt động của pipeline phân tích nguyên nhân gốc}\label{fig:56-hd-pipeline-rca}
 \end{figure}
 
-Mỗi cạnh trong đồ thị là một giả thuyết nhân quả phù hợp với luật và bằng chứng, chưa phải kết luận chắc chắn. Nguyên nhân thật có thể không có trong đồ thị nếu chưa có bộ phát hiện (detector) nào nhận diện được nó hoặc dữ liệu đã quá thời gian lưu trữ. Vì vậy, kết quả luôn kèm chuỗi bằng chứng và cảnh báo về mức bao phủ dữ liệu để kỹ sư tự đánh giá.
+Mỗi cạnh trong đồ thị chỉ là một giả thuyết nhân quả phù hợp với luật và bằng chứng. Nguyên nhân thật có thể không có trong đồ thị nếu chưa có bộ phát hiện (detector) nào nhận diện được nó hoặc dữ liệu đã quá thời gian lưu trữ, nên kết quả luôn kèm chuỗi bằng chứng và cảnh báo về mức bao phủ dữ liệu để kỹ sư tự đánh giá.
 
 \section{Điều phối trợ lý hội thoại}
-Trợ lý hội thoại được tổ chức thành một đồ thị LangGraph gồm hai nút \texttt{assistant} và \texttt{tools}, dùng chung danh sách thông điệp của lượt hội thoại \cite{langgraph}. Nút \texttt{assistant} gọi mô hình của nhà cung cấp đã cấu hình kèm danh sách công cụ được phép dùng. Nếu phản hồi có yêu cầu gọi công cụ, điều khiển chuyển sang nút \texttt{tools}, còn nếu phản hồi đã là câu trả lời cuối cùng thì lượt hội thoại kết thúc.
+Trợ lý hội thoại là một đồ thị LangGraph gồm hai nút \texttt{assistant} và \texttt{tools}, dùng chung danh sách thông điệp của lượt hội thoại \cite{langgraph}. Các bước của một lượt hỏi đáp đã được trình bày ở Mục \ref{sec:thietke}. Lượt hội thoại kết thúc khi phản hồi của mô hình không còn yêu cầu gọi công cụ.
 
-Trước mỗi lượt, backend tạo ngữ cảnh từ lịch sử hội thoại hợp lệ, thông tin chẩn đoán liên quan (nếu có) và cấu hình của người dùng. Các tham số chung như tên mô hình, temperature, giới hạn token và thời gian chờ được chuyển sang dạng riêng của từng nhà cung cấp, nên phần nghiệp vụ không phụ thuộc vào nhà cung cấp.
-\topic{Giới hạn và kết thúc lượt}
-Mỗi lượt được dùng tối đa 10 vòng gọi công cụ, mỗi vòng có thể gồm nhiều lời gọi, và số vòng được đếm từ lịch sử thông điệp. Giới hạn đệ quy của LangGraph được đặt bằng $2\times10+5=25$ để sau vòng cuối vẫn còn bước tổng hợp câu trả lời. Khi đã dùng hết số vòng, hệ thống yêu cầu mô hình trả lời dựa trên bằng chứng đã thu được.
+Mỗi lượt được dùng tối đa 10 vòng gọi công cụ, mỗi vòng có thể gồm nhiều lời gọi, và số vòng được đếm từ lịch sử thông điệp. Khi đã dùng hết số vòng, hệ thống yêu cầu mô hình trả lời dựa trên bằng chứng đã thu được, còn giới hạn đệ quy của LangGraph được đặt bằng $2\times10+5=25$ để sau vòng cuối vẫn còn bước tổng hợp này. Khi mô hình trả về câu trả lời rỗng hoặc nhà cung cấp gặp lỗi, hệ thống thử lại với số lần giới hạn.
 
-Khi mô hình trả về câu trả lời rỗng, hệ thống nhắc mô hình trả lời lại với số lần giới hạn. Việc thử lại khi nhà cung cấp gặp lỗi cũng giới hạn số lần và thời gian chờ. Kết quả của từng công cụ được giữ lại để giải thích vì sao một thao tác thất bại. Khi chưa đủ bằng chứng, câu trả lời nêu rõ dữ liệu đã đọc và phần còn thiếu.
-\topic{Danh sách công cụ theo cấu hình}
-Danh sách công cụ của trợ lý thay đổi theo cấu hình. Công cụ truy vấn Loki hoặc Tempo chỉ được bật khi đã cấu hình địa chỉ tương ứng, còn ở chế độ \texttt{read\_only} các công cụ ghi bị loại khỏi danh sách. Điều kiện thực thi được kiểm tra lại ở tầng dịch vụ, nên các lời gọi không xuất phát từ trợ lý cũng chịu cùng ràng buộc. Với OpenRouter, danh mục chỉ gồm các mô hình hỗ trợ gọi công cụ và có giá không vượt mức tối đa đã cấu hình.
+Ngữ cảnh của mỗi lượt được tạo từ lịch sử hội thoại hợp lệ, thông tin chẩn đoán liên quan (nếu có) và cấu hình của người dùng. Các tham số chung như tên mô hình, temperature, giới hạn token và thời gian chờ được chuyển sang dạng riêng của từng nhà cung cấp, nên phần nghiệp vụ không phụ thuộc vào nhà cung cấp. Với OpenRouter, danh mục chỉ gồm các mô hình hỗ trợ gọi công cụ và có giá không vượt mức tối đa đã cấu hình.
 
 \section{Cơ sở khoa học của phương pháp phân tích nguyên nhân gốc}
 \label{sec:co-so-rca}
-Phần này trình bày các công trình đã công bố mà thuật toán phân tích nguyên nhân gốc của K8s-Hub dựa vào, gồm xác định dịch vụ bị lỗi bằng BARO, đồ thị nhân quả giữa các sự kiện dựng bằng luật và xếp hạng nguyên nhân bằng Personalized PageRank. Bảng \ref{tab:co-so-rca} tổng hợp các công trình gốc và cách K8s-Hub áp dụng.
+Phần này trình bày các công trình đã công bố mà thuật toán phân tích nguyên nhân gốc của K8s-Hub dựa vào. Bảng \ref{tab:co-so-rca} tổng hợp các công trình gốc và cách K8s-Hub áp dụng.
 \topic{Xác định dịch vụ bị lỗi bằng BARO}
-BARO là phương pháp phân tích nguyên nhân gốc cho hệ thống microservice, công bố tại hội nghị FSE 2024 \cite{baro}. Phương pháp này gộp hai bước phát hiện bất thường và phân tích nguyên nhân. Đầu tiên, kỹ thuật phát hiện điểm thay đổi Bayes trực tuyến nhiều chiều (Multivariate BOCPD) \cite{bocpd} tìm thời điểm bất thường bắt đầu trên các chuỗi metrics. Sau đó, mỗi chuỗi được chấm bằng một phép kiểm định phi tham số và dịch vụ có chuỗi lệch nhiều nhất được xếp đầu. Trong mã nguồn của nhóm tác giả, điểm của một chuỗi là độ lệch so với trung vị của giai đoạn bình thường chia cho khoảng tứ phân vị (IQR) của giai đoạn đó. Phiên bản đa nguồn (Multi-source BARO) trong RCAEval \cite{rcaeval} chấm thêm số dòng log theo từng mẫu do thuật toán Drain \cite{drain} rút ra.
+BARO là phương pháp phân tích nguyên nhân gốc cho hệ thống microservice, công bố tại hội nghị FSE 2024 \cite{baro}, gộp hai bước phát hiện bất thường và phân tích nguyên nhân. Đầu tiên, kỹ thuật phát hiện điểm thay đổi Bayes trực tuyến nhiều chiều (Multivariate BOCPD) \cite{bocpd} tìm thời điểm bất thường bắt đầu trên các chuỗi metrics. Sau đó, mỗi chuỗi được chấm bằng một phép kiểm định phi tham số và dịch vụ có chuỗi lệch nhiều nhất được xếp đầu. Trong mã nguồn của nhóm tác giả, điểm của một chuỗi là độ lệch so với trung vị của giai đoạn bình thường chia cho khoảng tứ phân vị (IQR) của giai đoạn đó. Phiên bản đa nguồn (Multi-source BARO) trong RCAEval \cite{rcaeval} chấm thêm số dòng log theo từng mẫu do thuật toán Drain \cite{drain} rút ra.
 \topic{Đồ thị nhân quả giữa các sự kiện}
 Groot là phương pháp phân tích nguyên nhân gốc do eBay phát triển \cite{groot}. Groot biểu diễn các bất thường, thay đổi và cảnh báo thành sự kiện, rồi nối các cặp sự kiện có thể có quan hệ nhân quả bằng luật viết từ kiến thức của kỹ sư vận hành. Trên 952 sự cố thu thập tại eBay, nguyên nhân thật nằm trong ba kết quả đầu của Groot ở 95\% số sự cố. K8s-Hub dùng cùng cách biểu diễn cho dữ liệu Kubernetes với 35 loại sự kiện và 137 luật. Do bài báo không công bố tập luật của eBay, nhóm tự xây dựng tập luật dựa trên hành vi mà tài liệu chính thức của Kubernetes mô tả \cite{k8s} và cách Groot nối sự kiện giữa các dịch vụ gọi nhau.
 \topic{Xếp hạng bằng Personalized PageRank}
-PageRank xếp hạng các nút của đồ thị theo xác suất một bước đi ngẫu nhiên dừng ở nút đó \cite{pagerank}. Personalized PageRank cho bước đi nhảy về một tập nút quan tâm, nên điểm của mỗi nút phản ánh mức liên quan của nó tới tập đó \cite{haveliwala,jehwidom}. Trong phân tích nguyên nhân gốc, tập này là các triệu chứng và bước đi di chuyển từ hệ quả về nguyên nhân, nên điểm dồn về các nguyên nhân giải thích được nhiều triệu chứng. Kỹ thuật này đã được dùng trong MonitorRank trên đồ thị gọi giữa các dịch vụ \cite{monitorrank}, MicroRCA trên đồ thị lan truyền bất thường giữa dịch vụ và máy chủ \cite{microrca} và GrootRank của Groot. K8s-Hub dùng cùng hệ số damping 0,85 và tối đa 100 vòng lặp như GrootRank, đồng thời ưu tiên các nút không còn nguyên nhân phía sau bằng hệ số $B(v)$ ở Mục \ref{sec:ppr}.
+PageRank xếp hạng các nút của đồ thị theo xác suất một bước đi ngẫu nhiên dừng ở nút đó \cite{pagerank}. Personalized PageRank cho bước đi nhảy về một tập nút quan tâm, nên điểm của mỗi nút phản ánh mức liên quan của nó tới tập đó \cite{haveliwala,jehwidom}. Trong phân tích nguyên nhân gốc, tập này là các triệu chứng và bước đi di chuyển từ hệ quả về nguyên nhân, nên điểm dồn về các nguyên nhân giải thích được nhiều triệu chứng. Kỹ thuật này đã được dùng trong MonitorRank trên đồ thị gọi giữa các dịch vụ \cite{monitorrank}, MicroRCA trên đồ thị lan truyền bất thường giữa dịch vụ và máy chủ \cite{microrca} và GrootRank của Groot. K8s-Hub dùng cùng hệ số damping 0,85 và tối đa 100 vòng lặp như GrootRank (Mục \ref{sec:ppr}).
 \topic{Bộ bài đánh giá}
 AIOpsLab là khung đánh giá do Microsoft Research và các cộng sự công bố tại hội nghị MLSys 2025 \cite{aiopslab}. Khung này dựng các ứng dụng mẫu như HotelReservation, SocialNetwork của bộ DeathStarBench \cite{deathstarbench} hay Astronomy Shop lên một cụm Kubernetes, tạo lỗi theo kịch bản có sẵn, sinh tải và chấm câu trả lời bằng hàm chấm đi kèm. Bài báo dùng các bài này để chấm cả tác nhân dựa trên mô hình ngôn ngữ lẫn thuật toán AIOps không dùng mô hình ngôn ngữ.
 
@@ -99,16 +95,15 @@ Bằng chứng & Tóm tắt dữ liệu nguồn, đủ để kiểm tra lại đ
 \end{mapping}
 \end{minipage}\par\medskip
 \subsection{Rút gọn và bảo vệ dữ liệu}
-Trường bằng chứng của sự kiện được giới hạn độ dài ngay trong mô hình dữ liệu, để ngữ cảnh gửi cho mô hình ngôn ngữ luôn nhỏ. Mỗi sự kiện chỉ giữ thông tin chính như thông báo lỗi, giá trị quan sát được hoặc loại thay đổi, kèm nguồn của dữ liệu, thay vì cả đoạn log dài.
+Trường bằng chứng của sự kiện được giới hạn độ dài ngay trong mô hình dữ liệu để ngữ cảnh gửi cho mô hình ngôn ngữ luôn nhỏ. Mỗi sự kiện chỉ giữ thông tin chính như thông báo lỗi, giá trị quan sát được hoặc loại thay đổi kèm nguồn dữ liệu, thay vì cả đoạn log dài.
 
-Khi chuẩn hóa, hệ thống phân biệt trường hợp thiếu dữ liệu với trường hợp không có bất thường. Một truy vấn log bị lỗi tạo cảnh báo về nguồn dữ liệu, còn một truy vấn thành công nhưng không tìm thấy lỗi chỉ cho biết không có lỗi trong khoảng thời gian và điều kiện lọc đã dùng. Trước khi gửi cho mô hình, nội dung lấy từ log và cấu hình được che giá trị nhạy cảm và đánh dấu là dữ liệu không đáng tin.
-
+Khi chuẩn hóa, hệ thống phân biệt trường hợp thiếu dữ liệu với trường hợp không có bất thường. Một truy vấn log bị lỗi tạo cảnh báo về nguồn dữ liệu, còn một truy vấn thành công nhưng không tìm thấy lỗi chỉ cho biết không có lỗi trong khoảng thời gian và điều kiện lọc đã dùng. Nội dung lấy từ log và cấu hình được che giá trị nhạy cảm và đánh dấu là dữ liệu không đáng tin (Mục \ref{sec:prompt-injection}).
 \section{Topology và phạm vi thu thập}
 Topology biểu diễn quan hệ sở hữu và quan hệ phụ thuộc giữa các tài nguyên, chẳng hạn Pod thuộc về một workload, Service chọn một nhóm Pod và một workload gọi tới workload khác. Quan hệ phụ thuộc được phát hiện từ cấu hình và từ metrics, log, trace. Mỗi nguồn chỉ phát hiện được một phần quan hệ, nên mỗi cạnh của topology lưu lại nguồn đã phát hiện ra nó.
 
-Khi người dùng chọn một namespace để điều tra, phạm vi gồm thêm các namespace mà workload của namespace đó gọi tới, trực tiếp hoặc qua một dịch vụ trung gian. Triệu chứng trong namespace được chọn được ưu tiên làm điểm bắt đầu, còn các thực thể phụ thuộc cung cấp thêm nguyên nhân ứng viên. Khi phân tích toàn cụm, phạm vi được mở rộng theo các nguồn dữ liệu đang có.
+Khi người dùng chọn một namespace để điều tra, phạm vi gồm thêm các namespace mà workload của namespace đó gọi tới, trực tiếp hoặc qua một dịch vụ trung gian, để các thực thể phụ thuộc cung cấp thêm nguyên nhân ứng viên. Khi phân tích toàn cụm, phạm vi được mở rộng theo các nguồn dữ liệu đang có.
 \topic{Mở rộng theo bằng chứng}
-Pipeline đọc trạng thái hiện tại (snapshot) của các tài nguyên để có một nền dữ liệu tương đối nhất quán. Nếu log hoặc trace cho thấy một dịch vụ phụ thuộc mà cấu hình chưa nêu, pipeline đọc thêm sự kiện và chạy detector cho namespace mới phát hiện. Chẳng hạn, khi frontend có tỷ lệ lỗi tăng do database chưa sẵn sàng, namespace của frontend chỉ cho thấy lỗi kết nối. Quan hệ phụ thuộc đưa các sự kiện phía database vào tập ứng viên để luật tạo được chuỗi giải thích.
+Nếu log hoặc trace cho thấy một dịch vụ phụ thuộc mà cấu hình chưa nêu, pipeline đọc thêm sự kiện và chạy detector cho namespace mới phát hiện. Chẳng hạn, khi frontend lỗi do database chưa sẵn sàng, namespace của frontend chỉ cho thấy lỗi kết nối, còn quan hệ phụ thuộc đưa các sự kiện phía database vào tập ứng viên để luật tạo được chuỗi giải thích.
 \topic{Chọn điểm bắt đầu}
 Khi người dùng chỉ định một đối tượng, các thực thể liên quan như Pod, Service và đối tượng sở hữu cũng được xét để tìm triệu chứng. Nếu không có triệu chứng nào nhưng có sự kiện gần đây, kết quả nêu rõ danh sách ứng viên chỉ phản ánh các thay đổi hoặc trạng thái của tài nguyên. Một quan hệ gọi giữa hai dịch vụ không mặc nhiên là quan hệ nhân quả, vì hệ thống còn xét nguồn đã phát hiện ra quan hệ đó và khoảng thời gian của nó.
 
@@ -126,9 +121,9 @@ Traces & Tìm lời gọi bị lỗi giữa hai dịch vụ và ghi nhận quan 
 \end{mapping}
 \end{minipage}\par\medskip
 \topic{Bằng chứng về hoạt động vận hành}
-Mỗi thay đổi do K8s-Hub thực thi đều được lưu trong bản ghi Approval, gồm thời điểm, đối tượng và kết quả. Pipeline đọc các bản ghi trong khoảng thời gian điều tra, từ đó liên hệ được triệu chứng với những thao tác vận hành mà trạng thái hiện tại của cụm không còn lưu. Ví dụ, sau khi một Deployment bị scale về không bản sao, bản ghi thay đổi cho biết thao tác nào đã làm Service không còn Pod nào phục vụ.
+Mỗi thay đổi do K8s-Hub thực thi đều được lưu trong bản ghi Approval. Pipeline đọc các bản ghi trong khoảng thời gian điều tra để liên hệ triệu chứng với những thao tác vận hành mà trạng thái hiện tại của cụm không còn lưu. Ví dụ, sau khi một Deployment bị scale về không bản sao, bản ghi thay đổi cho biết thao tác nào đã làm Service không còn Pod nào phục vụ.
 \topic{Giới hạn của detector}
-Detector chỉ phát hiện được các trường hợp thỏa điều kiện và ngưỡng đã định nghĩa. Một cấu hình đúng cú pháp vẫn có thể làm ứng dụng lỗi theo cách riêng mà detector không nhận ra. Detector mới phải theo cùng quy ước về định danh, bằng chứng ngắn và mức độ, để sự kiện mới được xếp hạng như các sự kiện đã có.
+Detector chỉ phát hiện được các trường hợp thỏa điều kiện và ngưỡng đã định nghĩa, nên một cấu hình đúng cú pháp vẫn có thể làm ứng dụng lỗi theo cách riêng mà detector không nhận ra.
 
 \section{Xây dựng đồ thị nhân quả theo luật}
 \label{sec:do-thi-nhan-qua}
@@ -136,20 +131,20 @@ Gọi $V$ là tập sự kiện và $E$ là tập cạnh có hướng từ nguy�
 
 Gọi $t_u$ và $t_v$ là thời điểm bắt đầu của hai sự kiện, khoảng trễ là $\Delta t=t_v-t_u$. Mỗi luật có một giới hạn khoảng trễ, còn mọi luật dùng chung độ dung sai 3 phút về thời điểm vì mỗi nguồn dữ liệu có chu kỳ lấy mẫu và cách gộp riêng. Cạnh bị loại nếu nguyên nhân xảy ra sau hệ quả quá độ dung sai hoặc trước hệ quả quá giới hạn khoảng trễ. Triệu chứng đã có từ trước khoảng thời gian điều tra được xử lý như tình huống đang diễn ra (ongoing).
 
-Ngoài thứ tự thời gian, một số luật xét thêm thời điểm kết thúc và độ lớn của sự kiện. Thứ nhất, một trạng thái như CPU bị giới hạn hay bộ nhớ gần giới hạn đã kết thúc trước khi hệ quả bắt đầu quá độ dung sai thì không được nối tới hệ quả đó. Thứ hai, tình trạng CPU bị giới hạn chỉ giải thích được hệ quả bắt đầu trong khoảng dung sai kể từ khi tình trạng đó bắt đầu. Thứ ba, độ trễ tăng ở dịch vụ được gọi chỉ được nối tới độ trễ tăng ở dịch vụ gọi nó khi phần tăng thêm ở dịch vụ được gọi bằng ít nhất một nửa phần tăng thêm ở dịch vụ gọi. Lý do là dịch vụ gọi chỉ phải chờ thêm khoảng thời gian mà dịch vụ được gọi chậm đi.
+Ngoài thứ tự thời gian, một số luật xét thêm thời điểm kết thúc và độ lớn của sự kiện. Thứ nhất, một trạng thái như CPU bị giới hạn hay bộ nhớ gần giới hạn đã kết thúc trước khi hệ quả bắt đầu quá độ dung sai thì không được nối tới hệ quả đó. Thứ hai, tình trạng CPU bị giới hạn chỉ giải thích được hệ quả bắt đầu trong khoảng dung sai kể từ khi tình trạng đó bắt đầu. Thứ ba, độ trễ tăng ở dịch vụ được gọi chỉ được nối tới độ trễ tăng ở dịch vụ gọi nó khi phần tăng thêm bằng ít nhất một nửa phần tăng ở dịch vụ gọi, vì dịch vụ gọi chỉ phải chờ thêm khoảng thời gian mà dịch vụ được gọi chậm đi.
 \topic{Trọng số cạnh}
-Trọng số của cạnh được tính từ trọng số gốc của luật, hệ số học từ phản hồi và độ gần về thời gian giữa hai sự kiện. Với $x=\max(\Delta t,0)$ và $L>0$, hàm độ gần được tính bằng $P(x,L)=\max\left(0{,}3;\ \exp(-x/L)\right)$. Hệ số ongoing bằng 0,6 nếu hệ quả bắt đầu không muộn hơn đầu khoảng thời gian điều tra, và bằng 1 trong các trường hợp còn lại. Công thức tính trọng số như sau:
+Với $x=\max(\Delta t,0)$ và $L>0$, độ gần về thời gian giữa hai sự kiện được tính bằng $P(x,L)=\max\left(0{,}3;\ \exp(-x/L)\right)$. Hệ số ongoing bằng 0,6 nếu hệ quả bắt đầu không muộn hơn đầu khoảng thời gian điều tra, và bằng 1 trong các trường hợp còn lại. Công thức tính trọng số như sau:
 \[
  w(u,v)=w_{\mathrm{rule}}\,
  F_{\mathrm{rule}}\,
  P(\max(\Delta t,0),L)\,
  O(u,v),
 \]
-trong đó $w_{\mathrm{rule}}$ là trọng số gốc của luật, $F_{\mathrm{rule}}$ là hệ số học, $L$ là khoảng trễ tối đa của luật và $O$ là hệ số ongoing. Hàm độ gần giảm dần khi khoảng trễ tăng nhưng không nhỏ hơn 0,3, giúp một nguyên nhân hợp lệ xảy ra từ sớm vẫn giữ được một phần trọng số.
+trong đó $w_{\mathrm{rule}}$ là trọng số gốc của luật, $F_{\mathrm{rule}}$ là hệ số học, $L$ là khoảng trễ tối đa của luật và $O$ là hệ số ongoing. Ngưỡng dưới 0,3 của hàm độ gần giúp một nguyên nhân hợp lệ xảy ra từ sớm vẫn giữ được một phần trọng số.
 \topic{Duyệt từ triệu chứng}
-Các triệu chứng được chọn làm điểm xuất phát (seed), từ đó quá trình duyệt đi ngược về các nguyên nhân phù hợp, tối đa 5 bước và 200 nút. Các seed được đưa vào đồ thị trước khi kiểm tra giới hạn số nút, nên số nút có thể vượt 200 khi có quá nhiều seed. Khi phải bỏ bớt nguyên nhân, kết quả được gắn cờ \texttt{truncated}.
+Đồ thị được dựng bằng cách duyệt ngược từ các triệu chứng được chọn làm điểm xuất phát (seed) về các nguyên nhân phù hợp, tối đa 5 bước và 200 nút, như các dòng 8--18 của Thuật toán \ref{alg:rca}. Các seed được đưa vào đồ thị trước khi kiểm tra giới hạn này, nên số nút có thể vượt 200 khi có quá nhiều seed.
 \topic{Ví dụ áp luật khi rollout sai image}
-Xét một Deployment vừa được đổi image, sau đó Pod của ReplicaSet mới báo lỗi \texttt{ImagePullError} và Deployment không đủ bản sao sẵn sàng. Các detector tạo ra ba sự kiện \texttt{Rollout}, \texttt{ImagePullError} và \texttt{ReplicasUnavailable}. Luật \texttt{rollout-image-pull} nối \texttt{Rollout} tới \texttt{ImagePullError} theo quan hệ sở hữu, với trọng số gốc 0,95 và điều kiện image đã thay đổi. Luật \texttt{imagepullerror-replicas} nối lỗi của Pod tới triệu chứng ở workload theo quan hệ \texttt{pods}, với trọng số gốc 0,8.
+Xét một Deployment vừa được đổi image, sau đó Pod của ReplicaSet mới không kéo được image và Deployment không đủ bản sao sẵn sàng, nên các detector tạo ra ba sự kiện \texttt{Rollout}, \texttt{ImagePullError} và \texttt{ReplicasUnavailable}. Luật \texttt{rollout-image-pull} nối \texttt{Rollout} tới \texttt{ImagePullError} theo quan hệ sở hữu, với trọng số gốc 0,95 và điều kiện image đã thay đổi. Luật \texttt{imagepullerror-replicas} nối lỗi của Pod tới triệu chứng ở workload theo quan hệ \texttt{pods}, với trọng số gốc 0,8.
 
 Giả sử hệ số học bằng 1, sự kiện không thuộc trường hợp ongoing và khoảng trễ bằng một nửa giới hạn của luật, cạnh đầu tiên có trọng số $0{,}95\exp(-0{,}5)\approx0{,}5762$. Nếu không có bằng chứng cho thấy image đã thay đổi, luật đầu không thỏa và chuỗi giải thích dừng ở lỗi kéo image, không quy nguyên nhân cho lần rollout.
 
@@ -175,28 +170,26 @@ trong đó $a_{\tau(v)}$ là hệ số ưu tiên (prior) của loại sự kiệ
 \[
  \widehat{S}(v)=\frac{S(v)}{\sum_{u\in G}S(u)}.
 \]
-Tổng điểm của các ứng viên có thể nhỏ hơn 1 vì mẫu số gồm cả các sự kiện không phải nguyên nhân gốc. Điểm chuẩn hóa chỉ thể hiện mức ưu tiên tương đối giữa các ứng viên trong một lượt phân tích, không phải xác suất chẩn đoán đúng. Khi hai ứng viên có điểm gần bằng nhau, sự kiện xảy ra sớm hơn được xếp trước, và nếu còn cùng thời điểm thì sự kiện có mức thay đổi lớn hơn được xếp trước.
+Vì mẫu số gồm cả các sự kiện không phải nguyên nhân gốc, tổng điểm của các ứng viên có thể nhỏ hơn 1. Điểm chuẩn hóa chỉ thể hiện mức ưu tiên tương đối trong một lượt phân tích, không phải xác suất chẩn đoán đúng. Khi hai ứng viên có điểm gần bằng nhau, sự kiện xảy ra sớm hơn được xếp trước, và nếu còn cùng thời điểm thì sự kiện có mức thay đổi lớn hơn được xếp trước.
 
 Ứng viên chỉ được chọn trong các sự kiện không có nguyên nhân trực tiếp trong đồ thị. Một sự kiện đã được sự kiện khác giải thích, như độ trễ tăng do CPU bị giới hạn, chỉ là một mắt xích của chuỗi giải thích. Chuỗi giải thích của mỗi ứng viên là đường có trọng số lớn từ ứng viên tới triệu chứng, với độ dài giới hạn để không lặp khi đồ thị có chu trình. Danh sách nguyên nhân gốc này được ghép với kết quả của BARO ở Mục \ref{sec:baro} để chọn ra ba nguyên nhân cuối cùng.
 \section{Xác định dịch vụ bị lỗi bằng Multi-source BARO}
 \label{sec:baro}
-Phần này trình bày tầng thứ nhất của RCA và cách ghép kết quả của tầng này với đồ thị sự kiện. Tầng này chỉ chạy khi người dùng chọn một namespace, vì khi phân tích toàn cụm không có ứng dụng cụ thể để so sánh các dịch vụ với nhau.
+Tầng thứ nhất của RCA chỉ chạy khi người dùng chọn một namespace, vì khi phân tích toàn cụm không có ứng dụng cụ thể để so sánh các dịch vụ với nhau.
 \topic{Dữ liệu đầu vào}
-Dữ liệu được chuẩn bị theo định dạng mà nhóm tác giả dùng trong RCAEval, trên namespace được chọn và các namespace mà nó phụ thuộc. Với mỗi workload, hệ thống đọc từ Prometheus bốn chuỗi metrics với bước 15 giây, gồm mức dùng CPU, bộ nhớ đang dùng, độ trễ p90 và số phản hồi 5xx mỗi giây của các yêu cầu mà workload phục vụ. Hai chuỗi sau do Beyla đo. Log của mọi Pod trong các namespace này được đọc từ Loki. Nếu khoảng thời gian có hơn 150.000 dòng log, nguồn log bị bỏ qua kèm cảnh báo, vì chỉ lấy một phần số dòng sẽ làm sai số đếm theo mẫu. Tầng này chỉ phân tích 120 phút cuối của khoảng thời gian điều tra.
+Dữ liệu được chuẩn bị theo định dạng của RCAEval, trên namespace được chọn và các namespace mà nó phụ thuộc, trong 120 phút cuối của khoảng thời gian điều tra. Với mỗi workload, hệ thống đọc từ Prometheus bốn chuỗi metrics với bước 15 giây, gồm mức dùng CPU, bộ nhớ đang dùng, cùng độ trễ p90 và số phản hồi 5xx mỗi giây do Beyla đo. Log của mọi Pod được đọc từ Loki. Nếu có hơn 150.000 dòng log, nguồn log bị bỏ qua kèm cảnh báo, vì chỉ lấy một phần số dòng sẽ làm sai số đếm theo mẫu.
 \topic{Thời điểm bất thường bắt đầu}
-Nhóm tác giả lấy điểm thay đổi đầu tiên mà BOCPD tìm được trên các chuỗi độ trễ và tỷ lệ lỗi làm thời điểm bất thường bắt đầu, với metrics được lấy mẫu mỗi giây. Trên \texttt{lab1}, mỗi chuỗi chỉ có một điểm sau mỗi 15 giây, nên một khoảng 6 phút chỉ có 24 điểm. Trên dữ liệu này, BOCPD cần thêm từ 3 đến 9 điểm sau khi độ trễ tăng mới xác định được điểm thay đổi, tức chậm từ 45 giây đến hơn 2 phút. Có khi BOCPD không tìm được điểm thay đổi nào.
-
-Vì vậy, thời điểm bất thường bắt đầu được lấy là thời điểm sớm hơn giữa điểm thay đổi đầu tiên của BOCPD và thời điểm detector thấy độ trễ hoặc tỷ lệ lỗi tăng. Trong RCAEval, hàm chấm điểm đa nguồn cũng nhận thời điểm tạo lỗi làm tham số, tách riêng với bước phát hiện bất thường.
+Trên metrics lấy mẫu mỗi giây, nhóm tác giả dùng điểm thay đổi đầu tiên mà BOCPD tìm được trên các chuỗi độ trễ và tỷ lệ lỗi làm thời điểm bất thường bắt đầu. Trên \texttt{lab1}, mỗi chuỗi chỉ có một điểm sau mỗi 15 giây, nên một khoảng 6 phút chỉ có 24 điểm và BOCPD cần thêm từ 3 đến 9 điểm sau khi độ trễ tăng, tức chậm từ 45 giây đến hơn 2 phút, hoặc không tìm được điểm thay đổi nào. Vì vậy, hệ thống lấy thời điểm sớm hơn giữa điểm thay đổi đầu tiên của BOCPD và thời điểm detector thấy độ trễ hoặc tỷ lệ lỗi tăng. Trong RCAEval, hàm chấm điểm đa nguồn cũng nhận thời điểm tạo lỗi làm tham số riêng.
 \topic{Xếp hạng dịch vụ}
-Hệ thống gọi hàm chấm điểm đa nguồn của RCAEval mà không sửa đổi, nhận về danh sách các chuỗi metrics và chuỗi mẫu log đã xếp hạng, rồi chuyển thành danh sách dịch vụ. Danh sách này giữ năm dịch vụ đầu cùng chuỗi có điểm cao nhất của từng dịch vụ. Nội dung mẫu log chỉ được đưa vào phần bằng chứng, nơi được đánh dấu là dữ liệu không đáng tin khi gửi cho mô hình ngôn ngữ.
+Hệ thống gọi hàm chấm điểm đa nguồn của RCAEval mà không sửa đổi, rồi chuyển danh sách chuỗi metrics và mẫu log đã xếp hạng thành danh sách năm dịch vụ đầu, kèm chuỗi có điểm cao nhất của từng dịch vụ.
 \topic{Ghép với đồ thị sự kiện}
 Một nguyên nhân gốc của đồ thị giải thích được một dịch vụ khi có sự kiện của dịch vụ đó nằm phía sau nguyên nhân trong đồ thị. Các nguyên nhân gốc giải thích được một dịch vụ trong danh sách của BARO được xếp trước, theo thứ tự điểm của đồ thị. Ví dụ, BARO có thể xếp dịch vụ phía trước \texttt{nginx-thrift} ở đầu vì độ trễ của nó tăng nhiều nhất, trong khi chuỗi \texttt{CpuThrottling} → \texttt{LatencySpike} của dịch vụ được gọi → \texttt{LatencySpike} của \texttt{nginx-thrift} cho thấy nguyên nhân nằm ở dịch vụ được gọi. Khi đó, chuỗi giải thích được dựng lại thành đường ngắn nhất tới sự kiện của dịch vụ mà BARO đã xếp hạng.
 
-Tiếp theo là các nguyên nhân gốc còn lại của đồ thị, tức những nguyên nhân có bằng chứng từ Kubernetes mà BARO không thấy được. Chẳng hạn, một Pod đã ngừng chạy thì không còn chuỗi metrics nào để chấm điểm. Nếu vẫn còn chỗ, mỗi dịch vụ BARO xếp hạng mà không nguyên nhân gốc nào giải thích được trở thành một sự kiện \texttt{MetricAnomaly}, kèm chuỗi metrics hoặc mẫu log làm bằng chứng. Các sự kiện này luôn đứng sau các nguyên nhân của đồ thị.
+Tiếp theo là các nguyên nhân gốc còn lại của đồ thị, tức những nguyên nhân có bằng chứng từ Kubernetes mà BARO không thấy được, chẳng hạn một Pod đã ngừng chạy thì không còn chuỗi metrics nào để chấm điểm. Nếu vẫn còn chỗ, mỗi dịch vụ BARO xếp hạng mà không nguyên nhân gốc nào giải thích được trở thành một sự kiện \texttt{MetricAnomaly} kèm chuỗi metrics hoặc mẫu log làm bằng chứng. Các sự kiện này luôn đứng sau các nguyên nhân của đồ thị.
 
-Thứ tự này xuất phát từ cách chấm dựa trên IQR, vốn cho điểm rất cao với những chuỗi gần như không đổi trong giai đoạn bình thường, như bộ nhớ của một dịch vụ đang rảnh. Các dịch vụ như vậy có thể đứng đầu danh sách của BARO và đẩy nguyên nhân có bằng chứng Kubernetes ra khỏi ba kết quả đầu. Vì vậy, BARO chỉ chọn tập dịch vụ cần xem xét và bổ sung nguyên nhân khi đồ thị không có, còn thứ tự giữa các nguyên nhân do đồ thị quyết định.
+Thứ tự này xuất phát từ cách chấm dựa trên IQR, vốn cho điểm rất cao với những chuỗi gần như không đổi trong giai đoạn bình thường, như bộ nhớ của một dịch vụ đang rảnh, nên có thể đẩy nguyên nhân có bằng chứng Kubernetes ra khỏi ba kết quả đầu. Vì vậy, BARO chỉ chọn tập dịch vụ cần xem xét và bổ sung nguyên nhân khi đồ thị không có, còn thứ tự giữa các nguyên nhân do đồ thị quyết định.
 \topic{Tóm tắt thuật toán}
-Thuật toán \ref{alg:rca} tóm tắt toàn bộ quá trình phân tích. Các dòng 1--2 và 5--7 thu thập sự kiện và chọn triệu chứng làm điểm xuất phát, các dòng 3--4 chạy Multi-source BARO. Các dòng 8--18 dựng đồ thị nhân quả theo Mục \ref{sec:do-thi-nhan-qua}, các dòng 19--20 xếp hạng theo Mục \ref{sec:ppr}, còn các dòng 21--24 ghép kết quả của hai tầng như trên. Mọi bước đều tất định, nên với cùng dữ liệu và cùng hệ số học, thuật toán luôn cho cùng một kết quả.
+Thuật toán \ref{alg:rca} tóm tắt toàn bộ quá trình phân tích. Các dòng 1--7 thu thập sự kiện, chạy Multi-source BARO và chọn triệu chứng làm điểm xuất phát, các dòng 8--18 dựng đồ thị theo Mục \ref{sec:do-thi-nhan-qua}, các dòng 19--20 xếp hạng theo Mục \ref{sec:ppr}, còn các dòng 21--24 ghép kết quả của hai tầng. Mọi bước đều tất định, nên với cùng dữ liệu và cùng hệ số học, thuật toán luôn cho cùng một kết quả.
 \begin{algorithm}[htbp]
 \caption{Phân tích nguyên nhân gốc của K8s-Hub}\label{alg:rca}
 \small
@@ -237,29 +230,29 @@ Thuật toán \ref{alg:rca} tóm tắt toàn bộ quá trình phân tích. Các 
 
 \section{Phản hồi của kỹ sư và báo cáo bằng LLM}
 \subsection{Học trọng số từ phản hồi}
-Kỹ sư có thể đánh giá mỗi nguyên nhân ứng viên là đúng hoặc sai. Phản hồi được lưu cùng email của người đánh giá và thời điểm đánh giá, và hệ thống chỉ giữ nhận định mới nhất của mỗi ứng viên. Phản hồi được tổng hợp theo loại sự kiện và theo các luật nằm trong chuỗi giải thích. Khi người đánh giá đổi ý, nhận định cũ được trừ khỏi bộ đếm trước khi cộng nhận định mới.
+Kỹ sư có thể đánh giá mỗi nguyên nhân ứng viên là đúng hoặc sai, và hệ thống chỉ giữ nhận định mới nhất của mỗi ứng viên. Phản hồi được tổng hợp theo loại sự kiện và theo các luật nằm trong chuỗi giải thích. Khi người đánh giá đổi ý, nhận định cũ được trừ khỏi bộ đếm trước khi cộng nhận định mới.
 
 Gọi $p$ và $n$ là số phản hồi đúng và sai, hệ số học được tính bằng công thức
 \[
  F(p,n)=\operatorname{clip}_{[0{,}5;\,1{,}5]}
  \left(\frac{2(p+2)}{p+n+4}\right).
 \]
-Khi chưa có phản hồi, hệ số bằng 1. Các hằng số cộng thêm ở tử số và mẫu số giúp hệ số không thay đổi quá mạnh khi còn ít phản hồi. Khoảng giới hạn $[0{,}5;1{,}5]$ giữ cho phản hồi không làm thay đổi quá nhiều trọng số của luật và loại sự kiện.
+Khi chưa có phản hồi, hệ số bằng 1. Các hằng số cộng thêm giúp hệ số không thay đổi quá mạnh khi còn ít phản hồi, còn khoảng giới hạn $[0{,}5;1{,}5]$ giữ cho phản hồi không làm lệch quá nhiều trọng số của luật và loại sự kiện.
 \subsection{Báo cáo và kiểm tra tham chiếu}
-Dịch vụ báo cáo (Report Service) tổng hợp các nguyên nhân ứng viên, bằng chứng và các bản sửa đủ điều kiện thành ngữ cảnh cho mô hình, kèm danh sách dịch vụ do BARO xếp hạng chỉ gồm tên dịch vụ và loại chuỗi metrics. Mô hình đưa ra nhận định \texttt{confirmed} (xác nhận), \texttt{refuted} (bác bỏ) hoặc \texttt{unclear} (chưa rõ) cho từng ứng viên theo cấu trúc yêu cầu. Khi không phát hiện triệu chứng nào, mô hình phải nói rõ người dùng chưa bị ảnh hưởng. Tuy vậy, một trạng thái tài nguyên có bằng chứng, như bộ nhớ gần giới hạn hay CPU bị giới hạn, vẫn được xác nhận là kết luận của báo cáo. Để kiểm chứng, mô hình được phép gọi tối đa bốn lần các công cụ chỉ đọc, gồm mô tả Pod và tài nguyên, đọc log, tìm trong log, đọc sự kiện Kubernetes và đọc metrics của Pod.
+Dịch vụ báo cáo (Report Service) gửi cho mô hình các nguyên nhân, bằng chứng và bản sửa ứng viên như ở Mục \ref{sec:thietke}, kèm danh sách dịch vụ do BARO xếp hạng chỉ gồm tên dịch vụ và loại chuỗi metrics. Với mỗi ứng viên, mô hình đưa ra nhận định \texttt{confirmed} (xác nhận), \texttt{refuted} (bác bỏ) hoặc \texttt{unclear} (chưa rõ). Khi không phát hiện triệu chứng nào, mô hình phải nói rõ người dùng chưa bị ảnh hưởng, nhưng một trạng thái tài nguyên có bằng chứng như bộ nhớ gần giới hạn hay CPU bị giới hạn vẫn được xác nhận là kết luận của báo cáo.
 
-Bộ kiểm tra (validator) loại các tham chiếu tới thứ hạng không tồn tại, bỏ các bằng chứng không khớp và kiểm tra bản sửa được chọn có thuộc danh sách ứng viên hay không. Nguyên nhân gốc do mô hình chọn bị xóa nếu không tồn tại hoặc đã bị chính mô hình bác bỏ. Nếu mô hình không ghi nguyên nhân gốc nhưng chỉ xác nhận đúng một nguyên nhân, bộ kiểm tra lấy nguyên nhân đó làm nguyên nhân gốc. Kết quả xếp hạng được lưu riêng với báo cáo, nên người dùng vẫn có kết quả phân tích khi bước tạo báo cáo gặp lỗi.
+Ngoài việc kiểm tra bằng chứng và bản sửa, bộ kiểm tra (validator) loại các tham chiếu tới thứ hạng không tồn tại. Nguyên nhân gốc do mô hình chọn bị xóa nếu không tồn tại hoặc đã bị chính mô hình bác bỏ. Nếu mô hình không ghi nguyên nhân gốc nhưng chỉ xác nhận đúng một nguyên nhân, bộ kiểm tra lấy nguyên nhân đó làm nguyên nhân gốc. Kết quả xếp hạng được lưu riêng với báo cáo, nên người dùng vẫn có kết quả phân tích khi bước tạo báo cáo gặp lỗi.
 \subsection{Đề xuất bản sửa tự động sau báo cáo}
 \label{sec:tu-de-xuat}
-Trên \texttt{lab1}, bản sửa do mô hình chọn được tự động đưa vào hàng chờ phê duyệt ngay sau khi báo cáo được tạo. Bước này chỉ được thực hiện khi thỏa đồng thời các điều kiện dưới đây, để không đưa vào hàng chờ một thay đổi mà chính mô hình còn chưa chắc chắn:
+Trên \texttt{lab1}, bản sửa do mô hình chọn được tự động đưa vào hàng chờ phê duyệt ngay sau khi báo cáo được tạo, nếu thỏa đồng thời các điều kiện dưới đây:
 \begin{itemize}
-\item Mô hình đã chọn một bản sửa, và bản sửa đó nằm trong danh sách bản sửa được tính lại từ đồ thị đã lưu, không lấy từ bản sao trong báo cáo.
+\item Mô hình đã chọn một bản sửa nằm trong danh sách bản sửa được tính lại từ đồ thị đã lưu, không lấy từ bản sao trong báo cáo.
 \item Bản sửa là một thay đổi cụ thể trên cụm, không phải một lời khuyên.
 \item Báo cáo có nguyên nhân gốc và mô hình đã xác nhận nguyên nhân đó (\texttt{confirmed}).
 \item Bản sửa gắn với một trong ba sự kiện đầu của chuỗi giải thích của nguyên nhân gốc đó.
 \end{itemize}
 
-Giống nút đề xuất thủ công, hệ thống chạy thử phía máy chủ (server-side dry-run), tạo phần chênh lệch và lưu bản ghi Approval ở trạng thái chờ duyệt. Ở chế độ \texttt{require\_approval} đang dùng trên \texttt{lab1}, phiếu này luôn chờ kỹ sư phê duyệt. Nếu bằng chứng của báo cáo có dấu hiệu chứa chỉ dẫn chèn vào (prompt injection) hoặc chưa được quét, thẻ phê duyệt mang cờ rủi ro tương ứng (Mục \ref{sec:prompt-injection}). Phiếu có cờ rủi ro không tự thực thi, kể cả ở chế độ \texttt{auto}.
+Giống nút đề xuất thủ công, hệ thống chạy thử phía máy chủ (server-side dry-run), tạo phần chênh lệch và lưu bản ghi Approval ở trạng thái chờ duyệt. Ở chế độ \texttt{require\_approval} đang dùng trên \texttt{lab1}, phiếu này luôn chờ kỹ sư phê duyệt. Nếu bằng chứng của báo cáo có dấu hiệu prompt injection hoặc chưa được quét, phiếu mang cờ rủi ro tương ứng (Mục \ref{sec:prompt-injection}) và không tự thực thi, kể cả ở chế độ \texttt{auto}.
 
 Kết quả của bước này được lưu trong trường \texttt{auto\_fix} của báo cáo với một trong ba trạng thái là đã đề xuất (kèm mã Approval), bỏ qua (kèm lý do) hoặc thất bại (kèm lỗi). Mỗi lượt chẩn đoán chỉ được tự đề xuất một lần, và lỗi ở bước này không ảnh hưởng tới báo cáo đã tạo.
 
@@ -268,13 +261,13 @@ Kết quả của bước này được lưu trong trường \texttt{auto\_fix} 
 Phần này trình bày kết quả đánh giá mô-đun phân tích nguyên nhân gốc trên bộ bài của AIOpsLab \cite{aiopslab}. Đề bài, cách tạo lỗi, đáp án và hàm chấm đều lấy nguyên từ mã nguồn của AIOpsLab \cite{aiopslabcode}. Nhóm chỉ viết phần kết nối để K8s-Hub trả lời các bài này và thay một số bước cài đặt cho phù hợp với \texttt{lab1}.
 \subsection{Bộ bài và cách chấm}
 \label{sec:aiopslab-bai}
-Như đã giới thiệu ở Mục \ref{sec:co-so-rca}, mỗi bài của AIOpsLab gồm một ứng dụng, một lỗi được tạo theo kịch bản cố định và một trong bốn nhiệm vụ cho tác nhân là phát hiện, định vị, phân tích nguyên nhân và khắc phục. K8s-Hub được đánh giá ở nhiệm vụ định vị, vì đầu ra của mô-đun RCA là danh sách nguyên nhân gắn với đối tượng Kubernetes. Ở nhiệm vụ này, tác nhân trả lời bằng danh sách tên dịch vụ chứa nguyên nhân gốc.
+Như đã giới thiệu ở Mục \ref{sec:co-so-rca}, mỗi bài của AIOpsLab gồm một ứng dụng, một lỗi được tạo theo kịch bản cố định và một trong bốn nhiệm vụ là phát hiện, định vị, phân tích nguyên nhân và khắc phục. K8s-Hub được đánh giá ở nhiệm vụ định vị, vì đầu ra của mô-đun RCA là danh sách nguyên nhân gắn với đối tượng Kubernetes. Ở nhiệm vụ này, tác nhân trả lời bằng danh sách tên dịch vụ chứa nguyên nhân gốc.
 
 Hàm chấm của AIOpsLab cho 100\% khi danh sách chỉ gồm đúng dịch vụ bị tạo lỗi. Nếu danh sách có dịch vụ này cùng các dịch vụ khác, điểm bằng 100\% chia cho số dịch vụ trong danh sách và bài không được tính là thành công. AIOpsLab cũng ghi thời gian định vị (TTL), tính từ khi tác nhân bắt đầu tới khi nộp câu trả lời.
 
 Hai ứng dụng được dùng là HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}. HotelReservation là ứng dụng đặt phòng khách sạn viết bằng Go, gồm 19 Deployment, trong đó tám dịch vụ nghiệp vụ gọi nhau bằng gRPC, còn lại là sáu cơ sở dữ liệu MongoDB, ba memcached, Consul và Jaeger. SocialNetwork là mạng xã hội gồm các dịch vụ viết bằng C++ gọi nhau bằng Thrift, phía trước là máy chủ web \texttt{nginx-thrift}, cùng các cơ sở dữ liệu MongoDB, Redis và memcached.
 
-Nhóm chọn các bài định vị chạy được trên cụm một nút \texttt{lab1}, không cần đăng nhập vào container (\texttt{kubectl exec}) và không cần Docker trên máy chạy. Các bài của Astronomy Shop không được chọn vì ứng dụng này cần nhiều tài nguyên hơn khả năng của \texttt{lab1}. Hai bài làm mất gói tin và làm trễ mạng trên HotelReservation cũng bị loại, vì các lỗi này chỉ thể hiện qua request. Beyla không đọc được request HTTP và gRPC của ứng dụng này, do các chương trình được build bằng Go 1.17.3, đã bỏ bảng symbol và dùng một bản gRPC chép thẳng vào mã nguồn.
+Nhóm chọn các bài định vị chạy được trên cụm một nút \texttt{lab1}, không cần đăng nhập vào container (\texttt{kubectl exec}) và không cần Docker trên máy chạy. Các bài của Astronomy Shop không được chọn vì ứng dụng này cần nhiều tài nguyên hơn khả năng của \texttt{lab1}. Hai bài làm mất gói tin và làm trễ mạng trên HotelReservation cũng bị loại, vì các lỗi này chỉ thể hiện qua request, trong khi Beyla không đọc được request của ứng dụng này do các chương trình được build bằng Go 1.17.3, đã bỏ bảng symbol và dùng một bản gRPC chép thẳng vào mã nguồn.
 
 Bảng \ref{tab:aiopslab-bai} trình bày mười bài được chọn, trong đó cột Đáp án là dịch vụ bị tạo lỗi do AIOpsLab quy định.
 {\small
@@ -306,25 +299,13 @@ B10 & \path{container_kill-localization} & Chaos Mesh dừng container \texttt{h
 \end{longtable}}
 
 \subsection{Cách K8s-Hub tham gia}
-AIOpsLab chạy trên máy phát triển trong một container Linux (Python 3.11, kubectl v1.37.0, Helm v3.19.0) và kết nối tới \texttt{lab1} bằng kubeconfig. Bộ điều phối của AIOpsLab dựng ứng dụng, tạo lỗi, gọi tác nhân và chấm câu trả lời. Tác nhân là một lớp Python theo giao diện của AIOpsLab, không dùng mô hình ngôn ngữ để tự điều tra mà thực hiện ba bước.
+AIOpsLab chạy trên máy phát triển trong một container Linux (Python 3.11, kubectl v1.37.0, Helm v3.19.0) và kết nối tới \texttt{lab1} bằng kubeconfig. Tác nhân là một lớp Python theo giao diện của AIOpsLab, không dùng mô hình ngôn ngữ để tự điều tra mà thực hiện ba bước.
 
-Đầu tiên, tác nhân chờ 120 giây sau khi lỗi được tạo để lỗi kịp tác động lên ứng dụng. Tiếp theo, tác nhân gọi API của K8s-Hub để tạo một lượt chẩn đoán cho namespace của ứng dụng với cửa sổ 6 phút, có bước kiểm chứng và viết báo cáo bằng mô hình \texttt{openai/gpt-oss-120b} qua OpenRouter. Cuối cùng, tác nhân nộp tên dịch vụ của nguyên nhân hạng 1, trong đó nguyên nhân nằm trên Pod được quy về Deployment sở hữu Pod đó.
-
-Tác nhân chỉ gọi API giống như giao diện web, nên hệ thống được đánh giá chính là bản K8s-Hub đang chạy trên \texttt{lab1} \cite{evalaiopslab}. Câu trả lời nộp cho AIOpsLab là dịch vụ của nguyên nhân hạng 1 do thuật toán xếp hạng, không phụ thuộc vào báo cáo của mô hình ngôn ngữ.
+Đầu tiên, tác nhân chờ 120 giây sau khi lỗi được tạo để lỗi kịp tác động lên ứng dụng. Tiếp theo, tác nhân gọi API của K8s-Hub để tạo một lượt chẩn đoán cho namespace của ứng dụng với cửa sổ 6 phút, có bước kiểm chứng và viết báo cáo bằng mô hình \texttt{openai/gpt-oss-120b} qua OpenRouter. Cuối cùng, tác nhân nộp tên dịch vụ của nguyên nhân hạng 1 do thuật toán xếp hạng, không phụ thuộc vào báo cáo của mô hình ngôn ngữ. Nguyên nhân nằm trên Pod được quy về Deployment sở hữu Pod đó. Tác nhân chỉ gọi API giống như giao diện web, nên hệ thống được đánh giá chính là bản K8s-Hub đang chạy trên \texttt{lab1} \cite{evalaiopslab}.
 \subsection{Thiết lập trên lab1}
-AIOpsLab được viết cho cụm do chính nó tạo. Khi chạy trên \texttt{lab1}, mã nguồn của AIOpsLab không bị sửa, chỉ các bước cài đặt sau được thay:
-\begin{itemize}
-  \item Không cài OpenEBS, vì \texttt{lab1} đã có StorageClass mặc định \texttt{local-path}.
-  \item Không cài Prometheus riêng của AIOpsLab, vì node-exporter của nó trùng cổng với hệ thống quan sát đang chạy và hàm chấm không đọc Prometheus này.
-  \item Dùng Chaos Mesh 2.8.9 sẵn có thay cho bản 2.6.2 mà AIOpsLab cài. Namespace của ứng dụng được gắn chú thích cho phép tạo lỗi như mô tả ở Mục \ref{sec:chaos-mesh}.
-  \item Sau khi ứng dụng sẵn sàng, chính script sinh tải wrk2 của AIOpsLab chạy liên tục với 10 yêu cầu mỗi giây, gồm 4 phút trước khi tạo lỗi và suốt thời gian có lỗi. Bản gốc chỉ sinh tải trong 10 giây sau khi tạo lỗi, quá ngắn để có số liệu trước và sau lỗi.
-  \item Mỗi Pod của HotelReservation yêu cầu 50m CPU thay vì 100m, giữ nguyên giới hạn. Với mức 100m, tổng CPU mà các Pod yêu cầu chiếm 96\% CPU của nút, nên Pod mới của bài đổi image không được xếp lịch và lỗi không xảy ra.
-  \item Thời gian chờ ứng dụng sẵn sàng là 900 giây thay vì 300 giây, vì ổ đĩa của \texttt{lab1} là ổ HDD.
-  \item Container khởi tạo của \texttt{nginx-thrift} và \texttt{media-frontend} chỉ clone commit mới nhất và các thư mục cần chép của kho DeathStarBench. Từ \texttt{lab1}, tốc độ tải từ một số địa chỉ của GitHub chỉ khoảng 44--165 KB/s, nên bản gốc clone toàn bộ kho không kịp trong thời gian chờ.
-\end{itemize}
-Trong thời gian đánh giá, Jenkins được tạm dừng để giải phóng tài nguyên. Trước mỗi bài, script chờ mức áp lực I/O của nút (trung bình 60 giây) xuống dưới 35\% và namespace của bài trước đã được xóa.
+AIOpsLab được viết cho cụm do chính nó tạo, nên khi chạy trên \texttt{lab1}, nhóm không cài OpenEBS và Prometheus riêng của AIOpsLab, đồng thời dùng Chaos Mesh 2.8.9 đã cài sẵn (Mục \ref{sec:chaos-mesh}) thay cho bản 2.6.2. Script sinh tải wrk2 của AIOpsLab chạy liên tục với 10 yêu cầu mỗi giây từ 4 phút trước khi tạo lỗi. Mỗi Pod HotelReservation yêu cầu 50m CPU thay vì 100m, thời gian chờ ứng dụng sẵn sàng tăng từ 300 lên 900 giây và kho DeathStarBench chỉ được clone nông. Trong thời gian đánh giá, Jenkins được tạm dừng. Trước mỗi bài, script chờ tới khi mức áp lực I/O của nút (trung bình 60 giây) xuống dưới 35\% và namespace của bài trước đã được xóa.
 \subsection{Kết quả}
-Mỗi bài được chạy một lần, và kết quả gồm hai phần tách biệt. Phần chính là danh sách ba nguyên nhân đứng đầu do thuật toán xếp hạng, trong đó dịch vụ của nguyên nhân hạng 1 là câu trả lời nộp cho AIOpsLab. Phần bổ sung là báo cáo của mô hình ngôn ngữ. Mô hình chỉ đọc lại các nguyên nhân mà thuật toán đã chọn, đưa ra nhận định cho từng nguyên nhân và chọn một nguyên nhân làm nguyên nhân gốc. Báo cáo không thay đổi thứ hạng hay câu trả lời đã nộp.
+Mỗi bài được chạy một lần, và kết quả gồm hai phần tách biệt. Phần chính là ba nguyên nhân đứng đầu do thuật toán xếp hạng, còn phần bổ sung là báo cáo của mô hình ngôn ngữ, không thay đổi thứ hạng hay câu trả lời đã nộp.
 
 \topic{Kết quả của thuật toán xếp hạng}
 Bảng \ref{tab:aiopslab-ket-qua} trình bày ba nguyên nhân đứng đầu của từng bài. Mỗi ô ghi loại sự kiện ở dòng trên, loại đối tượng và dịch vụ chứa sự kiện ở dòng dưới. Cột Điểm là kết quả do hàm chấm của AIOpsLab ghi lại cho câu trả lời đã nộp.
@@ -355,7 +336,7 @@ B10 & \texttt{CrashLoop}\newline Pod \texttt{geo} & \texttt{RestartSpike}\newlin
 
 Ở cả mười bài, dịch vụ của nguyên nhân hạng 1 trùng với đáp án ở Bảng \ref{tab:aiopslab-bai}, nên mọi câu trả lời đều đạt 100\% và được AIOpsLab tính là thành công. Loại sự kiện ở hạng 1 cũng khớp với cách lỗi được tạo. Ở ba bài đổi cổng đích, hạng 1 là sự kiện \texttt{ServiceChange} trên chính Service bị sửa, dù triệu chứng của B1 chỉ xuất hiện ở \texttt{nginx-thrift}, dịch vụ phía trước nhận yêu cầu. Ở B5, B6 và B7, hạng 1 là sự kiện \texttt{Rollout} vì Deployment bị tạo lại hoặc đổi image.
 
-Các nguyên nhân hạng 2 và hạng 3 có hai dạng. Ở B1 đến B4, đó là sự kiện \texttt{MetricAnomaly} của các dịch vụ mà Multi-source BARO thấy số liệu thay đổi nhưng không nút gốc nào của đồ thị giải thích được. Các ứng viên này luôn đứng sau các nguyên nhân có trong đồ thị (Mục \ref{sec:baro}). Ở các bài còn lại, đó là các sự kiện khác trên cùng dịch vụ bị lỗi, như Pod không được xếp lịch và Service không còn endpoint ở B5, hay Pod khởi động lại nhiều lần ở B6, B8, B9 và B10. Bài B6, B7, B9 và B10 có ít hơn ba nguyên nhân vì đồ thị chỉ có một hoặc hai nút gốc.
+Các nguyên nhân hạng 2 và hạng 3 có hai dạng. Ở B1 đến B4, đó là sự kiện \texttt{MetricAnomaly} của các dịch vụ mà Multi-source BARO thấy số liệu thay đổi nhưng không nút gốc nào của đồ thị giải thích được (Mục \ref{sec:baro}). Ở các bài còn lại, đó là các sự kiện khác trên cùng dịch vụ bị lỗi, như Pod khởi động lại nhiều lần. Bài B6, B7, B9 và B10 có ít hơn ba nguyên nhân vì đồ thị chỉ có một hoặc hai nút gốc.
 
 TTL của mười bài từ 137 đến 271 giây, trung bình 198 giây, trong đó có 120 giây chờ của tác nhân.
 
@@ -383,6 +364,6 @@ B10 & xác nhận & xác nhận & -- & hạng 1 & 100\%\\
 \normalsize
 \end{minipage}\par\medskip
 
-Báo cáo chọn đúng dịch vụ ở 9/10 bài. Ở B5, mô hình chọn nguyên nhân hạng 2 là Pod không được xếp lịch, nhưng nguyên nhân này cùng thuộc \texttt{user-service} nên vẫn đúng dịch vụ. Ở B7, mô hình đánh giá nguyên nhân duy nhất là chưa rõ và không chọn nguyên nhân gốc. Pod mới của \texttt{profile} vẫn chạy và không khởi động lại, trong khi mô hình không đọc log của Pod này. Câu trả lời đã nộp của B7 vẫn đúng vì đó là kết quả của thuật toán xếp hạng, và đây là lý do thứ hạng được lưu và hiển thị riêng với báo cáo. Bước viết báo cáo mất trung bình 33 giây.
+Báo cáo chọn đúng dịch vụ ở 9/10 bài. Ở B5, mô hình chọn nguyên nhân hạng 2 là Pod không được xếp lịch, nhưng nguyên nhân này cùng thuộc \texttt{user-service} nên vẫn đúng dịch vụ. Ở B7, mô hình đánh giá nguyên nhân duy nhất là chưa rõ và không chọn nguyên nhân gốc. Pod mới của \texttt{profile} vẫn chạy và không khởi động lại, trong khi mô hình không đọc log của Pod này. Câu trả lời đã nộp của B7 vẫn đúng vì đó là kết quả của thuật toán xếp hạng. Bước viết báo cáo mất trung bình 33 giây.
 
 Đánh giá này có bốn giới hạn. Thứ nhất, số bài còn ít, mỗi bài chỉ chạy một lần và chỉ gồm nhiệm vụ định vị trên hai ứng dụng. Thứ hai, một số luật của K8s-Hub được bổ sung sau khi quan sát chính các bài này, nên kết quả trên các ứng dụng khác có thể thấp hơn. Thứ ba, các lỗi mạng của HotelReservation chưa được đánh giá. Cuối cùng, \texttt{lab1} là cụm một nút, nên các bài cần nhiều nút hoặc nhiều tài nguyên chưa được chạy.
