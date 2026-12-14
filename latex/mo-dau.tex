@@ -1,6 +1,6 @@
 % FILE: mo-dau.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.002 (RCA evaluated on the AIOpsLab benchmark only)
+% VERSION: 20261214.001 (style pass: lists split into sentences, repeated sentence removed)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Introduction (unnumbered, first arabic pages), with the sections of the reference thesis:
@@ -17,25 +17,31 @@
 
 \section*{Bối cảnh}
 \addcontentsline{toc}{section}{Bối cảnh}
-Trong những năm gần đây, các ứng dụng ngày càng được đóng gói thành container và triển khai trên Kubernetes, nền tảng điều phối cho phép mô tả trạng thái mong muốn của hệ thống và để các bộ điều khiển tự duy trì trạng thái đó \cite{k8s}. Cách triển khai này giúp việc phát hành ứng dụng nhanh và đồng nhất hơn. Tuy nhiên, hệ thống cũng trở nên phức tạp hơn với nhiều thành phần và nhiều lớp trừu tượng, và mỗi thành phần lại sinh ra dữ liệu quan sát riêng như trạng thái tài nguyên, sự kiện, metrics, log và trace.
+Trong những năm gần đây, các ứng dụng ngày càng được đóng gói thành container và triển khai trên Kubernetes, nền tảng điều phối cho phép mô tả trạng thái mong muốn của hệ thống và để các bộ điều khiển tự duy trì trạng thái đó \cite{k8s}. Cách triển khai này giúp việc phát hành ứng dụng nhanh và đồng nhất hơn. Tuy nhiên, hệ thống cũng phức tạp hơn với nhiều thành phần và lớp trừu tượng, mỗi thành phần lại sinh ra dữ liệu quan sát riêng như trạng thái tài nguyên, sự kiện, metrics, log và trace.
 
-Khi sự cố xảy ra, người vận hành phải nhanh chóng xác định điều gì đang xảy ra, nguyên nhân là gì và cần làm gì để khôi phục. AIOps (Artificial Intelligence for IT Operations) là hướng ứng dụng trí tuệ nhân tạo và phân tích dữ liệu vào công việc vận hành, với các bài toán như phát hiện bất thường, xác định nguyên nhân gốc và khắc phục sự cố \cite{aiopsdang,aiopssurvey}. Trong môi trường công nghiệp, Groot sử dụng đồ thị sự kiện kết hợp phụ thuộc dịch vụ và quan hệ nhân quả để hỗ trợ điều tra sự cố \cite{groot}. Bên cạnh đó, với các mô hình ngôn ngữ lớn có khả năng gọi công cụ, người vận hành có thể đặt câu hỏi bằng ngôn ngữ tự nhiên, còn trợ lý tự truy vấn dữ liệu cần thiết để trả lời \cite{langgraph}.
+Khi sự cố xảy ra, người vận hành phải nhanh chóng xác định điều gì đang xảy ra, nguyên nhân là gì và cần làm gì để khôi phục. AIOps (Artificial Intelligence for IT Operations) là hướng ứng dụng trí tuệ nhân tạo và phân tích dữ liệu vào công việc vận hành, với các bài toán như phát hiện bất thường, xác định nguyên nhân gốc và khắc phục sự cố \cite{aiopsdang,aiopssurvey}.
+
+Trong môi trường công nghiệp, Groot sử dụng đồ thị sự kiện kết hợp phụ thuộc dịch vụ và quan hệ nhân quả để hỗ trợ điều tra sự cố \cite{groot}. Với các mô hình ngôn ngữ lớn có khả năng gọi công cụ, người vận hành có thể đặt câu hỏi bằng ngôn ngữ tự nhiên, còn trợ lý tự truy vấn dữ liệu cần thiết để trả lời \cite{langgraph}.
 
 \section*{Lý do chọn đề tài}
 \addcontentsline{toc}{section}{Lý do chọn đề tài}
-Trong thực tế, để điều tra một sự cố trên Kubernetes, người vận hành thường phải dùng nhiều công cụ khác nhau như \texttt{kubectl} để xem tài nguyên và sự kiện, giao diện giám sát để xem metrics, công cụ tìm kiếm log và trace. Mỗi công cụ có ngôn ngữ truy vấn riêng, còn việc liên kết các bằng chứng theo thời gian và theo quan hệ giữa các tài nguyên vẫn do con người thực hiện. Các công cụ phân tích từng đối tượng có thể chỉ ra Pod đang lỗi, nhưng khó nhận ra nguyên nhân là một thay đổi đã xảy ra trước đó, chẳng hạn một lần sửa ConfigMap hay một lần giảm số bản sao về không. Ở các bài sửa cổng đích của Service trong bộ bài AIOpsLab (Mục \ref{sec:danhgia-rca}), mọi Pod vẫn chạy bình thường, còn lỗi chỉ xuất hiện ở dịch vụ gọi tới Service đó.
+Trong thực tế, để điều tra một sự cố trên Kubernetes, người vận hành thường phải dùng nhiều công cụ như \texttt{kubectl} để xem tài nguyên và sự kiện, giao diện giám sát để xem metrics, công cụ tìm kiếm log và trace. Mỗi công cụ có ngôn ngữ truy vấn riêng, còn việc liên kết các bằng chứng theo thời gian và theo quan hệ giữa các tài nguyên vẫn do con người thực hiện.
+
+Các công cụ phân tích từng đối tượng có thể chỉ ra Pod đang lỗi, nhưng khó nhận ra nguyên nhân là một thay đổi đã xảy ra trước đó, chẳng hạn một lần sửa ConfigMap hay một lần giảm số bản sao về không. Ở các bài sửa cổng đích của Service trong bộ bài AIOpsLab (Mục \ref{sec:danhgia-rca}), mọi Pod vẫn chạy bình thường, còn lỗi chỉ xuất hiện ở dịch vụ gọi tới Service đó.
 
 Từ góc độ người vận hành, trợ lý dùng mô hình ngôn ngữ lớn có thể giúp việc tra cứu nhanh hơn, nhưng câu trả lời phải dựa trên dữ liệu thật của cụm và cho người vận hành thấy dữ liệu đó. Kết luận về nguyên nhân sự cố cũng cần có chuỗi bằng chứng để kiểm chứng, thay vì chỉ là suy đoán của mô hình.
 
 Từ góc độ an toàn hệ thống, mô hình không được tự ý thay đổi cụm. Các thay đổi cần được kiểm tra trước khi thực thi, được người có thẩm quyền phê duyệt, được ghi lại và có thể hoàn tác khi cần. Ngoài ra, log và tài nguyên của cụm có thể chứa nội dung cố ý điều khiển mô hình, nên dữ liệu này phải được xem là không đáng tin.
 
-Từ những lý do trên, nhóm chọn thực hiện đề tài ``Xây dựng hệ thống AIOps hỗ trợ vận hành và xử lý sự cố tự động trên nền tảng Kubernetes'', với sản phẩm là hệ thống K8s-Hub. Trong đề tài, xử lý sự cố tự động được hiểu là chuỗi phát hiện, chẩn đoán và đề xuất khắc phục diễn ra không cần thao tác tay. Cảnh báo từ Alertmanager tự mở một lượt phân tích nguyên nhân gốc, kết quả được viết thành báo cáo và khi đủ điều kiện, bản sửa phù hợp được tự đưa vào hàng chờ phê duyệt. Bản sửa này chỉ được thực thi khi kỹ sư phê duyệt.
+Từ những lý do trên, nhóm chọn thực hiện đề tài ``Xây dựng hệ thống AIOps hỗ trợ vận hành và xử lý sự cố tự động trên nền tảng Kubernetes'', với sản phẩm là hệ thống K8s-Hub. Trong đề tài, xử lý sự cố tự động được hiểu là chuỗi phát hiện, chẩn đoán và đề xuất khắc phục diễn ra không cần thao tác tay.
+
+Cụ thể, cảnh báo từ Alertmanager tự mở một lượt phân tích nguyên nhân gốc, trong đó thuật toán xếp hạng các nguyên nhân có khả năng nhất và mô hình ngôn ngữ viết báo cáo bổ sung. Khi đủ điều kiện, bản sửa phù hợp được tự đưa vào hàng chờ phê duyệt và chỉ được thực thi khi kỹ sư phê duyệt.
 
 \section*{Mục tiêu nghiên cứu}
 \addcontentsline{toc}{section}{Mục tiêu nghiên cứu}
 Mục tiêu chính của đề tài là xây dựng một hệ thống AIOps hỗ trợ vận hành và xử lý sự cố trên Kubernetes, kết hợp trợ lý hội thoại, quy trình thay đổi có kiểm soát và phân tích nguyên nhân gốc.
 
-Cụ thể: xây dựng trợ lý hội thoại cho phép tra cứu cụm bằng ngôn ngữ tự nhiên và hiển thị các công cụ đã gọi cùng câu trả lời; xây dựng quy trình thay đổi cụm có chạy thử, phê duyệt theo vai trò, kiểm tra sau thực thi và hoàn tác; xây dựng mô-đun phân tích nguyên nhân gốc dựa trên đồ thị sự kiện, có thể kích hoạt từ cảnh báo và có báo cáo của mô hình ngôn ngữ; triển khai hệ thống trên một cụm Kubernetes thật cùng hệ thống quan sát và quy trình CI/CD theo mô hình GitOps. Chương \ref{chap:tongquan} trình bày chi tiết các mục tiêu này dưới dạng nhóm chức năng và tiêu chí hoàn thành.
+Cụ thể: xây dựng trợ lý hội thoại cho phép tra cứu cụm bằng ngôn ngữ tự nhiên và hiển thị các công cụ đã gọi cùng câu trả lời; xây dựng quy trình thay đổi cụm có chạy thử, phê duyệt theo vai trò, kiểm tra sau thực thi và hoàn tác; xây dựng mô-đun phân tích nguyên nhân gốc dựa trên đồ thị sự kiện, có thể kích hoạt từ cảnh báo và kèm báo cáo bổ sung của mô hình ngôn ngữ; triển khai hệ thống trên một cụm Kubernetes thật cùng hệ thống quan sát và quy trình CI/CD theo mô hình GitOps. Chương \ref{chap:tongquan} trình bày chi tiết các mục tiêu này dưới dạng nhóm chức năng và tiêu chí hoàn thành.
 
 \section*{Phạm vi nghiên cứu}
 \addcontentsline{toc}{section}{Phạm vi nghiên cứu}
@@ -43,12 +49,12 @@ Cụ thể: xây dựng trợ lý hội thoại cho phép tra cứu cụm bằng
 Phát triển ứng dụng web với sáu nhóm chức năng cho ba vai trò người dùng, kỹ sư và quản trị viên: quản lý tài khoản; hỏi đáp và tra cứu cụm qua hội thoại; đề xuất, phê duyệt, thực thi và hoàn tác thay đổi; chẩn đoán nguyên nhân gốc theo yêu cầu hoặc từ cảnh báo; quản lý kỹ năng và công cụ; quản trị người dùng và cấu hình.
 
 \topic{Phạm vi kỹ thuật}
-Sử dụng mô hình ngôn ngữ của các nhà cung cấp Groq, Google Gemini và OpenRouter thông qua API; xây dựng frontend bằng Next.js, backend bằng FastAPI và LangGraph, lưu dữ liệu trong PostgreSQL; chạy dịch vụ phân loại Prompt Guard 2 trên một server riêng của nhóm để phát hiện prompt injection; tích hợp với Kubernetes API, Prometheus, Loki, Tempo, Alertmanager và Langfuse; triển khai trên cụm Kubernetes thật tại máy chủ \texttt{lab1} với quy trình CI/CD dùng Jenkins và Argo CD.
+Hệ thống sử dụng mô hình ngôn ngữ của các nhà cung cấp Groq, Google Gemini và OpenRouter thông qua API, cùng dịch vụ phân loại Prompt Guard 2 chạy trên server riêng của nhóm để phát hiện prompt injection. Frontend được xây dựng bằng Next.js, backend bằng FastAPI và LangGraph, dữ liệu được lưu trong PostgreSQL. Hệ thống tích hợp với Kubernetes API, Prometheus, Loki, Tempo, Alertmanager và Langfuse, được triển khai trên cụm Kubernetes thật tại máy chủ \texttt{lab1} với quy trình CI/CD dùng Jenkins và Argo CD.
 
 \topic{Giới hạn}
-Hệ thống làm việc với một cụm Kubernetes tại một thời điểm; môi trường triển khai là một cụm một nút, chưa có môi trường staging; backend chạy một bản sao; phân tích nguyên nhân gốc mới được đánh giá trên mười bài định vị lỗi của bộ AIOpsLab với hai ứng dụng mẫu; đề tài không huấn luyện hay tinh chỉnh mô hình nào, mà dùng mô hình ngôn ngữ của các nhà cung cấp qua API và mô hình Prompt Guard 2 có sẵn của Meta.
+Hệ thống làm việc với một cụm Kubernetes tại một thời điểm. Môi trường triển khai là một cụm một nút, chưa có môi trường staging, và backend chạy một bản sao.
 
-Với phạm vi này, đề tài hướng tới việc kết hợp mô hình ngôn ngữ với phân tích tất định và quy trình phê duyệt để hỗ trợ vận hành Kubernetes trên một môi trường chạy thật.
+Phân tích nguyên nhân gốc được đánh giá trên mười bài định vị lỗi của bộ AIOpsLab với hai ứng dụng mẫu. Đề tài không huấn luyện hay tinh chỉnh mô hình nào, mà dùng mô hình ngôn ngữ của các nhà cung cấp qua API và mô hình Prompt Guard 2 có sẵn của Meta.
 
 \section*{Nội dung nghiên cứu}
 \addcontentsline{toc}{section}{Nội dung nghiên cứu}
@@ -56,11 +62,11 @@ Với phạm vi này, đề tài hướng tới việc kết hợp mô hình ng�
 
 \textbf{Tìm hiểu cơ sở lý thuyết và công nghệ:} tìm hiểu Kubernetes và các nguồn dữ liệu quan sát, phương pháp phân tích nguyên nhân gốc dựa trên đồ thị sự kiện, cơ chế gọi công cụ của mô hình ngôn ngữ lớn và các thực hành DevOps, GitOps.
 
-\textbf{Phân tích và thiết kế hệ thống:} sử dụng các mô hình UML như biểu đồ use case, biểu đồ hoạt động, biểu đồ lớp, biểu đồ tuần tự, biểu đồ trạng thái; thiết kế kiến trúc, cơ sở dữ liệu và giao diện của hệ thống.
+\textbf{Phân tích và thiết kế hệ thống:} sử dụng các biểu đồ UML gồm use case, hoạt động, lớp, tuần tự và trạng thái để mô hình hóa hệ thống, từ đó thiết kế kiến trúc, cơ sở dữ liệu và giao diện.
 
 \textbf{Xây dựng hệ thống:} phát triển trợ lý hội thoại, dịch vụ phê duyệt và hoàn tác, mô-đun phân tích nguyên nhân gốc, thư viện kỹ năng và công cụ, các lớp kiểm soát prompt injection và giao diện web.
 
-\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD; triển khai hệ thống trên cụm thật; đánh giá phân tích nguyên nhân gốc trên bộ bài định vị lỗi có sẵn đáp án và hàm chấm của AIOpsLab; đo khả năng chống prompt injection gián tiếp và kiểm thử các hàng rào thực thi; kiểm thử tự động trong pipeline CI.
+\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD, sau đó triển khai hệ thống trên cụm thật. Phân tích nguyên nhân gốc được đánh giá trên bộ bài định vị lỗi có sẵn đáp án và hàm chấm của AIOpsLab. Nhóm cũng đo khả năng chống prompt injection gián tiếp, kiểm thử các hàng rào thực thi và chạy kiểm thử tự động trong pipeline CI.
 
 \section*{Cấu trúc báo cáo}
 \addcontentsline{toc}{section}{Cấu trúc báo cáo}

@@ -1,6 +1,6 @@
 % FILE: chuong-2-du-lieu.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261213.001 (aligned with app 731696c)
+% VERSION: 20261214.001 (style pass: two sentences per figure, shorter normal-form checks)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, database design: ORM diagram (BC 53), ERD (BC 54) and normal forms.
@@ -16,7 +16,7 @@
 
 \subsection{Lược đồ cơ sở dữ liệu}
 
-Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL, gồm 19 bảng. Mỗi bảng được ánh xạ thành một lớp SQLAlchemy ở tầng dữ liệu, còn lược đồ được quản lý bằng migration Alembic. Sơ đồ ORM ở Hình \ref{fig:53-orm} thể hiện 19 lớp này cùng các liên kết giữa chúng. Mỗi khóa ngoại được vẽ thành một liên kết có tên vai và bội số ở hai đầu. Quan hệ hợp thành (hình thoi đặc) dùng cho bản ghi con bị xóa cùng bản ghi cha, ví dụ tin nhắn của hội thoại hay nguyên nhân của lượt chẩn đoán.
+Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL gồm 19 bảng, mỗi bảng được ánh xạ thành một lớp SQLAlchemy và lược đồ được quản lý bằng migration Alembic. Sơ đồ ORM ở Hình \ref{fig:53-orm} thể hiện 19 lớp này, trong đó mỗi khóa ngoại là một liên kết có tên vai và bội số ở hai đầu, còn quan hệ hợp thành (hình thoi đặc) dùng cho bản ghi con bị xóa cùng bản ghi cha như tin nhắn của hội thoại hay nguyên nhân của lượt chẩn đoán.
 
 \begin{figure}[p]
 \centering
@@ -24,7 +24,7 @@ Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL, g
 \caption{Sơ đồ ORM}\label{fig:53-orm}
 \end{figure}
 
-Sơ đồ ERD ở Hình \ref{fig:54-erd} thể hiện cấu trúc vật lý của từng bảng, gồm tên cột, kiểu dữ liệu PostgreSQL, khóa chính, khóa ngoại và các cột cho phép giá trị rỗng (đánh dấu N). Những dữ liệu có cấu trúc thay đổi theo từng bản ghi như kế hoạch thay đổi, đồ thị nhân quả, báo cáo chẩn đoán và tham số công cụ được lưu bằng kiểu JSONB.
+Sơ đồ ERD ở Hình \ref{fig:54-erd} thể hiện cấu trúc vật lý của từng bảng, gồm tên cột, kiểu dữ liệu PostgreSQL, khóa chính, khóa ngoại và các cột cho phép giá trị rỗng (đánh dấu N). Các dữ liệu có cấu trúc thay đổi theo từng bản ghi như kế hoạch thay đổi, đồ thị nhân quả, báo cáo chẩn đoán và tham số công cụ được lưu bằng kiểu JSONB.
 
 \begin{figure}[p]
 \centering
@@ -49,8 +49,8 @@ Sơ đồ ERD ở Hình \ref{fig:54-erd} thể hiện cấu trúc vật lý củ
 \textbf{Kiểm tra}
 
 \begin{itemize}
-\item Sau khi phân tích, các cột kiểu số, chuỗi, thời gian và UUID của cả 19 bảng đều chỉ chứa một giá trị. Các danh sách có thể lặp được tách thành bảng riêng như tin nhắn của hội thoại, lời gọi công cụ của tin nhắn, nguyên nhân của lượt chẩn đoán, tệp của kỹ năng và công cụ của máy chủ MCP.
-\item Các cột JSONB như kế hoạch của phiếu đề xuất, đồ thị và báo cáo của lượt chẩn đoán hay tham số của lời gọi công cụ lưu một tài liệu hoàn chỉnh. Hệ thống luôn đọc và ghi toàn bộ giá trị, không truy vấn theo từng phần tử bên trong $\rightarrow$ mỗi giá trị JSONB được xem là một giá trị nguyên tử $\rightarrow$ không vi phạm 1NF.
+\item Sau khi phân tích, các cột kiểu số, chuỗi, thời gian và UUID của cả 19 bảng đều chỉ chứa một giá trị. Các danh sách lặp được tách thành bảng riêng như tin nhắn của hội thoại, lời gọi công cụ của tin nhắn, nguyên nhân của lượt chẩn đoán, tệp của kỹ năng và công cụ của máy chủ MCP.
+\item Các cột JSONB như kế hoạch của phiếu đề xuất, đồ thị và báo cáo của lượt chẩn đoán hay tham số của lời gọi công cụ lưu một tài liệu hoàn chỉnh, luôn được đọc và ghi toàn bộ, không truy vấn theo từng phần tử bên trong $\rightarrow$ mỗi giá trị JSONB được xem là một giá trị nguyên tử $\rightarrow$ không vi phạm 1NF.
 \end{itemize}
 
 $\rightarrow$ Các bảng đều tuân thủ 1NF.
@@ -69,7 +69,7 @@ $\rightarrow$ Các bảng đều tuân thủ 1NF.
 
 \begin{itemize}
 \item Sau khi phân tích, 17 bảng sử dụng khóa chính một cột (UUID, hoặc khóa dạng chuỗi đối với \texttt{skills}, \texttt{tool\_settings}, \texttt{custom\_tools}, \texttt{settings\_overrides}, \texttt{rca\_weights}) $\rightarrow$ không có phụ thuộc bộ phận.
-\item Hai bảng \texttt{skill\_files} và \texttt{mcp\_tools} dùng khóa chính ghép. Nội dung của một tệp chỉ xác định được khi biết cả kỹ năng và đường dẫn, còn thông tin của một công cụ MCP chỉ xác định được khi biết cả máy chủ và tên công cụ $\rightarrow$ hai bảng này cũng tuân thủ 2NF.
+\item Hai bảng \texttt{skill\_files} và \texttt{mcp\_tools} dùng khóa chính ghép. Nội dung của một tệp chỉ xác định được khi biết cả kỹ năng và đường dẫn, còn thông tin của một công cụ MCP chỉ xác định được khi biết cả máy chủ và tên công cụ $\rightarrow$ không có phụ thuộc bộ phận.
 \end{itemize}
 
 $\rightarrow$ Các bảng đều tuân thủ 2NF.
@@ -87,9 +87,9 @@ $\rightarrow$ Các bảng đều tuân thủ 2NF.
 \textbf{Kiểm tra}
 
 \begin{itemize}
-\item Sau khi phân tích, thông tin của đối tượng được tham chiếu không bị chép sang bảng tham chiếu: hội thoại chỉ lưu \texttt{user\_id}, tin nhắn chỉ lưu \texttt{thread\_id}, nguyên nhân chỉ lưu \texttt{run\_id}.
-\item Các bảng phiếu đề xuất, lượt chẩn đoán, lịch sử chạy công cụ và lịch sử thay đổi cấu hình lưu thêm email của người thực hiện (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}) bên cạnh khóa ngoại tới tài khoản. Theo lý thuyết chuẩn hóa, đây là dữ liệu dư thừa. Tuy nhiên, hệ thống cần lưu lại email tại thời điểm thực hiện để lịch sử vẫn đọc được khi tài khoản thay đổi hoặc liên kết bị đặt rỗng. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nên chỉ có email đánh dấu nguồn. Đây là cách lưu phù hợp với yêu cầu truy vết của hệ thống. Bảng \texttt{skill\_runs} và cột \texttt{feedback\_by\_email} của bảng nguyên nhân chỉ lưu email, không có khóa ngoại, nên không có dư thừa.
-\item Bảng \texttt{approvals} lưu thêm tiêu đề, namespace và đối tượng được tách từ kế hoạch để lọc và đánh chỉ mục, cùng mã băm \texttt{plan\_digest} của kế hoạch để kiểm tra kế hoạch không bị sửa. Kế hoạch không thay đổi sau khi lưu, trigger của cơ sở dữ liệu còn từ chối mọi lệnh sửa kế hoạch, mã băm, loại thao tác, namespace, đối tượng và mức nguy hiểm, nên các cột này không bị lệch với kế hoạch.
+\item Sau khi phân tích, thông tin của đối tượng được tham chiếu không bị chép sang bảng tham chiếu, ví dụ hội thoại chỉ lưu \texttt{user\_id}, tin nhắn chỉ lưu \texttt{thread\_id} và nguyên nhân chỉ lưu \texttt{run\_id}.
+\item Các bảng phiếu đề xuất, lượt chẩn đoán, lịch sử chạy công cụ và lịch sử thay đổi cấu hình lưu thêm email của người thực hiện (\texttt{requested\_by\_email}, \texttt{decided\_by\_email}, \texttt{actor\_email}) bên cạnh khóa ngoại tới tài khoản. Đây là dữ liệu dư thừa có chủ đích, nhằm giữ email tại thời điểm thực hiện để lịch sử vẫn đọc được khi tài khoản thay đổi hoặc liên kết bị đặt rỗng. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nên chỉ có email đánh dấu nguồn. Bảng \texttt{skill\_runs} và cột \texttt{feedback\_by\_email} của bảng nguyên nhân chỉ lưu email, không có khóa ngoại, nên không có dư thừa.
+\item Bảng \texttt{approvals} lưu thêm tiêu đề, namespace và đối tượng được tách từ kế hoạch để lọc và đánh chỉ mục, cùng mã băm \texttt{plan\_digest} để kiểm tra kế hoạch không bị sửa. Kế hoạch không thay đổi sau khi lưu, và trigger của cơ sở dữ liệu từ chối mọi lệnh sửa kế hoạch, mã băm, loại thao tác, namespace, đối tượng và mức nguy hiểm, nên namespace, đối tượng và mã băm không bị lệch với kế hoạch.
 \end{itemize}
 
 $\rightarrow$ Các bảng tuân thủ 3NF, trừ các cột được lưu lại có chủ đích nêu trên để giữ lịch sử và phục vụ truy vấn.

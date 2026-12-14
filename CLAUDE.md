@@ -100,6 +100,9 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   đến 09:24"). Mục 3.11 bỏ tiểu mục "Điều chỉnh K8s-Hub trong quá trình chạy" (Bảng các lần sửa), Mục Kết quả viết
   ngắn, chỉ nêu kết quả và giải thích vài điểm. Mã commit chỉ còn ở phần kết quả CI/CD của Chương 4 (bảng build, tag
   image, git log, ảnh) và trong tài liệu tham khảo; nếu người dùng muốn bỏ cả ở đó thì hỏi lại.
+- **14/12/2026 (đêm)**: văn phong theo **skill `van-phong-do-an`** (`.claude/skills/van-phong-do-an/`), đóng gói từ
+  quyển mẫu; dùng skill này mỗi khi viết hoặc rà báo cáo. **Chương 4 giữ mọi đoạn mã cấu hình.** Chỉ mô tả thành phần
+  đang có trên cụm, không kể thành phần đã gỡ.
 - **14/12/2026 (tối)**: **kết quả của RCA là ba nguyên nhân đầu do thuật toán xếp hạng**; câu trả lời nộp AIOpsLab là
   hạng 1. Báo cáo LLM chỉ là **phần bổ sung** (nhận định, chọn nguyên nhân gốc, không đổi thứ hạng) và được trình bày
   tách riêng (Bảng 3.6 thuật toán, Bảng 3.7 LLM). Chương 3 có biểu đồ hoạt động của pipeline RCA (BC 56, Hình 3.1).
@@ -359,11 +362,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 14/12/2026 (tối): 176 trang (2 bìa, 17 La Mã, 156 nội dung, 1 trang trắng cuối), 50 hình, 53 bảng, 17 đoạn
-mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ (bảng yêu cầu phi chức năng Chương 2, đoạn sau
-triển khai ở 4.10.5). Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–108 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá
-trên AIOpsLab 90–94, Mục 3.12 prompt injection 95–108, tệp `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 109–149,
-Kết luận 150–151, Tài liệu tham khảo 152–156. Các đoạn dưới đây là lịch sử của các bản trước.
+Cập nhật 14/12/2026 (đêm): 166 trang (2 bìa, 16 La Mã, 147 nội dung, 1 trang trắng cuối), 48 hình, 53 bảng, 15 đoạn
+mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ. Mở đầu 1–3, Ch1 4–12, Ch2 13–73, Ch3 74–102
+(Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 87–91, Mục 3.12 prompt injection 92–102, tệp
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 103–140, Kết luận 141–142, Tài liệu tham khảo 143–147. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -941,3 +943,9 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   - BC 56 (Hình 3.1) biểu đồ hoạt động pipeline RCA, ba làn; `--rebuild --only 56`, sau đó nén chiều cao và nạp lại XML
     Chương 2 để hình nằm cùng trang với đoạn văn.
   - Biên dịch 176 trang, 50 hình, 53 bảng, không Overfull.
+- **14/12/2026 (đêm)**: Người dùng: bỏ phần kể thành phần đã gỡ (cert-manager, ClickHouse, Langfuse tự cài), rút gọn báo
+  cáo theo đề xuất (giữ đoạn mã cấu hình Chương 4), đóng gói văn phong quyển mẫu thành skill rồi rà và sửa văn phong.
+  - Hai agent đọc các chương có trong bản in của mẫu, viết skill `.claude/skills/van-phong-do-an` (SKILL.md + 3 tệp
+    tham chiếu). Sáu agent rà từng nhóm tệp theo skill; kiểm lại nhãn, trích dẫn, Underfull, số trang, dữ kiện.
+  - Mục 3.12 còn ba mục cơ chế (3.12.3–3.12.5), số mục cũ 3.12.8, 3.12.9 thành 3.12.6, 3.12.7. Mục 3.3, Đặc tả phương
+    thức, Chương 4 (văn xuôi) rút gọn; Bảng 1.4 thành float. Biên dịch 166 trang, 48 hình, 53 bảng, 15 đoạn mã.

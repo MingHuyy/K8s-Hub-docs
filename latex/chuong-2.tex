@@ -1,6 +1,6 @@
 % FILE: chuong-2.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.001 (diagnosis: causal graph drawn on the related resources)
+% VERSION: 20261214.001 (style pass: shorter figure and use-case descriptions, verb-phrase requirements)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, analysis part: requirements, use cases, activity, class, sequence and state diagrams
@@ -13,21 +13,23 @@
 \label{chap:phantich}
 \markboth{\textit{2. Phân tích hệ thống}}{}
 
-Chương 2 trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub. Các mô hình UML trong chương được xây dựng theo hướng đối tượng, tham khảo cách tiếp cận của cuốn \emph{Systems Analysis and Design: An Object-Oriented Approach with UML} \cite{dennis}. Các luồng xử lý, trạng thái và thuộc tính trong chương được đối chiếu với mã nguồn của phiên bản đang chạy trên cụm \texttt{lab1} \cite{code}.
+Chương 2 trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub theo hướng đối tượng, tham khảo cách tiếp cận của cuốn \emph{Systems Analysis and Design: An Object-Oriented Approach with UML} \cite{dennis}. Các luồng xử lý, trạng thái và thuộc tính trong chương được đối chiếu với mã nguồn của phiên bản đang chạy trên cụm \texttt{lab1} \cite{code}.
 
 \section{Định nghĩa yêu cầu}
 
 \subsection{Tổng quan}
-Trong quá trình vận hành Kubernetes, kỹ sư thường phải sử dụng nhiều công cụ khác nhau như \texttt{kubectl}, bảng điều khiển giám sát, hệ thống log và trace để kiểm tra tình trạng ứng dụng và tìm nguyên nhân sự cố. Hệ thống K8s-Hub được xây dựng nhằm hỗ trợ công việc này trên một ứng dụng web có trợ lý AI. Người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên, trợ lý tự gọi các công cụ để đọc trạng thái cụm và dữ liệu quan sát, sau đó trả lời kèm bằng chứng. Khi cần thay đổi tài nguyên, hệ thống không thực hiện ngay mà tạo phiếu đề xuất đã được chạy thử để người có thẩm quyền xem xét và quyết định.
+Khi vận hành Kubernetes, kỹ sư thường phải dùng nhiều công cụ như \texttt{kubectl}, bảng điều khiển giám sát, hệ thống log và trace để kiểm tra ứng dụng và tìm nguyên nhân sự cố. K8s-Hub hỗ trợ công việc này bằng một ứng dụng web có trợ lý AI. Người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên, trợ lý tự gọi các công cụ để đọc trạng thái cụm và dữ liệu quan sát rồi trả lời kèm bằng chứng. Khi cần thay đổi tài nguyên, hệ thống tạo phiếu đề xuất để người có thẩm quyền xem xét và quyết định.
 
-Về phạm vi nghiệp vụ, hệ thống bao gồm sáu nhóm chức năng chính: quản lý tài khoản và phiên đăng nhập; hỏi đáp và tra cứu cụm qua hội thoại; đề xuất, phê duyệt, thực thi và hoàn tác thay đổi tài nguyên; chẩn đoán nguyên nhân gốc (Root Cause Analysis, RCA) theo yêu cầu hoặc từ cảnh báo; quản lý kỹ năng (skill), công cụ dòng lệnh tùy chỉnh và máy chủ MCP; quản trị người dùng và cấu hình hệ thống.
+Về phạm vi nghiệp vụ, hệ thống gồm sáu nhóm chức năng chính là quản lý tài khoản và phiên đăng nhập, hỏi đáp và tra cứu cụm qua hội thoại, đề xuất và phê duyệt thay đổi tài nguyên (kể cả thực thi và hoàn tác), chẩn đoán nguyên nhân gốc (Root Cause Analysis, RCA) theo yêu cầu hoặc từ cảnh báo, quản lý kỹ năng (skill) cùng công cụ dòng lệnh tùy chỉnh và máy chủ MCP, cuối cùng là quản trị người dùng và cấu hình hệ thống.
 
-Hệ thống phục vụ ba nhóm người dùng chính: \textbf{Người dùng} (\texttt{user}), \textbf{Kỹ sư} (\texttt{engineer}) và \textbf{Quản trị viên} (\texttt{admin}). Người dùng sử dụng hệ thống để hỏi đáp về cụm, yêu cầu thay đổi tài nguyên, tạo chẩn đoán và sử dụng các kỹ năng có sẵn. Kỹ sư có các chức năng của người dùng, đồng thời được phê duyệt thay đổi, đánh giá kết quả chẩn đoán và quản lý kỹ năng, công cụ. Quản trị viên có các chức năng của kỹ sư và được quản lý tài khoản, cấu hình hệ thống. Tài khoản tự đăng ký luôn có vai trò người dùng, vai trò cao hơn do quản trị viên cấp. Ngoài ra, \textbf{Alertmanager} là tác nhân hệ thống, gửi cảnh báo tới K8s-Hub để tự động mở lượt chẩn đoán khi có sự cố.
+Hệ thống phục vụ ba nhóm người dùng chính: \textbf{Người dùng} (\texttt{user}), \textbf{Kỹ sư} (\texttt{engineer}) và \textbf{Quản trị viên} (\texttt{admin}). Người dùng hỏi đáp về cụm, yêu cầu thay đổi tài nguyên, tạo chẩn đoán và dùng các kỹ năng có sẵn. Kỹ sư có các chức năng của người dùng, đồng thời được phê duyệt thay đổi, đánh giá kết quả chẩn đoán và quản lý kỹ năng, công cụ. Quản trị viên có các chức năng của kỹ sư và được quản lý tài khoản, cấu hình hệ thống.
 
-Bên cạnh các chức năng trên, hệ thống cần đảm bảo an toàn khi thao tác trên cụm thật. Các thay đổi phải được chạy thử khi có thể và được con người phê duyệt trước khi thực thi, trừ khi cấu hình cho phép tự thực thi. Dữ liệu lấy từ cụm được xem là không đáng tin khi đưa vào mô hình ngôn ngữ, và mọi quyết định đều được lưu lại để tra cứu.
+Tài khoản tự đăng ký luôn có vai trò người dùng, vai trò cao hơn do quản trị viên cấp. Ngoài ra, \textbf{Alertmanager} là tác nhân hệ thống, gửi cảnh báo tới K8s-Hub để tự động mở lượt chẩn đoán khi có sự cố.
+
+Hệ thống cũng cần đảm bảo an toàn khi thao tác trên cụm thật. Thay đổi được chạy thử khi có thể và được con người phê duyệt trước khi thực thi, trừ khi cấu hình cho phép tự thực thi. Dữ liệu lấy từ cụm được xem là không đáng tin khi đưa vào mô hình ngôn ngữ, và mọi quyết định được lưu lại để tra cứu.
 
 \subsection{Yêu cầu chức năng}
-Phần này tổng hợp các yêu cầu chức năng của hệ thống theo bốn tác nhân: Người dùng, Kỹ sư, Quản trị viên và Alertmanager. Vì kỹ sư có mọi chức năng của người dùng và quản trị viên có mọi chức năng của kỹ sư, bảng của kỹ sư và quản trị viên chỉ liệt kê các chức năng bổ sung. Các bảng này được dùng để xây dựng mô hình use case ở mục tiếp theo.
+Phần này tổng hợp yêu cầu chức năng theo bốn tác nhân đã nêu. Bảng của kỹ sư và quản trị viên chỉ liệt kê các chức năng bổ sung so với vai trò thấp hơn. Các bảng này là cơ sở để xây dựng mô hình use case ở mục tiếp theo.
 
 \Needspace{10\baselineskip}
 \subsubsection{Người dùng}
@@ -125,10 +127,10 @@ Cấu hình hệ thống & \textbullet\space Sửa các tham số vận hành nh
 \end{longtable}
 
 \subsubsection{Alertmanager}
-Alertmanager là tác nhân hệ thống, gửi cảnh báo tới K8s-Hub thông qua webhook có xác thực bằng token. Với mỗi cảnh báo đang kích hoạt có nhãn namespace hợp lệ, hệ thống tự động mở một lượt chẩn đoán kèm báo cáo AI, tối đa năm lượt cho mỗi lần gửi. Các cảnh báo trùng lặp trong một khoảng thời gian ngắn được bỏ qua để tránh tạo nhiều lượt chẩn đoán cho cùng một sự cố.
+Alertmanager gửi cảnh báo tới K8s-Hub qua webhook xác thực bằng token. Với mỗi cảnh báo đang kích hoạt có nhãn namespace hợp lệ, hệ thống tự mở một lượt chẩn đoán kèm báo cáo AI, tối đa năm lượt cho mỗi lần gửi. Cảnh báo trùng lặp trong một khoảng thời gian ngắn được bỏ qua để không tạo nhiều lượt chẩn đoán cho cùng một sự cố.
 
 \subsection{Yêu cầu phi chức năng}
-Ngoài các chức năng trên, K8s-Hub đọc và thay đổi tài nguyên trên một cụm thật nên còn phải đáp ứng một số yêu cầu phi chức năng. Các yêu cầu này thuộc bảy nhóm là \textbf{bảo mật}, \textbf{an toàn thao tác trên cụm}, \textbf{truy vết}, \textbf{giới hạn tài nguyên}, \textbf{độ tin cậy}, \textbf{triển khai} và \textbf{khả năng sử dụng}, được trình bày trong Bảng \ref{tab:yc-phichucnang}.
+Do K8s-Hub đọc và thay đổi tài nguyên trên một cụm thật, hệ thống còn cần đáp ứng các yêu cầu phi chức năng thuộc bảy nhóm là bảo mật, an toàn thao tác trên cụm, truy vết, giới hạn tài nguyên, độ tin cậy, triển khai và khả năng sử dụng, được tổng hợp trong Bảng \ref{tab:yc-phichucnang}.
 \setlength{\LTpost}{0pt}
 \begin{longtable}{|p{4cm}|p{10.5cm}|}
 \caption{Yêu cầu phi chức năng của hệ thống}\label{tab:yc-phichucnang} \\
@@ -142,37 +144,38 @@ Ngoài các chức năng trên, K8s-Hub đọc và thay đổi tài nguyên trê
 \endhead
 \hline
 \endfoot
-Bảo mật & \textbullet\space Các API thao tác dữ liệu yêu cầu người dùng đăng nhập, webhook cảnh báo dùng token riêng \newline
-\textbullet\space Phân quyền theo ba vai trò, thay đổi vai trò có hiệu lực ngay \newline
-\textbullet\space Mật khẩu được băm bằng bcrypt \newline
-\textbullet\space Phiên đăng nhập dùng access token 60 phút và refresh token 30 ngày \newline
-\textbullet\space Khóa API của nhà cung cấp mô hình và token máy chủ MCP được mã hóa khi lưu \newline
-\textbullet\space Dữ liệu đọc từ cụm và từ máy chủ MCP được xem là không đáng tin, giá trị nhạy cảm được che trước khi gửi cho mô hình \\
+Bảo mật & \textbullet\space Yêu cầu đăng nhập khi dùng các API thao tác dữ liệu, xác thực webhook cảnh báo bằng token riêng \newline
+\textbullet\space Phân quyền theo ba vai trò, áp dụng thay đổi vai trò ngay \newline
+\textbullet\space Băm mật khẩu bằng bcrypt \newline
+\textbullet\space Dùng access token 60 phút và refresh token 30 ngày cho phiên đăng nhập \newline
+\textbullet\space Mã hóa khóa API của nhà cung cấp mô hình và token máy chủ MCP khi lưu \newline
+\textbullet\space Coi dữ liệu đọc từ cụm và từ máy chủ MCP là không đáng tin, che giá trị nhạy cảm trước khi gửi cho mô hình \\
 \hline
 An toàn thao tác trên cụm & \textbullet\space Hỗ trợ ba chế độ thực thi \texttt{read\_only}, \texttt{require\_approval} và \texttt{auto}, cụm \texttt{lab1} dùng \texttt{require\_approval} \newline
-\textbullet\space Chỉ thao tác trong các namespace được phép, không thay đổi namespace hệ thống và không đọc, ghi Secret. Thay đổi tài nguyên toàn cụm hoặc RBAC bị đánh dấu nguy hiểm \newline
-\textbullet\space Thay đổi được chạy thử trước khi tạo phiếu khi có thể, trừ lời gọi MCP và lệnh dòng lệnh không hỗ trợ chạy thử \newline
-\textbullet\space Phiếu đề xuất hết hạn sau 60 phút nếu không có người quyết định \newline
-\textbullet\space Phiếu có dấu hiệu chèn lệnh được gắn cờ và không bao giờ tự thực thi \newline
-\textbullet\space Phiếu lưu mã băm của kế hoạch. Ở chế độ siết quyền, phiếu còn được ràng buộc với phiên bản của tài nguyên lúc chạy thử và được kiểm tra lại khi phê duyệt \\
+\textbullet\space Chỉ thao tác trong các namespace được phép, không thay đổi namespace hệ thống và không đọc, ghi Secret \newline
+\textbullet\space Đánh dấu nguy hiểm các thay đổi tài nguyên toàn cụm hoặc RBAC \newline
+\textbullet\space Chạy thử thay đổi trước khi tạo phiếu khi có thể, trừ lời gọi MCP và lệnh dòng lệnh không hỗ trợ chạy thử \newline
+\textbullet\space Đặt thời hạn 60 phút cho phiếu đề xuất chưa có người quyết định \newline
+\textbullet\space Gắn cờ phiếu có dấu hiệu chèn lệnh và không tự thực thi các phiếu này \newline
+\textbullet\space Lưu mã băm của kế hoạch trong phiếu. Ở chế độ siết quyền, ràng buộc thêm phiếu với phiên bản của tài nguyên lúc chạy thử và kiểm tra lại khi phê duyệt \\
 \hline
-Truy vết & \textbullet\space Phiếu đề xuất lưu câu hỏi gốc, người yêu cầu, người quyết định, kế hoạch, kết quả và không bị xóa \newline
-\textbullet\space Lời gọi công cụ, lượt chạy script và thay đổi cấu hình đều được lưu lại \newline
-\textbullet\space Mỗi câu trả lời có mã trace liên kết với Langfuse \\
+Truy vết & \textbullet\space Lưu câu hỏi gốc, người yêu cầu, người quyết định, kế hoạch và kết quả trong phiếu đề xuất, không xóa phiếu \newline
+\textbullet\space Lưu lại lời gọi công cụ, lượt chạy script và thay đổi cấu hình \newline
+\textbullet\space Liên kết mỗi câu trả lời với Langfuse qua mã trace \\
 \hline
-Giới hạn tài nguyên & \textbullet\space Mỗi lượt hỏi đáp gửi cho mô hình tối đa 40 tin nhắn gần nhất và gọi công cụ tối đa 10 vòng \newline
-\textbullet\space Báo cáo chẩn đoán dùng tối đa 4 lời gọi công cụ \newline
-\textbullet\space Script kỹ năng chạy tối đa 60 giây \newline
-\textbullet\space Tệp kỹ năng nhập vào tối đa 10 MB \\
+Giới hạn tài nguyên & \textbullet\space Gửi cho mô hình tối đa 40 tin nhắn gần nhất và gọi công cụ tối đa 10 vòng trong mỗi lượt hỏi đáp \newline
+\textbullet\space Dùng tối đa 4 lời gọi công cụ khi viết báo cáo chẩn đoán \newline
+\textbullet\space Giới hạn script kỹ năng chạy tối đa 60 giây \newline
+\textbullet\space Chỉ nhận tệp kỹ năng tối đa 10 MB \\
 \hline
-Độ tin cậy & \textbullet\space Câu trả lời vẫn được lưu khi người dùng đóng trang giữa chừng \newline
-\textbullet\space Khi backend khởi động lại, các lượt chẩn đoán đang dở được chuyển sang thất bại thay vì bị treo \\
+Độ tin cậy & \textbullet\space Lưu phần câu trả lời đã sinh cả khi người dùng đóng trang giữa chừng \newline
+\textbullet\space Chuyển các lượt chẩn đoán đang dở sang thất bại khi backend khởi động lại, không để lượt bị treo \\
 \hline
-Triển khai & \textbullet\space Frontend và backend được đóng gói thành hai image và triển khai bằng Helm chart qua Argo CD \newline
-\textbullet\space Migration cơ sở dữ liệu chạy trước khi phiên bản mới khởi động (Chương \ref{chap:trienkhai}) \\
+Triển khai & \textbullet\space Đóng gói frontend và backend thành hai image, triển khai bằng Helm chart qua Argo CD \newline
+\textbullet\space Chạy migration cơ sở dữ liệu trước khi phiên bản mới khởi động (Chương \ref{chap:trienkhai}) \\
 \hline
-Khả năng sử dụng & \textbullet\space Giao diện chỉ hiển thị chức năng phù hợp với vai trò của người dùng \newline
-\textbullet\space Tiến độ gọi công cụ của trợ lý và tiến độ của chẩn đoán được hiển thị liên tục \\
+Khả năng sử dụng & \textbullet\space Chỉ hiển thị các chức năng phù hợp với vai trò của người dùng \newline
+\textbullet\space Hiển thị liên tục tiến độ gọi công cụ của trợ lý và tiến độ chẩn đoán \\
 \hline
 \end{longtable}
 
@@ -183,7 +186,7 @@ Khả năng sử dụng & \textbullet\space Giao diện chỉ hiển thị chứ
 \label{subsec:usecase}
 
 \subsubsection{Sơ đồ use case tổng quan}
-Hệ thống có bốn tác nhân chính: Người dùng, Kỹ sư, Quản trị viên và Alertmanager. Hình \ref{fig:30-uc-tong-quan} là sơ đồ use case tổng quan của hệ thống. Kỹ sư kế thừa các use case của Người dùng, Quản trị viên kế thừa các use case của Kỹ sư, còn Alertmanager chỉ có use case gửi cảnh báo. Các mục từ a) đến f) dưới đây đặc tả sáu use case chính của hệ thống.
+Hình \ref{fig:30-uc-tong-quan} là sơ đồ use case tổng quan với bốn tác nhân là Người dùng, Kỹ sư, Quản trị viên và Alertmanager. Kỹ sư kế thừa các use case của Người dùng, Quản trị viên kế thừa các use case của Kỹ sư, còn Alertmanager chỉ có use case gửi cảnh báo. Các mục a) đến f) dưới đây đặc tả sáu use case chính.
 
 \begin{figure}[H]
 \centering
@@ -194,7 +197,7 @@ Hệ thống có bốn tác nhân chính: Người dùng, Kỹ sư, Quản trị
 \clearpage
 \textbf{a) Tra cứu cụm qua hội thoại}
 
-Use case này mô tả quy trình cho phép người dùng hỏi về tình trạng cụm bằng ngôn ngữ tự nhiên. Thông qua chức năng này, người dùng nhận được câu trả lời do trợ lý tổng hợp từ các công cụ đọc dữ liệu như liệt kê Pod, đọc log, truy vấn metrics và trace.
+Use case này mô tả quy trình cho phép người dùng hỏi về tình trạng cụm bằng ngôn ngữ tự nhiên. Thông qua chức năng này, người dùng nhận câu trả lời do trợ lý tổng hợp từ các công cụ đọc dữ liệu như liệt kê Pod, đọc log, truy vấn metrics và trace.
 
 \begin{figure}[H]
 \centering
@@ -221,8 +224,8 @@ Use case này mô tả quy trình cho phép người dùng hỏi về tình tr�
 \textbf{Kịch bản chính} &
 1. Người dùng mở trang Chat và chọn một hội thoại hoặc chọn \textbf{New chat}. \newline
 2. Người dùng nhập câu hỏi và chọn gửi. \newline
-3. Hệ thống lưu câu hỏi, gửi câu hỏi cùng danh sách công cụ cho mô hình ngôn ngữ. \newline
-4. Mô hình yêu cầu gọi công cụ, hệ thống chạy công cụ đọc dữ liệu cụm và gửi kết quả lại cho mô hình. Bước này lặp lại cho tới khi mô hình đủ thông tin để trả lời. \newline
+3. Hệ thống lưu câu hỏi rồi gửi câu hỏi cùng danh sách công cụ cho mô hình ngôn ngữ. \newline
+4. Mô hình yêu cầu gọi công cụ, hệ thống chạy công cụ đọc dữ liệu cụm và gửi kết quả lại cho mô hình. Bước này lặp lại tới khi mô hình đủ thông tin để trả lời. \newline
 5. Hệ thống hiển thị ngay các công cụ đang được gọi. Nội dung trả lời của mỗi lần gọi mô hình được che giá trị nhạy cảm rồi mới hiển thị. \newline
 6. Hệ thống lưu câu trả lời khi mô hình trả lời xong. \\
 \hline
@@ -238,7 +241,7 @@ Use case này mô tả quy trình cho phép người dùng hỏi về tình tr�
 \clearpage
 \textbf{b) Đề xuất thay đổi tài nguyên}
 
-Use case này mô tả quy trình tạo phiếu đề xuất khi có yêu cầu thay đổi tài nguyên trên cụm. Yêu cầu có thể đến từ hội thoại, từ bản sửa do chẩn đoán đề xuất hoặc từ thao tác hoàn tác một thay đổi đã thực thi. Trong cả ba trường hợp, hệ thống đều kiểm tra phạm vi, chạy thử thay đổi và lưu phiếu chờ duyệt.
+Use case này mô tả quy trình tạo phiếu đề xuất khi có yêu cầu thay đổi tài nguyên từ hội thoại, từ bản sửa do chẩn đoán đề xuất hoặc từ thao tác hoàn tác một thay đổi đã thực thi. Trong cả ba trường hợp, hệ thống kiểm tra phạm vi, chạy thử thay đổi khi có thể và lưu phiếu chờ duyệt.
 
 \begin{figure}[H]
 \centering
@@ -258,7 +261,7 @@ Use case này mô tả quy trình tạo phiếu đề xuất khi có yêu cầu 
 \endfoot
 \textbf{Actor} & Người dùng \\
 \hline
-\textbf{Tiền điều kiện} & Hệ thống không ở chế độ chỉ đọc và namespace đích nằm trong danh sách được phép. \\
+\textbf{Tiền điều kiện} & Người dùng đã đăng nhập vào hệ thống. \\
 \hline
 \textbf{Hậu điều kiện} & Phiếu đề xuất ở trạng thái chờ duyệt được lưu cùng kế hoạch, diff và thời hạn. Thẻ phê duyệt được hiển thị trong hội thoại. \\
 \hline
@@ -272,18 +275,18 @@ Use case này mô tả quy trình tạo phiếu đề xuất khi có yêu cầu 
 \hline
 \textbf{Ngoại lệ} &
 1a. \textbf{Nguồn ngoại lệ:} người dùng chọn \textbf{Revert} trên một thay đổi đã thực thi → Hệ thống tạo phiếu hoàn tác đưa đối tượng về trạng thái trước thay đổi, phiếu này luôn chờ duyệt. \newline
-2a. \textbf{Nguồn ngoại lệ:} trợ lý gọi công cụ ghi cùng lúc với công cụ đọc → Lời gọi ghi bị từ chối để bằng chứng được đọc và quét xong trước, phiếu không được tạo. \newline
-3a. \textbf{Nguồn ngoại lệ:} hệ thống ở chế độ chỉ đọc hoặc đối tượng nằm ngoài phạm vi → Trợ lý thông báo lý do từ chối cho người dùng, phiếu không được tạo. \newline
-4a. \textbf{Nguồn ngoại lệ:} API server từ chối bản chạy thử → Hệ thống thông báo lỗi, phiếu không được tạo. \newline
-5a. \textbf{Nguồn ngoại lệ:} dữ liệu đã đọc trong hội thoại, kể cả ở các lượt trước, có dấu hiệu chèn lệnh hoặc chưa được quét → Phiếu được gắn cờ rủi ro để người duyệt chú ý. \newline
-5b. \textbf{Nguồn ngoại lệ:} hệ thống ở chế độ \texttt{auto}, người yêu cầu là kỹ sư hoặc quản trị viên và phiếu không bị gắn cờ → Thay đổi được thực thi ngay sau khi chạy thử. \\
+2a. \textbf{Nguồn ngoại lệ:} trợ lý gọi công cụ ghi cùng lúc với công cụ đọc → Hệ thống từ chối lời gọi ghi để bằng chứng được đọc và quét xong trước, phiếu không được tạo. \newline
+3a. \textbf{Nguồn ngoại lệ:} hệ thống ở chế độ chỉ đọc hoặc đối tượng nằm ngoài phạm vi → Hệ thống không tạo phiếu, trợ lý thông báo lý do từ chối cho người dùng. \newline
+4a. \textbf{Nguồn ngoại lệ:} API server từ chối bản chạy thử → Hệ thống thông báo lỗi và không tạo phiếu. \newline
+5a. \textbf{Nguồn ngoại lệ:} dữ liệu đã đọc trong hội thoại, kể cả ở các lượt trước, có dấu hiệu chèn lệnh hoặc chưa được quét → Hệ thống gắn cờ rủi ro cho phiếu để người duyệt chú ý. \newline
+5b. \textbf{Nguồn ngoại lệ:} hệ thống ở chế độ tự thực thi, người yêu cầu là kỹ sư hoặc quản trị viên và phiếu không bị gắn cờ → Hệ thống thực thi thay đổi ngay sau khi chạy thử. \\
 \hline
 \end{longtable}
 
 \clearpage
 \textbf{c) Phê duyệt và thực thi thay đổi}
 
-Use case này mô tả quy trình cho phép kỹ sư xem xét và quyết định một phiếu đề xuất thay đổi. Khi phiếu được phê duyệt, hệ thống thực thi đúng kế hoạch đã chạy thử, sau đó tự kiểm tra lại kết quả trên cụm.
+Use case này mô tả quy trình cho phép kỹ sư xem xét và quyết định một phiếu đề xuất thay đổi. Khi phiếu được phê duyệt, hệ thống thực thi đúng kế hoạch đã lưu trong phiếu rồi tự kiểm tra lại kết quả trên cụm.
 
 \begin{figure}[H]
 \centering
@@ -305,7 +308,7 @@ Use case này mô tả quy trình cho phép kỹ sư xem xét và quyết địn
 \hline
 \textbf{Tiền điều kiện} & Kỹ sư đã đăng nhập, phiếu đề xuất đang chờ duyệt và chưa hết hạn. \\
 \hline
-\textbf{Hậu điều kiện} & Phiếu được chuyển sang đã thực thi, thất bại hoặc bị từ chối. Hội thoại gốc nhận thông báo về kết quả. \\
+\textbf{Hậu điều kiện} & Phiếu được chuyển sang đã thực thi, thất bại hoặc bị từ chối, hội thoại gốc nhận thông báo kết quả. \\
 \hline
 \textbf{Kịch bản chính} &
 1. Kỹ sư mở trang Approvals hoặc thẻ phê duyệt trong hội thoại. \newline
@@ -317,19 +320,19 @@ Use case này mô tả quy trình cho phép kỹ sư xem xét và quyết địn
 7. Hệ thống cập nhật trạng thái phiếu, thông báo kết quả vào hội thoại và hiển thị trên thẻ. \\
 \hline
 \textbf{Ngoại lệ} &
-3a. \textbf{Nguồn ngoại lệ:} kỹ sư chọn \textbf{Reject} và nhập lý do → Phiếu chuyển sang bị từ chối, hội thoại nhận thông báo kèm lý do. \newline
-3b. \textbf{Nguồn ngoại lệ:} người dùng chỉ có vai trò \texttt{user} → Giao diện không hiển thị các nút quyết định. \newline
+3a. \textbf{Nguồn ngoại lệ:} kỹ sư chọn \textbf{Reject} và nhập lý do → Hệ thống chuyển phiếu sang bị từ chối và gửi thông báo kèm lý do vào hội thoại. \newline
+3b. \textbf{Nguồn ngoại lệ:} tài khoản chỉ có vai trò người dùng → Hệ thống không hiển thị các nút quyết định. \newline
 3c. \textbf{Nguồn ngoại lệ:} phiếu có bằng chứng chưa được quét, hoặc phiếu rủi ro mà người đang xem chính là người yêu cầu → Giao diện khóa nút phê duyệt, phiếu rủi ro cần một kỹ sư khác duyệt. \newline
 4a. \textbf{Nguồn ngoại lệ:} phiếu đã được người khác quyết định hoặc đã hết hạn → Hệ thống thông báo trạng thái hiện tại của phiếu. \newline
-5a. \textbf{Nguồn ngoại lệ:} thực thi gặp lỗi → Phiếu chuyển sang thất bại và lưu thông báo lỗi. \newline
-6a. \textbf{Nguồn ngoại lệ:} quá trình cập nhật chưa ổn định trong thời gian chờ → Kết quả kiểm tra ghi chưa đạt, kỹ sư có thể yêu cầu xác minh lại sau. \\
+5a. \textbf{Nguồn ngoại lệ:} thực thi gặp lỗi → Hệ thống chuyển phiếu sang thất bại và lưu thông báo lỗi. \newline
+6a. \textbf{Nguồn ngoại lệ:} quá trình cập nhật chưa ổn định trong thời gian chờ → Hệ thống ghi kết quả kiểm tra là chưa đạt, kỹ sư có thể yêu cầu xác minh lại sau. \\
 \hline
 \end{longtable}
 
 \clearpage
 \textbf{d) Chẩn đoán nguyên nhân gốc}
 
-Use case này mô tả quy trình tìm nguyên nhân gốc của một sự cố trên cụm. Lượt chẩn đoán có thể được tạo từ trang Diagnosis, từ hội thoại hoặc tự động khi Alertmanager gửi cảnh báo. Hệ thống thu thập bằng chứng, xếp hạng các nguyên nhân, sau đó dùng mô hình ngôn ngữ để kiểm chứng và viết báo cáo. Kỹ thuật phân tích được trình bày ở Chương \ref{chap:kythuat}.
+Use case này mô tả quy trình tìm nguyên nhân gốc của sự cố trên cụm, với lượt chẩn đoán được tạo từ trang Diagnosis, từ hội thoại hoặc tự động khi Alertmanager gửi cảnh báo. Kết quả chính là danh sách nguyên nhân do thuật toán xếp hạng theo kỹ thuật ở Chương \ref{chap:kythuat}, còn báo cáo AI do mô hình ngôn ngữ kiểm chứng và viết là phần bổ sung.
 
 \begin{figure}[H]
 \centering
@@ -351,7 +354,7 @@ Use case này mô tả quy trình tìm nguyên nhân gốc của một sự cố
 \hline
 \textbf{Tiền điều kiện} & Hệ thống truy cập được Kubernetes API. Với lượt tạo từ giao diện, người dùng đã đăng nhập vào hệ thống. \\
 \hline
-\textbf{Hậu điều kiện} & Lượt chẩn đoán hoàn tất với danh sách nguyên nhân và đồ thị nhân quả, kèm báo cáo AI nếu được yêu cầu. Khi đủ điều kiện, hệ thống tạo thêm phiếu đề xuất bản sửa. \\
+\textbf{Hậu điều kiện} & Lượt chẩn đoán hoàn tất với danh sách nguyên nhân và đồ thị nhân quả, kèm báo cáo AI nếu được yêu cầu. Khi đủ điều kiện, phiếu đề xuất bản sửa được tạo thêm. \\
 \hline
 \textbf{Kịch bản chính} &
 1. Người dùng mở trang Diagnosis và chọn \textbf{New diagnosis}. \newline
@@ -367,8 +370,8 @@ Use case này mô tả quy trình tìm nguyên nhân gốc của một sự cố
 1a. \textbf{Nguồn ngoại lệ:} Alertmanager gửi cảnh báo → Hệ thống kiểm tra token, bỏ qua cảnh báo không có namespace hoặc trùng lặp và tạo lượt chẩn đoán có báo cáo AI cho các cảnh báo còn lại. \newline
 3a. \textbf{Nguồn ngoại lệ:} dữ liệu nhập không hợp lệ → Hệ thống hiển thị thông báo lỗi. \newline
 4a. \textbf{Nguồn ngoại lệ:} một nguồn dữ liệu không phản hồi → Hệ thống ghi cảnh báo thiếu dữ liệu và tiếp tục phân tích với dữ liệu còn lại. \newline
-5a. \textbf{Nguồn ngoại lệ:} phân tích gặp lỗi → Lượt chẩn đoán chuyển sang thất bại kèm thông báo lỗi. \newline
-6a. \textbf{Nguồn ngoại lệ:} mô hình ngôn ngữ gặp lỗi → Báo cáo chuyển sang thất bại, danh sách nguyên nhân đã lưu vẫn được giữ. \newline
+5a. \textbf{Nguồn ngoại lệ:} phân tích gặp lỗi → Hệ thống chuyển lượt chẩn đoán sang thất bại kèm thông báo lỗi. \newline
+6a. \textbf{Nguồn ngoại lệ:} mô hình ngôn ngữ gặp lỗi → Hệ thống chuyển báo cáo sang thất bại và giữ danh sách nguyên nhân đã lưu. \newline
 8a. \textbf{Nguồn ngoại lệ:} người dùng chọn \textbf{Ask in chat}, đề xuất bản sửa hoặc viết lại báo cáo → Hệ thống mở hội thoại gắn với lượt chẩn đoán, tạo phiếu đề xuất hoặc viết lại báo cáo. \newline
 8b. \textbf{Nguồn ngoại lệ:} kỹ sư đánh giá một nguyên nhân đúng hoặc sai → Hệ thống lưu đánh giá để điều chỉnh việc xếp hạng ở các lần sau. \\
 \hline
@@ -377,7 +380,7 @@ Use case này mô tả quy trình tìm nguyên nhân gốc của một sự cố
 \clearpage
 \textbf{e) Quản lý kỹ năng và công cụ}
 
-Use case này mô tả quy trình cho phép kỹ sư mở rộng khả năng của trợ lý thông qua kỹ năng và công cụ. Kỹ năng là một thư mục gồm tệp hướng dẫn \texttt{SKILL.md} và các script mà trợ lý đọc để biết cách xử lý một loại công việc. Công cụ dòng lệnh tùy chỉnh và máy chủ MCP bổ sung công cụ mới cho trợ lý. Do các thao tác này cho phép chạy mã trong sandbox, chỉ kỹ sư và quản trị viên được thực hiện.
+Use case này mô tả quy trình cho phép kỹ sư mở rộng khả năng của trợ lý bằng kỹ năng, công cụ dòng lệnh tùy chỉnh và các công cụ mới từ máy chủ MCP. Kỹ năng là một thư mục gồm tệp hướng dẫn \texttt{SKILL.md} và các script mà trợ lý đọc để biết cách xử lý một loại công việc. Do các thao tác này cho phép chạy mã trong sandbox, chỉ kỹ sư và quản trị viên được thực hiện.
 
 \begin{figure}[H]
 \centering
@@ -404,17 +407,17 @@ Use case này mô tả quy trình cho phép kỹ sư mở rộng khả năng c�
 \textbf{Kịch bản chính} &
 1. Kỹ sư mở trang Skills. \newline
 2. Kỹ sư tạo kỹ năng mới hoặc nhập kỹ năng từ tệp zip. \newline
-3. Hệ thống kiểm tra tệp \texttt{SKILL.md}, tên và kích thước tệp, sau đó lưu kỹ năng. \newline
+3. Hệ thống kiểm tra tệp hướng dẫn, tên và kích thước tệp rồi lưu kỹ năng. \newline
 4. Kỹ sư sửa tệp, bật hoặc tắt kỹ năng. \newline
 5. Kỹ sư chọn một script, nhập tham số và chọn \textbf{Run}. \newline
 6. Hệ thống chạy script trong sandbox, lưu và hiển thị đầu ra, mã thoát và thời gian chạy. \newline
-7. Kỹ sư thêm công cụ dòng lệnh tùy chỉnh hoặc kết nối máy chủ MCP. Với máy chủ MCP, hệ thống lấy danh sách công cụ, các công cụ mới mặc định ở trạng thái tắt và cần phê duyệt. \\
+7. Kỹ sư thêm công cụ dòng lệnh tùy chỉnh hoặc kết nối máy chủ MCP. Với máy chủ MCP, hệ thống lấy danh sách công cụ, công cụ mới mặc định bị tắt và cần phê duyệt. \\
 \hline
 \textbf{Ngoại lệ} &
 2a. \textbf{Nguồn ngoại lệ:} tệp zip quá lớn, tên bị trùng hoặc cấu trúc thư mục không hợp lệ → Hệ thống từ chối và hiển thị lý do. \newline
 4a. \textbf{Nguồn ngoại lệ:} kỹ sư xóa một kỹ năng có sẵn → Hệ thống không cho phép, kỹ năng có sẵn chỉ được bật hoặc tắt. \newline
-5a. \textbf{Nguồn ngoại lệ:} người dùng chỉ có vai trò \texttt{user} → Giao diện không hiển thị các nút tạo, sửa và chạy. \newline
-6a. \textbf{Nguồn ngoại lệ:} script gặp lỗi hoặc chạy quá thời gian → Lượt chạy vẫn được lưu với kết quả thất bại và thông báo lỗi. \newline
+5a. \textbf{Nguồn ngoại lệ:} tài khoản chỉ có vai trò người dùng → Hệ thống không hiển thị các nút tạo, sửa và chạy. \newline
+6a. \textbf{Nguồn ngoại lệ:} script gặp lỗi hoặc chạy quá thời gian → Hệ thống vẫn lưu lượt chạy với kết quả thất bại và thông báo lỗi. \newline
 7a. \textbf{Nguồn ngoại lệ:} không kết nối được máy chủ MCP → Hệ thống lưu và hiển thị lỗi trên danh sách máy chủ. \\
 \hline
 \end{longtable}
@@ -422,7 +425,7 @@ Use case này mô tả quy trình cho phép kỹ sư mở rộng khả năng c�
 \clearpage
 \textbf{f) Quản trị người dùng và cấu hình}
 
-Use case này mô tả quy trình cho phép quản trị viên quản lý tài khoản người dùng và cấu hình hệ thống. Hệ thống không có chức năng xóa tài khoản, tài khoản không còn sử dụng được khóa lại để giữ lịch sử. Các thay đổi cấu hình được lưu vào cơ sở dữ liệu và có hiệu lực ngay mà không cần khởi động lại.
+Use case này mô tả quy trình cho phép quản trị viên quản lý tài khoản người dùng và cấu hình hệ thống. Hệ thống không có chức năng xóa tài khoản mà khóa tài khoản không còn sử dụng để giữ lịch sử, còn thay đổi cấu hình được lưu vào cơ sở dữ liệu và có hiệu lực ngay mà không cần khởi động lại.
 
 \begin{figure}[H]
 \centering
@@ -459,18 +462,18 @@ Use case này mô tả quy trình cho phép quản trị viên quản lý tài k
 3a. \textbf{Nguồn ngoại lệ:} quản trị viên tự hạ quyền, tự khóa hoặc tự đặt lại mật khẩu của mình, hoặc hạ quyền, khóa quản trị viên đang hoạt động cuối cùng → Hệ thống từ chối thao tác. \newline
 5a. \textbf{Nguồn ngoại lệ:} có trường không hợp lệ → Hệ thống từ chối toàn bộ thay đổi và chỉ ra trường lỗi. \newline
 5b. \textbf{Nguồn ngoại lệ:} không lưu được vào cơ sở dữ liệu → Hệ thống thông báo lỗi và giữ nguyên cấu hình đang chạy. \newline
-5c. \textbf{Nguồn ngoại lệ:} quản trị viên chọn khôi phục giá trị gốc → Mọi giá trị ghi đè bị xóa, cấu hình trở về giá trị khai báo trong biến môi trường khi triển khai và thao tác được ghi vào lịch sử. \\
+5c. \textbf{Nguồn ngoại lệ:} quản trị viên chọn khôi phục giá trị gốc → Hệ thống xóa mọi giá trị ghi đè, đưa cấu hình về giá trị khai báo trong biến môi trường khi triển khai và ghi thao tác vào lịch sử. \\
 \hline
 \end{longtable}
 
 \clearpage
 \subsection{Biểu đồ hoạt động}
 \label{subsec:hoatdong}
-Biểu đồ hoạt động thể hiện trình tự các bước xử lý của từng chức năng chính và các điểm rẽ nhánh theo điều kiện. Mỗi biểu đồ được chia thành các làn tương ứng với tác nhân, hệ thống và các thành phần bên ngoài tham gia. Phần này trình bày biểu đồ hoạt động cho các use case đã được đặc tả ở Mục \ref{subsec:usecase}.
+Biểu đồ hoạt động (activity diagram) thể hiện trình tự các bước xử lý của một chức năng và các điểm rẽ nhánh theo điều kiện. Mỗi biểu đồ được chia thành các làn ứng với tác nhân, hệ thống và các thành phần bên ngoài tham gia. Phần này trình bày biểu đồ hoạt động cho các use case đã được đặc tả ở Mục \ref{subsec:usecase}.
 
 \textbf{a) Tra cứu cụm qua hội thoại}
 
-Biểu đồ mô tả luồng xử lý khi người dùng gửi câu hỏi trong hội thoại, bao gồm các bước kiểm tra quyền và nhà cung cấp, lưu câu hỏi, gọi mô hình ngôn ngữ, chạy các công cụ đọc dữ liệu theo yêu cầu của mô hình và hiển thị câu trả lời cho người dùng.
+Biểu đồ mô tả luồng xử lý khi người dùng gửi câu hỏi trong hội thoại, bao gồm các bước kiểm tra quyền và nhà cung cấp, lưu câu hỏi, gọi mô hình ngôn ngữ, chạy công cụ đọc dữ liệu theo yêu cầu của mô hình và hiển thị câu trả lời.
 
 \begin{figure}[H]
 \centering
@@ -492,7 +495,7 @@ Biểu đồ mô tả luồng xử lý từ khi người dùng yêu cầu thay �
 \clearpage
 \textbf{c) Chẩn đoán nguyên nhân gốc}
 
-Biểu đồ mô tả luồng xử lý của một lượt chẩn đoán được tạo bởi người dùng hoặc từ cảnh báo của Alertmanager, bao gồm các bước thu thập dữ liệu, phát hiện sự kiện, xếp hạng nguyên nhân, viết báo cáo AI và tự tạo phiếu đề xuất bản sửa khi đủ điều kiện.
+Biểu đồ mô tả luồng xử lý khi người dùng hoặc cảnh báo của Alertmanager tạo một lượt chẩn đoán, bao gồm các bước thu thập dữ liệu, phát hiện sự kiện, xếp hạng nguyên nhân, viết báo cáo AI bổ sung và tự tạo phiếu đề xuất bản sửa khi đủ điều kiện.
 
 \begin{figure}[H]
 \centering
@@ -503,7 +506,7 @@ Biểu đồ mô tả luồng xử lý của một lượt chẩn đoán đượ
 \clearpage
 \textbf{d) Chạy kịch bản kỹ năng}
 
-Biểu đồ mô tả luồng xử lý khi kỹ sư chạy một script của kỹ năng, bao gồm các bước chọn script, nhập tham số, chạy script trong sandbox, lưu kết quả và hiển thị đầu ra trên giao diện. Lượt chạy được lưu lại cả khi script gặp lỗi.
+Biểu đồ mô tả luồng xử lý khi kỹ sư chạy một script của kỹ năng, bao gồm các bước chọn script, nhập tham số, chạy script trong sandbox, lưu kết quả kể cả khi script gặp lỗi và hiển thị đầu ra trên giao diện.
 
 \begin{figure}[H]
 \centering
@@ -516,10 +519,10 @@ Biểu đồ mô tả luồng xử lý khi kỹ sư chạy một script của k�
 \label{sec:cautruc}
 
 \subsection{Xác định lớp, thuộc tính và hoạt động}
-Từ các use case đã đặc tả, nhóm xác định các lớp thực thể chính của hệ thống là những đối tượng cần được lưu trữ lâu dài, gồm tài khoản, hội thoại, tin nhắn, phiếu đề xuất, lượt chẩn đoán và nguyên nhân của lượt chẩn đoán. Mỗi lớp được lưu thành một bảng trong cơ sở dữ liệu PostgreSQL. Sáu lớp chính được mô tả chi tiết dưới đây, còn các lớp phụ trợ được tóm tắt trong Bảng \ref{tab:lop-phu-tro}.
+Từ các use case đã đặc tả, nhóm xác định các lớp thực thể chính là những đối tượng cần lưu trữ lâu dài, gồm tài khoản, hội thoại, tin nhắn, phiếu đề xuất, lượt chẩn đoán và nguyên nhân của lượt chẩn đoán. Mỗi lớp được lưu thành một bảng trong cơ sở dữ liệu PostgreSQL. Sáu lớp chính được mô tả dưới đây, các lớp phụ trợ được tóm tắt trong Bảng \ref{tab:lop-phu-tro}.
 
 \subsubsection{User}
-Lớp \texttt{User} đại diện cho tài khoản trong hệ thống, gồm người dùng, kỹ sư và quản trị viên. Vai trò của tài khoản quyết định các chức năng mà tài khoản được sử dụng.
+Lớp \texttt{User} đại diện cho tài khoản của người dùng, kỹ sư và quản trị viên trong hệ thống. Vai trò của tài khoản quyết định các chức năng được phép sử dụng.
 
 \begin{longtable}{|L{3.6cm}|L{2.4cm}|L{3.6cm}|L{4.4cm}|}
 \caption{Thuộc tính lớp User}\label{tab:lop-user} \\
@@ -630,7 +633,7 @@ created\_at, updated\_at & DateTime & Mặc định thời điểm ghi & Thời 
 \end{longtable}
 
 \subsubsection{Approval}
-Lớp \texttt{Approval} đại diện cho phiếu đề xuất thay đổi trên cụm. Phiếu vừa chờ quyết định của kỹ sư, vừa là bản ghi lịch sử của thay đổi nên không bị xóa. Sau khi phiếu được tạo, trigger của cơ sở dữ liệu không cho sửa kế hoạch, mã băm, phạm vi, mức nguy hiểm và cờ rủi ro của phiếu (Mục \ref{sec:pi-phe-duyet}).
+Lớp \texttt{Approval} đại diện cho phiếu đề xuất thay đổi trên cụm. Phiếu vừa chờ kỹ sư quyết định, vừa là bản ghi lịch sử của thay đổi nên không bị xóa. Sau khi phiếu được tạo, trigger của cơ sở dữ liệu không cho sửa kế hoạch, mã băm, phạm vi, mức nguy hiểm và cờ rủi ro của phiếu (Mục \ref{sec:pi-phe-duyet}).
 
 \begin{longtable}{|L{3.6cm}|L{2.4cm}|L{3.6cm}|L{4.4cm}|}
 \caption{Thuộc tính lớp Approval}\label{tab:lop-approval} \\
@@ -765,7 +768,7 @@ feedback, feedback\_by\_email, feedback\_at & String, String, DateTime & \texttt
 \end{longtable}
 
 \subsubsection{Các lớp phụ trợ}
-Ngoài sáu lớp chính trên, hệ thống còn có các lớp phụ trợ phục vụ phiên đăng nhập, lịch sử công cụ, kỹ năng và cấu hình. Thuộc tính đầy đủ của các lớp này được thể hiện trên các lược đồ ở Mục \ref{sec:database}.
+Ngoài sáu lớp chính, hệ thống còn có các lớp phụ trợ phục vụ phiên đăng nhập, lịch sử công cụ, kỹ năng và cấu hình. Thuộc tính đầy đủ của các lớp này được thể hiện trên các lược đồ ở Mục \ref{sec:database}.
 
 \begin{longtable}{|L{3.4cm}|L{11.1cm}|}
 \caption{Các lớp phụ trợ trong hệ thống}\label{tab:lop-phu-tro} \\
@@ -805,7 +808,7 @@ Hình \ref{fig:41-lop-phan-tich} minh họa sơ đồ lớp của hệ thống �
 
 \textbf{Quan hệ Association:} Các quan hệ còn lại là quan hệ kết hợp, hai đối tượng có vòng đời riêng. Khi đối tượng ở một phía bị xóa, liên kết ở phía còn lại được đặt rỗng, trừ hội thoại được xóa theo tài khoản.
 \begin{itemize}[noitemsep]
-  \item \texttt{User} -- \texttt{ChatThread}, \texttt{RcaRun}: một người dùng sở hữu nhiều hội thoại và tạo nhiều lượt chẩn đoán. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nào nên bội số phía \texttt{User} là \texttt{0..1}. Tài khoản chỉ bị khóa chứ không bị xóa, nên hội thoại và lượt chẩn đoán của tài khoản luôn được giữ.
+  \item \texttt{User} -- \texttt{ChatThread}, \texttt{RcaRun}: một người dùng sở hữu nhiều hội thoại và tạo nhiều lượt chẩn đoán. Lượt chẩn đoán từ cảnh báo không gắn với tài khoản nào nên bội số phía \texttt{User} là \texttt{0..1}. Tài khoản chỉ bị khóa, không bị xóa, nên hội thoại và lượt chẩn đoán của tài khoản luôn được giữ.
   \item \texttt{ChatThread} -- \texttt{Approval}: một hội thoại có thể phát sinh nhiều phiếu đề xuất, mỗi lời gọi công cụ dẫn tới tối đa một phiếu.
   \item \texttt{RcaRun} -- \texttt{Approval}, \texttt{ChatThread}: một lượt chẩn đoán có tối đa một phiếu bản sửa. Mỗi hội thoại có thể lấy một lượt chẩn đoán làm ngữ cảnh.
   \item \texttt{Approval} -- \texttt{Approval}: phiếu hoàn tác trỏ về phiếu gốc mà nó hoàn tác.
@@ -825,11 +828,11 @@ Hình \ref{fig:41-lop-phan-tich} minh họa sơ đồ lớp của hệ thống �
 
 \subsection{Biểu đồ tuần tự}
 \label{subsec:tuantu}
-Biểu đồ tuần tự thể hiện thứ tự các thông điệp được trao đổi giữa tác nhân, giao diện web, hệ thống backend, cơ sở dữ liệu và các hệ thống bên ngoài trong từng chức năng. Các thông điệp được đánh số phân cấp. Khối \texttt{alt} biểu diễn các nhánh lựa chọn, khối \texttt{opt} biểu diễn bước tùy chọn và khối \texttt{loop} biểu diễn bước lặp. Phần này trình bày biểu đồ tuần tự cho các use case chính đã được đặc tả ở Mục \ref{subsec:usecase}.
+Biểu đồ tuần tự (sequence diagram) thể hiện thứ tự các thông điệp trao đổi giữa tác nhân, giao diện web, backend, cơ sở dữ liệu và các hệ thống bên ngoài trong từng chức năng, với các thông điệp được đánh số phân cấp. Các khối \texttt{alt}, \texttt{opt} và \texttt{loop} lần lượt biểu diễn các nhánh lựa chọn, bước tùy chọn và bước lặp. Phần này trình bày biểu đồ tuần tự cho các use case chính đã được đặc tả ở Mục \ref{subsec:usecase}.
 
 \textbf{a) Tra cứu cụm qua hội thoại}
 
-Biểu đồ mô tả luồng tương tác khi người dùng gửi câu hỏi trong hội thoại, bao gồm các bước kiểm tra yêu cầu, lưu câu hỏi, gọi mô hình ngôn ngữ, chạy công cụ đọc dữ liệu cụm theo yêu cầu của mô hình và trả câu trả lời về giao diện. Khối \texttt{loop} thể hiện vòng gọi công cụ, lặp lại cho tới khi mô hình đủ thông tin để trả lời.
+Biểu đồ mô tả luồng tương tác khi người dùng gửi câu hỏi trong hội thoại, bao gồm các bước kiểm tra yêu cầu, lưu câu hỏi, gọi mô hình ngôn ngữ, lặp lại việc chạy công cụ đọc dữ liệu cụm theo yêu cầu của mô hình tới khi đủ thông tin và trả câu trả lời về giao diện.
 
 \begin{figure}[H]
 \centering
@@ -840,7 +843,7 @@ Biểu đồ mô tả luồng tương tác khi người dùng gửi câu hỏi t
 \clearpage
 \textbf{b) Đề xuất thay đổi tài nguyên}
 
-Biểu đồ mô tả luồng tương tác khi trợ lý tạo phiếu đề xuất từ một yêu cầu trong hội thoại, bao gồm các bước kiểm tra chế độ thực thi và phạm vi, chạy thử thay đổi trên API server, lưu phiếu và hiển thị thẻ phê duyệt. Phiếu chỉ được lưu khi cả hai bước kiểm tra đều đạt.
+Biểu đồ mô tả luồng tương tác khi trợ lý tạo phiếu đề xuất từ một yêu cầu trong hội thoại, bao gồm các bước kiểm tra chế độ thực thi và phạm vi, chạy thử thay đổi trên API server, lưu phiếu khi các bước kiểm tra đều đạt và hiển thị thẻ phê duyệt.
 
 \begin{figure}[H]
 \centering
@@ -851,7 +854,7 @@ Biểu đồ mô tả luồng tương tác khi trợ lý tạo phiếu đề xu�
 \clearpage
 \textbf{c) Phê duyệt và thực thi thay đổi}
 
-Biểu đồ mô tả luồng tương tác khi kỹ sư phê duyệt một phiếu đề xuất, bao gồm các bước kiểm tra thời hạn và trạng thái của phiếu, thực thi thay đổi trên cụm, kiểm tra lại kết quả và cập nhật phiếu. Phiếu được khóa trong lúc xử lý nên khi hai kỹ sư cùng phê duyệt, thay đổi chỉ được thực thi một lần.
+Biểu đồ mô tả luồng tương tác khi kỹ sư phê duyệt một phiếu đề xuất, bao gồm các bước kiểm tra thời hạn và trạng thái của phiếu, thực thi thay đổi trên cụm, kiểm tra lại kết quả và cập nhật phiếu. Phiếu được khóa trong lúc xử lý nên khi hai kỹ sư cùng phê duyệt, thay đổi chỉ thực thi một lần.
 
 \begin{figure}[H]
 \centering
@@ -862,7 +865,7 @@ Biểu đồ mô tả luồng tương tác khi kỹ sư phê duyệt một phi�
 \clearpage
 \textbf{d) Chẩn đoán nguyên nhân gốc}
 
-Biểu đồ mô tả luồng tương tác khi người dùng tạo một lượt chẩn đoán, bao gồm các bước tạo lượt chẩn đoán, chạy phân tích ở chế độ nền, lưu kết quả và cập nhật tiến độ trên giao diện. Giao diện đọc lại lượt chẩn đoán theo chu kỳ cho tới khi phân tích và báo cáo hoàn tất.
+Biểu đồ mô tả luồng tương tác khi người dùng tạo một lượt chẩn đoán, bao gồm các bước tạo lượt chẩn đoán, chạy phân tích ở chế độ nền, lưu kết quả và đọc lại lượt theo chu kỳ để cập nhật tiến độ trên giao diện tới khi phân tích và báo cáo hoàn tất.
 
 \begin{figure}[H]
 \centering
@@ -873,11 +876,11 @@ Biểu đồ mô tả luồng tương tác khi người dùng tạo một lượ
 \clearpage
 \subsection{Biểu đồ trạng thái}
 \label{subsec:trangthai}
-Biểu đồ trạng thái thể hiện các trạng thái mà một đối tượng có thể trải qua và các sự kiện làm đối tượng chuyển từ trạng thái này sang trạng thái khác. Tên trạng thái trong các biểu đồ giữ đúng giá trị được lưu trong cơ sở dữ liệu.
+Biểu đồ trạng thái (state machine diagram) thể hiện các trạng thái mà một đối tượng có thể trải qua và các sự kiện làm đối tượng chuyển trạng thái. Tên trạng thái trong biểu đồ giữ đúng giá trị được lưu trong cơ sở dữ liệu.
 
 \textbf{a) Phiếu đề xuất thay đổi}
 
-Biểu đồ mô tả vòng đời của phiếu đề xuất thay đổi từ khi được tạo đến khi kết thúc, bao gồm các trạng thái: \texttt{pending} (chờ duyệt), \texttt{executing} (đang thực thi), \texttt{executed} (đã thực thi), \texttt{failed} (thất bại), \texttt{rejected} (bị từ chối) và \texttt{expired} (hết hạn). Phiếu hết hạn được xác định khi có người xem hoặc phê duyệt phiếu, hệ thống không có tác vụ nền quét các phiếu quá hạn.
+Biểu đồ mô tả vòng đời của phiếu đề xuất thay đổi từ khi được tạo đến khi kết thúc, bao gồm các trạng thái: \texttt{pending} (chờ duyệt), \texttt{executing} (đang thực thi), \texttt{executed} (đã thực thi), \texttt{failed} (thất bại), \texttt{rejected} (bị từ chối) và \texttt{expired} (hết hạn). Trạng thái hết hạn được xác định khi có người xem hoặc phê duyệt phiếu, không có tác vụ nền quét các phiếu quá hạn.
 
 \begin{figure}[H]
 \centering
@@ -887,7 +890,7 @@ Biểu đồ mô tả vòng đời của phiếu đề xuất thay đổi từ k
 
 \textbf{b) Lượt chẩn đoán}
 
-Biểu đồ mô tả vòng đời của lượt chẩn đoán từ khi được tạo đến khi kết thúc, bao gồm các trạng thái: \texttt{pending} (chờ chạy), \texttt{running} (đang phân tích), \texttt{completed} (hoàn tất) và \texttt{failed} (thất bại). Bộ quét định kỳ chỉ tạo lượt sau khi đã phân tích xong, nên lượt này chuyển ngay từ \texttt{pending} sang \texttt{running} rồi \texttt{completed}. Khi backend khởi động lại, các lượt chưa xong được chuyển sang \texttt{failed}.
+Biểu đồ mô tả vòng đời của lượt chẩn đoán từ khi được tạo đến khi kết thúc, bao gồm các trạng thái: \texttt{pending} (chờ chạy), \texttt{running} (đang phân tích), \texttt{completed} (hoàn tất) và \texttt{failed} (thất bại). Lượt do bộ quét định kỳ tạo sau khi đã phân tích xong nên chuyển ngay từ \texttt{pending} sang \texttt{running} rồi \texttt{completed}, còn các lượt chưa xong khi backend khởi động lại được chuyển sang \texttt{failed}.
 
 \begin{figure}[H]
 \centering
@@ -897,7 +900,7 @@ Biểu đồ mô tả vòng đời của lượt chẩn đoán từ khi được
 
 \textbf{c) Báo cáo chẩn đoán}
 
-Biểu đồ mô tả vòng đời của báo cáo AI trong một lượt chẩn đoán, bao gồm các trạng thái: \texttt{none} (chưa có), \texttt{running} (đang viết), \texttt{done} (hoàn tất) và \texttt{failed} (thất bại). Báo cáo chỉ được viết khi phần phân tích đã hoàn tất, và người dùng có thể viết lại báo cáo đã xong hoặc bị lỗi.
+Biểu đồ mô tả vòng đời của báo cáo AI từ khi lượt chẩn đoán được tạo đến khi kết thúc, bao gồm các trạng thái: \texttt{none} (chưa có), \texttt{running} (đang viết), \texttt{done} (hoàn tất) và \texttt{failed} (thất bại). Báo cáo chỉ được viết sau khi phần phân tích hoàn tất, và người dùng có thể viết lại báo cáo đã xong hoặc bị lỗi.
 
 \begin{figure}[H]
 \centering

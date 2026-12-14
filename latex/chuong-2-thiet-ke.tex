@@ -1,6 +1,6 @@
 % FILE: chuong-2-thiet-ke.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.001 (execute_run stores the graph events' resources)
+% VERSION: 20261214.001 (style pass; method specification shortened to five methods)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, design part: architecture, layers, packages, LLM integration, contracts and methods.
@@ -13,37 +13,39 @@
 \label{sec:thietke}
 
 \subsection{Lựa chọn kiến trúc}
-Kiến trúc của hệ thống quyết định cách các thành phần được triển khai, sửa đổi và mở rộng về sau. Từ các yêu cầu đã phân tích, nhóm thiết kế K8s-Hub theo mô hình client-server gồm ba thành phần: frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL. Backend được xây dựng theo kiến trúc đơn khối chia mô-đun (modular monolith), tức là toàn bộ backend được triển khai thành một ứng dụng nhưng mã nguồn được chia thành các mô-đun theo nghiệp vụ.
+Từ các yêu cầu đã phân tích, K8s-Hub được thiết kế theo mô hình client-server gồm ba thành phần là frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL. Backend được xây dựng theo kiến trúc đơn khối chia mô-đun (modular monolith), tức là được triển khai thành một ứng dụng nhưng mã nguồn được chia thành các mô-đun theo nghiệp vụ.
 
-Kiến trúc này phù hợp với K8s-Hub vì các nghiệp vụ của hệ thống liên quan chặt chẽ với nhau. Chẩn đoán có thể tạo phiếu đề xuất, hội thoại có thể mở chẩn đoán và đọc kết quả chẩn đoán, còn kết quả phê duyệt được ghi ngược vào hội thoại. Khi các mô-đun chạy trong cùng một tiến trình và dùng chung một cơ sở dữ liệu, các thao tác này chỉ là lời gọi hàm và giao dịch cục bộ, không cần giao tiếp giữa các dịch vụ hay xử lý nhất quán dữ liệu phân tán.
+Kiến trúc này phù hợp vì các nghiệp vụ của hệ thống liên quan chặt chẽ với nhau. Chẩn đoán có thể tạo phiếu đề xuất, hội thoại có thể mở chẩn đoán và đọc kết quả, còn kết quả phê duyệt được ghi ngược vào hội thoại. Khi các mô-đun chạy trong cùng một tiến trình và dùng chung cơ sở dữ liệu, các thao tác này chỉ là lời gọi hàm và giao dịch cục bộ, không cần giao tiếp giữa các dịch vụ hay xử lý nhất quán dữ liệu phân tán.
 
-Bên cạnh đó, kiến trúc này cũng có hạn chế. Các tác vụ nền như phân tích nguyên nhân gốc, lưu câu trả lời sau khi luồng đóng và bộ quét định kỳ đều chạy trong tiến trình backend, nên backend chỉ chạy một bản sao và được triển khai theo chiến lược \texttt{Recreate} (Chương \ref{chap:trienkhai}). Để chạy được nhiều bản sao, các tác vụ này cần được chuyển sang một hàng đợi dùng chung.
-
-Trình duyệt chỉ giao tiếp với frontend. Frontend có một route proxy chuyển tiếp mọi yêu cầu tới API của backend, nên trình duyệt chỉ cần biết một địa chỉ và backend không cần mở cổng ra ngoài cụm.
+Tuy nhiên, các tác vụ nền như phân tích nguyên nhân gốc, lưu câu trả lời sau khi luồng đóng và bộ quét định kỳ đều chạy trong tiến trình backend, nên backend chỉ chạy một bản sao với chiến lược \texttt{Recreate} (Chương \ref{chap:trienkhai}). Để chạy được nhiều bản sao, các tác vụ này cần được chuyển sang một hàng đợi dùng chung.
 
 \subsection{Phân tầng hệ thống}
-Hệ thống được tổ chức thành các tầng với trách nhiệm riêng biệt. Tầng trên gọi tầng dưới, còn tầng dưới không phụ thuộc vào tầng trên, giúp việc thay đổi một tầng ít ảnh hưởng tới các tầng khác. Frontend là tầng giao diện, giao tiếp với các tầng của backend qua HTTP.
+Hệ thống được tổ chức thành các tầng với trách nhiệm riêng biệt. Tầng trên gọi tầng dưới, còn tầng dưới không phụ thuộc vào tầng trên, giúp việc thay đổi một tầng ít ảnh hưởng tới các tầng khác.
 
 \subsubsection{Tầng giao diện}
-Tầng giao diện là ứng dụng Next.js chạy trên trình duyệt của người dùng, chịu trách nhiệm hiển thị dữ liệu và tiếp nhận thao tác. Tầng này gồm các trang, các thành phần giao diện theo chức năng, các hook gọi API thông qua TanStack Query và các thư viện dùng chung như client HTTP, bộ đọc luồng SSE và nơi lưu token đăng nhập. Token được tự động làm mới trước khi hết hạn để phiên làm việc của người dùng không bị gián đoạn.
+Tầng giao diện là ứng dụng Next.js chạy trên trình duyệt, chịu trách nhiệm hiển thị dữ liệu, tiếp nhận thao tác của người dùng và gọi backend qua HTTP. Tầng này gồm các trang, các thành phần giao diện theo chức năng, các hook gọi API thông qua TanStack Query và các thư viện dùng chung như client HTTP, bộ đọc luồng SSE và nơi lưu token đăng nhập. Token được tự động làm mới trước khi hết hạn.
 
 \subsubsection{Tầng API}
-Tầng API gồm các router FastAPI, mỗi router phụ trách một nhóm chức năng như xác thực, hội thoại, phê duyệt, chẩn đoán, kỹ năng và cấu hình. Tầng này kiểm tra danh tính và vai trò của người gọi, kiểm tra dữ liệu vào ra bằng các schema Pydantic và chuyển lỗi nghiệp vụ thành mã lỗi HTTP phù hợp. Tầng API không chứa quy tắc nghiệp vụ mà chuyển yêu cầu xuống tầng dịch vụ hoặc tầng mô-đun nghiệp vụ.
+Tầng API gồm các router FastAPI, mỗi router phụ trách một nhóm chức năng như xác thực, hội thoại, phê duyệt, chẩn đoán, kỹ năng và cấu hình. Tầng này kiểm tra danh tính, vai trò của người gọi và dữ liệu vào ra bằng các schema Pydantic, chuyển yêu cầu xuống tầng dịch vụ hoặc tầng mô-đun nghiệp vụ và chuyển lỗi nghiệp vụ thành mã lỗi HTTP phù hợp. Tầng API không chứa quy tắc nghiệp vụ.
 
 \subsubsection{Tầng dịch vụ}
-Tầng dịch vụ chứa các quy tắc nghiệp vụ và quản lý giao dịch với cơ sở dữ liệu. Mỗi dịch vụ phụ trách một nghiệp vụ: dịch vụ phê duyệt quản lý vòng đời phiếu đề xuất, dịch vụ hội thoại quản lý hội thoại và tin nhắn, các dịch vụ xác thực và người dùng quản lý tài khoản, phiên đăng nhập, còn các dịch vụ kỹ năng, công cụ và cấu hình quản lý các thành phần tương ứng.
+Tầng dịch vụ chịu trách nhiệm thực hiện các quy tắc nghiệp vụ và quản lý giao dịch với cơ sở dữ liệu. Mỗi dịch vụ phụ trách một nghiệp vụ như vòng đời phiếu đề xuất, hội thoại và tin nhắn, tài khoản và phiên đăng nhập, kỹ năng, công cụ hay cấu hình.
 
 \subsubsection{Tầng mô-đun nghiệp vụ}
-Tầng mô-đun nghiệp vụ chứa các xử lý chuyên biệt của hệ thống. Mô-đun \texttt{nl\_command} gồm agent hội thoại, bộ lập kế hoạch, kiểm tra an toàn, chạy thử, thực thi, xác minh và hoàn tác thay đổi. Mô-đun \texttt{rca} thực hiện thu thập dữ liệu, phát hiện sự kiện, suy luận nhân quả, xếp hạng và viết báo cáo. Các mô-đun \texttt{tools}, \texttt{skills} và \texttt{sandbox} lần lượt quản lý danh mục công cụ, kỹ năng và môi trường chạy script, còn mô-đun \texttt{observability} gửi dấu vết hoạt động của mô hình ngôn ngữ lên Langfuse.
+Tầng mô-đun nghiệp vụ chứa các xử lý chuyên biệt của hệ thống. Mô-đun \texttt{nl\_command} gồm agent hội thoại, bộ lập kế hoạch, kiểm tra an toàn, chạy thử, thực thi, xác minh và hoàn tác thay đổi, còn mô-đun \texttt{rca} thực hiện thu thập dữ liệu, phát hiện sự kiện, suy luận nhân quả, xếp hạng và viết báo cáo.
+
+Các mô-đun \texttt{tools}, \texttt{skills} và \texttt{sandbox} lần lượt quản lý danh mục công cụ, kỹ năng và môi trường chạy script. Mô-đun \texttt{observability} gửi dấu vết hoạt động của mô hình ngôn ngữ lên Langfuse.
 
 \subsubsection{Tầng tích hợp}
-Tầng tích hợp đóng gói việc giao tiếp với các hệ thống bên ngoài, gồm Kubernetes API, các nhà cung cấp mô hình ngôn ngữ, Prometheus, Loki và Tempo. Khi chạy trong cụm, backend kết nối Kubernetes API bằng ServiceAccount, còn khi chạy trên máy phát triển, backend dùng tệp kubeconfig. Do được tách riêng, việc thay đổi cách kết nối tới một hệ thống chỉ ảnh hưởng tới phần tích hợp tương ứng.
+Tầng tích hợp đóng gói việc giao tiếp với các hệ thống nằm ngoài backend, gồm Kubernetes API, các nhà cung cấp mô hình ngôn ngữ, Prometheus, Loki và Tempo. Khi chạy trong cụm, backend kết nối Kubernetes API bằng ServiceAccount, còn khi chạy trên máy phát triển thì dùng tệp kubeconfig. Việc thay đổi cách kết nối tới một hệ thống vì vậy chỉ ảnh hưởng tới phần tích hợp tương ứng.
 
 \subsubsection{Tầng dữ liệu}
-Tầng dữ liệu gồm các mô hình SQLAlchemy ánh xạ tới các bảng PostgreSQL, phiên làm việc với cơ sở dữ liệu cho mỗi yêu cầu và lịch sử migration Alembic. Ngoài các tầng trên, gói \texttt{core} chứa các thành phần dùng chung cho mọi tầng như cấu hình, xác thực JWT, băm mật khẩu bằng bcrypt, mã hóa giá trị bí mật, metrics và các bước khởi động của ứng dụng.
+Tầng dữ liệu gồm các mô hình SQLAlchemy ánh xạ tới các bảng PostgreSQL, phiên làm việc với cơ sở dữ liệu cho mỗi yêu cầu và lịch sử migration Alembic.
+
+Ngoài các tầng trên, gói \texttt{core} chứa các thành phần dùng chung cho mọi tầng như cấu hình, xác thực JWT, băm mật khẩu bằng bcrypt, mã hóa giá trị bí mật, metrics và các bước khởi động của ứng dụng.
 
 \subsection{Tổ chức package}
-Mã nguồn của hệ thống được chia thành các package theo tầng và theo chức năng. Hình \ref{fig:49-pk-tong-quan} là sơ đồ package tổng quan. Ở frontend, các trang dùng thành phần giao diện, còn thành phần giao diện dùng các hook và thư viện chung. Ở backend, package \texttt{api} phụ thuộc vào \texttt{services} và \texttt{schemas}, các package \texttt{services} và \texttt{modules} dùng \texttt{db}, còn \texttt{modules} dùng \texttt{integrations}. Frontend chỉ giao tiếp với backend thông qua package \texttt{api}.
+Mã nguồn được chia thành các package theo tầng và theo chức năng, như thể hiện ở Hình \ref{fig:49-pk-tong-quan}. Ở frontend, các trang dùng thành phần giao diện, còn thành phần giao diện dùng các hook và thư viện chung. Ở backend, package \texttt{api} phụ thuộc vào \texttt{services} và \texttt{schemas}, hai package \texttt{services} và \texttt{modules} dùng \texttt{db}, còn \texttt{modules} dùng \texttt{integrations}. Frontend chỉ giao tiếp với backend qua package \texttt{api}.
 
 \begin{figure}[H]
 \centering
@@ -52,7 +54,7 @@ Mã nguồn của hệ thống được chia thành các package theo tầng và
 \end{figure}
 
 \subsubsection{Package backend.modules}
-Package \texttt{modules} chứa các mô-đun nghiệp vụ chính của backend, được thể hiện ở Hình \ref{fig:50-pk-modules}. Hai mô-đun \texttt{nl\_command} và \texttt{tools} sử dụng lẫn nhau: agent lấy danh mục công cụ từ \texttt{tools}, còn các công cụ ghi dùng bộ lập kế hoạch và kiểm tra an toàn của \texttt{nl\_command}. Mô-đun \texttt{rca} dùng \texttt{nl\_command} để lập kế hoạch bản sửa và dùng \texttt{tools} để kiểm chứng khi viết báo cáo. Kỹ năng và công cụ dòng lệnh chạy mã thông qua \texttt{sandbox}.
+Package \texttt{modules} quản lý các mô-đun nghiệp vụ chính của backend, như thể hiện ở Hình \ref{fig:50-pk-modules}. Agent của \texttt{nl\_command} lấy danh mục công cụ từ \texttt{tools}, còn các công cụ ghi dùng bộ lập kế hoạch và kiểm tra an toàn của \texttt{nl\_command}. Mô-đun \texttt{rca} dùng \texttt{nl\_command} để lập kế hoạch bản sửa và \texttt{tools} để kiểm chứng khi viết báo cáo, còn kỹ năng và công cụ dòng lệnh chạy mã qua \texttt{sandbox}.
 
 \begin{figure}[H]
 \centering
@@ -61,7 +63,7 @@ Package \texttt{modules} chứa các mô-đun nghiệp vụ chính của backend
 \end{figure}
 
 \subsubsection{Package api.v1 và services}
-Package \texttt{api.v1} chứa các router của backend, mỗi router tương ứng với một dịch vụ trong package \texttt{services}, như thể hiện ở Hình \ref{fig:51-pk-api-services}. Router chẩn đoán là trường hợp riêng, gọi trực tiếp mô-đun \texttt{rca}, còn router \texttt{health} chỉ kiểm tra kết nối tới cơ sở dữ liệu.
+Package \texttt{api.v1} quản lý các router của backend, mỗi router tương ứng với một dịch vụ trong package \texttt{services}, như thể hiện ở Hình \ref{fig:51-pk-api-services}. Router chẩn đoán là trường hợp riêng, gọi trực tiếp mô-đun \texttt{rca}, còn router \texttt{health} chỉ kiểm tra kết nối tới cơ sở dữ liệu.
 
 \begin{figure}[H]
 \centering
@@ -70,7 +72,7 @@ Package \texttt{api.v1} chứa các router của backend, mỗi router tương �
 \end{figure}
 
 \subsubsection{Package frontend}
-Package frontend được tổ chức theo các trang của ứng dụng, như thể hiện ở Hình \ref{fig:52-pk-frontend}. Các trang sau đăng nhập dùng chung một bố cục có thanh điều hướng, còn trang đăng nhập và trang đăng ký nằm riêng. Thư mục \texttt{components} chia theo từng trang, riêng thư mục \texttt{ui} chứa các thành phần dùng chung như nút, hộp thoại, huy hiệu và thông báo. Route \texttt{api/backend} là route proxy chuyển yêu cầu tới backend.
+Package frontend quản lý các trang của ứng dụng, như thể hiện ở Hình \ref{fig:52-pk-frontend}. Các trang sau đăng nhập dùng chung một bố cục có thanh điều hướng, còn trang đăng nhập và trang đăng ký nằm riêng. Thư mục \texttt{components} chia theo từng trang, thư mục \texttt{ui} chứa các thành phần dùng chung như nút, hộp thoại, huy hiệu và thông báo, còn route \texttt{api/backend} là route proxy chuyển yêu cầu tới backend.
 
 \begin{figure}[H]
 \centering
@@ -79,21 +81,21 @@ Package frontend được tổ chức theo các trang của ứng dụng, như t
 \end{figure}
 
 \subsection{Tích hợp mô hình ngôn ngữ vào luồng xử lý}
-Mô hình ngôn ngữ được tích hợp vào hai luồng xử lý của hệ thống là trả lời hội thoại và viết báo cáo chẩn đoán. Trong cả hai luồng, mô hình chỉ đọc dữ liệu thông qua các công cụ do hệ thống cung cấp, còn mọi thay đổi trên cụm đều phải đi qua phiếu đề xuất.
+Mô hình ngôn ngữ được tích hợp vào hai luồng xử lý là trả lời hội thoại và viết báo cáo AI của lượt chẩn đoán. Trong cả hai luồng, mô hình chỉ đọc dữ liệu qua các công cụ do hệ thống cung cấp, còn mọi thay đổi trên cụm đều phải đi qua phiếu đề xuất.
 
 \subsubsection{Cơ chế hoạt động}
 Agent hội thoại được xây dựng bằng LangGraph \cite{langgraph}, gồm nút trợ lý gọi mô hình ngôn ngữ và nút công cụ chạy các lời gọi mà mô hình yêu cầu. Mỗi lượt hỏi đáp được xử lý theo các bước sau:
 
 \textbf{Bước 1: Chuẩn bị ngữ cảnh.} Hệ thống gửi cho mô hình lịch sử hội thoại gần nhất và danh sách công cụ của lượt, gồm công cụ lõi, công cụ của các kỹ năng đang bật và công cụ trong danh mục (tích hợp sẵn, dòng lệnh tùy chỉnh và MCP).
 
-\textbf{Bước 2: Gọi công cụ có kiểm soát.} Khi mô hình yêu cầu gọi công cụ, hệ thống kiểm tra phạm vi trước khi chạy và từ chối các lời gọi vi phạm. Kết quả trả về được đánh dấu là dữ liệu bên ngoài không đáng tin, nội dung có dấu hiệu chèn lệnh được ghi thành cờ rủi ro đi kèm phiếu đề xuất. Bước này lặp lại tối đa 10 vòng trong một lượt.
+\textbf{Bước 2: Gọi công cụ có kiểm soát.} Khi mô hình yêu cầu gọi công cụ, hệ thống kiểm tra phạm vi trước khi chạy và từ chối các lời gọi vi phạm. Kết quả trả về được đánh dấu là dữ liệu bên ngoài không đáng tin, và nội dung có dấu hiệu chèn lệnh được ghi thành cờ rủi ro đi kèm phiếu đề xuất. Bước này lặp lại tối đa 10 vòng trong một lượt.
 
 \textbf{Bước 3: Trả lời và lưu kết quả.} Khi mô hình trả lời bằng văn bản, hệ thống che giá trị nhạy cảm trên toàn bộ nội dung của lần sinh đó rồi mới gửi về giao diện, sau đó lưu câu trả lời cùng các lời gọi công cụ vào cơ sở dữ liệu.
 
-Báo cáo chẩn đoán dùng cùng cách gọi mô hình nhưng có phạm vi hẹp hơn. Mô hình nhận danh sách nguyên nhân, bằng chứng và các bản sửa ứng viên, chỉ được gọi tối đa 4 công cụ đọc để kiểm chứng và phải trả về kết quả theo cấu trúc JSON cố định. Hệ thống kiểm tra kết quả này trước khi lưu: bằng chứng được dẫn phải có thật và bản sửa phải thuộc danh sách ứng viên. Cả hai luồng đều gửi trace lên Langfuse để theo dõi hoạt động của mô hình.
+Báo cáo AI dùng cùng cách gọi mô hình nhưng có phạm vi hẹp hơn. Mô hình nhận danh sách nguyên nhân, bằng chứng và các bản sửa ứng viên, chỉ được gọi tối đa 4 công cụ đọc để kiểm chứng và phải trả về kết quả theo cấu trúc JSON cố định. Trước khi lưu, hệ thống kiểm tra bằng chứng được dẫn có thật và bản sửa thuộc danh sách ứng viên. Trace của cả hai luồng được gửi lên Langfuse.
 
 \subsubsection{Xử lý API và sự kiện SSE}
-Câu trả lời của trợ lý được trả về qua API \texttt{POST /api/v1/chat/threads/\{id\}/stream} dưới dạng luồng Server-Sent Events (SSE). Frontend đọc luồng bằng \texttt{fetch} thay vì \texttt{EventSource}, vì \texttt{EventSource} chỉ gửi được yêu cầu GET. Bảng \ref{tab:sse} liệt kê các sự kiện được gửi trong luồng. Ngoài ra, hệ thống gửi gói ping mỗi 15 giây để giữ kết nối.
+Câu trả lời của trợ lý được trả về qua API \texttt{POST /api/v1/chat/threads/\{id\}/stream} dưới dạng luồng Server-Sent Events (SSE). Frontend đọc luồng bằng \texttt{fetch} vì \texttt{EventSource} chỉ gửi được yêu cầu GET, còn hệ thống gửi gói ping mỗi 15 giây để giữ kết nối. Bảng \ref{tab:sse} liệt kê các sự kiện của luồng.
 
 \begin{longtable}{|L{3.4cm}|L{11.1cm}|}
 \caption{Các sự kiện SSE của luồng trả lời}\label{tab:sse} \\
@@ -119,98 +121,96 @@ Câu trả lời của trợ lý được trả về qua API \texttt{POST /api/v
 \hline
 \texttt{error} & Lỗi xảy ra sau khi luồng đã mở, gồm mã lỗi (\texttt{llm\_timeout}, \texttt{llm\_rate\_limit}, \texttt{llm\_auth}, \texttt{llm\_config}, \texttt{agent\_loop}, \texttt{agent\_error}) và thông tin có nên thử lại hay không. \\
 \hline
-\texttt{done} & Sự kiện cuối cùng, gồm mã tin nhắn và mã trace; giao diện tải lại hội thoại đã lưu. \\
+\texttt{done} & Sự kiện cuối cùng, gồm mã tin nhắn và mã trace. Giao diện tải lại hội thoại đã lưu. \\
 \hline
 \end{longtable}
 
-Lỗi xảy ra trước khi luồng được mở được trả về bằng mã lỗi HTTP, còn lỗi xảy ra sau đó được gửi bằng sự kiện \texttt{error}, nên giao diện xử lý cả hai trường hợp. Riêng tiến độ chẩn đoán không dùng SSE: trang chi tiết chẩn đoán đọc lại dữ liệu mỗi 1,5 giây khi lượt chẩn đoán còn đang chạy.
+Lỗi xảy ra trước khi mở luồng được trả về bằng mã lỗi HTTP, còn lỗi sau đó dùng sự kiện \texttt{error}, nên giao diện xử lý cả hai trường hợp. Tiến độ chẩn đoán không dùng SSE mà được trang chi tiết chẩn đoán đọc lại mỗi 1,5 giây khi lượt chẩn đoán còn đang chạy.
 
 \section{Thiết kế lớp và phương thức}
 \label{sec:lop-phuongthuc}
 
 \subsection{Xác định ràng buộc và hợp đồng}
-Hợp đồng quy định các điều kiện phải được thỏa mãn trước khi một phương thức được gọi và kết quả mà phương thức đảm bảo sau khi thực hiện thành công. Phần này trình bày hợp đồng của các phương thức chính trong hệ thống, tên phương thức được giữ đúng như trong mã nguồn.
+Hợp đồng định nghĩa tiền điều kiện cần thỏa mãn trước khi gọi một phương thức và hậu điều kiện mà phương thức đảm bảo sau khi thực hiện thành công. Tên phương thức được giữ đúng như trong mã nguồn.
 
 \subsubsection{Hợp đồng stream\_reply}
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Người gọi đã đăng nhập và tài khoản đang hoạt động.
-  \item Hội thoại tồn tại và thuộc về người gọi.
-  \item Câu hỏi dài từ 1 đến 8.000 ký tự.
-  \item Nhà cung cấp mô hình được chọn có trong cấu hình.
+  \item Người gọi đã đăng nhập, tài khoản đang hoạt động và hội thoại thuộc về người gọi
+  \item Câu hỏi dài từ 1 đến 8.000 ký tự
+  \item Nhà cung cấp mô hình có trong cấu hình
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Câu hỏi và câu trả lời được lưu vào hội thoại, câu trả lời có trạng thái \texttt{complete} hoặc \texttt{error}.
-  \item Các lời gọi công cụ được lưu thành các bản ghi \texttt{ToolCall}.
-  \item Sự kiện \texttt{done} chỉ được gửi sau khi đã lưu xong.
+  \item Câu hỏi và câu trả lời được lưu, câu trả lời ở trạng thái \texttt{complete} hoặc \texttt{error}
+  \item Các lời gọi công cụ được lưu thành bản ghi \texttt{ToolCall}
+  \item Sự kiện \texttt{done} chỉ được gửi sau khi lưu xong
 \end{itemize}
 
 \subsubsection{Hợp đồng propose}
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Chế độ thực thi khác \texttt{read\_only}.
-  \item Kế hoạch nằm trong phạm vi cho phép, tức namespace được phép, không phải namespace được bảo vệ và không chạm tới Secret.
-  \item Bản chạy thử trên cụm thành công.
+  \item Chế độ thực thi khác \texttt{read\_only}
+  \item Kế hoạch thuộc namespace được phép, không phải namespace được bảo vệ và không chạm tới Secret
+  \item Bản chạy thử trên cụm thành công, hoặc thao tác không hỗ trợ chạy thử
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Một \texttt{Approval} mới ở trạng thái \texttt{pending}, có thời hạn \texttt{expires\_at} theo cấu hình.
-  \item Ở chế độ \texttt{auto}, nếu người yêu cầu là kỹ sư hoặc quản trị viên, phiếu không có cờ rủi ro và chế độ siết quyền đang tắt, phiếu được thực thi ngay.
-  \item Nếu một tiền điều kiện không được thỏa mãn, không có bản ghi nào được lưu.
+  \item Một \texttt{Approval} mới ở trạng thái \texttt{pending}, có thời hạn \texttt{expires\_at} theo cấu hình
+  \item Ở chế độ \texttt{auto}, phiếu được thực thi ngay nếu người yêu cầu là kỹ sư hoặc quản trị viên, phiếu không có cờ rủi ro và chế độ siết quyền đang tắt
+  \item Không bản ghi nào được lưu nếu một tiền điều kiện không thỏa mãn
 \end{itemize}
 
 \subsubsection{Hợp đồng approve}
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Người gọi có vai trò \texttt{engineer} hoặc \texttt{admin}.
-  \item Phiếu tồn tại, ở trạng thái \texttt{pending} và chưa hết hạn.
+  \item Người gọi có vai trò \texttt{engineer} hoặc \texttt{admin}
+  \item Phiếu ở trạng thái \texttt{pending} và chưa hết hạn
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Phiếu chuyển sang \texttt{executed} hoặc \texttt{failed}, không bị dừng ở \texttt{executing}.
-  \item Người quyết định, thời điểm, kết quả và trạng thái trước thay đổi được lưu.
-  \item Nếu thực thi thành công, kết quả kiểm tra lại (\texttt{verify\_ok}, \texttt{verify\_message}) được lưu.
-  \item Hội thoại gốc nhận một tin nhắn hệ thống về kết quả.
+  \item Phiếu chuyển sang \texttt{executed} hoặc \texttt{failed}, không dừng ở \texttt{executing}
+  \item Người quyết định, thời điểm, kết quả và trạng thái trước thay đổi được lưu, cùng kết quả kiểm tra lại (\texttt{verify\_ok}, \texttt{verify\_message}) khi thực thi thành công
+  \item Hội thoại gốc nhận tin nhắn hệ thống về kết quả
 \end{itemize}
 
 \subsubsection{Hợp đồng reject}
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Người gọi có vai trò \texttt{engineer} hoặc \texttt{admin}.
-  \item Phiếu ở trạng thái \texttt{pending}.
-  \item Lý do dài tối đa 1.000 ký tự.
+  \item Người gọi có vai trò \texttt{engineer} hoặc \texttt{admin}
+  \item Phiếu ở trạng thái \texttt{pending}
+  \item Lý do dài tối đa 1.000 ký tự
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Phiếu chuyển sang \texttt{rejected}, lưu lý do và người quyết định.
-  \item Hội thoại gốc nhận thông báo về việc từ chối.
+  \item Phiếu chuyển sang \texttt{rejected}, lưu lý do và người quyết định
+  \item Hội thoại gốc nhận thông báo về việc từ chối
 \end{itemize}
 
 \subsubsection{Hợp đồng propose\_revert}
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Phiếu gốc ở trạng thái \texttt{executed} và thuộc loại hoàn tác được: \texttt{scale}, \texttt{set\_image}, \texttt{apply}, \texttt{delete} hoặc \texttt{delete\_pod}.
-  \item Trạng thái trước thay đổi của đối tượng đã được lưu đầy đủ khi phiếu gốc được thực thi, đối tượng đã tồn tại lúc đó, không phải Pod có controller và không phải namespace bị xóa.
-  \item Phiếu gốc chưa có phiếu hoàn tác nào đang chờ hoặc đang chạy.
+  \item Phiếu gốc ở trạng thái \texttt{executed}, thuộc loại \texttt{scale}, \texttt{set\_image}, \texttt{apply}, \texttt{delete} hoặc \texttt{delete\_pod}
+  \item Trạng thái trước thay đổi đã được lưu đầy đủ khi thực thi phiếu gốc, đối tượng đã tồn tại lúc đó, không phải Pod có controller hay namespace bị xóa
+  \item Phiếu gốc chưa có phiếu hoàn tác đang chờ hoặc đang chạy
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Một phiếu mới ở trạng thái \texttt{pending} trỏ về phiếu gốc qua \texttt{reverts\_id}, phiếu gốc giữ nguyên.
-  \item Phiếu hoàn tác được đề xuất với vai trò \texttt{user} nên luôn chờ duyệt, không tự thực thi.
+  \item Một phiếu mới ở trạng thái \texttt{pending} đưa đối tượng về trạng thái trước thay đổi, trỏ về phiếu gốc qua \texttt{reverts\_id}, phiếu gốc giữ nguyên
+  \item Phiếu hoàn tác được đề xuất với vai trò \texttt{user} nên luôn chờ duyệt
 \end{itemize}
 
 \subsubsection{Hợp đồng start\_run}
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Namespace hợp lệ. Namespace chỉ được để trống (chẩn đoán toàn cụm) khi hệ thống không giới hạn danh sách namespace.
-  \item Loại và tên đối tượng (\texttt{target\_kind}, \texttt{target\_name}) cùng được nhập hoặc cùng để trống. Loại đối tượng là Workload, Pod hoặc Service, và khi có đối tượng thì phải chọn namespace.
-  \item Khoảng thời gian nhìn lại từ 5 đến 1.440 phút.
+  \item Namespace hợp lệ, chỉ được để trống (chẩn đoán toàn cụm) khi hệ thống không giới hạn danh sách namespace
+  \item Đối tượng (\texttt{target\_kind}, \texttt{target\_name}) để trống hoặc có đủ loại và tên, loại là Workload, Pod hoặc Service và đi kèm namespace
+  \item Khoảng thời gian nhìn lại từ 5 đến 1.440 phút
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Một \texttt{RcaRun} mới ở trạng thái \texttt{pending}, khoảng thời gian phân tích kết thúc tại thời điểm tạo.
-  \item Tác vụ phân tích được khởi chạy ở chế độ nền và phản hồi được trả về ngay với mã 202.
+  \item Một \texttt{RcaRun} mới ở trạng thái \texttt{pending}, khoảng phân tích kết thúc tại thời điểm tạo
+  \item Tác vụ phân tích chạy ở chế độ nền, phản hồi được trả về ngay với mã 202
 \end{itemize}
 
 \subsection{Đặc tả phương thức}
@@ -218,59 +218,50 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
 
 \subsubsection{Phương thức stream\_reply}
 \begin{enumerate}[noitemsep]
-  \item Tìm hội thoại của người gọi, trả lỗi 404 nếu không tồn tại.
-  \item Kiểm tra nhà cung cấp mô hình, trả lỗi 400 nếu không hợp lệ.
-  \item Nếu hội thoại gắn với lượt chẩn đoán, kiểm tra lại quyền xem và tạo ngữ cảnh ngắn gồm mã lượt chẩn đoán và đối tượng. Nếu người gọi không còn quyền xem, câu trả lời được sinh mà không có ngữ cảnh này.
-  \item Tạo mã trace, lưu câu hỏi và tin nhắn trợ lý ở trạng thái \texttt{streaming}, đọc 40 tin nhắn gần nhất.
-  \item Mở luồng SSE và khởi tạo agent. Nếu không khởi tạo được, gửi sự kiện \texttt{error} với mã \texttt{llm\_config}.
-  \item Chạy agent, chuyển các sự kiện của mô hình và công cụ thành sự kiện SSE, dừng lại khi người dùng ngắt kết nối.
-  \item Lưu nội dung câu trả lời, trạng thái và các lời gọi công cụ bằng một tác vụ riêng để việc lưu không bị hủy khi luồng đóng.
+  \item Tìm hội thoại của người gọi, kiểm tra nhà cung cấp mô hình.
+  \item Thêm ngữ cảnh của lượt chẩn đoán gắn với hội thoại nếu người gọi còn quyền xem.
+  \item Lưu câu hỏi và tin nhắn trợ lý ở trạng thái \texttt{streaming}, đọc 40 tin nhắn gần nhất.
+  \item Mở luồng SSE, khởi tạo và chạy agent, dừng khi người dùng ngắt kết nối.
+  \item Lưu câu trả lời và lời gọi công cụ bằng tác vụ riêng, không bị hủy khi luồng đóng.
   \item Gửi sự kiện \texttt{done}.
 \end{enumerate}
 
 \subsubsection{Phương thức propose}
 \begin{enumerate}[noitemsep]
-  \item Kiểm tra chế độ thực thi có cho phép tạo đề xuất.
-  \item Chạy thử kế hoạch: thay đổi qua Kubernetes API được gửi với \texttt{dryRun=All} và tính diff giữa đối tượng hiện tại với kết quả chạy thử; lệnh \texttt{kubectl} được chạy với \texttt{--dry-run=server}, lệnh \texttt{helm} với \texttt{--dry-run}. Các lệnh khác và lời gọi MCP không có bước chạy thử nên phiếu ghi rõ điều này.
-  \item Nếu chạy thử lỗi, dừng lại và trả về lý do, không lưu dữ liệu.
-  \item Lưu \texttt{Approval} gồm kế hoạch, mã băm SHA-256 của kế hoạch, diff, câu hỏi gốc, cờ rủi ro, người yêu cầu và thời hạn.
-  \item Nếu ở chế độ \texttt{auto}, người yêu cầu là kỹ sư hoặc quản trị viên, phiếu không có cờ rủi ro và chế độ siết quyền đang tắt, gọi \texttt{\_decide\_and\_run} để thực thi ngay.
+  \item Kiểm tra chế độ thực thi cho phép tạo đề xuất.
+  \item Chạy thử thay đổi qua Kubernetes API với \texttt{dryRun=All} và tính diff.
+  \item Chạy thử lệnh \texttt{kubectl} với \texttt{--dry-run=server}, lệnh \texttt{helm} với \texttt{--dry-run}. Lệnh CLI khác và lời gọi MCP không có bước chạy thử, phiếu ghi rõ điều này.
+  \item Dừng và trả về lý do nếu chạy thử lỗi.
+  \item Lưu \texttt{Approval} gồm kế hoạch, mã băm SHA-256 của kế hoạch, diff, cờ rủi ro và thời hạn.
+  \item Gọi \texttt{\_decide\_and\_run} khi phiếu đủ điều kiện tự thực thi ở chế độ \texttt{auto}.
 \end{enumerate}
 
 \subsubsection{Phương thức \_decide\_and\_run}
 \begin{enumerate}[noitemsep]
-  \item Cập nhật phiếu sang trạng thái \texttt{executing} cùng người quyết định và thời điểm, lưu ngay để các yêu cầu khác biết phiếu đang được xử lý.
-  \item Lưu trạng thái hiện tại của các đối tượng sẽ bị thay đổi (trừ Secret). Nếu không lưu được, thay đổi vẫn được thực thi nhưng phiếu không hoàn tác được.
-  \item Thực thi kế hoạch: thay đổi qua API được gửi tới Kubernetes API, lệnh CLI chạy trong sandbox, lời gọi MCP dùng token được giải mã khi chạy. Mọi lỗi được ghi thành kết quả thất bại.
-  \item Cập nhật phiếu sang \texttt{executed} hoặc \texttt{failed} cùng kết quả thực thi.
-  \item Nếu thực thi thành công, chờ quá trình cập nhật trên cụm và kiểm tra lại kết quả trong tối đa 45 giây.
+  \item Chuyển phiếu sang \texttt{executing}, lưu ngay người quyết định và thời điểm.
+  \item Lưu trạng thái hiện tại của các đối tượng sẽ bị thay đổi, trừ Secret.
+  \item Gửi thay đổi tới Kubernetes API, chạy lệnh CLI trong sandbox hoặc gọi MCP.
+  \item Cập nhật phiếu sang \texttt{executed} hoặc \texttt{failed} cùng kết quả.
+  \item Kiểm tra lại kết quả trên cụm trong tối đa 45 giây nếu thực thi thành công.
   \item Ghi tin nhắn hệ thống về kết quả vào hội thoại gốc.
-\end{enumerate}
-
-\subsubsection{Phương thức propose\_revert}
-\begin{enumerate}[noitemsep]
-  \item Tìm phiếu gốc, từ chối nếu phiếu gốc đã có phiếu hoàn tác đang chờ hoặc đang chạy.
-  \item Kiểm tra loại thao tác và trạng thái trước thay đổi của phiếu gốc.
-  \item Đọc trạng thái hiện tại của đối tượng và lập kế hoạch đưa đối tượng về trạng thái trước thay đổi.
-  \item Gọi \texttt{propose} với vai trò \texttt{user} và gán \texttt{reverts\_id} trỏ về phiếu gốc.
 \end{enumerate}
 
 \subsubsection{Phương thức execute\_run}
 \begin{enumerate}[noitemsep]
-  \item Đọc lượt chẩn đoán, cập nhật trạng thái \texttt{running} và thời điểm bắt đầu.
-  \item Đọc trạng thái cụm, tìm quan hệ phụ thuộc giữa các dịch vụ và mở rộng phạm vi sang các namespace phụ thuộc.
-  \item Thu thập sự kiện Kubernetes và các thay đổi đã thực thi qua phiếu đề xuất trong khoảng thời gian phân tích.
-  \item Chạy các detector trên trạng thái, metrics, log và trace, ghi lại tiến độ của từng bước.
-  \item Nếu lượt có namespace được chọn, xếp hạng các dịch vụ bằng Multi-source BARO trên metrics và log. Dựng đồ thị nhân quả từ các luật và trọng số đã học, xếp hạng các nguyên nhân, kết hợp với thứ hạng dịch vụ của BARO và giữ lại ba nguyên nhân đứng đầu.
-  \item Xác định các tài nguyên chứa sự kiện của đồ thị và quan hệ giữa chúng, gồm workload sở hữu Pod, Service chọn workload và các dịch vụ gọi tới dịch vụ có triệu chứng.
-  \item Lưu đồ thị, các tài nguyên, các nguyên nhân, cảnh báo và cập nhật trạng thái \texttt{completed}; nếu có lỗi, cập nhật trạng thái \texttt{failed} kèm thông báo lỗi.
+  \item Cập nhật lượt chẩn đoán sang \texttt{running}.
+  \item Đọc trạng thái cụm, tìm phụ thuộc giữa các dịch vụ và mở rộng sang namespace phụ thuộc.
+  \item Thu thập sự kiện Kubernetes và các thay đổi đã thực thi qua phiếu đề xuất.
+  \item Chạy các detector trên trạng thái, metrics, log và trace.
+  \item Xếp hạng dịch vụ bằng Multi-source BARO trên metrics và log nếu lượt có namespace.
+  \item Dựng đồ thị nhân quả, xếp hạng nguyên nhân kết hợp thứ hạng của BARO và giữ ba nguyên nhân đầu.
+  \item Lưu đồ thị, tài nguyên chứa sự kiện, nguyên nhân, cảnh báo và cập nhật \texttt{completed}, hoặc \texttt{failed} nếu có lỗi.
 \end{enumerate}
 
 \subsubsection{Phương thức write\_report}
 \begin{enumerate}[noitemsep]
-  \item Chỉ thực hiện với lượt chẩn đoán đã \texttt{completed}, cập nhật \texttt{report\_status} thành \texttt{running}.
-  \item Nếu không có nguyên nhân nào, lưu báo cáo cho biết chưa tìm được nguyên nhân và gợi ý mở rộng khoảng thời gian.
-  \item Gọi mô hình ngôn ngữ với các nguyên nhân và bản sửa ứng viên. Mô hình được dùng tối đa 4 công cụ đọc và được thử lại một lần nếu kết quả JSON không hợp lệ.
-  \item Kiểm tra báo cáo. Nếu mô hình xác nhận nguyên nhân gốc và chọn được bản sửa hợp lệ, tạo phiếu đề xuất ở trạng thái chờ duyệt, kèm cờ rủi ro của bằng chứng nếu có.
-  \item Lưu báo cáo, kết luận cho từng nguyên nhân và cập nhật \texttt{report\_status} thành \texttt{done}; nếu có lỗi, cập nhật thành \texttt{failed} kèm thông báo.
+  \item Chỉ chạy với lượt đã \texttt{completed}, cập nhật \texttt{report\_status} thành \texttt{running}.
+  \item Lưu báo cáo gợi ý mở rộng khoảng thời gian nếu không có nguyên nhân nào.
+  \item Gọi mô hình với các nguyên nhân và bản sửa ứng viên, thử lại một lần nếu kết quả JSON không hợp lệ.
+  \item Tạo phiếu đề xuất chờ duyệt, kèm cờ rủi ro của bằng chứng nếu có, khi mô hình xác nhận nguyên nhân gốc và chọn được bản sửa hợp lệ.
+  \item Lưu báo cáo cùng kết luận cho từng nguyên nhân, cập nhật \texttt{report\_status} thành \texttt{done}, hoặc \texttt{failed} nếu có lỗi.
 \end{enumerate}

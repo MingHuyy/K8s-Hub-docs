@@ -1,6 +1,6 @@
 % FILE: chuong-2-giao-dien.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261211.002 (diagnosis page retaken on app bc15ba9, AIOpsLab problem B9)
+% VERSION: 20261214.001 (style pass: screens 1-3 sentences, per-pair communication paragraphs, 3-paragraph conclusion)
 % CREATED: 20261209
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 2, user interface design, physical architecture and chapter conclusion.
@@ -12,26 +12,26 @@
 \label{sec:giaodien}
 
 \subsection{Phân tích đối tượng người dùng}
-Hệ thống hướng đến ba nhóm người dùng chính. Nhóm thứ nhất là người dùng thông thường, chủ yếu là lập trình viên cần tra cứu nhanh tình trạng ứng dụng của mình trên cụm. Nhóm thứ hai là kỹ sư vận hành, những người chịu trách nhiệm xử lý sự cố và quyết định các thay đổi trên cụm. Nhóm thứ ba là quản trị viên, phụ trách quản lý tài khoản và cấu hình hệ thống. Cả ba nhóm đều quen thuộc với các khái niệm của Kubernetes, nhưng cần kiểm tra được dữ liệu mà trợ lý dựa vào trước khi tin vào câu trả lời hoặc cho phép thay đổi cụm. Vì vậy giao diện luôn hiển thị các công cụ đã gọi, kết quả chạy thử và bằng chứng bên cạnh kết luận của trợ lý.
+Hệ thống hướng đến ba nhóm người dùng chính. Nhóm thứ nhất là người dùng thông thường, chủ yếu là lập trình viên cần tra cứu nhanh tình trạng ứng dụng trên cụm. Nhóm thứ hai là kỹ sư vận hành xử lý sự cố và quyết định các thay đổi trên cụm, còn nhóm thứ ba là quản trị viên phụ trách tài khoản và cấu hình.
+
+Cả ba nhóm đều quen với Kubernetes nhưng cần kiểm tra được dữ liệu mà trợ lý dựa vào trước khi tin vào câu trả lời hoặc cho phép thay đổi cụm. Vì vậy, giao diện luôn hiển thị các công cụ đã gọi, kết quả chạy thử và bằng chứng bên cạnh kết luận của trợ lý.
 
 \subsection{Cơ sở thiết kế}
-Giao diện được xây dựng theo bộ quy chuẩn giao diện chung của dự án. Bộ quy chuẩn này quy định hệ màu, phông chữ, các thành phần dùng chung như nút, huy hiệu trạng thái, hộp thoại và các yêu cầu về khả năng truy cập, nhằm đảm bảo các trang có cách trình bày và cách thao tác thống nhất. Các trang được phát triển bằng Next.js với các thành phần cơ sở dựng trên Radix UI. Toàn bộ nhãn trên giao diện dùng tiếng Anh.
+Giao diện được xây dựng theo bộ quy chuẩn giao diện chung của dự án, quy định hệ màu, phông chữ, các thành phần dùng chung như nút, huy hiệu trạng thái, hộp thoại và các yêu cầu về khả năng truy cập, nhằm đảm bảo các trang có cách trình bày và thao tác thống nhất. Các trang được phát triển bằng Next.js với các thành phần cơ sở dựng trên Radix UI, và toàn bộ nhãn trên giao diện dùng tiếng Anh.
 
 \subsection{Nguyên tắc thiết kế}
 Giao diện của K8s-Hub được thiết kế theo ba nguyên tắc.
 
-Thứ nhất là nguyên tắc dùng màu theo ý nghĩa. Màu cam là màu nhấn duy nhất, được dùng cho nút hành động chính, mục đang được chọn và các kết luận quan trọng. Màu xanh ô liu biểu thị trạng thái thành công, màu vàng mù tạt biểu thị trạng thái cần chú ý như đang chờ quyết định, còn màu đỏ thẫm dành cho lỗi và thao tác nguy hiểm. Phần lớn giao diện dùng màu trung tính với chữ gần đen trên nền gần trắng để có độ tương phản cao.
+Thứ nhất là nguyên tắc dùng màu theo ý nghĩa. Màu cam là màu nhấn duy nhất, dùng cho nút hành động chính, mục đang được chọn và các kết luận quan trọng. Màu xanh ô liu biểu thị trạng thái thành công, màu vàng mù tạt biểu thị trạng thái cần chú ý như đang chờ quyết định, còn màu đỏ thẫm dành cho lỗi và thao tác nguy hiểm. Phần lớn giao diện dùng màu trung tính, chữ gần đen trên nền gần trắng để có độ tương phản cao.
 
-Thứ hai là nguyên tắc thống nhất về bố cục và cách điều hướng. Mọi trang dùng chung thanh điều hướng dọc bên trái, chia thành nhóm chức năng vận hành và nhóm quản trị. Các mục quản trị chỉ hiển thị với quản trị viên, và các nút phê duyệt chỉ hiển thị với kỹ sư và quản trị viên. Mỗi trang mở đầu bằng tiêu đề, một câu mô tả chức năng của trang và nút hành động chính ở góc phải.
+Thứ hai là nguyên tắc thống nhất về bố cục và điều hướng. Mọi trang dùng chung thanh điều hướng dọc bên trái, chia thành nhóm chức năng vận hành và nhóm quản trị. Các mục quản trị chỉ hiển thị với quản trị viên, còn các nút phê duyệt chỉ hiển thị với kỹ sư và quản trị viên. Mỗi trang mở đầu bằng tiêu đề, một câu mô tả chức năng của trang và nút hành động chính ở góc phải.
 
-Thứ ba là nguyên tắc rõ ràng về trạng thái và an toàn khi thao tác. Mỗi vùng hiển thị dữ liệu đều có trạng thái đang tải, lỗi, trống và có dữ liệu. Khi danh sách trống, giao diện hiển thị lời giải thích thay vì để trống. Các thao tác khó hoàn tác như xóa hội thoại hay từ chối phiếu đề xuất phải qua hộp thoại xác nhận, và sau mỗi thao tác giao diện đều thông báo kết quả cho người dùng.
-
-Các nguyên tắc trên được áp dụng thống nhất cho mọi trang của hệ thống.
+Cuối cùng là nguyên tắc rõ ràng về trạng thái và an toàn khi thao tác. Mỗi vùng hiển thị dữ liệu đều có trạng thái đang tải, lỗi, trống và có dữ liệu, trong đó danh sách trống được hiển thị kèm lời giải thích. Các thao tác khó hoàn tác như xóa hội thoại hay từ chối phiếu đề xuất phải qua hộp thoại xác nhận, và sau mỗi thao tác giao diện đều thông báo kết quả cho người dùng.
 
 \subsection{Thiết kế giao diện}
 
 \subsubsection{Trang đăng nhập}
-Trang đăng nhập gồm ô nhập email, mật khẩu và liên kết sang trang đăng ký tài khoản. Sau khi đăng nhập thành công, người dùng được chuyển tới trang hội thoại hoặc trang đã định mở trước đó. Khi phiên đăng nhập hết hạn, hệ thống tự chuyển người dùng về trang này.
+Giao diện đăng nhập cho phép người dùng nhập email, mật khẩu hoặc chuyển sang trang đăng ký tài khoản. Sau khi đăng nhập thành công, người dùng được chuyển tới trang hội thoại hoặc trang đã định mở trước đó, còn khi phiên đăng nhập hết hạn, hệ thống tự chuyển người dùng về trang này.
 
 \begin{figure}[H]
 \centering
@@ -40,7 +40,7 @@ Trang đăng nhập gồm ô nhập email, mật khẩu và liên kết sang tra
 \end{figure}
 
 \subsubsection{Trang hội thoại}
-Giao diện hội thoại gồm danh sách các cuộc hội thoại ở cột bên trái và nội dung trao đổi ở cột bên phải. Mỗi câu trả lời của trợ lý đi kèm khối hiển thị các công cụ đã được gọi, người dùng có thể mở khối này để xem tham số và kết quả của từng công cụ. Khi trợ lý đề xuất thay đổi trên cụm, thẻ phê duyệt được hiển thị ngay trong hội thoại cùng kết quả chạy thử. Phía dưới là ô nhập câu hỏi, cho phép chọn nhà cung cấp và mô hình ngôn ngữ trước khi gửi.
+Giao diện hội thoại hiển thị câu trả lời của trợ lý kèm khối công cụ đã gọi, cùng thẻ phê duyệt và kết quả chạy thử khi trợ lý đề xuất thay đổi trên cụm. Người dùng có thể mở khối công cụ để xem tham số và kết quả của từng công cụ, và chọn nhà cung cấp, mô hình ngôn ngữ trước khi gửi câu hỏi. Danh sách hội thoại nằm ở cột bên trái, nội dung trao đổi ở cột bên phải và ô nhập câu hỏi ở phía dưới.
 
 \begin{figure}[H]
 \centering
@@ -49,7 +49,7 @@ Giao diện hội thoại gồm danh sách các cuộc hội thoại ở cột b
 \end{figure}
 
 \subsubsection{Trang phê duyệt}
-Trang phê duyệt hiển thị danh sách các phiếu đề xuất thay đổi, có bộ lọc theo trạng thái như đang chờ, đã thực thi, thất bại, bị từ chối và hết hạn. Mỗi phiếu được hiển thị dưới dạng thẻ gồm đối tượng bị tác động, người yêu cầu, kết quả chạy thử và phần chênh lệch cấu hình. Tùy theo trạng thái của phiếu, kỹ sư có thể phê duyệt, từ chối hoặc tạo đề xuất hoàn tác ngay trên thẻ.
+Giao diện phê duyệt hiển thị danh sách phiếu đề xuất thay đổi, mỗi phiếu là một thẻ gồm đối tượng bị tác động, người yêu cầu, kết quả chạy thử và phần chênh lệch cấu hình. Danh sách có bộ lọc theo trạng thái như đang chờ, đã thực thi, thất bại, bị từ chối và hết hạn, còn kỹ sư có thể phê duyệt, từ chối hoặc tạo đề xuất hoàn tác ngay trên thẻ tùy theo trạng thái của phiếu.
 
 \begin{figure}[H]
 \centering
@@ -58,9 +58,9 @@ Trang phê duyệt hiển thị danh sách các phiếu đề xuất thay đổi
 \end{figure}
 
 \subsubsection{Trang chi tiết chẩn đoán}
-Trang chi tiết chẩn đoán hiển thị kết quả của một lượt phân tích nguyên nhân gốc. Phần đầu trang là bản tóm tắt do AI viết. Bên dưới là danh sách nguyên nhân được xếp hạng, mỗi nguyên nhân có các bước xử lý tiếp theo, kỹ năng gợi ý và bằng chứng. Bên cạnh danh sách là đồ thị nhân quả, trong đó mỗi tài nguyên như Deployment, Pod hay Service là một hộp chứa các sự kiện xảy ra trên tài nguyên đó. Mũi tên nối sự kiện nguyên nhân với sự kiện hệ quả, còn đường mảnh giữa các hộp cho biết quan hệ giữa các tài nguyên, như Deployment sở hữu Pod hay Service chọn workload. Các nút ở đầu trang cho phép mở hội thoại để hỏi tiếp về lượt chẩn đoán hoặc chạy lại phân tích.
+Giao diện chi tiết chẩn đoán hiển thị kết quả của một lượt phân tích nguyên nhân gốc, gồm danh sách nguyên nhân được xếp hạng kèm các bước xử lý tiếp theo, kỹ năng gợi ý và bằng chứng, đồ thị nhân quả và bản tóm tắt do AI viết. Các nút ở đầu trang cho phép mở hội thoại để hỏi tiếp về lượt chẩn đoán hoặc chạy lại phân tích. Bản tóm tắt nằm ở đầu trang, danh sách nguyên nhân ở bên dưới và đồ thị nhân quả ở bên cạnh danh sách.
 
-Hình \ref{fig:screen-rca} là lượt chẩn đoán của bài B9 ở Mục \ref{sec:danhgia-rca}, khi Chaos Mesh làm Pod của dịch vụ \texttt{user} không phục vụ được. Nguyên nhân hạng 1 là cấu hình container không hợp lệ trên Pod \texttt{user-68bf55465c-bd5qv}. Trong đồ thị, hộp của Pod nằm trên cùng và chứa hai sự kiện xảy ra trên Pod này. Bên dưới là hộp Service \texttt{user} với sự kiện không còn endpoint sẵn sàng và hộp Deployment \texttt{user} với sự kiện thiếu bản sao sẵn sàng. Đường mảnh cho biết Service chọn Deployment và Deployment sở hữu Pod, còn mũi tên được tô nổi nối nguyên nhân hạng 1 với sự kiện thiếu bản sao của Deployment.
+Trong đồ thị nhân quả, mỗi tài nguyên như Deployment, Pod hay Service là một hộp chứa các sự kiện xảy ra trên tài nguyên đó, mũi tên nối sự kiện nguyên nhân với sự kiện hệ quả, còn đường mảnh giữa các hộp cho biết quan hệ như Deployment sở hữu Pod hay Service chọn workload. Hình \ref{fig:screen-rca} là lượt chẩn đoán của bài B9 ở Mục \ref{sec:danhgia-rca}, khi Chaos Mesh làm Pod của dịch vụ \texttt{user} không phục vụ được. Nguyên nhân hạng 1 là cấu hình container không hợp lệ trên Pod \texttt{user-68bf55465c-bd5qv}. Trong đồ thị, hộp của Pod nằm trên cùng với hai sự kiện, bên dưới là hộp Service \texttt{user} với sự kiện không còn endpoint sẵn sàng và hộp Deployment \texttt{user} với sự kiện thiếu bản sao sẵn sàng, còn mũi tên tô nổi nối nguyên nhân hạng 1 với sự kiện thiếu bản sao của Deployment.
 
 \begin{figure}[H]
 \centering
@@ -69,7 +69,7 @@ Hình \ref{fig:screen-rca} là lượt chẩn đoán của bài B9 ở Mục \re
 \end{figure}
 
 \subsubsection{Trang chi tiết kỹ năng}
-Trang chi tiết kỹ năng hiển thị danh sách tệp của kỹ năng ở cột bên trái và nội dung tệp đang chọn ở cột bên phải, kèm công tắc bật, tắt kỹ năng. Khi chọn một tệp script, biểu mẫu chạy script hiện ra để kỹ sư nhập tham số và chạy thử. Kết quả và lịch sử các lần chạy được hiển thị ngay trên trang.
+Giao diện chi tiết kỹ năng hiển thị danh sách tệp, nội dung tệp đang chọn, kết quả và lịch sử các lần chạy của kỹ năng. Trang có công tắc bật, tắt kỹ năng, và khi chọn một tệp script, biểu mẫu chạy script hiện ra để kỹ sư nhập tham số và chạy thử. Danh sách tệp nằm ở cột bên trái, nội dung tệp ở cột bên phải.
 
 \begin{figure}[H]
 \centering
@@ -78,7 +78,7 @@ Trang chi tiết kỹ năng hiển thị danh sách tệp của kỹ năng ở c
 \end{figure}
 
 \subsubsection{Trang cấu hình hệ thống}
-Trang cấu hình dành cho quản trị viên, được chia thành các mục mô hình AI, khóa API, quyền truy cập cụm, kết nối, lịch sử thay đổi và nâng cao. Hình \ref{fig:screen-settings} là mục kết nối, hiển thị trạng thái, phiên bản và độ trễ của các dịch vụ được kiểm tra gồm cơ sở dữ liệu, Langfuse, Prometheus, Loki và Tempo.
+Giao diện cấu hình dành cho quản trị viên, được chia thành các mục mô hình AI, khóa API, quyền truy cập cụm, kết nối, lịch sử thay đổi và nâng cao. Hình \ref{fig:screen-settings} là mục kết nối, hiển thị trạng thái, phiên bản và độ trễ của các dịch vụ được kiểm tra gồm cơ sở dữ liệu, Langfuse, Prometheus, Loki và Tempo.
 
 \begin{figure}[H]
 \centering
@@ -91,9 +91,11 @@ Trang cấu hình dành cho quản trị viên, được chia thành các mục 
 Phần này trình bày cách bố trí các thành phần của K8s-Hub trên hạ tầng thật, gồm sơ đồ triển khai và luồng giao tiếp giữa các thành phần.
 
 \subsection{Sơ đồ triển khai}
-K8s-Hub chạy trên một cụm Kubernetes. Frontend và backend là hai ứng dụng riêng, trong đó backend là ứng dụng đơn khối chia mô-đun và gọi tới một số dịch vụ bên ngoài cụm. Hệ thống có ít thành phần nên việc triển khai và cập nhật trên một cụm nhỏ được giữ ở mức đơn giản.
+Các thành phần chính của K8s-Hub chạy trên một cụm Kubernetes, còn backend gọi tới một số dịch vụ bên ngoài cụm. Hệ thống có ít thành phần nên việc triển khai và cập nhật trên một cụm nhỏ được giữ ở mức đơn giản.
 
-Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Backend chỉ chạy một bản sao vì các tác vụ nền như phân tích nguyên nhân gốc chạy ngay trong tiến trình của backend. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ của hệ thống. Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend. Dịch vụ phân loại Prompt Guard 2 là thành phần của hệ thống dùng để quét kết quả công cụ, chạy mô hình offline trên một server riêng của nhóm và được backend gọi qua mạng Tailscale. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi. Trên \texttt{lab1}, cụm đích cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
+Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm, trong đó backend chỉ chạy một bản sao (Mục \ref{sec:thietke}). Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ, còn Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend.
+
+Dịch vụ phân loại Prompt Guard 2 là thành phần của hệ thống dùng để quét kết quả công cụ, chạy mô hình offline trên một server riêng của nhóm. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi, trên \texttt{lab1} cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
 
 \begin{figure}[H]
 \centering
@@ -102,18 +104,20 @@ Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ th�
 \end{figure}
 
 \subsection{Luồng giao tiếp giữa các thành phần}
-Người dùng truy cập hệ thống bằng trình duyệt qua giao thức HTTP tới cổng NodePort 30800 của Service frontend. Frontend chuyển các yêu cầu API và luồng SSE tới Service ClusterIP của backend ở cổng 8000 thông qua một route proxy, nên backend không cần mở cổng ra ngoài cụm. Các API được bảo vệ yêu cầu token JWT hợp lệ trong header \texttt{Authorization}.
+Người dùng truy cập hệ thống bằng trình duyệt qua giao thức HTTP tới cổng NodePort 30800 của Service frontend. Frontend chuyển các yêu cầu API và luồng SSE tới Service ClusterIP của backend ở cổng 8000 qua một route proxy, nên backend không cần mở cổng ra ngoài cụm. Các API được bảo vệ yêu cầu token JWT hợp lệ trong header \texttt{Authorization}.
 
-Backend kết nối tới cơ sở dữ liệu PostgreSQL trong namespace \texttt{database} ở cổng 5432. Với cụm Kubernetes, backend dùng ServiceAccount của mình để đọc tài nguyên, chạy thử và thực hiện các thay đổi đã được duyệt, cũng như chạy lệnh trong Pod sandbox.
+Backend kết nối tới cơ sở dữ liệu PostgreSQL trong namespace \texttt{database} ở cổng 5432. Với cụm Kubernetes, backend dùng ServiceAccount của mình để đọc tài nguyên, chạy thử, thực hiện các thay đổi đã được duyệt và chạy lệnh trong Pod sandbox.
 
-Để thu thập bằng chứng cho trợ lý và cho phân tích nguyên nhân gốc, backend gọi Prometheus, Loki và Tempo qua địa chỉ dịch vụ nội bộ của cụm. Các dịch vụ bên ngoài gồm nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud được gọi qua HTTPS. Với dịch vụ phân loại Prompt Guard 2 của hệ thống, backend gửi kết quả công cụ đã che giá trị nhạy cảm qua HTTP trong mạng Tailscale và nhận lại điểm phân loại. Dịch vụ này không có quyền truy cập cụm hay cơ sở dữ liệu (Mục \ref{sec:pi-prompt-guard}).
+Để thu thập bằng chứng cho trợ lý và phân tích nguyên nhân gốc, backend gọi Prometheus, Loki và Tempo qua địa chỉ dịch vụ nội bộ của cụm. Các dịch vụ bên ngoài gồm nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud được gọi qua HTTPS.
 
-Cuối cùng, Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend kèm bearer token, để hệ thống tự động mở lượt chẩn đoán khi có sự cố.
+Với dịch vụ Prompt Guard 2 của hệ thống, backend gửi kết quả công cụ đã che giá trị nhạy cảm qua HTTP trong mạng Tailscale và nhận lại điểm phân loại. Dịch vụ này không có quyền truy cập cụm hay cơ sở dữ liệu (Mục \ref{sec:pi-prompt-guard}).
+
+Cuối cùng, Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend kèm bearer token để hệ thống tự động mở lượt chẩn đoán khi có sự cố.
 
 \section{Kết luận}
 \label{sec:ketluan-ch2}
-Chương 2 đã trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub. Ở phần phân tích, nhóm xác định yêu cầu chức năng và phi chức năng cho ba nhóm người dùng là người dùng, kỹ sư, quản trị viên cùng tác nhân hệ thống Alertmanager. Từ các yêu cầu này, nhóm xây dựng use case, biểu đồ hoạt động, mô hình lớp, biểu đồ tuần tự và biểu đồ trạng thái.
+Chương 2 đã trình bày quá trình phân tích và thiết kế hệ thống K8s-Hub. Phần phân tích xác định yêu cầu chức năng và phi chức năng cho ba nhóm người dùng là người dùng, kỹ sư, quản trị viên cùng tác nhân hệ thống Alertmanager, từ đó xây dựng use case, biểu đồ hoạt động, mô hình lớp, biểu đồ tuần tự và biểu đồ trạng thái.
 
-Ở phần thiết kế, hệ thống gồm frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL. Backend được chia thành các tầng API, dịch vụ, mô-đun nghiệp vụ, tích hợp và dữ liệu. Cơ sở dữ liệu có 19 bảng đạt dạng chuẩn 3, trừ một số cột được lưu lại có chủ đích để giữ lịch sử và phục vụ truy vấn. Chương cũng trình bày hợp đồng và đặc tả phương thức của các thao tác quan trọng, thiết kế giao diện và kiến trúc vật lý trên cụm Kubernetes.
+Trên cơ sở đó, hệ thống được thiết kế gồm frontend Next.js, backend FastAPI và cơ sở dữ liệu PostgreSQL, trong đó backend được chia thành các tầng API, dịch vụ, mô-đun nghiệp vụ, tích hợp và dữ liệu. Cơ sở dữ liệu có 19 bảng đạt dạng chuẩn 3, trừ một số cột được lưu lại có chủ đích để giữ lịch sử và phục vụ truy vấn. Chương cũng trình bày hợp đồng và đặc tả phương thức của các thao tác quan trọng, thiết kế giao diện và kiến trúc vật lý của hệ thống.
 
-Các kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc được trình bày ở Chương \ref{chap:kythuat}, kết quả đánh giá ở Mục \ref{sec:danhgia-rca}. Việc triển khai hệ thống lên cụm thật được trình bày ở Chương \ref{chap:trienkhai}.
+Nhìn chung, kết quả phân tích và thiết kế của chương này làm cơ sở cho các kỹ thuật điều phối trợ lý và phân tích nguyên nhân gốc ở Chương \ref{chap:kythuat}, phần đánh giá ở Mục \ref{sec:danhgia-rca} và việc triển khai hệ thống lên cụm thật ở Chương \ref{chap:trienkhai}.

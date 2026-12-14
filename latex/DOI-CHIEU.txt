@@ -958,3 +958,21 @@ KẾT QUẢ RCA TÁCH THUẬT TOÁN VÀ LLM, THÊM BIỂU ĐỒ HOẠT ĐỘNG P
   thành Hình 3.3. Dựng bằng vp_ch4.py --rebuild --only 56 (sao lưu tự động), rồi nạp lại bao-cao-ch2-native.xml sau khi
   nén chiều cao (sao lưu uml/_backup/K8s-Hub.*-truoc-BC56-gon.vpp).
 - Biên dịch 176 trang, 50 hình, 53 bảng, 17 đoạn mã, 56 tài liệu tham khảo, không Overfull.
+
+VĂN PHONG THEO QUYỂN MẪU VÀ RÚT GỌN (14/12/2026, đêm)
+- Skill .claude/skills/van-phong-do-an (SKILL.md, references/chuong-van-xuoi.md, chuong-phan-tich-thiet-ke.md,
+  vi-du-viet-lai.md) rút từ các chương có trong bản in của quyển mẫu (TopicDetail.tex: 01-Introduction, 02-Overview,
+  03-AnalysisDesign với 03-Analysis/30–34 và 04-SystemDesign/41–46, 05-RecommendationTechniques, 06-IntegratedSystem,
+  07-FutureWork). Số đo trên văn xuôi của mẫu: câu trung bình khoảng 28 tiếng, đoạn khoảng 2 câu.
+- Rà và sửa toàn bộ chương theo skill; không đổi dữ kiện, số liệu, bảng, hình, đoạn mã. Mục 3.12 gộp năm mục cơ chế
+  thành ba mục theo luồng Hình 3.2 (3.12.3 Kiểm soát dữ liệu công cụ, 3.12.4 Phê duyệt thay đổi, 3.12.5 Giới hạn quyền
+  thực thi trên cụm); 3.12.8, 3.12.9 cũ nay là 3.12.6, 3.12.7. Bỏ chi tiết cài đặt (cửa sổ 512 token, bộ đệm 5 phút,
+  số test theo tệp, danh sách quyền RBAC, phiên bản OPA). Mục 3.3 rút phần tóm tắt từng bài báo (bỏ số liệu của
+  Groot, MonitorRank, MicroRCA), giữ Bảng 3.2. Mục Đặc tả phương thức giữ 5 phương thức, bỏ propose_revert (bước
+  chính nằm ở hợp đồng). Chương 4 giữ mọi đoạn mã cấu hình (yêu cầu người dùng); bỏ ảnh Alloy, Target health, đoạn mã
+  log build 19 và trạng thái sau triển khai; bỏ ngày trong văn xuôi 4.1–4.5.
+- Sửa theo mã khi rà: tiền điều kiện use case b) chỉ còn "Người dùng đã đăng nhập" (chế độ chỉ đọc là ngoại lệ 3a);
+  "lưu phần câu trả lời đã sinh" khi đóng trang (chat.py: is_disconnected, asyncio.shield khi lưu); hợp đồng propose
+  "chạy thử thành công, hoặc thao tác không hỗ trợ chạy thử" (dry_run.py trả ok khi CLI không có dry-run).
+- Bảng 1.4 thành float [htbp] để trang 11 không trống nửa dưới. Biên dịch 166 trang (2 bìa, 16 La Mã, 147 nội dung,
+  1 trang trắng), 48 hình, 53 bảng, 15 đoạn mã, 56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ.
