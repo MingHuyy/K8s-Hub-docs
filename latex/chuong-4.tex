@@ -380,7 +380,7 @@ Hình \ref{fig:screen-grafana-logs} minh họa logs khởi động của contain
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-loki-backend.png}
-\caption{Logs khởi động của backend truy vấn theo nhãn trên Loki (ảnh chụp Grafana)}\label{fig:screen-grafana-logs}
+\caption{Logs khởi động của backend truy vấn theo nhãn trên Loki}\label{fig:screen-grafana-logs}
 \end{figure}
 \subsection{Traces và metrics HTTP bằng Beyla}
 Beyla dùng eBPF để quan sát lời gọi HTTP, gRPC và SQL của các tiến trình và sinh span, metrics theo chuẩn OpenTelemetry mà không cần sửa mã ứng dụng \cite{beyla}. Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy.
@@ -435,7 +435,7 @@ Hình \ref{fig:screen-prom-beyla} minh họa tốc độ request HTTP của hai 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-beyla-http.png}
-\caption{Metrics HTTP do Beyla sinh cho namespace k8s-hub (ảnh chụp Grafana)}\label{fig:screen-prom-beyla}
+\caption{Metrics HTTP do Beyla sinh cho namespace k8s-hub}\label{fig:screen-prom-beyla}
 \end{figure}
 
 Hình \ref{fig:screen-grafana-trace} minh họa trace của một request gửi tin nhắn hội thoại, gồm span \texttt{SERVER} của frontend, span \texttt{CLIENT} của frontend chuyển request sang backend và span \texttt{SERVER} của backend xử lý trong 2,6 giây. Như vậy, dù đã tắt lan truyền ngữ cảnh ở tầng mạng, lời gọi từ frontend sang backend vẫn nằm trong cùng một trace với quan hệ cha--con.
@@ -444,7 +444,7 @@ Detector traces của RCA dùng quan hệ này để tạo cạnh ``gọi'' gi�
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-tempo-trace.png}
-\caption{Trace của một request hội thoại qua frontend và backend (ảnh chụp Grafana)}\label{fig:screen-grafana-trace}
+\caption{Trace của một request hội thoại qua frontend và backend}\label{fig:screen-grafana-trace}
 \end{figure}
 \subsection{Metrics của cụm và của ứng dụng}
 kube-prometheus-stack cài Prometheus Operator, Prometheus, Alertmanager, Grafana, node-exporter và kube-state-metrics \cite{kps}. Chu kỳ scrape mặc định của Prometheus là 60 giây, riêng cAdvisor của kubelet là 10 giây và backend K8s-Hub là 30 giây. Prometheus giữ dữ liệu 30 ngày hoặc tối đa 90 GB và bật bộ nhận remote-write để nhận metrics từ Alloy. Truy vấn \texttt{up} cho thấy Prometheus đang thu thập từ các thành phần control plane, CoreDNS, kubelet, node-exporter, kube-state-metrics, Loki, Tempo, Beyla và backend K8s-Hub. Bảng \ref{tab:observability} tổng hợp vai trò của các kho dữ liệu quan sát.

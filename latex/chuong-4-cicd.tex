@@ -278,7 +278,7 @@ Hình \ref{fig:screen-argocd-history} minh họa mục của build số 19 trong
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/screens/argocd-history.png}
-\caption{Lần đồng bộ revision a5dcd84 trong lịch sử của Application k8s-hub trên Argo CD (ảnh chụp)}\label{fig:screen-argocd-history}
+\caption{Lần đồng bộ revision a5dcd84 trong lịch sử của Application k8s-hub trên Argo CD}\label{fig:screen-argocd-history}
 \end{figure}
 \subsection{Diễn biến build số 19}
 Build số 19 triển khai commit \texttt{731696c}, là bản đang chạy trên \texttt{lab1} khi hoàn thiện báo cáo. Bảng \ref{tab:build19} trình bày mốc thời gian của từng giai đoạn, lấy từ dữ liệu build của Jenkins và lịch sử đồng bộ của Argo CD.
@@ -308,7 +308,7 @@ Hình \ref{fig:screen-jenkins} minh họa stage view của job \texttt{k8shub/ma
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/jenkins-stage-view.png}
-\caption{Stage view của các build số 16 đến 19 trên Jenkins (ảnh chụp)}\label{fig:screen-jenkins}
+\caption{Stage view của các build số 16 đến 19 trên Jenkins}\label{fig:screen-jenkins}
 \end{figure}
 \subsection{Commit triển khai trong kho GitOps}
 Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps, trong đó commit \texttt{a5dcd84} của build số 19 trùng với revision mà Argo CD đồng bộ. Phần thân mỗi commit dẫn về commit mã nguồn và build Jenkins, nên từ một lần triển khai có thể truy ngược về đúng mã nguồn và kết quả kiểm thử.
@@ -337,7 +337,7 @@ Khi đồng bộ revision \texttt{a5dcd84}, Job PreSync \texttt{k8s-hub-migrate}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-loki-events.png}
-\caption{Sự kiện Kubernetes của lần triển khai 731696c, truy vấn từ Loki (ảnh chụp Grafana)}\label{fig:screen-grafana-events}
+\caption{Sự kiện Kubernetes của lần triển khai 731696c, truy vấn từ Loki}\label{fig:screen-grafana-events}
 \end{figure}
 
 Trình tự các sự kiện khớp với Hình \ref{fig:28-sequence-deploy}. Image backend được kéo lên nút cho Job migration trong khoảng 59 giây nên Pod backend mới không phải kéo lại. Backend dừng Pod cũ rồi mới tạo Pod mới, còn frontend theo chiến lược \texttt{RollingUpdate} nên tạo Pod mới trước và chỉ xóa Pod cũ khi Pod mới đã sẵn sàng. Từ khi Argo CD bắt đầu đồng bộ đến khi Pod frontend cũ bị thay thế mất khoảng 2,5 phút.
@@ -346,7 +346,7 @@ Hình \ref{fig:screen-argocd} minh họa trang của Application \texttt{k8s-hub
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\linewidth]{figures/screens/argocd-k8s-hub.png}
-\caption{Cây tài nguyên của Application k8s-hub trên Argo CD (ảnh chụp)}\label{fig:screen-argocd}
+\caption{Cây tài nguyên của Application k8s-hub trên Argo CD}\label{fig:screen-argocd}
 \end{figure}
 \subsection{Kiểm tra sau triển khai}
 Sau triển khai, cả bốn Application \texttt{cnpg}, \texttt{k8s-hub}, \texttt{k8s-hub-sandbox} và \texttt{tempo} đều ở trạng thái \texttt{Synced} và \texttt{Healthy}. Hai Pod của ứng dụng chạy image \texttt{731696c}, ở trạng thái \texttt{Running} và chưa khởi động lại lần nào.
@@ -356,7 +356,7 @@ Sau triển khai, cả bốn Application \texttt{cnpg}, \texttt{k8s-hub}, \textt
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/hubble.png}
-\caption{Luồng mạng của namespace k8s-hub ghi nhận bởi Hubble (ảnh chụp)}\label{fig:screen-hubble}
+\caption{Luồng mạng của namespace k8s-hub ghi nhận bởi Hubble}\label{fig:screen-hubble}
 \end{figure}
 Hình \ref{fig:screen-hubble} minh họa bản đồ dịch vụ của namespace \texttt{k8s-hub} do Hubble ghi nhận, gồm luồng từ bên ngoài vào frontend ở cổng 3000, luồng Prometheus scrape backend ở cổng 8000 và luồng backend tới PostgreSQL ở cổng 5432, tất cả có kết quả \texttt{forwarded}. Bản đồ chỉ dựng từ các luồng trong lúc chụp nên không có lời gọi từ frontend tới backend, dù metrics client của Beyla ghi nhận khoảng 886 request tới \texttt{k8s-hub-backend:8000} trong 7 ngày tính đến 08/12/2026. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
 

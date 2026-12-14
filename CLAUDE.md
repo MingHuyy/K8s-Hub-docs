@@ -960,3 +960,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     Ch4 6.820 → 5.230. Giữ mọi đoạn mã, hình, bảng số liệu, nhãn được tham chiếu và trích dẫn; không thêm dữ kiện.
   - Bảng 3.9, 4.13 thành float; Đoạn mã 4.11 dời sau đoạn văn tag image để trang 116 không trống.
   - Biên dịch 156 trang (137 nội dung), 48 hình, 52 bảng, 15 đoạn mã; không Overfull, 3 Underfull nhẹ.
+- **14/12/2026 (khuya, sau)**: Người dùng yêu cầu bỏ ghi chú trong ngoặc kiểu "(ảnh chụp)" ở chú thích. Bỏ "(ảnh chụp)",
+  "(ảnh chụp Grafana)" ở 8 chú thích hình Chương 4. Đã liệt kê các chú thích còn lại có ngoặc (6 đoạn mã "(trích)",
+  "(lược bớt)"…, 2 bảng có ngày) để người dùng chọn cách xử lý; "(Level 0)" và "(1NF)…(3NF)" giống quyển mẫu.
