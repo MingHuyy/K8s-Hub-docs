@@ -346,7 +346,7 @@ Hình \ref{fig:29-telemetry-flow} minh họa luồng dữ liệu quan sát từ 
 Đoạn mã \ref{lst:alloy-logs} là phần cấu hình Alloy cho logs, trích từ ConfigMap \texttt{alloy}. Log của mọi Pod được gắn các nhãn \texttt{namespace}, \texttt{pod}, \texttt{container} và \texttt{app}, là các nhãn mà detector logs của RCA dùng để lọc theo phạm vi điều tra. Truy vấn danh sách nhãn trên Loki cho thấy dữ liệu có đủ bốn nhãn này, cùng hai giá trị \texttt{job} là \texttt{kubernetes-events} và \texttt{loki.source.kubernetes.pods}.
 
 API server chỉ giữ đối tượng Event khoảng 1 giờ, nên một lượt RCA chạy muộn hơn sẽ mất các sự kiện như \texttt{BackOff}, \texttt{FailedScheduling} hay \texttt{Killing}. Vì vậy, Alloy theo dõi Event của toàn cụm và ghi vào Loki. Loki giữ dữ liệu 168 giờ nên khoảng thời gian điều tra được mở rộng tới 7 ngày. Mục \ref{sec:ketqua} dùng chính dữ liệu này để dựng lại diễn biến của một lần triển khai.
-\begin{lstlisting}[language={},caption={Cấu hình Alloy cho logs và sự kiện Kubernetes (trích)},label={lst:alloy-logs}]
+\begin{lstlisting}[language={},caption={Một phần cấu hình Alloy cho logs và sự kiện Kubernetes},label={lst:alloy-logs}]
 // Logs of every pod -> Loki
 discovery.kubernetes "pods" {
   role = "pod"
@@ -386,7 +386,7 @@ Hình \ref{fig:screen-grafana-logs} minh họa logs khởi động của contain
 Beyla dùng eBPF để quan sát lời gọi HTTP, gRPC và SQL của các tiến trình và sinh span, metrics theo chuẩn OpenTelemetry mà không cần sửa mã ứng dụng \cite{beyla}. Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy.
 
 Beyla bỏ qua các namespace hệ thống và giám sát để không tự đo lưu lượng gửi tới các kho dữ liệu. Trace được lấy mẫu 20\% rồi gửi sang Tempo. Metrics được Alloy scrape từ Beyla mỗi 10 giây, ngắn hơn mặc định 60 giây của Alloy, giúp metrics HTTP có đủ điểm dữ liệu cho các lỗi ngắn trong đánh giá RCA (Mục \ref{sec:danhgia-rca}). Lan truyền ngữ cảnh ở tầng mạng được tắt vì xung đột với chương trình TC của Cilium.
-\begin{lstlisting}[language={},caption={Cấu hình Beyla trong Alloy (trích)},label={lst:alloy-beyla}]
+\begin{lstlisting}[language={},caption={Một phần cấu hình Beyla trong Alloy},label={lst:alloy-beyla}]
 beyla.ebpf "default" {
   attributes {
     kubernetes {

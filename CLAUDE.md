@@ -963,3 +963,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **14/12/2026 (khuya, sau)**: Người dùng yêu cầu bỏ ghi chú trong ngoặc kiểu "(ảnh chụp)" ở chú thích. Bỏ "(ảnh chụp)",
   "(ảnh chụp Grafana)" ở 8 chú thích hình Chương 4. Đã liệt kê các chú thích còn lại có ngoặc (6 đoạn mã "(trích)",
   "(lược bớt)"…, 2 bảng có ngày) để người dùng chọn cách xử lý; "(Level 0)" và "(1NF)…(3NF)" giống quyển mẫu.
+  Người dùng đồng ý: 6 chú thích đoạn mã bỏ ngoặc (Alloy, Beyla thành "Một phần cấu hình…", values lab1 thành "Phần không
+  chứa bí mật của tệp giá trị môi trường lab1"), 2 chú thích bảng bỏ "(năm 2026)", "(11/12/2026)". Chú thích không còn
+  ghi chú trong ngoặc, trừ "(Level 0)" và "(1NF)…(3NF)" như mẫu. Ngoặc trong văn xuôi (38 chỗ trỏ mục/chương) chưa sửa.

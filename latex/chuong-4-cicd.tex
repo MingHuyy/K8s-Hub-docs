@@ -39,7 +39,7 @@ Kích thước khi kéo & 315,1 MB & 80,7 MB\\
 Đoạn mã \ref{lst:dockerfile-be} là Dockerfile của backend. Migration được đóng gói cùng image nên Job migration ở Mục \ref{sec:argocd} dùng lại đúng image của backend. Frontend đọc địa chỉ backend lúc chạy thay vì nhúng vào lúc build, nên một image dùng được cho mọi môi trường.
 
 Hai image của cùng một commit, \nolinkurl{ghcr.io/hoango277/k8s-hub-backend} và \nolinkurl{ghcr.io/hoango277/k8s-hub-frontend}, mang chung tag là 7 ký tự đầu của mã commit. Tag không bị ghi đè, nên một giá trị \texttt{image.tag} trong kho GitOps luôn xác định đúng một phiên bản mã nguồn.
-\begin{lstlisting}[language={},caption={Dockerfile của backend (bỏ phần chú thích)},label={lst:dockerfile-be}]
+\begin{lstlisting}[language={},caption={Dockerfile của backend},label={lst:dockerfile-be}]
 FROM python:3.14-slim AS deps
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /build
@@ -89,7 +89,7 @@ Bảng \ref{tab:chart} trình bày bốn template của chart \texttt{k8s-hub} p
 Backend dùng chiến lược \texttt{Recreate} vì khi khởi động, Pod backend đánh dấu các lượt chẩn đoán đang chạy dở là thất bại, nên hai Pod chạy song song sẽ hủy chẩn đoán của nhau. Annotation \texttt{checksum/settings} của Pod backend là mã băm của toàn bộ giá trị \texttt{backend}, nên khi cấu hình thay đổi, Deployment tạo Pod mới mà không cần đổi image.
 \subsection{Giá trị của môi trường lab1}
 Đoạn mã \ref{lst:values-lab1} là phần không bí mật của tệp \nolinkurl{environments/lab1/values.yaml}, tệp duy nhất cần sửa khi thay đổi triển khai. Các địa chỉ Prometheus, Loki và Tempo trùng với Bảng \ref{tab:obs-backend}, còn chế độ \texttt{require\_approval} buộc mọi thao tác ghi lên cụm đi qua luồng phê duyệt ở Chương \ref{chap:phantich}.
-\begin{lstlisting}[language={},caption={Tệp giá trị của môi trường lab1 (phần không bí mật, lược bớt)},label={lst:values-lab1}]
+\begin{lstlisting}[language={},caption={Phần không chứa bí mật của tệp giá trị môi trường lab1},label={lst:values-lab1}]
 image:
   repository: ghcr.io/hoango277
   tag: "731696c"           # written by Jenkins on every build of main
@@ -167,7 +167,7 @@ Hình \ref{fig:27-activity-pipeline} minh họa hoạt động của pipeline tr
 \end{minipage}\par\medskip
 
 Đoạn mã \ref{lst:jenkinsfile} là khung của \texttt{Jenkinsfile} với các stage chính, đã lược manifest Pod và các lệnh chi tiết.
-\begin{lstlisting}[language={},caption={Khung Jenkinsfile của K8s-Hub (lược bớt)},label={lst:jenkinsfile}]
+\begin{lstlisting}[language={},caption={Khung Jenkinsfile của K8s-Hub},label={lst:jenkinsfile}]
 pipeline {
   agent { kubernetes { yaml '''...6 containers...''' } }
   options {
@@ -208,7 +208,7 @@ Stage \texttt{Deploy} là điểm nối giữa CI và CD. Commit do Jenkins tạ
 Ứng dụng được đặt trong AppProject \texttt{k8s-hub} thay vì project \texttt{default} vốn cho phép mọi kho và mọi namespace. Project này chỉ nhận nguồn từ kho \texttt{K8s-Hub-Gitops} và chỉ triển khai vào hai namespace \texttt{k8s-hub}, \texttt{k8s-hub-sandbox}. Tài nguyên được phép ở cấp cụm gồm Namespace, ClusterRole và ClusterRoleBinding, còn trong namespace gồm ConfigMap, Secret, Service, ServiceAccount, Deployment, Job, Role, RoleBinding và ServiceMonitor, nên một thay đổi sai trong kho GitOps không thể vượt ra ngoài phạm vi này.
 
 Đoạn mã \ref{lst:application} là Application \texttt{k8s-hub}. Tùy chọn \texttt{PruneLast} chỉ xóa các đối tượng bị bỏ khỏi chart sau khi các đối tượng mới đã ở trạng thái khỏe.
-\begin{lstlisting}[language={},caption={Application k8s-hub của Argo CD (lược phần retry)},label={lst:application}]
+\begin{lstlisting}[language={},caption={Application k8s-hub của Argo CD},label={lst:application}]
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -251,7 +251,7 @@ Luồng CI/CD đã chạy thật trên \texttt{lab1} từ ngày 01/12/2026. Kế
 \subsection{Lịch sử triển khai}
 Bảng \ref{tab:deploy-history} trình bày các lần triển khai ứng dụng qua pipeline, mỗi dòng nối một build Jenkins với một commit mã nguồn, một commit GitOps và một lần đồng bộ của Argo CD. Thời điểm đồng bộ được đọc từ lịch sử của Application, riêng build số 9, 12 và 14 được lấy từ sự kiện Argo CD lưu trong Loki vì lịch sử chỉ giữ mười lần đồng bộ gần nhất.
 \par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Các lần triển khai qua pipeline (năm 2026)}\label{tab:deploy-history}
+\captionof{table}{Các lần triển khai qua pipeline}\label{tab:deploy-history}
 \small
 \begin{tabularx}{\textwidth}{@{}lllrrY@{}}
 \toprule
@@ -283,7 +283,7 @@ Hình \ref{fig:screen-argocd-history} minh họa mục của build số 19 trong
 \subsection{Diễn biến build số 19}
 Build số 19 triển khai commit \texttt{731696c}, là bản đang chạy trên \texttt{lab1} khi hoàn thiện báo cáo. Bảng \ref{tab:build19} trình bày mốc thời gian của từng giai đoạn, lấy từ dữ liệu build của Jenkins và lịch sử đồng bộ của Argo CD.
 \par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Các giai đoạn của build số 19 (11/12/2026)}\label{tab:build19}
+\captionof{table}{Các giai đoạn của build số 19}\label{tab:build19}
 \small
 \begin{tabularx}{\textwidth}{@{}lrrY@{}}
 \toprule
