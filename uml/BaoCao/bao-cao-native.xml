@@ -73,10 +73,10 @@
             <RelationshipRef id="ad14d21f7e70632d" from="435179a07b00a385" to="8e6a489b4baf63df" />
           </ToSimpleRelationships>
         </Model>
-        <Model id="ee4509fd17332296" modelType="Node" displayModelType="Node" composite="false" considerDefaultProperties="false" name="Máy chạy Prompt Guard">
+        <Model id="ee4509fd17332296" modelType="Node" displayModelType="Node" composite="false" considerDefaultProperties="false" name="Server Prompt Guard">
           <ModelProperties>
             <StringProperty name="modelType" displayName="modelType" value="Node" />
-            <StringProperty name="name" displayName="name" value="Máy chạy Prompt Guard" />
+            <StringProperty name="name" displayName="name" value="Server Prompt Guard" />
           </ModelProperties>
           <ToSimpleRelationships>
             <RelationshipRef id="180606226af5e230" from="435179a07b00a385" to="ee4509fd17332296" />
@@ -3566,7 +3566,7 @@
           <Caption internalWidth="-2147483648" internalHeight="-2147483648" x="2" y="0" width="126" height="20" side="FreeMove" visible="true" />
           <FillColor color="Cr:255,255,255,255" style="1" transparency="0" type="1" />
         </Shape>
-        <Shape shapeType="Node" name="Máy chạy Prompt Guard" id="ffd4bcf3f5409ccc" model="ee4509fd17332296" x="20" y="140" width="180" height="85" zorder="18">
+        <Shape shapeType="Node" name="Server Prompt Guard" id="ffd4bcf3f5409ccc" model="ee4509fd17332296" x="20" y="140" width="180" height="85" zorder="18">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="ee4509fd17332296" />

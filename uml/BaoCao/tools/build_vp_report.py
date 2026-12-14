@@ -117,7 +117,7 @@ def bc14():
     S("Node", "db", "PostgreSQL", 20, 290, 130, 60, align=0)
     # K8s-Hub's own classifier service (self-hosted Prompt Guard 2, on a machine of the team reached over
     # Tailscale since GitOps d6b2f58, 13/12/2026); not one of the third-party services on the right.
-    S("Node", "n-pg", "Máy chạy Prompt Guard", 20, 140, 180, 85, align=0)
+    S("Node", "n-pg", "Server Prompt Guard", 20, 140, 180, 85, align=0)
     S("Artifact", "pg", "Prompt Guard 2 86M", 32, 172, 156, 40, parent="n-pg")
     S("Node", "llm", "LLM / MCP /\nLangfuse", 510, 150, 150, 70, align=0)
     S("Node", "n-sb", "Sandbox Pod\n(tùy cấu hình)", 20, 430, 180, 105, align=0)

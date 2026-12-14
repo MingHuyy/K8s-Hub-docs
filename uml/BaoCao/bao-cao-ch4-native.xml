@@ -284,10 +284,10 @@
             <StringProperty name="name" displayName="name" value="Langfuse&#10;Cloud" />
           </ModelProperties>
         </Model>
-        <Model id="1f0e58c3e398d96c" modelType="Node" displayModelType="Node" composite="false" considerDefaultProperties="false" name="Máy chạy Prompt Guard">
+        <Model id="1f0e58c3e398d96c" modelType="Node" displayModelType="Node" composite="false" considerDefaultProperties="false" name="Server Prompt Guard">
           <ModelProperties>
             <StringProperty name="modelType" displayName="modelType" value="Node" />
-            <StringProperty name="name" displayName="name" value="Máy chạy Prompt Guard" />
+            <StringProperty name="name" displayName="name" value="Server Prompt Guard" />
           </ModelProperties>
           <ChildModels>
             <Model id="823fa8c9885006e4" modelType="Component" displayModelType="Component" composite="false" considerDefaultProperties="false" name="Prompt Guard 2 86M&#10;(dịch vụ phân loại)">
@@ -2726,7 +2726,7 @@
             </Shape>
           </ChildShapes>
         </Shape>
-        <Shape shapeType="Node" name="Máy chạy Prompt Guard" id="b47058200311ac0c" model="1f0e58c3e398d96c" x="515" y="750" width="195" height="90" zorder="47">
+        <Shape shapeType="Node" name="Server Prompt Guard" id="b47058200311ac0c" model="1f0e58c3e398d96c" x="515" y="750" width="195" height="90" zorder="47">
           <DiagramElementProperties>
             <ModelRefProperty name="metaModelElement" displayName="metaModelElement">
               <ModelRef id="1f0e58c3e398d96c" />

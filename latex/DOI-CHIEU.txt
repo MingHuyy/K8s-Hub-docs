@@ -888,3 +888,4 @@ PROMPT GUARD 2 LÀ THÀNH PHẦN CỦA K8S-HUB (13/12/2026, quyết định củ
   ngoài" chỉ còn LLM API, MCP, Langfuse Cloud. Bảng 1.4 thêm dòng Phát hiện prompt injection: Prompt Guard 2 86M
   (revision a8ded8e), Transformers 4.57, PyTorch 2.15 CPU (phiên bản môi trường chạy ghi trong
   docs/security/prompt-guard-live.txt: PyTorch 2.15.0+cpu, Transformers 4.57.6).
+- 14/12/2026: theo người dùng, văn bản gọi là "server riêng của nhóm", nút trong BC 14, BC 25 là "Server Prompt Guard".

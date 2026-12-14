@@ -31,7 +31,7 @@ Hạn chế của đồ án:
 \begin{itemize}
   \item Phân tích nguyên nhân gốc mới được đánh giá trên mười bài định vị lỗi của hai ứng dụng, mỗi bài chạy một lần, trên cụm một nút. Các lỗi mạng của HotelReservation chưa được đánh giá vì Beyla không đọc được request của ứng dụng này. Bước kiểm chứng bằng mô hình ngôn ngữ chưa ổn định: ở một bài, mô hình không kết luận nguyên nhân gốc dù thuật toán xếp đúng dịch vụ ở hạng 1.
   \item Chưa đo định lượng chất lượng trả lời của trợ lý hội thoại. Chất lượng báo cáo phụ thuộc vào mô hình của nhà cung cấp bên ngoài.
-  \item Dịch vụ phân loại Prompt Guard 2 của hệ thống chạy trên một máy riêng của nhóm và được nối với \texttt{lab1} qua Tailscale, chưa chạy trong cụm. Chế độ siết quyền và các hàng rào executor, Gatekeeper, NetworkPolicy chưa được bật cho ứng dụng chính. Bộ phát hiện còn bỏ sót một số cách diễn đạt, nhất là câu tiếng Việt ngắn.
+  \item Dịch vụ phân loại Prompt Guard 2 của hệ thống chạy trên một server riêng của nhóm và được nối với \texttt{lab1} qua Tailscale, chưa chạy trong cụm. Chế độ siết quyền và các hàng rào executor, Gatekeeper, NetworkPolicy chưa được bật cho ứng dụng chính. Bộ phát hiện còn bỏ sót một số cách diễn đạt, nhất là câu tiếng Việt ngắn.
   \item Trace của ứng dụng dừng ở backend vì backend chưa ghi span cho các lời gọi đi ra, nên chưa có bằng chứng trace về các phụ thuộc phía sau backend.
   \item Hệ thống làm việc với một cụm tại một thời điểm. Backend chạy một bản sao nên có một khoảng ngắn không phục vụ mỗi lần triển khai.
   \item Môi trường triển khai là cụm một nút, truy cập qua NodePort, chưa có Ingress, TLS và môi trường staging, một số Secret vẫn được tạo thủ công (Mục \ref{sec:hanche-trienkhai}).

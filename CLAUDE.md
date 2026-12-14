@@ -93,8 +93,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   nguyên là một hộp chứa sự kiện của nó, nối bằng quan hệ owns/selects/calls; luôn vẽ mọi sự kiện, không có nút
   "Path of #k / All N events". Nếu cần sửa bảng hay ảnh trong báo cáo cho khớp hệ thống thì sửa luôn.
 - **13/12/2026**: **Prompt Guard 2 là thành phần của K8s-Hub** (hạ tầng và dịch vụ của hệ thống, mô hình nhóm tự chạy
-  offline), **không phải dịch vụ bên ngoài**. Trong hình và văn bản, nó là nút "Máy chạy Prompt Guard" riêng (BC 14, BC
-  25), tách khỏi nhóm "Dịch vụ bên ngoài" (chỉ LLM API, MCP, Langfuse Cloud). Văn bản gọi là "máy riêng của nhóm",
+  offline), **không phải dịch vụ bên ngoài**. Trong hình và văn bản, nó là nút "Server Prompt Guard" riêng (BC 14, BC
+  25), tách khỏi nhóm "Dịch vụ bên ngoài" (chỉ LLM API, MCP, Langfuse Cloud). Văn bản gọi là "server riêng của nhóm" (người dùng sửa 14/12: không gọi là "máy riêng"),
   không ghi địa chỉ hay tên máy.
 
 ## Quy tắc thường trực
@@ -910,3 +910,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   trong `uml/_backup/`), lấy lại bản commit của các hình khác. Văn bản: Mục 1.9.1 (bảng công nghệ thêm dòng Phát hiện
   prompt injection), 1.9.2, 2.9.1, 2.9.2, 3.12.4, 3.12.9, 4.1 ("Phần lớn hệ thống chạy trên một máy chủ"), Bảng 4.19, Kết
   luận. Biên dịch 174 trang, không Overfull.
+- **14/12/2026**: Người dùng yêu cầu gọi là "server riêng" thay cho "máy riêng". Sửa 6 chỗ trong Mục 2.9.1, 3.12.9,
+  4.1, Bảng 4.19, Kết luận; nút trong BC 14, BC 25 đổi thành "Server Prompt Guard" (nạp lại XML, xuất riêng hai hình).
+  Biên dịch 174 trang, không Overfull.

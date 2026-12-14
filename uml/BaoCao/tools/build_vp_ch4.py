@@ -79,7 +79,7 @@ def bc25():
     S("Node", "ext", "Dịch vụ bên ngoài", 265, 750, 235, 90)
     S("Component", "llm", "LLM API\n(Groq, Google)", 272, 782, 108, 48, parent="ext")
     S("Component", "langfuse", "Langfuse\nCloud", 386, 782, 108, 48, parent="ext")
-    S("Node", "pg-host", "Máy chạy Prompt Guard", 515, 750, 195, 90)
+    S("Node", "pg-host", "Server Prompt Guard", 515, 750, 195, 90)
     S("Component", "pguard", "Prompt Guard 2 86M\n(dịch vụ phân loại)", 525, 782, 175, 48, parent="pg-host", own=True)
 
     L = d.link
