@@ -216,7 +216,7 @@ Chaos Dashboard & 32333 & Xem các thí nghiệm tạo lỗi của Chaos Mesh.\\
 \end{minipage}\par\medskip
 \section{Cài đặt các dịch vụ nền}
 \label{sec:dichvunen}
-Các dịch vụ nền được cài bằng Helm. Helm đóng gói các manifest Kubernetes thành chart có tham số, và mỗi lần cài tạo ra một release có lịch sử phiên bản \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Hai thành phần hạ tầng còn lại là CloudNativePG và Tempo, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, ngoài ứng dụng, chỉ CloudNativePG và Tempo được quản lý theo cơ chế GitOps, các thành phần còn lại được cài và nâng cấp trực tiếp bằng Helm. cert-manager \cite{certmanager} và operator ClickHouse trước đây cũng là Application của Argo CD, phục vụ bản Langfuse tự cài trên cụm. Sau khi hệ thống chuyển sang Langfuse Cloud, hai thành phần này cùng dữ liệu ClickHouse còn lại đã được gỡ khỏi cụm ngày 10/12/2026.
+Các dịch vụ nền được cài bằng Helm. Helm đóng gói các manifest Kubernetes thành chart có tham số, và mỗi lần cài tạo ra một release có lịch sử phiên bản \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Hai thành phần hạ tầng còn lại là CloudNativePG và Tempo, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, ngoài ứng dụng, chỉ CloudNativePG và Tempo được quản lý theo cơ chế GitOps, các thành phần còn lại được cài và nâng cấp trực tiếp bằng Helm.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các Helm release trên lab1}\label{tab:helm-releases}
 \small
@@ -233,6 +233,7 @@ argocd & argocd & argo-cd 10.9.2 & v3.5.3\\
 jenkins & jenkins & jenkins 5.9.63 & 2.568.3 (JDK 21)\\
 rancher-webhook & cattle-system & rancher-webhook 110.0.3 & 0.11.3\\
 chaos-mesh & chaos-mesh & chaos-mesh 2.8.9 & 2.8.9\\
+k8shub-security-test & k8s-hub-policy-test & gatekeeper 3.23.0 & 3.23.0 (bộ thử ở Mục \ref{sec:pi-danhgia})\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -558,7 +559,7 @@ Trong quá trình dựng môi trường, một số lựa chọn kỹ thuật đ
 Cilium thay kube-proxy & Một thành phần eBPF xử lý cả định tuyến, Service và quan sát mạng (Hubble).\\
 Lưu sự kiện Kubernetes vào Loki & API server chỉ giữ Event khoảng 1 giờ, trong khi RCA cần sự kiện của cả sự cố đã qua.\\
 Beyla thay cho thư viện tracing trong mã & Có trace và metrics HTTP mà không sửa mã ứng dụng. Lan truyền ngữ cảnh được tắt để không xung đột với Cilium.\\
-Langfuse Cloud thay bản tự cài & Bỏ ClickHouse, Redis và MinIO khỏi cụm, giảm tải cho nút duy nhất.\\
+Dùng Langfuse Cloud & Không phải chạy ClickHouse, Redis và MinIO trên cụm, giảm tải cho nút duy nhất.\\
 Jenkins không có executor trên controller & Mỗi build có Pod riêng và Pod được xóa sau build. Controller chỉ điều phối.\\
 Kaniko để build image & Build trong Pod thường, không cần Docker daemon hay chế độ privileged.\\
 Truy cập qua mạng riêng ảo & Không mở cổng ra Internet. Giao diện web chạy HTTP trong kênh đã mã hóa.

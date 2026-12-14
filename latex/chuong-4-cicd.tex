@@ -392,7 +392,7 @@ Môi trường và chuỗi CI/CD hiện tại đáp ứng mục tiêu của đ�
 \captionof{table}{Hạn chế của môi trường triển khai và hướng phát triển}\label{tab:hanche}
 \begin{bang}{Hạn chế}{Hướng phát triển}
 Cụm một nút & Thêm nút worker và tách control plane, dùng lưu trữ phân tán thay cho local-path.\\
-NodePort, chưa có Ingress và TLS & Dùng Ingress hoặc Gateway API với chứng chỉ do cert-manager cấp.\\
+NodePort, chưa có Ingress và TLS & Dùng Ingress hoặc Gateway API với chứng chỉ do cert-manager \cite{certmanager} cấp.\\
 Build image chiếm phần lớn thời gian & Tách nút build riêng hoặc dùng cache tốt hơn. Kaniko đã được Google lưu trữ (archive) từ 06/2025, cần chuyển sang bản fork còn được duy trì hoặc BuildKit.\\
 Secret tạo thủ công & Quản lý bằng Sealed Secrets hoặc External Secrets Operator để Secret cũng đi qua Git ở dạng mã hóa. Hiện một số khóa vẫn nằm trong kho GitOps riêng tư.\\
 Chỉ có một môi trường & Thêm môi trường staging và bước kiểm thử sau triển khai trước khi đưa lên môi trường chính.\\
