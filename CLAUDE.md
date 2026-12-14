@@ -112,6 +112,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   skill `van-phong-do-an`): Ch1 chỉ bài toán, kiến thức nền, công nghệ; Ch2 hệ thống làm gì và thiết kế; Ch3 kỹ thuật
   và đánh giá, không kể lại kiến trúc Ch2; Ch4 môi trường, CI/CD, kết quả, không giải thích lại thiết kế. Đã làm mức
   "vừa" (Ch1, Ch3, Ch4); mức "mạnh" (Ch2 thiết kế và giao diện, Mở đầu, Kết luận) chưa được yêu cầu.
+- **14/12/2026 (khuya)**: người dùng **bỏ Rancher**; báo cáo không nhắc Rancher ở bất cứ đâu (Mục 4.3.4, bảng Helm,
+  Mục 4.1, BC 25, tài liệu tham khảo). Tài liệu Local Path Provisioner (tác giả Rancher) vẫn giữ vì local-path đang dùng.
 
 ## Quy tắc thường trực
 
@@ -192,6 +194,10 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - Đoạn mã là float `htbp` (`floatplacement=htbp,float=htbp,float=true` trong style; chỉ `float=tbp` thì bị đặt
     lại ở mỗi đoạn). Vì đoạn mã có thể trôi sang trang sau, câu dẫn phải gọi số hiệu ("Đoạn mã \ref{…} là …"),
     không kết thúc bằng dấu hai chấm.
+- `main.tex` đặt `\FloatBarrier` trước mọi `\section`. Khi một hình hay đoạn mã cao còn chờ mà cuối trang không đủ
+  chỗ, trang bị ngắt sớm và trống nửa dưới. Viết `\keepfloatsflowing` ngay trước `\section` đó để float trôi sang
+  đầu trang sau trong mục mới (đang dùng trước Mục 4.2 và 4.7). Hình nằm ngay trước một `\section` mà đặt `h` cũng
+  có thể đẩy cả mục sang trang sau; khi đó đặt `[tbp]` (Hình 4.3).
 - URL chỉ ngắt sau `/`, `.`, `_`, `-` (`\UrlBigBreaks` đã bỏ `:`). Danh mục tài liệu tham khảo căn trái.
 - **Chương 2 theo khung quyển mẫu** (từ chiều 09/12/2026), bốn tệp `chuong-2.tex` (phân tích),
   `chuong-2-thiet-ke.tex`, `chuong-2-du-lieu.tex`, `chuong-2-giao-dien.tex`:
@@ -368,10 +374,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 14/12/2026 (khuya): 154 trang (2 bìa, 16 La Mã, 135 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
-mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
+Cập nhật 14/12/2026 (khuya): 152 trang (2 bìa, 16 La Mã, 133 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
+mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–95, tệp
-`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–128 (Mục 4.10 kết quả CI/CD 123–127), Kết luận 129–130, Tài liệu tham khảo 131–135. Các đoạn dưới đây là lịch sử của các bản trước.
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–127 (Mục 4.10 kết quả CI/CD 122–126), Kết luận 128–129, Tài liệu tham khảo 130–133. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -537,7 +543,8 @@ Việc còn lại: không còn. Kết luận và hướng phát triển, mở đ
 - Truy cập từ xa qua Tailscale (VPN WireGuard, có Tailscale SSH). Vì vậy Argo CD chạy HTTP (`server.insecure`).
 - Cụm được import vào Rancher v2.15.2 (máy chủ `https://rancher.192.168.1.27.sslip.io`, namespace `cattle-system`)
   ngày 21/10/2026. `cattle-cluster-agent` hiện đặt 0 bản sao nên cụm không kết nối Rancher; `rancher-webhook` vẫn
-  chạy. Đã đưa vào mục 4.3.4.
+  chạy. Từng ở Mục 4.3.4; **từ 14/12/2026 báo cáo không nhắc Rancher** (quyết định của người dùng). Đọc lại 14/12:
+  vẫn còn `cattle-system`, `cattle-impersonation-system`, `local`, 27 CRD và webhook `rancher.cattle.io`.
 
 **Thứ tự dựng** (suy ra từ thời điểm tạo namespace và helm release, giờ UTC)
 
@@ -970,3 +977,7 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **14/12/2026 (khuya, sau nữa)**: Người dùng yêu cầu Mục 4.10 ngắn gọn, không nêu ngày giờ, giữ ảnh chụp. Viết lại
   4.10 thành ba tiểu mục (Build và lịch sử triển khai, Đồng bộ trên cụm, Kiểm tra sau triển khai) quanh năm ảnh; bỏ
   Bảng các lần triển khai, Bảng các giai đoạn build số 19, Đoạn mã git log GitOps. Biên dịch 154 trang, 50 bảng, 14 đoạn mã.
+- **14/12/2026 (khuya, cuối)**: Người dùng bỏ Rancher, yêu cầu xóa mọi phần liên quan. Bỏ Mục 4.3.4, dòng
+  rancher-webhook của Bảng Helm release, hai câu Mục 4.1, tài liệu `rancher`; BC 25 bỏ Rancher agent, máy chủ Rancher
+  (`--rebuild --only 25`). lab1 vẫn còn các namespace và CRD của Rancher (chỉ đọc, đã báo). Thêm `\keepfloatsflowing`
+  vào `main.tex` cho ba trang trống mới. Biên dịch 152 trang, 55 tài liệu tham khảo.

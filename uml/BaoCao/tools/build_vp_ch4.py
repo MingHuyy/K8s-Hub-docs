@@ -45,8 +45,7 @@ def bc25():
     S("Node", "lab1", "Máy chủ lab1 · HP ProDesk 400 G4", 10, 150, 700, 560, align=0)
     S("Node", "os", "Ubuntu 26.04 LTS · containerd 2.2", 25, 180, 670, 515, parent="lab1", align=0)
     S("Node", "k8s", "Kubernetes v1.37 (kubeadm, một nút)", 40, 210, 640, 470, parent="os", align=0)
-    # Namespaces grouped by role. The platform group sits bottom-left so its Rancher agent
-    # can reach the Rancher server below without crossing another group.
+    # Namespaces grouped by role.
     S("Package", "g-data", "Dữ liệu và quan sát", 55, 245, 300, 140, parent="k8s", align=0)
     S("Component", "pg", "PostgreSQL 18\n(CloudNativePG)", 67, 280, 135, 48, parent="g-data", own=True)
     S("Component", "prom", "Prometheus,\nAlertmanager", 210, 280, 135, 48, parent="g-data", own=True)
@@ -56,13 +55,13 @@ def bc25():
     S("Component", "jenkins", "Jenkins\n(controller)", 377, 280, 110, 48, parent="g-cicd", own=True)
     S("Component", "agent", "Pod agent\n(theo build)", 540, 280, 115, 48, parent="g-cicd", own=True)
     S("Component", "argocd", "Argo CD", 450, 333, 115, 48, parent="g-cicd", own=True)
-    S("Package", "g-platform", "Nền tảng cụm", 55, 425, 300, 195, parent="k8s", align=0)
+    S("Package", "g-platform", "Nền tảng cụm", 55, 425, 300, 140, parent="k8s", align=0)
     S("Component", "cp", "Control plane\n(kubeadm)", 67, 460, 135, 48, parent="g-platform", own=True)
     S("Component", "cilium", "Cilium 1.20\n(CNI, Hubble)", 210, 460, 135, 48, parent="g-platform", own=True)
     S("Component", "dns", "CoreDNS,\nmetrics-server", 67, 513, 135, 48, parent="g-platform", own=True)
     S("Component", "storage", "local-path-\nprovisioner", 210, 513, 135, 48, parent="g-platform", own=True)
-    # cert-manager (and the ClickHouse operator it served) was removed from lab1 on 10/12/2026.
-    S("Component", "ragent", "Rancher agent, webhook", 67, 566, 278, 48, parent="g-platform", own=True)
+    # cert-manager (and the ClickHouse operator it served) was removed from lab1 on 10/12/2026; Rancher (agent,
+    # webhook and the LAN server) is left out of the report since 14/12/2026 at the user's request.
     S("Package", "g-app", "Ứng dụng K8s-Hub", 365, 425, 300, 140, parent="k8s", align=0)
     S("Component", "fe", "Frontend\n(Next.js)", 377, 460, 105, 48, parent="g-app", own=True)
     S("Component", "be", "Backend\n(FastAPI)", 540, 460, 115, 48, parent="g-app", own=True)
@@ -72,13 +71,11 @@ def bc25():
     # pass beside it.
     S("Package", "g-eval", "Đánh giá RCA", 365, 577, 225, 90, parent="k8s", align=0)
     S("Component", "chaos", "Chaos Mesh 2.8.9\n(tạo lỗi cho AIOpsLab)", 377, 610, 201, 48, parent="g-eval", own=True)
-    # Bottom row, outside lab1: Rancher, the third-party services, and the machine that runs K8s-Hub's own
-    # Prompt Guard 2 service (self-hosted model, part of K8s-Hub; reached over Tailscale, GitOps d6b2f58).
-    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 750, 200, 110)
-    S("Component", "rserver", "Rancher v2.15.2", 25, 790, 170, 48, parent="rancher")
-    S("Node", "ext", "Dịch vụ bên ngoài", 225, 750, 290, 90)
-    S("Component", "llm", "LLM API (Groq,\nGemini, OpenRouter)", 232, 782, 138, 48, parent="ext")
-    S("Component", "langfuse", "Langfuse\nCloud", 378, 782, 130, 48, parent="ext")
+    # Bottom row, outside lab1: the third-party services (left edge) and the machine that runs K8s-Hub's own
+    # Prompt Guard 2 service (right edge; self-hosted model, part of K8s-Hub; reached over Tailscale, GitOps d6b2f58).
+    S("Node", "ext", "Dịch vụ bên ngoài", 10, 750, 290, 90)
+    S("Component", "llm", "LLM API (Groq,\nGemini, OpenRouter)", 17, 782, 138, 48, parent="ext")
+    S("Component", "langfuse", "Langfuse\nCloud", 163, 782, 130, 48, parent="ext")
     S("Node", "pg-host", "Server Prompt Guard", 525, 750, 185, 90)
     S("Component", "pguard", "Prompt Guard 2 86M\n(dịch vụ phân loại)", 535, 782, 165, 48, parent="pg-host", own=True)
 
@@ -90,9 +87,8 @@ def bc25():
     L("Dependency", "argocd", "g-app", [(507, 381), (507, 425)], "đồng bộ", label=(513, 395))
     L("Dependency", "fe", "be", [(482, 484), (540, 484)], "HTTP/SSE", label=(483, 466))
     L("Dependency", "be", "sb", [(560, 508), (560, 537), (482, 537)], "exec", label=(500, 539))
-    L("Dependency", "be", "ext", [(600, 508), (600, 730), (440, 730), (440, 750)], "HTTPS", label=(505, 713))
+    L("Dependency", "be", "ext", [(600, 508), (600, 730), (155, 730), (155, 750)], "HTTPS", label=(505, 713))
     L("Dependency", "be", "pg-host", [(630, 508), (630, 750)], "HTTP qua\nTailscale", label=(636, 712))
-    L("Dependency", "ragent", "rancher", [(180, 614), (180, 750)], "đăng ký cụm", label=(186, 721))
     return d
 
 

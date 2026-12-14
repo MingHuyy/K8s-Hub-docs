@@ -4,7 +4,7 @@
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 1: deployment model, kubeadm cluster on lab1 and every namespace on it,
-%   platform services (PostgreSQL, Argo CD, Jenkins, Rancher; cert-manager and the ClickHouse
+%   platform services (PostgreSQL, Argo CD, Jenkins; cert-manager and the ClickHouse
 %   operator were removed on 10/12/2026), Chaos Mesh, observability stack used
 %   by the agent and RCA (Alloy, Beyla, Loki, Tempo, Prometheus), technical choices.
 % REQUIRES: main.tex (listings style, mapping/spec/bang environments); figures 25, 26, 29;
@@ -37,13 +37,13 @@ Tách quyền & Jenkins chỉ ghi vào registry và kho GitOps, không có quy�
 
 Hình \ref{fig:25-infra-lab1} minh họa hạ tầng triển khai trên \texttt{lab1} ở mức nút, cụ thể hóa sơ đồ triển khai ở Mục \ref{sec:kientrucvatly}. Các thành phần trong cụm được chia thành năm nhóm:
 \begin{itemize}
-\item \textbf{Nền tảng cụm:} control plane, Cilium, CoreDNS, metrics-server, local-path-provisioner, agent và webhook của Rancher.
+\item \textbf{Nền tảng cụm:} control plane, Cilium, CoreDNS, metrics-server và local-path-provisioner.
 \item \textbf{Dữ liệu và quan sát:} PostgreSQL (CloudNativePG), Prometheus, Alertmanager, Grafana, Loki, Tempo, Alloy, Beyla.
 \item \textbf{Chuỗi CI/CD:} Jenkins controller, Pod agent theo từng build, Argo CD.
 \item \textbf{Ứng dụng K8s-Hub:} frontend, backend, sandbox.
 \item \textbf{Đánh giá RCA:} Chaos Mesh 2.8.9 (Mục \ref{sec:chaos-mesh}).
 \end{itemize}
-Ngoài cụm, GitHub lưu hai kho mã, GitHub Container Registry (GHCR) lưu image và máy chủ Rancher trong mạng LAN dùng để quản lý cụm. Dịch vụ bên ngoài gồm API của các nhà cung cấp mô hình ngôn ngữ (Groq, Google Gemini, OpenRouter), Langfuse Cloud và các máy chủ MCP đã đăng ký. Prompt Guard 2 là thành phần của K8s-Hub, chạy trên server riêng của nhóm ngoài \texttt{lab1} và được backend gọi qua mạng Tailscale (Mục \ref{sec:pi-trang-thai}).
+Ngoài cụm, GitHub lưu hai kho mã và GitHub Container Registry (GHCR) lưu image. Dịch vụ bên ngoài gồm API của các nhà cung cấp mô hình ngôn ngữ (Groq, Google Gemini, OpenRouter), Langfuse Cloud và các máy chủ MCP đã đăng ký. Prompt Guard 2 là thành phần của K8s-Hub, chạy trên server riêng của nhóm ngoài \texttt{lab1} và được backend gọi qua mạng Tailscale (Mục \ref{sec:pi-trang-thai}).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/25-infra-lab1.pdf}
@@ -81,6 +81,7 @@ Một lần triển khai gồm bảy bước sau:
 \end{enumerate}
 Hai phần của luồng được trình bày ở Mục \ref{sec:jenkins} và Mục \ref{sec:argocd}.
 
+\keepfloatsflowing
 \section{Dựng cụm Kubernetes bằng kubeadm}
 \label{sec:kubeadm}
 Cụm được dựng bằng kubeadm, công cụ chính thức để khởi tạo cụm Kubernetes theo các bước chuẩn \cite{kubeadm}. Khác với các bản phân phối đóng gói sẵn, kubeadm cho phép nhóm tự chọn plugin mạng và kiểm soát từng thành phần của cụm.
@@ -231,7 +232,6 @@ alloy & monitoring & alloy 1.12.1 & v1.19.2\\
 loki & loki & loki 18.13.4 & 3.7.8\\
 argocd & argocd & argo-cd 10.9.2 & v3.5.3\\
 jenkins & jenkins & jenkins 5.9.63 & 2.568.3 (JDK 21)\\
-rancher-webhook & cattle-system & rancher-webhook 110.0.3 & 0.11.3\\
 chaos-mesh & chaos-mesh & chaos-mesh 2.8.9 & 2.8.9\\
 k8shub-security-test & k8s-hub-policy-test & gatekeeper 3.23.0 & 3.23.0 (bộ thử ở Mục \ref{sec:pi-danhgia})\\
 \bottomrule
@@ -319,8 +319,6 @@ agent:
 \end{lstlisting}
 
 Job Multibranch Pipeline \texttt{k8shub} trỏ tới kho \nolinkurl{github.com/hoango277/K8s-Hub} và đọc \texttt{Jenkinsfile} ở gốc kho. Credential \texttt{k8shub-cicd} dạng tên người dùng và token dùng để đẩy image lên GHCR và commit lên kho GitOps, token chỉ nằm trong kho credential của Jenkins.
-\subsection{Rancher}
-Rancher là nền tảng quản lý nhiều cụm Kubernetes qua giao diện web \cite{rancher}. Cụm \texttt{lab1} được import vào máy chủ Rancher v2.15.2 trong mạng LAN (\nolinkurl{https://rancher.192.168.1.27.sslip.io}). Khi import, Rancher cài vào namespace \texttt{cattle-system} hai thành phần là \texttt{cattle-cluster-agent} kết nối ra máy chủ Rancher và \texttt{rancher-webhook} kiểm tra thay đổi trên tài nguyên của Rancher, đồng thời tạo hai namespace \texttt{cattle-impersonation-system} và \texttt{local}. Hiện \texttt{cattle-cluster-agent} được đặt 0 bản sao nên cụm không kết nối với Rancher, việc quản trị hằng ngày dùng \texttt{kubectl}, Argo CD và Grafana.
 
 \section{Hệ thống quan sát phục vụ agent và RCA}
 \label{sec:quansat}
@@ -337,7 +335,7 @@ Tự động kích hoạt RCA khi có sự cố & PrometheusRule và Alertmanage
 \end{minipage}\par\medskip
 
 Hình \ref{fig:29-telemetry-flow} minh họa luồng dữ liệu quan sát từ nguồn tới nơi sử dụng. Grafana Alloy chạy dạng DaemonSet để thu thập log, sự kiện và dữ liệu eBPF \cite{alloy}. Backend truy vấn ba kho Loki, Tempo và Prometheus bằng LogQL, TraceQL và PromQL, đồng thời đọc trực tiếp Kubernetes API để lấy trạng thái tài nguyên.
-\begin{figure}[htbp]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/29-telemetry-flow.pdf}
 \caption{Luồng dữ liệu quan sát phục vụ agent và RCA}\label{fig:29-telemetry-flow}

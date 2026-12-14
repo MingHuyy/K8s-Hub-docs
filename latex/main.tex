@@ -40,7 +40,12 @@
 % Captions as in the reference thesis: bold label, italic text.
 \captionsetup{font=small,labelfont=bf,textfont=it}\captionsetup[table]{skip=5pt,hypcap=false}
 
-\AddToHook{cmd/section/before}{\FloatBarrier}
+% Floats of a section are output before the next \section starts. \keepfloatsflowing, written just
+% before one \section, lets the pending floats move on into that section instead: used where a tall
+% float that no longer fits would otherwise end the page early and leave half of it empty.
+\newif\ifsecbarrier \secbarriertrue
+\AddToHook{cmd/section/before}{\ifsecbarrier\FloatBarrier\fi\global\secbarriertrue}
+\newcommand{\keepfloatsflowing}{\global\secbarrierfalse}
 \renewcommand{\floatpagefraction}{0.65}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\textfraction}{0.08}

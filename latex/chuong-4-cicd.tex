@@ -64,6 +64,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
      "--proxy-headers", "--forwarded-allow-ips", "*"]
 \end{lstlisting}
 
+\keepfloatsflowing
 \section{Cấu hình triển khai theo mô hình GitOps}
 \label{sec:gitops}
 Mã nguồn và cấu hình triển khai được tách thành hai kho riêng như Bảng \ref{tab:two-repos}. Jenkins không commit ngược vào kho mã, nên lịch sử của kho GitOps cũng là lịch sử triển khai của hệ thống.
