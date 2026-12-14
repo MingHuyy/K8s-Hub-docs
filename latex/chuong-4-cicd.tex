@@ -30,7 +30,7 @@ Giai đoạn build & 2: cài phụ thuộc vào venv, chạy & 3: cài phụ thu
 Nội dung chạy & venv, mã \texttt{app}, migration Alembic, thư mục kỹ năng & Bản Next.js \texttt{standalone}, \texttt{static}, \texttt{public}\\
 Người dùng & uid 10001 & uid 1000\\
 Cổng, lệnh chạy & 8000, \texttt{uvicorn} một worker & 3000, \texttt{node server.js}\\
-Kích thước khi kéo & 137,7 MB & 80,5 MB\\
+Kích thước khi kéo & 315,1 MB & 80,7 MB\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -62,15 +62,15 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
      "--proxy-headers", "--forwarded-allow-ips", "*"]
 \end{lstlisting}
 
-Hai image được đặt tên \nolinkurl{ghcr.io/hoango277/k8s-hub-backend} và \nolinkurl{ghcr.io/hoango277/k8s-hub-frontend}. Hai image của cùng một commit mang chung một tag là 7 ký tự đầu của mã commit, ví dụ \texttt{b9d406d}. Tag không bao giờ bị ghi đè, nên một giá trị \texttt{image.tag} trong kho GitOps luôn xác định đúng một phiên bản mã nguồn.
+Hai image được đặt tên \nolinkurl{ghcr.io/hoango277/k8s-hub-backend} và \nolinkurl{ghcr.io/hoango277/k8s-hub-frontend}. Hai image của cùng một commit mang chung một tag là 7 ký tự đầu của mã commit, ví dụ \texttt{731696c}. Tag không bao giờ bị ghi đè, nên một giá trị \texttt{image.tag} trong kho GitOps luôn xác định đúng một phiên bản mã nguồn.
 
 \section{Cấu hình triển khai theo mô hình GitOps}
 \label{sec:gitops}
-Theo mô hình GitOps, mã nguồn và cấu hình triển khai được tách thành hai kho riêng, được mô tả trong Bảng \ref{tab:two-repos}. Kho mã không chứa manifest triển khai, và Jenkins không commit ngược vào kho mã. Vì vậy, mọi commit do CI tạo ra chỉ nằm trong kho GitOps, và lịch sử của kho này cũng là lịch sử triển khai của hệ thống.
+Theo mô hình GitOps, mã nguồn và cấu hình triển khai được tách thành hai kho riêng, được mô tả trong Bảng \ref{tab:two-repos}. Kho mã không chứa manifest triển khai của ứng dụng, và Jenkins không commit ngược vào kho mã. Vì vậy, mọi commit do CI tạo ra chỉ nằm trong kho GitOps, và lịch sử của kho này cũng là lịch sử triển khai của hệ thống.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Hai kho Git của hệ thống}\label{tab:two-repos}
 \begin{bang}{Kho}{Nội dung và người ghi}
-\texttt{K8s-Hub} & Mã backend, frontend, hai Dockerfile, \texttt{Jenkinsfile}, tài liệu. Lập trình viên ghi qua pull request vào nhánh \texttt{main}.\\
+\texttt{K8s-Hub} & Mã backend, frontend, Dockerfile của backend, frontend và dịch vụ Prompt Guard, \texttt{Jenkinsfile}, cấu hình hạ tầng trong \nolinkurl{deploy/} và tài liệu. Lập trình viên đẩy commit hoặc merge pull request vào nhánh \texttt{main}.\\
 \texttt{K8s-Hub-Gitops} & Helm chart \nolinkurl{charts/k8s-hub}, tệp giá trị \nolinkurl{environments/lab1/values.yaml}, manifest Argo CD trong \nolinkurl{argocd/}, sandbox trong \nolinkurl{sandbox/}. Jenkins ghi \texttt{image.tag}, người vận hành ghi các thay đổi cấu hình khác, còn Argo CD chỉ đọc.
 \end{bang}
 \end{minipage}\par\medskip
@@ -89,15 +89,18 @@ Chart \texttt{k8s-hub} phiên bản 0.2.0 gồm bốn template, liệt kê trong
 Backend dùng chiến lược \texttt{Recreate} thay vì \texttt{RollingUpdate}. Lý do là khi khởi động, Pod backend đánh dấu các lượt chẩn đoán đang chạy dở là thất bại. Nếu hai Pod chạy song song trong lúc cập nhật, hai Pod sẽ hủy chẩn đoán của nhau. Template Pod của backend còn mang annotation \texttt{checksum/settings} là mã băm của toàn bộ giá trị \texttt{backend}. Khi cấu hình thay đổi, mã băm thay đổi theo, nên Deployment tạo Pod mới để nạp cấu hình mới mà không cần đổi image.
 \subsection{Giá trị của môi trường lab1}
 Tệp \nolinkurl{environments/lab1/values.yaml} là tệp duy nhất cần sửa khi thay đổi triển khai. Đoạn mã \ref{lst:values-lab1} là phần không bí mật của tệp này. Các địa chỉ Prometheus, Loki và Tempo trùng với Bảng \ref{tab:obs-backend}. Chế độ \texttt{K8S\_EXECUTION\_MODE=require\_approval} buộc mọi thao tác ghi lên cụm đi qua luồng phê duyệt đã thiết kế ở Chương \ref{chap:phantich}.
-\begin{lstlisting}[language={},caption={Tệp giá trị của môi trường lab1 (phần không bí mật)},label={lst:values-lab1}]
+\begin{lstlisting}[language={},caption={Tệp giá trị của môi trường lab1 (phần không bí mật, lược bớt)},label={lst:values-lab1}]
 image:
   repository: ghcr.io/hoango277
-  tag: "b9d406d"           # written by Jenkins on every build of main
+  tag: "731696c"           # written by Jenkins on every build of main
 frontend:
   nodePort: 30800
 backend:
   existingSecret: k8s-hub-secrets   # created by hand, never in Git
   env:
+    PROMPT_GUARD_URL: "<private Tailscale address>"
+    PROMPT_GUARD_MODE: "warn"
+    PROMPT_GUARD_THRESHOLD: "0.95"
     APP_ENV: prod
     DEBUG: false
     LOG_FORMAT: json
@@ -109,18 +112,22 @@ backend:
     TEMPO_URL: http://tempo.tempo.svc:3200
     LANGFUSE_ENABLED: true
     LANGFUSE_HOST: https://cloud.langfuse.com
+    SECURITY_HARDENED: false
+    K8S_ALLOW_LOCAL_EXECUTOR: true
 serviceMonitor:
   enabled: true
   release: kps
 \end{lstlisting}
 
+Tệp hiện có thêm các khóa \texttt{PROMPT\_GUARD\_*} để backend gọi dịch vụ Prompt Guard 2 trên server riêng của nhóm qua Tailscale, ở chế độ \texttt{warn} với ngưỡng 0,95 (Mục \ref{sec:pi-trang-thai}). Đoạn mã lược bỏ địa chỉ của server này cùng hai khóa phiên bản mô hình và thời gian chờ. Hai khóa \texttt{SECURITY\_HARDENED=false} và \texttt{K8S\_ALLOW\_LOCAL\_EXECUTOR=true} giữ cách thực thi thay đổi như trước khi có chế độ siết quyền (Mục \ref{sec:pi-quyen}).
+
 Các giá trị bí mật như chuỗi kết nối cơ sở dữ liệu, khóa ký phiên, khóa API của nhà cung cấp mô hình và token webhook nằm trong Secret \texttt{k8s-hub-secrets}. Secret này được tạo thủ công một lần trong namespace \texttt{k8s-hub} theo danh sách khóa của tệp mẫu \texttt{secrets.example.env} và không được đưa vào Git. AppProject của Argo CD loại trừ Secret này khỏi danh sách cảnh báo tài nguyên mồ côi, vì Secret được tạo ngoài Git một cách có chủ đích.
 
 \section{Tích hợp liên tục với Jenkins}
 \label{sec:jenkins}
-Pipeline CI được viết dạng khai báo trong tệp \texttt{Jenkinsfile} ở gốc kho mã \cite{jenkinspipeline}. Job Multibranch Pipeline \texttt{k8shub} tạo một job con cho mỗi nhánh. Chỉ nhánh \texttt{main} được build image và triển khai, các nhánh khác và pull request chỉ chạy kiểm thử. Pipeline đặt ba tùy chọn chung. Thứ nhất, \texttt{disableConcurrentBuilds()} buộc các build của một nhánh chạy lần lượt theo thứ tự commit, để build cũ không ghi đè tag mà build mới hơn đã ghi. Thứ hai, mỗi build có \texttt{timeout} 45 phút. Thứ ba, Jenkins chỉ giữ 30 build gần nhất. Credential \texttt{k8shub-cicd} được gắn vào hai biến \texttt{REGISTRY\_CREDS} và \texttt{GITOPS\_CREDS}. Việc tách thành hai tên cho phép sau này đổi sang token riêng cho kho GitOps mà không phải sửa các stage.
+Pipeline CI được viết dạng khai báo trong tệp \texttt{Jenkinsfile} ở gốc kho mã \cite{jenkinspipeline}. Job Multibranch Pipeline \texttt{k8shub} tạo một job con cho mỗi nhánh. Chỉ nhánh \texttt{main} được build image và triển khai, các nhánh khác và pull request chỉ chạy kiểm thử. Pipeline đặt ba tùy chọn chung. Thứ nhất, \texttt{disableConcurrentBuilds()} buộc các build của một nhánh chạy lần lượt theo thứ tự commit, để build cũ không ghi đè tag mà build mới hơn đã ghi. Thứ hai, mỗi build có \texttt{timeout} 60 phút. Thứ ba, Jenkins chỉ giữ 30 build gần nhất. Credential \texttt{k8shub-cicd} được gắn vào hai biến \texttt{REGISTRY\_CREDS} và \texttt{GITOPS\_CREDS}. Việc tách thành hai tên cho phép sau này đổi sang token riêng cho kho GitOps mà không phải sửa các stage.
 \subsection{Agent Pod theo từng build}
-Mỗi build chạy trong một Pod do plugin Kubernetes tạo từ manifest khai báo ngay trong \texttt{Jenkinsfile} \cite{jenkinsk8s}. Pod gồm sáu container dùng chung thư mục làm việc, được liệt kê trong Bảng \ref{tab:agent-pod}. Mỗi stage chọn container phù hợp để chạy lệnh của mình. Trong manifest, trường \texttt{automountServiceAccountToken} được đặt là \texttt{false}, nên các bước build không có token truy cập Kubernetes API.
+Mỗi build chạy trong một Pod do plugin Kubernetes tạo từ manifest khai báo ngay trong \texttt{Jenkinsfile} \cite{jenkinsk8s}. Pod gồm sáu container dùng chung thư mục làm việc, được liệt kê trong Bảng \ref{tab:agent-pod}. Mỗi stage chọn container phù hợp để chạy lệnh của mình. Trong manifest, trường \texttt{automountServiceAccountToken} được đặt là \texttt{false}, nên các bước build không có token truy cập Kubernetes API. Hai container \texttt{python} và \texttt{node} gắn PVC \texttt{kaniko-cache} (5 GiB, StorageClass \texttt{local-path}, namespace \texttt{jenkins}) vào thư mục \texttt{/cache} làm bộ đệm tải gói của pip và npm. Vì vậy, các build sau không phải tải lại các thư viện như numpy, scipy và các gói npm.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các container của agent Pod}\label{tab:agent-pod}
 \small
@@ -165,7 +172,7 @@ pipeline {
   agent { kubernetes { yaml '''...6 containers...''' } }
   options {
     disableConcurrentBuilds()
-    timeout(time: 45, unit: 'MINUTES')
+    timeout(time: 60, unit: 'MINUTES')
     buildDiscarder(logRotator(numToKeepStr: '30'))
   }
   stages {
@@ -193,12 +200,12 @@ pipeline {
 }
 \end{lstlisting}
 
-Stage \texttt{Deploy} là điểm nối giữa CI và CD. Commit do Jenkins tạo có tác giả là \texttt{k8s-hub-ci}, tiêu đề \texttt{ci: deploy k8s-hub <tag> to lab1}, phần thân ghi đường dẫn tới commit mã nguồn và build Jenkins. Commit chỉ thay đổi đúng một dòng \texttt{image.tag}, như minh họa ở Đoạn mã \ref{lst:gitops-log}.
+Stage \texttt{Deploy} là điểm nối giữa CI và CD. Commit do Jenkins tạo có tác giả là \texttt{k8s-hub-ci}, tiêu đề \texttt{ci: deploy k8s-hub <tag> to lab1}, phần thân ghi đường dẫn tới commit mã nguồn và build Jenkins. Về nội dung, commit chỉ đổi giá trị \texttt{image.tag}, như minh họa ở Đoạn mã \ref{lst:gitops-log}.
 
 \section{Triển khai liên tục với Argo CD}
 \label{sec:argocd}
 \subsection{AppProject và Application}
-Ứng dụng được đặt trong AppProject \texttt{k8s-hub} thay vì project \texttt{default} vốn cho phép mọi kho và mọi namespace. Project này chỉ chấp nhận nguồn là kho \texttt{K8s-Hub-Gitops} và chỉ cho triển khai vào hai namespace \texttt{k8s-hub} và \texttt{k8s-hub-sandbox} của cụm hiện tại. Danh sách tài nguyên được phép cũng bị giới hạn. Ở cấp cụm chỉ có Namespace, ClusterRole và ClusterRoleBinding. Trong namespace chỉ có ConfigMap, Secret, Service, ServiceAccount, Deployment, Job, Role, RoleBinding và ServiceMonitor. Với các giới hạn này, một thay đổi sai trong kho GitOps không thể tạo tài nguyên ngoài phạm vi của ứng dụng.
+Ứng dụng được đặt trong AppProject \texttt{k8s-hub} thay vì project \texttt{default} vốn cho phép mọi kho và mọi namespace. Project này chỉ chấp nhận nguồn là kho \texttt{K8s-Hub-Gitops} và chỉ cho triển khai vào hai namespace \texttt{k8s-hub} và \texttt{k8s-hub-sandbox} của cụm hiện tại. Danh sách tài nguyên được phép cũng bị giới hạn. Ở cấp cụm chỉ có Namespace, ClusterRole và ClusterRoleBinding. Trong namespace chỉ có ConfigMap, Secret, Service, ServiceAccount, Deployment, Job, Role, RoleBinding và ServiceMonitor. Với các giới hạn này, một thay đổi sai trong kho GitOps không thể triển khai vào namespace khác hay tạo loại tài nguyên nằm ngoài danh sách trên.
 
 Đoạn mã \ref{lst:application} là Application \texttt{k8s-hub}. Application trỏ tới chart trong kho GitOps, nhánh \texttt{main}, và dùng tệp giá trị của \texttt{lab1}. Chế độ đồng bộ tự động bật \texttt{prune} và \texttt{selfHeal}. Tùy chọn \texttt{PruneLast} chỉ xóa các đối tượng bị bỏ khỏi chart sau khi các đối tượng mới đã ở trạng thái khỏe.
 \begin{lstlisting}[language={},caption={Application k8s-hub của Argo CD (lược phần retry)},label={lst:application}]
@@ -236,13 +243,13 @@ spec:
 \subsection{Migration cơ sở dữ liệu bằng hook PreSync}
 Lược đồ cơ sở dữ liệu phải được nâng cấp trước khi Pod backend mới khởi động, nếu không phiên bản mã mới có thể truy vấn các bảng hoặc cột chưa tồn tại. Job \texttt{k8s-hub-migrate} mang annotation Helm \texttt{pre-install,pre-upgrade}, được Argo CD ánh xạ thành pha \texttt{PreSync} \cite{argocdhooks}. Job dùng image backend cùng tag, chạy \texttt{alembic upgrade head} với biến môi trường lấy từ Secret của ứng dụng, và không gắn token ServiceAccount vì không cần gọi Kubernetes API. Chính sách \texttt{before-hook-creation,hook-succeeded} xóa Job cũ trước khi tạo Job mới và xóa Job sau khi chạy xong.
 \subsection{Trình tự một lần triển khai}
-Hình \ref{fig:28-sequence-deploy} mô tả luồng tương tác từ khi lập trình viên merge thay đổi đến khi Argo CD báo ứng dụng ở trạng thái \texttt{Synced} và \texttt{Healthy}. Đầu tiên, Argo CD phát hiện revision mới của kho GitOps, render chart với tag mới và thấy có sai khác so với cụm. Tiếp theo, Argo CD chạy Job migration và chờ Job thành công rồi mới áp dụng các tài nguyên còn lại. Cuối cùng, kubelet kéo image mới từ GHCR và Pod mới chuyển sang trạng thái \texttt{Ready}.
+Hình \ref{fig:28-sequence-deploy} mô tả luồng tương tác từ khi lập trình viên merge thay đổi đến khi Argo CD báo ứng dụng ở trạng thái \texttt{Synced} và \texttt{Healthy}. Đầu tiên, lập trình viên merge thay đổi vào nhánh \texttt{main}, Jenkins quét nhánh, kiểm thử, đẩy image lên GHCR rồi commit tag mới vào kho GitOps. Tiếp theo, Argo CD phát hiện revision mới, render chart với tag mới, chạy Job migration và chờ Job thành công rồi mới áp dụng các tài nguyên còn lại. Cuối cùng, kubelet kéo image mới từ GHCR, Pod mới chuyển sang trạng thái \texttt{Ready} và Argo CD báo ứng dụng \texttt{Synced}, \texttt{Healthy}.
 
 \section{Kết quả vận hành luồng CI/CD}
 \label{sec:ketqua}
 Luồng CI/CD đã chạy thật trên \texttt{lab1} từ ngày 01/12/2026. Phần này trình bày các lần triển khai thành công, phân tích chi tiết build số 19, sau đó kiểm chứng trạng thái ứng dụng sau triển khai bằng dữ liệu của chính hệ thống quan sát ở Mục \ref{sec:quansat}.
 \subsection{Lịch sử triển khai}
-Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng qua pipeline. Mỗi dòng nối một build Jenkins với một commit mã nguồn, một commit GitOps và một lần đồng bộ của Argo CD. Thời điểm đồng bộ được lấy từ lịch sử mà Argo CD lưu trong trường \texttt{status.history} của Application. Trường này chỉ giữ mười lần đồng bộ gần nhất, nên thời điểm đồng bộ của các build số 9, 12 và 14 được lấy từ sự kiện của Application mà Alloy lưu trong Loki. Số test đạt tăng dần qua các lần triển khai, do kiểm thử được bổ sung cùng với tính năng.
+Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng qua pipeline. Mỗi dòng nối một build Jenkins với một commit mã nguồn, một commit GitOps và một lần đồng bộ của Argo CD. Thời điểm đồng bộ của các build số 3, 4, 6, 16 và 19 được đọc từ trường \texttt{status.history} của Application ngay trong đợt triển khai tương ứng. Trường này chỉ giữ mười lần đồng bộ gần nhất, nên khi đọc lại, các lần đồng bộ của build số 9, 12 và 14 không còn trong trường này và được lấy từ sự kiện của Application mà Alloy lưu trong Loki. Số test đạt tăng dần qua các lần triển khai, do kiểm thử được bổ sung cùng với tính năng.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các lần triển khai qua pipeline (năm 2026)}\label{tab:deploy-history}
 \small
@@ -263,7 +270,7 @@ Bảng \ref{tab:deploy-history} liệt kê các lần triển khai ứng dụng 
 \normalsize
 \end{minipage}\par\medskip
 
-Ngoài các lần triển khai image mới, có hai thay đổi chỉ về cấu hình qua Git. Ngày 02/12/2026, Argo CD đồng bộ commit \texttt{0af317f} trong 37 giây. Ngày 13/12/2026, commit \texttt{d6b2f58} thêm cấu hình của dịch vụ phân loại Prompt Guard 2 (Mục \ref{sec:pi-trang-thai}) và được Argo CD tự đồng bộ trong 34 giây. Ở cả hai lần, mã băm \texttt{checksum/settings} thay đổi nên Deployment tạo Pod backend mới với cùng image. Ví dụ này cho thấy cấu hình cũng đi qua Git và được áp dụng tự động như mã nguồn. Lần đồng bộ gần nhất có pha \texttt{Succeeded} với thông điệp \texttt{successfully synced (all tasks run)}.
+Ngoài các lần triển khai image mới, một số commit chỉ thay đổi cấu hình. Chẳng hạn, ngày 02/12/2026, Argo CD đồng bộ commit \texttt{0af317f} trong 37 giây. Ngày 13/12/2026, commit \texttt{d6b2f58} thêm cấu hình của dịch vụ phân loại Prompt Guard 2 (Mục \ref{sec:pi-trang-thai}) và được Argo CD tự đồng bộ trong 34 giây. Ở cả hai lần, mã băm \texttt{checksum/settings} thay đổi nên Deployment tạo Pod backend mới với cùng image. Hai ví dụ này cho thấy cấu hình cũng đi qua Git và được áp dụng tự động như mã nguồn. Lần đồng bộ gần nhất có pha \texttt{Succeeded} với thông điệp \texttt{successfully synced (all tasks run)}.
 
 Jenkins và Argo CD đều ghi lại nguyên nhân khởi chạy. Build số 3 chỉ có nguyên nhân \textit{Branch indexing}, tức Jenkins tự phát hiện commit mới khi quét nhánh. Lần đồng bộ revision \texttt{44d5a6c} của build này do chính sách tự đồng bộ của Argo CD khởi chạy. Như vậy, cả chuỗi không có thao tác thủ công và mất khoảng 34 phút từ lúc build bắt đầu đến khi đồng bộ xong. Các build số 14, 16 và 19 cũng chạy trọn chuỗi tự động theo cách này. Build số 4 và số 6 ghi thêm nguyên nhân \textit{Started by user Jenkins Admin}, còn build số 9 do quản trị viên khởi chạy từ giao diện Jenkins. Ở phía Argo CD, các revision \texttt{0af317f} và \texttt{2e3f420} cũng do chính sách tự đồng bộ khởi chạy. Revision \texttt{0fd28bf} của build số 6 do tài khoản \texttt{admin} khởi chạy từ giao diện, 16 giây sau khi build kết thúc, và revision của build số 9, số 12 cũng do tài khoản này khởi chạy. Hình \ref{fig:screen-argocd-history} là mục của build số 19 trong lịch sử đồng bộ của Application. Revision \texttt{a5dcd84} do tài khoản \texttt{k8s-hub-ci} của Jenkins tạo, lần đồng bộ do chính sách tự đồng bộ khởi chạy và hoàn tất trong 1 phút 49 giây.
 \begin{figure}[htbp]
@@ -316,9 +323,9 @@ Hình \ref{fig:screen-jenkins} là stage view của job \texttt{k8shub/main}, h�
 \caption{Stage view của các build số 16 đến 19 trên Jenkins (ảnh chụp)}\label{fig:screen-jenkins}
 \end{figure}
 \subsection{Commit triển khai trong kho GitOps}
-Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps. Commit \texttt{a5dcd84} do build số 19 tạo và trùng với revision mà Argo CD đồng bộ. Mỗi commit chỉ thay một dòng, còn phần thân commit dẫn về commit mã nguồn và build Jenkins đã tạo ra nó. Vì vậy, từ một lần triển khai có thể truy ngược về đúng mã nguồn và kết quả kiểm thử tương ứng.
+Đoạn mã \ref{lst:gitops-log} là lịch sử các commit do Jenkins tạo trong kho GitOps. Commit \texttt{a5dcd84} do build số 19 tạo và trùng với revision mà Argo CD đồng bộ. Mỗi commit chỉ đổi giá trị tag, còn phần thân commit dẫn về commit mã nguồn và build Jenkins đã tạo ra nó. Vì vậy, từ một lần triển khai có thể truy ngược về đúng mã nguồn và kết quả kiểm thử tương ứng.
 \begin{lstlisting}[language={},caption={Commit của Jenkins trong kho K8s-Hub-Gitops},label={lst:gitops-log}]
-$ git log --author=k8s-hub-ci --format='%h %ad %s' --date=short
+$ git log --author=k8s-hub-ci --format='%h %ad %s' --date=short | head -8
 a5dcd84 2026-12-11 ci: deploy k8s-hub 731696c to lab1
 6ca59a2 2026-12-11 ci: deploy k8s-hub 3f58ec7 to lab1
 99ee990 2026-12-11 ci: deploy k8s-hub 42d2e3e to lab1
@@ -327,7 +334,6 @@ d3ac39b 2026-12-10 ci: deploy k8s-hub 33573ed to lab1
 0fd28bf 2026-12-06 ci: deploy k8s-hub b9d406d to lab1
 2e3f420 2026-12-02 ci: deploy k8s-hub d4919eb to lab1
 44d5a6c 2026-12-01 ci: deploy k8s-hub 8d08305 to lab1
-627f40d 2026-11-30 ci: deploy k8s-hub 0d9f08a to lab1
 
 $ git show a5dcd84
     ci: deploy k8s-hub 731696c to lab1
@@ -370,7 +376,7 @@ k8s-hub-backend-6cddd4c49c-4xztc    1/1     Running   0          103s
 k8s-hub-frontend-6f59c8f4b5-gkfqg   1/1     Running   0          2m1s
 \end{lstlisting}
 
-Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 1.585 request HTTP tới backend trong 24 giờ. Giao diện đăng nhập, truy cập qua \texttt{lab1:30800}, được trình bày ở Hình \ref{fig:screen-login} của Mục \ref{sec:giaodien}.
+Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 1.585 request API tới backend trong 24 giờ, theo metric \texttt{http\_requests\_total} của chính backend. Metric này không tính request probe và lượt scrape \texttt{/metrics}. Giao diện đăng nhập, truy cập qua \texttt{lab1:30800}, được trình bày ở Hình \ref{fig:screen-login} của Mục \ref{sec:giaodien}.
 
 \begin{figure}[htbp]
 \centering
@@ -391,7 +397,7 @@ Build image chiếm phần lớn thời gian & Tách nút build riêng hoặc d�
 Secret tạo thủ công & Quản lý bằng Sealed Secrets hoặc External Secrets Operator để Secret cũng đi qua Git ở dạng mã hóa. Hiện một số khóa vẫn nằm trong kho GitOps riêng tư.\\
 Chỉ có một môi trường & Thêm môi trường staging và bước kiểm thử sau triển khai trước khi đưa lên môi trường chính.\\
 Backend chạy \texttt{Recreate} & Có khoảng ngắn backend không phục vụ khi triển khai. Cần tách trạng thái RCA khỏi tiến trình để chạy nhiều bản sao.\\
-Trace dừng ở backend, chưa có lời gọi đi ra & Thêm OpenTelemetry SDK vào backend để ghi span cho truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.\\
+Trace dừng ở backend, chưa có lời gọi đi ra & Thêm instrumentation OpenTelemetry cho backend và gửi span tới Tempo, để ghi lại truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.\\
 Dịch vụ Prompt Guard 2 chạy trên server riêng ngoài \texttt{lab1}, gọi qua Tailscale & Chạy dịch vụ phân loại ngay trong cụm theo chart bảo mật ở nhánh \texttt{huylm}, kèm NetworkPolicy và kho mô hình riêng.
 \end{bang}
 \end{minipage}\par\medskip

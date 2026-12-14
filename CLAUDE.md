@@ -96,6 +96,10 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   offline), **không phải dịch vụ bên ngoài**. Trong hình và văn bản, nó là nút "Server Prompt Guard" riêng (BC 14, BC
   25), tách khỏi nhóm "Dịch vụ bên ngoài" (chỉ LLM API, MCP, Langfuse Cloud). Văn bản gọi là "server riêng của nhóm" (người dùng sửa 14/12: không gọi là "máy riêng"),
   không ghi địa chỉ hay tên máy.
+- **14/12/2026**: phần văn bản **không dẫn mã commit và ngày** (ví dụ "commit b9d406d", "ngày 11/12/2026, từ 06:53
+  đến 09:24"). Mục 3.11 bỏ tiểu mục "Điều chỉnh K8s-Hub trong quá trình chạy" (Bảng các lần sửa), Mục Kết quả viết
+  ngắn, chỉ nêu kết quả và giải thích vài điểm. Mã commit chỉ còn ở phần kết quả CI/CD của Chương 4 (bảng build, tag
+  image, git log, ảnh) và trong tài liệu tham khảo; nếu người dùng muốn bỏ cả ở đó thì hỏi lại.
 
 ## Quy tắc thường trực
 
@@ -120,7 +124,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
    Từ 08/12/2026 (quyết định của người dùng) **được** đưa địa chỉ: IP LAN (`192.168.1.28`, Rancher `192.168.1.27`),
    tên/IP Tailscale (`lab1.taild5cf9f.ts.net`, `100.79.43.51`), URL Jenkins/Rancher, chủ repo `hoango277`. Ảnh chụp
    màn hình vẫn phải che token và mật khẩu.
-6. **Mốc mã nguồn.** Chương 1–4 đối chiếu với bản đang chạy `b9d406d` (build Jenkins #6, ngày 06/12/2026). Từ
+6. **Mốc mã nguồn.** Từ 14/12/2026 toàn bộ báo cáo đối chiếu với bản đang chạy `731696c` (build #19) và GitOps
+   `d6b2f58`; văn bản không ghi mã commit (quyết định 14/12). Trước đó Chương 1–4 đối chiếu với `b9d406d` (build #6). Từ
    `d4919eb` tới `b9d406d` không đổi models/migrations nên ERD Chương 2 vẫn đúng. Từ 13/12/2026, Mục 3.12 (prompt
    injection) đối chiếu với `731696c`; ERD, ORM và bảng thuộc tính lớp đã thêm ba cột của migration `d28a6c9e4102`.
 7. **Văn phong và câu chữ theo quyển mẫu (bắt buộc, người dùng yêu cầu 09/12/2026).** Mọi phần viết theo văn phong
@@ -351,10 +356,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 13/12/2026: 174 trang (2 bìa, 17 La Mã, 154 nội dung, 1 trang trắng cuối), 49 hình, 53 bảng, 17 đoạn mã, 1
-thuật toán, 57 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ (bảng yêu cầu phi chức năng Chương 2, đoạn sau
-triển khai ở 4.10.5). Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–107 (Mục 3.11 đánh giá trên AIOpsLab 89–94, Mục 3.12
-prompt injection 95–106, tệp `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 108–147, Kết luận 148–149, Tài liệu
+Cập nhật 14/12/2026: 174 trang (2 bìa, 17 La Mã, 154 nội dung, 1 trang trắng cuối), 49 hình, 52 bảng, 17 đoạn mã, 1
+thuật toán, 56 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ (bảng yêu cầu phi chức năng Chương 2, đoạn sau
+triển khai ở 4.10.5). Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–106 (Mục 3.11 đánh giá trên AIOpsLab 89–92, Mục 3.12
+prompt injection 93–106, tệp `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 107–147, Kết luận 148–149, Tài liệu
 tham khảo 150–154. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
@@ -913,3 +918,16 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **14/12/2026**: Người dùng yêu cầu gọi là "server riêng" thay cho "máy riêng". Sửa 6 chỗ trong Mục 2.9.1, 3.12.9,
   4.1, Bảng 4.19, Kết luận; nút trong BC 14, BC 25 đổi thành "Server Prompt Guard" (nạp lại XML, xuất riêng hai hình).
   Biên dịch 174 trang, không Overfull.
+- **14/12/2026 (chiều)**: Người dùng yêu cầu tự rà soát mọi thứ và sửa những gì báo cáo còn thiếu; giữa chừng yêu cầu
+  bỏ Mục 3.11.4, viết ngắn Kết quả và bỏ mọi câu dẫn commit, ngày chạy.
+  - Fetch ba repo (không có commit mới); đọc lab1 (chỉ đọc). Năm agent rà từng phần; mọi điểm sửa kiểm lại trong mã
+    `731696c` (chi tiết trong `latex/DOI-CHIEU.txt`, mục "RÀ SOÁT TOÀN BỘ…").
+  - Sửa chính: mốc phiên bản sang bản đang chạy; Jenkins timeout 60 và PVC đệm pip/npm; tệp giá trị lab1 theo
+    `d6b2f58`; luồng SSE giữ chữ tới khi xong mỗi lần gọi mô hình; các kiểm tra lúc phê duyệt chỉ ở backend khi siết
+    quyền; lần đo trên kind chưa có Prompt Guard 2; bỏ câu "không bao giờ tự thực thi kể cả auto"; Thuật toán 3.1 và
+    các bảng Chương 3; use case, hợp đồng và bảng thuộc tính Chương 2; nhiều chỗ Chương 4 (Chaos Mesh, rca_eval, kích
+    thước image, chu kỳ scrape, AppProject, git log). Bỏ tài liệu `status`; thêm 6 từ viết tắt.
+  - Hình 4.1 (BC 25: LLM API có OpenRouter) và Hình 4.5 (BC 29: scrape 10-60 s); nạp `bao-cao-ch4-native.xml`, xuất
+    riêng hai hình (sao lưu `uml/_backup/K8s-Hub.20261214-142950-truoc-BC25-29-openrouter.vpp`).
+  - Biên dịch 174 trang, 49 hình, 52 bảng, 56 tài liệu tham khảo, không Overfull. Đã báo người dùng hai lỗi có thể có
+    trong mã K8s-Hub (xóa hội thoại có phiếu; bản sửa RCA tự chạy ở chế độ auto).

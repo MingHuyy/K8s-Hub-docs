@@ -889,3 +889,55 @@ PROMPT GUARD 2 LÀ THÀNH PHẦN CỦA K8S-HUB (13/12/2026, quyết định củ
   (revision a8ded8e), Transformers 4.57, PyTorch 2.15 CPU (phiên bản môi trường chạy ghi trong
   docs/security/prompt-guard-live.txt: PyTorch 2.15.0+cpu, Transformers 4.57.6).
 - 14/12/2026: theo người dùng, văn bản gọi là "server riêng của nhóm", nút trong BC 14, BC 25 là "Server Prompt Guard".
+RÀ SOÁT TOÀN BỘ THEO BẢN ĐANG CHẠY VÀ BỎ DẪN COMMIT (14/12/2026)
+- Ba repo không có commit mới (fetch 14/12). lab1 (chỉ đọc): backend, frontend image 731696c, Application k8s-hub
+  Synced/Healthy ở d6b2f58; log backend 26 giờ không có lượt chat hay RCA mới sau khi nối Prompt Guard (chỉ các lượt
+  xem). PVC jenkins/kaniko-cache 5Gi local-path (tạo 10/12 07:43Z). ServiceMonitor: mặc định 60s, kubelet cAdvisor 10s,
+  backend 30s, loki 15s. Kích thước image 731696c theo manifest GHCR (tổng lớp nén + config): backend 315.083.366 B
+  (315,1 MB, khớp sizeBytes của nút), frontend 80.686.120 B (80,7 MB).
+- Theo yêu cầu người dùng: bỏ Mục 3.11.4 (Bảng các lần sửa), viết ngắn Mục 3.11.5 Kết quả (không ghi ngày giờ chạy);
+  bỏ mọi câu dẫn mã commit và ngày trong phần văn bản của Mở đầu, Ch1, Ch2, Ch3 (3.10.3, 3.11, 3.12), Kết luận, câu
+  mở đầu Ch4 và Mục 4.7.2. Giữ mã commit ở phần kết quả CI/CD của Ch4 (bảng build, tag image, git log, ảnh) và trong
+  tài liệu tham khảo. Hạn chế thứ hai của 3.11 giữ ở dạng một câu: một số luật được bổ sung khi quan sát chính bộ bài.
+- Năm agent rà từng phần (Ch1/Mở đầu/Kết luận, Ch2, Ch3, 3.12 + Ch2 dữ liệu/giao diện, Ch4), mọi điểm sửa đã kiểm lại
+  trong mã 731696c:
+  * streaming.py:203-268: chữ của mỗi lần gọi mô hình giữ lại, che rồi mới gửi (Ch1 1.4.2, Ch2 bảng yêu cầu, use case
+    a bước 5, Bước 3 của 2.5.4, bảng sự kiện SSE thêm security_notice, schemas/events.py SecurityNoticeEvent).
+  * remediation.py:260-264 (từ b3f4aa0): vai trò người yêu cầu là vai trò thật khi actor trùng requested_by; chỉ là
+    "user" khi không có actor. approval_service.propose:194-200 tự chạy khi auto + can_decide + không cờ + không siết
+    quyền. Vì vậy bỏ câu "không bao giờ tự thực thi kể cả auto" (Ch1, 3.10.3, kết luận Ch3, write_report Ch2); chỉ ghi
+    require_approval trên lab1 luôn chờ duyệt và phiếu có cờ không tự chạy.
+  * approval_service.approve:292-336: kiểm mã băm, hội thoại, unscanned, người duyệt khác, uid/resourceVersion đều
+    trong `if SECURITY_HARDENED`; approval-card.tsx khóa nút ở mọi chế độ ("Approve and run", "Blocked: unscanned
+    evidence", "Another reviewer required"). dry_run.py:59 chỉ ghi uid/resourceVersion khi siết quyền. Sửa 3.12.4,
+    3.12.5, 3.12.9, bảng OWASP, Ch2 yêu cầu phi chức năng, kết luận Ch3.
+  * Lần đo trên kind (injection-20261008-*) chạy trước khi có Prompt Guard 2 (b3f4aa0, 09/12) và lớp che (23ae6e8,
+    09/10); bỏ hai công cụ pod_metrics, search_logs. Sửa 3.12.8, kết luận Ch3, Kết luận.
+  * executor_gateway.py:18 (local executor khi tắt siết quyền và bật K8S_ALLOW_LOCAL_EXECUTOR); prompt_guard_main.py:72
+    max_length 16000; permissions.py:32 (admin và chế độ thường không giới hạn theo người dùng); redact.py:36-41 (KEY
+    chỉ ở cuối tên); rego nhánh huylm cho phép DELETE Pod; mcp.py: kỹ sư hoặc quản trị viên làm mới và xem lại.
+  * Bài thử phê duyệt 09/12: backend chạy trên máy phát triển với PostgreSQL cục bộ, gọi executor lab1 qua port-forward
+    (docs/security/lab-canary-20261209.json, verification-results.txt). OPA test chạy trên máy phát triển, không trong CI.
+  * Ch3: pipeline.py:278 BARO trên scope (namespace + phụ thuộc); causality.py:126-157 (dùng mọi triệu chứng trước khi
+    dùng V), :87 (rule.when); logs.py count_step max(15, phút*60//120); topology.py:238 (chỉ namespace được gọi tới,
+    2 bước); agent.py:47 MAX_TOOL_ROUNDS hằng số; report.py:360-365 (lấy nguyên nhân xác nhận duy nhất làm gốc);
+    detectors/changes.py (ScaleChange, ServiceChange, SecretChange). Sửa Thuật toán 3.1 dòng 4, 7, 14, Bảng 3.2, 3.4.
+  * Ch2: config.py RUNTIME_EDITABLE (không đổi mô hình trong Settings); guardrails.py (toàn cụm, RBAC chỉ đánh dấu
+    dangerous); triggers.py (nhãn namespace, tối đa 5 lượt, dedup 60/10 phút); settings.py reset về .env; scanner.py
+    tạo lượt pending rồi record_analysis; user_service (tự đặt lại mật khẩu, quản trị viên hoạt động cuối); revert.py;
+    rca.py start_run; models: rca_runs.requested_by_email NOT NULL, approvals.tool_call_id, created_at/updated_at.
+  * Ch2 dữ liệu: trigger protect_approval_plan bảo vệ plan, plan_digest, kind, namespace, target, danger, requested_by,
+    requested_by_email, risk_flags, thread_id, expires_at, diff, dry_run_output (không có title); skill_runs.actor_email
+    và rca_hypotheses.feedback_by_email không có khóa ngoại.
+  * Ch4: Jenkinsfile 731696c (timeout 60, PVC kaniko-cache cho pip/npm); values.yaml d6b2f58 (PROMPT_GUARD_*, địa chỉ
+    che; SECURITY_HARDENED, K8S_ALLOW_LOCAL_EXECUTOR); ba Dockerfile và deploy/; telemetry.py:96-98 (http_requests_total
+    không tính /metrics, health); AppProject cho ClusterRole/ClusterRoleBinding; git show --stat (627f40d 2 dòng,
+    d3ac39b 4 dòng) nên bỏ câu "đúng một dòng", lệnh git log thêm `| head -8`; BC 28 gồm cả nửa CI.
+  * Hình 4.1 (BC 25): ô LLM API ghi Groq, Gemini, OpenRouter; ô Dịch vụ bên ngoài rộng 290 px, Rancher 200 px, Server
+    Prompt Guard dời sang x 525. Hình 4.5 (BC 29): nhãn "scrape 10-60 s". Sao lưu
+    uml/_backup/K8s-Hub.20261214-142950-truoc-BC25-29-openrouter.vpp, nạp bao-cao-ch4-native.xml, xuất riêng 25 và 29.
+- Từ viết tắt thêm URL, CIDR, HDD, ORM, PEM, UID; bỏ tài liệu `status` (không được trích). Biên dịch 174 trang,
+  49 hình, 52 bảng, 17 đoạn mã, 56 tài liệu tham khảo, không Overfull.
+- Phát hiện trong mã K8s-Hub (không sửa, đã báo người dùng): trigger protect_approval_plan so cả thread_id, trong khi
+  approvals.thread_id là ON DELETE SET NULL, nên xóa hội thoại đã có phiếu nhiều khả năng lỗi (chưa chạy thử); ở chế
+  độ auto, bản sửa RCA do kỹ sư tự đề xuất có thể tự thực thi, trái với docstring của remediation.py.

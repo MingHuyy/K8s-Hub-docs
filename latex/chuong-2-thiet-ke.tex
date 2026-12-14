@@ -88,7 +88,7 @@ Agent hội thoại được xây dựng bằng LangGraph \cite{langgraph}, gồ
 
 \textbf{Bước 2: Gọi công cụ có kiểm soát.} Khi mô hình yêu cầu gọi công cụ, hệ thống kiểm tra phạm vi trước khi chạy và từ chối các lời gọi vi phạm. Kết quả trả về được đánh dấu là dữ liệu bên ngoài không đáng tin, nội dung có dấu hiệu chèn lệnh được ghi thành cờ rủi ro đi kèm phiếu đề xuất. Bước này lặp lại tối đa 10 vòng trong một lượt.
 
-\textbf{Bước 3: Trả lời và lưu kết quả.} Khi mô hình trả lời bằng văn bản, hệ thống gửi dần câu trả lời về giao diện và lưu câu trả lời cùng các lời gọi công cụ vào cơ sở dữ liệu.
+\textbf{Bước 3: Trả lời và lưu kết quả.} Khi mô hình trả lời bằng văn bản, hệ thống che giá trị nhạy cảm trên toàn bộ nội dung của lần sinh đó rồi mới gửi về giao diện, sau đó lưu câu trả lời cùng các lời gọi công cụ vào cơ sở dữ liệu.
 
 Báo cáo chẩn đoán dùng cùng cách gọi mô hình nhưng có phạm vi hẹp hơn. Mô hình nhận danh sách nguyên nhân, bằng chứng và các bản sửa ứng viên, chỉ được gọi tối đa 4 công cụ đọc để kiểm chứng và phải trả về kết quả theo cấu trúc JSON cố định. Hệ thống kiểm tra kết quả này trước khi lưu: bằng chứng được dẫn phải có thật và bản sửa phải thuộc danh sách ứng viên. Cả hai luồng đều gửi trace lên Langfuse để theo dõi hoạt động của mô hình.
 
@@ -109,11 +109,13 @@ Câu trả lời của trợ lý được trả về qua API \texttt{POST /api/v
 \endfoot
 \texttt{thinking} & Phần suy luận của mô hình, nếu nhà cung cấp trả về. \\
 \hline
-\texttt{token} & Một đoạn nội dung của câu trả lời. \\
+\texttt{token} & Một đoạn nội dung của câu trả lời. Các đoạn của một lần gọi mô hình chỉ được gửi sau khi lần gọi đó kết thúc và đã được che giá trị nhạy cảm. \\
 \hline
 \texttt{tool\_call\_start}, \texttt{tool\_call\_end} & Bắt đầu và kết thúc một lời gọi công cụ, gồm tên, tham số, trạng thái và thời gian chạy. \\
 \hline
 \texttt{approval\_required} & Một phiếu đề xuất vừa được tạo, giao diện hiển thị thẻ phê duyệt. \\
+\hline
+\texttt{security\_notice} & Dữ liệu một công cụ vừa đọc bị gắn cờ chèn lệnh hoặc chưa quét được, gồm tên công cụ, trạng thái, dấu hiệu và trích dẫn đã che. Giao diện hiển thị cảnh báo. \\
 \hline
 \texttt{error} & Lỗi xảy ra sau khi luồng đã mở, gồm mã lỗi (\texttt{llm\_timeout}, \texttt{llm\_rate\_limit}, \texttt{llm\_auth}, \texttt{llm\_config}, \texttt{agent\_loop}, \texttt{agent\_error}) và thông tin có nên thử lại hay không. \\
 \hline
@@ -136,7 +138,6 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
   \item Hội thoại tồn tại và thuộc về người gọi.
   \item Câu hỏi dài từ 1 đến 8.000 ký tự.
   \item Nhà cung cấp mô hình được chọn có trong cấu hình.
-  \item Nếu hội thoại gắn với một lượt chẩn đoán, người gọi vẫn có quyền xem lượt đó.
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
@@ -149,13 +150,13 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
   \item Chế độ thực thi khác \texttt{read\_only}.
-  \item Kế hoạch nằm trong phạm vi cho phép: namespace được phép, không phải namespace được bảo vệ, không phải tài nguyên toàn cụm hay RBAC.
+  \item Kế hoạch nằm trong phạm vi cho phép, tức namespace được phép, không phải namespace được bảo vệ và không chạm tới Secret.
   \item Bản chạy thử trên cụm thành công.
 \end{itemize}
 \textbf{Hậu điều kiện:}
 \begin{itemize}[noitemsep]
   \item Một \texttt{Approval} mới ở trạng thái \texttt{pending}, có thời hạn \texttt{expires\_at} theo cấu hình.
-  \item Ở chế độ \texttt{auto}, nếu người yêu cầu là kỹ sư hoặc quản trị viên và phiếu không có cờ rủi ro, phiếu được thực thi ngay.
+  \item Ở chế độ \texttt{auto}, nếu người yêu cầu là kỹ sư hoặc quản trị viên, phiếu không có cờ rủi ro và chế độ siết quyền đang tắt, phiếu được thực thi ngay.
   \item Nếu một tiền điều kiện không được thỏa mãn, không có bản ghi nào được lưu.
 \end{itemize}
 
@@ -190,7 +191,7 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
   \item Phiếu gốc ở trạng thái \texttt{executed} và thuộc loại hoàn tác được: \texttt{scale}, \texttt{set\_image}, \texttt{apply}, \texttt{delete} hoặc \texttt{delete\_pod}.
-  \item Trạng thái trước thay đổi của đối tượng đã được lưu khi phiếu gốc được thực thi.
+  \item Trạng thái trước thay đổi của đối tượng đã được lưu đầy đủ khi phiếu gốc được thực thi, đối tượng đã tồn tại lúc đó, không phải Pod có controller và không phải namespace bị xóa.
   \item Phiếu gốc chưa có phiếu hoàn tác nào đang chờ hoặc đang chạy.
 \end{itemize}
 \textbf{Hậu điều kiện:}
@@ -202,8 +203,8 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
 \subsubsection{Hợp đồng start\_run}
 \textbf{Tiền điều kiện:}
 \begin{itemize}[noitemsep]
-  \item Namespace hợp lệ hoặc để trống để chẩn đoán toàn cụm.
-  \item Loại và tên đối tượng (\texttt{target\_kind}, \texttt{target\_name}) cùng được nhập hoặc cùng để trống.
+  \item Namespace hợp lệ. Namespace chỉ được để trống (chẩn đoán toàn cụm) khi hệ thống không giới hạn danh sách namespace.
+  \item Loại và tên đối tượng (\texttt{target\_kind}, \texttt{target\_name}) cùng được nhập hoặc cùng để trống. Loại đối tượng là Workload, Pod hoặc Service, và khi có đối tượng thì phải chọn namespace.
   \item Khoảng thời gian nhìn lại từ 5 đến 1.440 phút.
 \end{itemize}
 \textbf{Hậu điều kiện:}
@@ -219,7 +220,7 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
 \begin{enumerate}[noitemsep]
   \item Tìm hội thoại của người gọi, trả lỗi 404 nếu không tồn tại.
   \item Kiểm tra nhà cung cấp mô hình, trả lỗi 400 nếu không hợp lệ.
-  \item Nếu hội thoại gắn với lượt chẩn đoán, kiểm tra lại quyền xem và tạo ngữ cảnh ngắn gồm mã lượt chẩn đoán và đối tượng.
+  \item Nếu hội thoại gắn với lượt chẩn đoán, kiểm tra lại quyền xem và tạo ngữ cảnh ngắn gồm mã lượt chẩn đoán và đối tượng. Nếu người gọi không còn quyền xem, câu trả lời được sinh mà không có ngữ cảnh này.
   \item Tạo mã trace, lưu câu hỏi và tin nhắn trợ lý ở trạng thái \texttt{streaming}, đọc 40 tin nhắn gần nhất.
   \item Mở luồng SSE và khởi tạo agent. Nếu không khởi tạo được, gửi sự kiện \texttt{error} với mã \texttt{llm\_config}.
   \item Chạy agent, chuyển các sự kiện của mô hình và công cụ thành sự kiện SSE, dừng lại khi người dùng ngắt kết nối.
@@ -230,10 +231,10 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
 \subsubsection{Phương thức propose}
 \begin{enumerate}[noitemsep]
   \item Kiểm tra chế độ thực thi có cho phép tạo đề xuất.
-  \item Chạy thử kế hoạch: thay đổi qua Kubernetes API được gửi với \texttt{dryRun=All} và tính diff giữa đối tượng hiện tại với kết quả chạy thử; lệnh CLI được chạy với \texttt{--dry-run=server}.
+  \item Chạy thử kế hoạch: thay đổi qua Kubernetes API được gửi với \texttt{dryRun=All} và tính diff giữa đối tượng hiện tại với kết quả chạy thử; lệnh \texttt{kubectl} được chạy với \texttt{--dry-run=server}, lệnh \texttt{helm} với \texttt{--dry-run}. Các lệnh khác và lời gọi MCP không có bước chạy thử nên phiếu ghi rõ điều này.
   \item Nếu chạy thử lỗi, dừng lại và trả về lý do, không lưu dữ liệu.
-  \item Lưu \texttt{Approval} gồm kế hoạch, diff, câu hỏi gốc, cờ rủi ro, người yêu cầu và thời hạn.
-  \item Nếu ở chế độ \texttt{auto}, người yêu cầu là kỹ sư hoặc quản trị viên và phiếu không có cờ rủi ro, gọi \texttt{\_decide\_and\_run} để thực thi ngay.
+  \item Lưu \texttt{Approval} gồm kế hoạch, mã băm SHA-256 của kế hoạch, diff, câu hỏi gốc, cờ rủi ro, người yêu cầu và thời hạn.
+  \item Nếu ở chế độ \texttt{auto}, người yêu cầu là kỹ sư hoặc quản trị viên, phiếu không có cờ rủi ro và chế độ siết quyền đang tắt, gọi \texttt{\_decide\_and\_run} để thực thi ngay.
 \end{enumerate}
 
 \subsubsection{Phương thức \_decide\_and\_run}
@@ -260,7 +261,7 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
   \item Đọc trạng thái cụm, tìm quan hệ phụ thuộc giữa các dịch vụ và mở rộng phạm vi sang các namespace phụ thuộc.
   \item Thu thập sự kiện Kubernetes và các thay đổi đã thực thi qua phiếu đề xuất trong khoảng thời gian phân tích.
   \item Chạy các detector trên trạng thái, metrics, log và trace, ghi lại tiến độ của từng bước.
-  \item Dựng đồ thị nhân quả từ các luật và trọng số đã học, xếp hạng và giữ lại ba nguyên nhân đứng đầu.
+  \item Nếu lượt có namespace được chọn, xếp hạng các dịch vụ bằng Multi-source BARO trên metrics và log. Dựng đồ thị nhân quả từ các luật và trọng số đã học, xếp hạng các nguyên nhân, kết hợp với thứ hạng dịch vụ của BARO và giữ lại ba nguyên nhân đứng đầu.
   \item Xác định các tài nguyên chứa sự kiện của đồ thị và quan hệ giữa chúng, gồm workload sở hữu Pod, Service chọn workload và các dịch vụ gọi tới dịch vụ có triệu chứng.
   \item Lưu đồ thị, các tài nguyên, các nguyên nhân, cảnh báo và cập nhật trạng thái \texttt{completed}; nếu có lỗi, cập nhật trạng thái \texttt{failed} kèm thông báo lỗi.
 \end{enumerate}
@@ -270,6 +271,6 @@ Hợp đồng quy định các điều kiện phải được thỏa mãn trư�
   \item Chỉ thực hiện với lượt chẩn đoán đã \texttt{completed}, cập nhật \texttt{report\_status} thành \texttt{running}.
   \item Nếu không có nguyên nhân nào, lưu báo cáo cho biết chưa tìm được nguyên nhân và gợi ý mở rộng khoảng thời gian.
   \item Gọi mô hình ngôn ngữ với các nguyên nhân và bản sửa ứng viên. Mô hình được dùng tối đa 4 công cụ đọc và được thử lại một lần nếu kết quả JSON không hợp lệ.
-  \item Kiểm tra báo cáo. Nếu mô hình xác nhận nguyên nhân gốc và chọn được bản sửa hợp lệ, tạo phiếu đề xuất với vai trò \texttt{user}.
+  \item Kiểm tra báo cáo. Nếu mô hình xác nhận nguyên nhân gốc và chọn được bản sửa hợp lệ, tạo phiếu đề xuất ở trạng thái chờ duyệt, kèm cờ rủi ro của bằng chứng nếu có.
   \item Lưu báo cáo, kết luận cho từng nguyên nhân và cập nhật \texttt{report\_status} thành \texttt{done}; nếu có lỗi, cập nhật thành \texttt{failed} kèm thông báo.
 \end{enumerate}

@@ -74,13 +74,13 @@ def bc25():
     S("Component", "chaos", "Chaos Mesh 2.8.9\n(tạo lỗi cho AIOpsLab)", 377, 610, 201, 48, parent="g-eval", own=True)
     # Bottom row, outside lab1: Rancher, the third-party services, and the machine that runs K8s-Hub's own
     # Prompt Guard 2 service (self-hosted model, part of K8s-Hub; reached over Tailscale, GitOps d6b2f58).
-    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 750, 240, 110)
-    S("Component", "rserver", "Rancher v2.15.2", 45, 790, 170, 48, parent="rancher")
-    S("Node", "ext", "Dịch vụ bên ngoài", 265, 750, 235, 90)
-    S("Component", "llm", "LLM API\n(Groq, Google)", 272, 782, 108, 48, parent="ext")
-    S("Component", "langfuse", "Langfuse\nCloud", 386, 782, 108, 48, parent="ext")
-    S("Node", "pg-host", "Server Prompt Guard", 515, 750, 195, 90)
-    S("Component", "pguard", "Prompt Guard 2 86M\n(dịch vụ phân loại)", 525, 782, 175, 48, parent="pg-host", own=True)
+    S("Node", "rancher", "Máy chủ Rancher (LAN)", 10, 750, 200, 110)
+    S("Component", "rserver", "Rancher v2.15.2", 25, 790, 170, 48, parent="rancher")
+    S("Node", "ext", "Dịch vụ bên ngoài", 225, 750, 290, 90)
+    S("Component", "llm", "LLM API (Groq,\nGemini, OpenRouter)", 232, 782, 138, 48, parent="ext")
+    S("Component", "langfuse", "Langfuse\nCloud", 378, 782, 130, 48, parent="ext")
+    S("Node", "pg-host", "Server Prompt Guard", 525, 750, 185, 90)
+    S("Component", "pguard", "Prompt Guard 2 86M\n(dịch vụ phân loại)", 535, 782, 165, 48, parent="pg-host", own=True)
 
     L = d.link
     L("Dependency", "ws", "lab1", [(210, 55), (300, 55), (300, 150)], "HTTP qua NodePort", label=(306, 112))
@@ -92,7 +92,7 @@ def bc25():
     L("Dependency", "be", "sb", [(560, 508), (560, 537), (482, 537)], "exec", label=(500, 539))
     L("Dependency", "be", "ext", [(600, 508), (600, 730), (440, 730), (440, 750)], "HTTPS", label=(505, 713))
     L("Dependency", "be", "pg-host", [(630, 508), (630, 750)], "HTTP qua\nTailscale", label=(636, 712))
-    L("Dependency", "ragent", "rancher", [(200, 614), (200, 750)], "đăng ký cụm", label=(206, 721))
+    L("Dependency", "ragent", "rancher", [(180, 614), (180, 750)], "đăng ký cụm", label=(186, 721))
     return d
 
 
@@ -249,7 +249,7 @@ def bc29():
     L("Dependency", "pod", "a-logs", [(100, 96), (100, 205)], "đọc log", label=(106, 133))
     L("Dependency", "api", "a-events", [(270, 96), (270, 205)], "watch Event", label=(276, 133))
     L("Dependency", "kernel", "beyla", [(455, 96), (455, 205)], "eBPF probe", label=(461, 133))
-    L("Dependency", "exp", "prom", [(677, 96), (677, 205)], "scrape\n60 s", label=(683, 126))
+    L("Dependency", "exp", "prom", [(677, 96), (677, 205)], "scrape\n10-60 s", label=(683, 126))
     L("Dependency", "a-logs", "loki", [(100, 261), (100, 370)], "push HTTP", label=(106, 300))
     L("Dependency", "a-events", "loki", [(270, 261), (270, 370)], "push HTTP", label=(276, 300))
     L("Dependency", "beyla", "tempo", [(455, 261), (455, 370)], "OTLP gRPC,\nlấy mẫu 20%", label=(461, 292))

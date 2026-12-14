@@ -43,10 +43,10 @@ Cụ thể: xây dựng trợ lý hội thoại cho phép tra cứu cụm bằng
 Phát triển ứng dụng web với sáu nhóm chức năng cho ba vai trò người dùng, kỹ sư và quản trị viên: quản lý tài khoản; hỏi đáp và tra cứu cụm qua hội thoại; đề xuất, phê duyệt, thực thi và hoàn tác thay đổi; chẩn đoán nguyên nhân gốc theo yêu cầu hoặc từ cảnh báo; quản lý kỹ năng và công cụ; quản trị người dùng và cấu hình.
 
 \topic{Phạm vi kỹ thuật}
-Sử dụng mô hình ngôn ngữ của các nhà cung cấp Groq, Google Gemini và OpenRouter thông qua API; xây dựng frontend bằng Next.js, backend bằng FastAPI và LangGraph, lưu dữ liệu trong PostgreSQL; tích hợp với Kubernetes API, Prometheus, Loki, Tempo, Alertmanager và Langfuse; triển khai trên cụm Kubernetes thật tại máy chủ \texttt{lab1} với quy trình CI/CD dùng Jenkins và Argo CD.
+Sử dụng mô hình ngôn ngữ của các nhà cung cấp Groq, Google Gemini và OpenRouter thông qua API; xây dựng frontend bằng Next.js, backend bằng FastAPI và LangGraph, lưu dữ liệu trong PostgreSQL; chạy dịch vụ phân loại Prompt Guard 2 trên một server riêng của nhóm để phát hiện prompt injection; tích hợp với Kubernetes API, Prometheus, Loki, Tempo, Alertmanager và Langfuse; triển khai trên cụm Kubernetes thật tại máy chủ \texttt{lab1} với quy trình CI/CD dùng Jenkins và Argo CD.
 
 \topic{Giới hạn}
-Hệ thống làm việc với một cụm Kubernetes tại một thời điểm; môi trường triển khai là một cụm một nút, chưa có môi trường staging; backend chạy một bản sao; phân tích nguyên nhân gốc mới được đánh giá trên mười bài định vị lỗi của bộ AIOpsLab với hai ứng dụng mẫu; đề tài không huấn luyện hay tinh chỉnh mô hình ngôn ngữ mà sử dụng mô hình của các nhà cung cấp qua API.
+Hệ thống làm việc với một cụm Kubernetes tại một thời điểm; môi trường triển khai là một cụm một nút, chưa có môi trường staging; backend chạy một bản sao; phân tích nguyên nhân gốc mới được đánh giá trên mười bài định vị lỗi của bộ AIOpsLab với hai ứng dụng mẫu; đề tài không huấn luyện hay tinh chỉnh mô hình nào, mà dùng mô hình ngôn ngữ của các nhà cung cấp qua API và mô hình Prompt Guard 2 có sẵn của Meta.
 
 Với phạm vi này, đề tài hướng tới việc kết hợp mô hình ngôn ngữ với phân tích tất định và quy trình phê duyệt để hỗ trợ vận hành Kubernetes trên một môi trường chạy thật.
 

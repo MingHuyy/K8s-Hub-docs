@@ -6,8 +6,9 @@
 % PURPOSE: Chapter 1: problem, goals, scope, Kubernetes and observability background, natural-language
 %   assistant, approvals, RCA, skills; DevOps/CI/CD/GitOps background; technologies and architecture.
 % REQUIRES: main.tex; XeLaTeX/Tectonic; Times New Roman, Arial, Consolas.
-% KNOWN WARNINGS: Checked against app commit b9d406d (06/12/2026); library versions from
-%   backend/requirements.lock and frontend/package.json at that commit. Rewritten on 09/12/2026 in the
+% KNOWN WARNINGS: Checked against app commit b9d406d (06/12/2026), re-checked on 14/12/2026 against
+%   731696c (running on lab1): library versions from backend/requirements.lock and frontend/package.json
+%   are unchanged except the fse-baro/RCAEval row. Rewritten on 09/12/2026 in the
 %   style and wording of the reference thesis (Chapters/02-Overview); tables and facts unchanged.
 \chapter{Tổng quan về hệ thống hỗ trợ vận hành Kubernetes bằng AI}
 \label{chap:tongquan}
@@ -18,7 +19,7 @@ Kubernetes là nền tảng điều phối container được sử dụng rộng
 
 K8s-Hub được xây dựng để hỗ trợ quá trình này trên một giao diện tập trung. Người dùng đặt câu hỏi bằng ngôn ngữ tự nhiên, trợ lý AI tự gọi các công cụ phù hợp để thu thập thông tin và trình bày kết quả. Khi cần sửa cấu hình, hệ thống chuyển yêu cầu thành đề xuất có kế hoạch, phần chênh lệch và quy trình phê duyệt. Với các sự cố phức tạp, mô-đun phân tích nguyên nhân gốc (Root Cause Analysis, RCA) liên kết các bằng chứng thành đồ thị sự kiện để xếp hạng các nguyên nhân có khả năng nhất.
 \topic{Mục tiêu của đề tài}
-Đề tài hướng tới ba mục tiêu chính. Thứ nhất, giảm số lần chuyển đổi giữa các công cụ khi điều tra cụm bằng một trợ lý có thể tự truy vấn các nguồn dữ liệu. Thứ hai, cho phép thay đổi tài nguyên theo một quy trình có kiểm soát và truy vết được. Thứ ba, cung cấp kết quả phân tích nguyên nhân gốc kèm bằng chứng và chuỗi giải thích để người vận hành có thể kiểm tra lại. Các mục tiêu này được hiện thực bằng bốn nhóm chức năng: hội thoại (Chat), phê duyệt thay đổi (Approvals), phân tích nguyên nhân gốc (RCA) và thư viện kỹ năng, công cụ (Skills/Tools). Bên cạnh đó, đề tài xây dựng môi trường chạy thật và quy trình tích hợp, triển khai liên tục để đưa hệ thống vào vận hành.
+Đề tài hướng tới ba mục tiêu chính. Thứ nhất, giảm số lần chuyển đổi giữa các công cụ khi điều tra cụm bằng một trợ lý có thể tự truy vấn các nguồn dữ liệu. Thứ hai, cho phép thay đổi tài nguyên theo một quy trình có kiểm soát và truy vết được. Thứ ba, cung cấp kết quả phân tích nguyên nhân gốc kèm bằng chứng và chuỗi giải thích để người vận hành có thể kiểm tra lại. Các mục tiêu này được hiện thực chủ yếu bằng bốn nhóm chức năng nghiệp vụ là hội thoại (Chat), phê duyệt thay đổi (Approvals), phân tích nguyên nhân gốc (RCA) và thư viện kỹ năng, công cụ (Skills/Tools). Cùng với quản lý tài khoản và quản trị hệ thống, K8s-Hub có sáu nhóm chức năng, được phân tích ở Chương \ref{chap:phantich}. Bên cạnh đó, đề tài xây dựng môi trường chạy thật và quy trình tích hợp, triển khai liên tục để đưa hệ thống vào vận hành.
 
 Ví dụ, khi một Deployment vừa được cập nhật image nhưng không đạt trạng thái sẵn sàng, người vận hành cần xác định phiên bản đang chạy, đọc lý do container không khởi tạo được và đối chiếu với thời điểm cập nhật, sau đó mới quyết định sửa image hay khôi phục cấu hình cũ. K8s-Hub hỗ trợ các bước quan sát, giải thích và đề xuất này trong cùng một quá trình, trong khi quyết định thay đổi cụm vẫn thuộc về người có thẩm quyền.
 
@@ -58,7 +59,7 @@ Mô hình ngôn ngữ lớn (Large Language Model, LLM) nhận câu hỏi, lịc
 
 Mỗi công cụ được mô tả bằng tên, chức năng và cấu trúc tham số đầu vào, trong đó namespace, tên tài nguyên và các tham số khác được biểu diễn rõ ràng. Backend kiểm tra tính hợp lệ và quyền sử dụng trước khi truy cập nguồn dữ liệu. Kết quả trả về được rút gọn và che các giá trị nhạy cảm trước khi đưa vào mô hình.
 \subsection{Điều phối bằng LangGraph}
-LangGraph là thư viện dùng để xây dựng các ứng dụng có mô hình ngôn ngữ dưới dạng đồ thị gồm các nút và cạnh \cite{langgraph}. Trong K8s-Hub, vòng hội thoại được tổ chức thành đồ thị gồm nút \texttt{assistant} và nút \texttt{tools}. Nút trợ lý gọi mô hình ngôn ngữ. Nếu phản hồi chứa yêu cầu gọi công cụ, điều khiển chuyển sang nút công cụ rồi quay lại nút trợ lý sau khi thực thi, còn nếu phản hồi đã là câu trả lời cuối thì lượt hội thoại kết thúc. Giao diện hiển thị trạng thái của từng công cụ (đang chạy, hoàn tất hoặc lỗi), còn nội dung trả lời được gửi dần tới trình duyệt qua Server-Sent Events (SSE).
+LangGraph là thư viện dùng để xây dựng các ứng dụng có mô hình ngôn ngữ dưới dạng đồ thị gồm các nút và cạnh \cite{langgraph}. Trong K8s-Hub, vòng hội thoại được tổ chức thành đồ thị gồm nút \texttt{assistant} và nút \texttt{tools}. Nút trợ lý gọi mô hình ngôn ngữ. Nếu phản hồi chứa yêu cầu gọi công cụ, điều khiển chuyển sang nút công cụ rồi quay lại nút trợ lý sau khi thực thi, còn nếu phản hồi đã là câu trả lời cuối thì lượt hội thoại kết thúc. Giao diện hiển thị trạng thái của từng công cụ (đang chạy, hoàn tất hoặc lỗi) ngay khi công cụ chạy. Nội dung trả lời được gửi tới trình duyệt qua Server-Sent Events (SSE) sau khi mỗi lần gọi mô hình kết thúc, để hệ thống che giá trị nhạy cảm trên toàn bộ câu trả lời trước khi hiển thị.
 \topic{Nhà cung cấp mô hình và giới hạn hoạt động}
 Hệ thống hỗ trợ ba nhà cung cấp mô hình là Groq, Google Gemini và OpenRouter thông qua một tầng tích hợp chung. Việc chọn mô hình phụ thuộc vào khả năng gọi công cụ, kích thước ngữ cảnh và cấu hình của nhà cung cấp. Giới hạn số vòng gọi công cụ giúp kết thúc những lượt có quá nhiều lời gọi. Khi nhà cung cấp gặp lỗi hoặc thiếu cấu hình, hệ thống thông báo rõ cho người dùng và kết thúc tin nhắn ở trạng thái lỗi để người dùng có thể tiếp tục làm việc.
 
@@ -85,11 +86,11 @@ Phân tích nguyên nhân gốc là quá trình tìm nguyên nhân dẫn tới m
 \subsection{Xếp hạng và báo cáo}
 Các nguyên nhân ứng viên được xếp hạng bằng thuật toán Personalized PageRank chạy ngược từ triệu chứng về nguyên nhân, kết hợp hệ số theo loại sự kiện và hệ số học từ phản hồi của kỹ sư. Đồ thị được dựng theo cách của Groot, phương pháp phân tích nguyên nhân gốc đã được các nhóm SRE của eBay sử dụng \cite{groot}. Việc xếp hạng nguyên nhân bằng Personalized PageRank cũng đã được dùng trong MonitorRank, MicroRCA và GrootRank \cite{monitorrank,microrca,groot}. Mỗi nguyên nhân đi kèm chuỗi sự kiện giải thích và một điểm chuẩn hóa thể hiện mức ưu tiên tương đối trong lượt phân tích đó. Khi thiếu một nguồn quan sát quan trọng, kết quả đi kèm cảnh báo để kỹ sư đánh giá mức độ đủ căn cứ của kết luận.
 
-Đồ thị sự kiện chỉ tìm được nguyên nhân khi có luật phù hợp và khi detector đã thấy bất thường. Vì vậy, K8s-Hub chạy thêm Multi-source BARO, phương pháp xác định dịch vụ bị lỗi từ metrics và log của mọi dịch vụ mà không cần luật \cite{baro}. BARO dùng phát hiện điểm thay đổi Bayes trực tuyến để tìm thời điểm bất thường bắt đầu, rồi xếp hạng dịch vụ theo mức lệch của từng chuỗi số liệu so với giai đoạn bình thường \cite{bocpd}. Kết quả của BARO cho biết dịch vụ nào bị lỗi, còn đồ thị sự kiện giải thích chuyện gì đã xảy ra trên dịch vụ đó.
+Đồ thị sự kiện chỉ tìm được nguyên nhân khi có luật phù hợp và khi detector đã thấy bất thường. Vì vậy, K8s-Hub chạy thêm Multi-source BARO, phương pháp xác định dịch vụ bị lỗi từ metrics và log của mọi dịch vụ mà không cần luật \cite{baro,rcaeval}. BARO dùng phát hiện điểm thay đổi Bayes trực tuyến để tìm thời điểm bất thường bắt đầu, rồi xếp hạng dịch vụ theo mức lệch của từng chuỗi số liệu so với giai đoạn bình thường \cite{bocpd}. Kết quả của BARO cho biết dịch vụ nào bị lỗi, còn đồ thị sự kiện giải thích chuyện gì đã xảy ra trên dịch vụ đó.
 
-Sau phần xếp hạng tất định, mô hình ngôn ngữ viết báo cáo từ các bằng chứng đã được tổ chức và có thể kiểm chứng thêm bằng một số lời gọi công cụ giới hạn. Báo cáo được kiểm tra cấu trúc và tham chiếu trước khi lưu. Kết quả xếp hạng được lưu riêng nên vẫn còn khi bước viết báo cáo gặp lỗi. Khi mô hình xác nhận nguyên nhân gốc và chọn được một bản sửa phù hợp, bản sửa đó được tự động đưa vào hàng chờ phê duyệt nhưng không bao giờ tự thực thi. Chương \ref{chap:kythuat} trình bày chi tiết các kỹ thuật này.
+Sau phần xếp hạng tất định, mô hình ngôn ngữ viết báo cáo từ các bằng chứng đã được tổ chức và có thể kiểm chứng thêm bằng một số lời gọi công cụ giới hạn. Báo cáo được kiểm tra cấu trúc và tham chiếu trước khi lưu. Kết quả xếp hạng được lưu riêng nên vẫn còn khi bước viết báo cáo gặp lỗi. Khi mô hình xác nhận nguyên nhân gốc và chọn được một bản sửa phù hợp, bản sửa đó được tự động đưa vào hàng chờ phê duyệt. Ở chế độ \texttt{require\_approval} đang dùng trên \texttt{lab1}, bản sửa chỉ được thực thi khi có kỹ sư phê duyệt. Chương \ref{chap:kythuat} trình bày chi tiết các kỹ thuật này.
 \subsection{Kiểm chứng trên bộ bài đánh giá có sẵn}
-Để kiểm chứng một phương pháp phân tích nguyên nhân gốc, cần các sự cố đã biết trước nguyên nhân. AIOpsLab là khung đánh giá do Microsoft Research và các cộng sự công bố tại hội nghị MLSys 2025 \cite{aiopslab}. Khung này dựng các ứng dụng microservice của bộ DeathStarBench lên một cụm Kubernetes, tạo lỗi theo kịch bản có sẵn, sinh tải và chấm câu trả lời bằng hàm chấm đi kèm \cite{deathstarbench}. Một phần lỗi của AIOpsLab được tạo bằng Chaos Mesh, nền tảng chaos engineering cho Kubernetes do CNCF quản lý \cite{chaosmesh,cncfchaos}. K8s-Hub được đánh giá trên các bài định vị lỗi của AIOpsLab, kết quả được trình bày ở Mục \ref{sec:danhgia-rca}.
+Để kiểm chứng một phương pháp phân tích nguyên nhân gốc, cần các sự cố đã biết trước nguyên nhân. AIOpsLab là khung đánh giá do Microsoft Research và các cộng sự công bố tại hội nghị MLSys 2025 \cite{aiopslab}. Khung này dựng các ứng dụng microservice mẫu lên một cụm Kubernetes, trong đó có HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}, rồi tạo lỗi theo kịch bản có sẵn, sinh tải và chấm câu trả lời bằng hàm chấm đi kèm. Một phần lỗi của AIOpsLab được tạo bằng Chaos Mesh, nền tảng chaos engineering cho Kubernetes do CNCF quản lý \cite{chaosmesh,cncfchaos}. K8s-Hub được đánh giá trên các bài định vị lỗi của AIOpsLab, kết quả được trình bày ở Mục \ref{sec:danhgia-rca}.
 
 \section{Kỹ năng, công cụ và khả năng quan sát}
 \subsection{Tái sử dụng quy trình vận hành}
@@ -113,7 +114,7 @@ Log, annotation và nội dung tài nguyên có thể chứa văn bản do ứng
 \label{sec:devops}
 DevOps là tập hợp các nguyên tắc và thực hành nhằm rút ngắn thời gian từ khi thay đổi mã nguồn tới khi thay đổi đó chạy ổn định trên môi trường thật, thông qua tự động hóa, phản hồi nhanh và sự phối hợp giữa phát triển và vận hành \cite{devopshandbook}. Hai thực hành trung tâm của DevOps là tích hợp liên tục và triển khai liên tục.
 
-Tích hợp liên tục (Continuous Integration, CI) yêu cầu các thay đổi được hợp nhất thường xuyên vào nhánh chính. Mỗi lần hợp nhất sẽ kích hoạt quá trình build và kiểm thử tự động để phát hiện lỗi sớm \cite{fowlerci}. Triển khai liên tục (Continuous Delivery/Deployment, CD) mở rộng CI bằng một đường ống (pipeline) tự động đưa bản build đã qua kiểm thử tới môi trường chạy, giúp mỗi phiên bản đều có thể được phát hành một cách lặp lại và tin cậy \cite{contdelivery}. Trong môi trường container, sản phẩm của CI thường là container image được gắn phiên bản và lưu trong registry, còn CD là quá trình cập nhật các tài nguyên Kubernetes để chạy image mới.
+Tích hợp liên tục (Continuous Integration, CI) yêu cầu các thay đổi được hợp nhất thường xuyên vào nhánh chính. Mỗi lần hợp nhất sẽ kích hoạt quá trình build và kiểm thử tự động để phát hiện lỗi sớm \cite{fowlerci}. Chuyển giao và triển khai liên tục (Continuous Delivery/Deployment, CD) mở rộng CI bằng một đường ống (pipeline) tự động đưa bản build đã qua kiểm thử tới môi trường chạy, giúp mỗi phiên bản đều có thể được phát hành một cách lặp lại và tin cậy \cite{contdelivery}. Trong môi trường container, sản phẩm của CI thường là container image được gắn phiên bản và lưu trong registry, còn CD là quá trình cập nhật các tài nguyên Kubernetes để chạy image mới.
 
 GitOps là một cách thực hiện CD cho Kubernetes, trong đó Git là nguồn dữ liệu duy nhất về trạng thái mong muốn của hệ thống. OpenGitOps nêu bốn nguyên tắc của GitOps \cite{opengitops}:
 \begin{itemize}
@@ -127,7 +128,7 @@ So với cách để công cụ CI chạy lệnh triển khai trực tiếp lên
 
 \section{Công nghệ sử dụng và kiến trúc triển khai}
 \subsection{Công nghệ sử dụng}
-K8s-Hub gồm frontend và backend chạy tách biệt, kết nối với cơ sở dữ liệu PostgreSQL, các nhà cung cấp mô hình ngôn ngữ và các nguồn dữ liệu quan sát của cụm. Bảng \ref{tab:cong-nghe} tổng hợp các công nghệ chính cùng phiên bản dùng trong bản đang chạy (commit \texttt{b9d406d}).
+K8s-Hub gồm frontend và backend chạy tách biệt, kết nối với cơ sở dữ liệu PostgreSQL, các nhà cung cấp mô hình ngôn ngữ và các nguồn dữ liệu quan sát của cụm. Bảng \ref{tab:cong-nghe} tổng hợp các công nghệ chính cùng phiên bản dùng trong bản đang chạy trên \texttt{lab1} và các công cụ dùng để đánh giá RCA.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các công nghệ chính của K8s-Hub}\label{tab:cong-nghe}
 \small
@@ -140,11 +141,11 @@ Backend & Python 3.14, FastAPI 0.141, Uvicorn 0.53, Pydantic 2.13 & REST API, SS
 Lưu trữ & PostgreSQL 18, SQLAlchemy 2.0 (async), asyncpg 0.31, Alembic 1.20 & Lưu tài khoản, hội thoại, đề xuất, kết quả chẩn đoán; migration lược đồ.\\
 Trợ lý AI & LangGraph 1.2, LangChain Core 1.6; Groq, Google Gemini, OpenRouter; MCP 2.2 & Điều phối agent, gọi mô hình và công cụ.\\
 Kết nối cụm & kubernetes-asyncio 36.1 & Đọc tài nguyên, dry-run và thực thi thay đổi.\\
-Xếp hạng dịch vụ & fse-baro 0.2.2, RCAEval 1.12.3 (từ commit \texttt{d89d5cc}) & Mã của tác giả BARO cho tầng thứ nhất của RCA.\\
-Phát hiện prompt injection & Llama Prompt Guard 2 86M (revision \texttt{a8ded8e}), Transformers 4.57, PyTorch 2.15 (CPU) & Dịch vụ phân loại do nhóm tự chạy, quét kết quả công cụ trước khi gửi cho mô hình.\\
-Quan sát & Prometheus, Loki, Tempo, Alloy với Beyla; Langfuse 4 (Langfuse Cloud) & Nguồn bằng chứng cho RCA; dấu vết hoạt động LLM.\\
+Xếp hạng dịch vụ & fse-baro 0.2.2, RCAEval 1.12.3 & Mã của tác giả BARO cho tầng thứ nhất của RCA.\\
+Phát hiện prompt injection & Llama Prompt Guard 2 86M, Transformers 4.57, PyTorch 2.15 (CPU) & Dịch vụ phân loại do nhóm tự chạy, quét kết quả công cụ trước khi gửi cho mô hình.\\
+Quan sát & Prometheus, Loki, Tempo, Alloy với Beyla; Langfuse Cloud (SDK Python 4.15) & Nguồn bằng chứng cho RCA; dấu vết hoạt động LLM.\\
 Triển khai & Docker image, Helm, Jenkins, Argo CD, Kubernetes v1.37 & Đóng gói, CI/CD và môi trường chạy.\\
-Đánh giá RCA & AIOpsLab (commit \texttt{576c3f0}), Chaos Mesh 2.8.9 & Bộ bài định vị lỗi có sẵn đáp án và hàm chấm.\\
+Đánh giá RCA & AIOpsLab, Chaos Mesh 2.8.9 & Bộ bài định vị lỗi có sẵn đáp án và hàm chấm.\\
 \bottomrule
 \end{tabularx}
 \normalsize
@@ -154,9 +155,9 @@ Frontend dùng Next.js để tổ chức các trang Chat, Approvals, RCA, Skills
 
 RCA và bộ quét định kỳ chạy ngay trong tiến trình backend, và một phần trạng thái khi chạy cùng luồng SSE được giữ trong bộ nhớ. Vì vậy, backend được triển khai với một worker và một bản sao. Khi backend khởi động lại, các lượt chẩn đoán bị gián đoạn được nhận diện và chuyển sang trạng thái kết thúc phù hợp.
 \subsection{Đóng gói và triển khai}
-Frontend và backend được đóng gói thành hai container image. Khi có commit mới trên nhánh chính, Jenkins chạy kiểm thử, build và đẩy image lên registry, sau đó cập nhật tag image trong một kho GitOps riêng. Argo CD theo dõi kho GitOps, chạy Job migration cơ sở dữ liệu ở pha PreSync rồi đồng bộ các tài nguyên Kubernetes. Nhờ đó, mỗi phiên bản đang chạy đều truy được về commit mã nguồn, image và cấu hình triển khai tương ứng. Chuỗi này đã vận hành thực tế trên máy chủ \texttt{lab1} từ ngày 01/12/2026. Chương \ref{chap:trienkhai} trình bày cấu hình và kết quả chạy thật.
+Frontend và backend được đóng gói thành hai container image. Khi có commit mới trên nhánh chính, Jenkins chạy kiểm thử, build và đẩy image lên registry, sau đó cập nhật tag image trong một kho GitOps riêng. Argo CD theo dõi kho GitOps, chạy Job migration cơ sở dữ liệu ở pha PreSync rồi đồng bộ các tài nguyên Kubernetes. Nhờ đó, mỗi phiên bản đang chạy đều truy được về commit mã nguồn, image và cấu hình triển khai tương ứng. Chuỗi này đã vận hành thực tế trên máy chủ \texttt{lab1}. Chương \ref{chap:trienkhai} trình bày cấu hình và kết quả chạy thật.
 
 \section{Kết luận chương}
-Chương 1 đã trình bày bài toán vận hành ứng dụng trên Kubernetes mà đề tài hướng tới. Khi xử lý sự cố, người vận hành phải kết hợp dữ liệu từ nhiều nguồn và cần một cách tra cứu cụm thuận tiện hơn. Các thay đổi trên cụm cũng cần được kiểm soát chặt chẽ. Từ bài toán đó, K8s-Hub được định hướng với ba nhóm chức năng chính là hội thoại, phê duyệt thay đổi và phân tích nguyên nhân gốc, cùng thư viện kỹ năng, công cụ và khả năng quan sát. Chương cũng giới thiệu các khái niệm DevOps, CI/CD, GitOps và các công nghệ được sử dụng trong hệ thống.
+Chương 1 đã trình bày bài toán vận hành ứng dụng trên Kubernetes mà đề tài hướng tới. Khi xử lý sự cố, người vận hành phải kết hợp dữ liệu từ nhiều nguồn và cần một cách tra cứu cụm thuận tiện hơn. Các thay đổi trên cụm cũng cần được kiểm soát chặt chẽ. Từ bài toán đó, K8s-Hub được định hướng với bốn nhóm chức năng nghiệp vụ là hội thoại, phê duyệt thay đổi, phân tích nguyên nhân gốc và thư viện kỹ năng, công cụ, cùng khả năng quan sát. Chương cũng giới thiệu các khái niệm DevOps, CI/CD, GitOps và các công nghệ được sử dụng trong hệ thống.
 
 Trên cơ sở đó, Chương \ref{chap:phantich} trình bày quá trình phân tích và thiết kế hệ thống, gồm các use case, mô hình lớp, biểu đồ hoạt động và biểu đồ tuần tự.

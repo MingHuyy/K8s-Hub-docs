@@ -19,7 +19,7 @@
 \label{chap:trienkhai}
 Các chương trước đã trình bày phân tích, thiết kế và các kỹ thuật chính của K8s-Hub. Để hoạt động đúng mục tiêu, trợ lý và mô-đun RCA cần một cụm Kubernetes chạy thật và có đủ dữ liệu quan sát. Mỗi thay đổi mã nguồn cũng cần được đưa lên môi trường đó một cách tự động và có kiểm soát. Chương này trình bày quá trình xây dựng môi trường triển khai trên máy chủ \texttt{lab1} và quy trình tích hợp, triển khai liên tục theo mô hình GitOps. Nội dung gồm mô hình triển khai tổng thể, quá trình dựng cụm và cài các dịch vụ nền, hệ thống quan sát, chuỗi CI/CD với Jenkins và Argo CD, và cuối cùng là kết quả vận hành thực tế của chuỗi này.
 
-Số liệu trong chương được đọc trực tiếp trên cụm từ ngày 07 đến ngày 09/12/2026. Phiên bản ứng dụng được mô tả là commit \texttt{b9d406d}, do build Jenkins số 6 triển khai ngày 06/12/2026. Thời gian ghi theo giờ Việt Nam (UTC+7) nếu không ghi chú khác. Mật khẩu, token và khóa bí mật không được đưa vào báo cáo.
+Số liệu trong chương được đọc trực tiếp trên cụm từ ngày 07 đến ngày 14/12/2026. Phiên bản ứng dụng được mô tả là bản đang chạy trên cụm, do build Jenkins số 19 triển khai. Thời gian ghi theo giờ Việt Nam (UTC+7) nếu không ghi chú khác. Mật khẩu, token và khóa bí mật không được đưa vào báo cáo.
 
 \section{Mô hình triển khai tổng thể}
 \label{sec:muctieu-trienkhai}
@@ -43,7 +43,7 @@ Hình \ref{fig:25-infra-lab1} thể hiện hạ tầng triển khai ở mức n�
 \item \textbf{Ứng dụng K8s-Hub:} frontend Next.js, backend FastAPI và sandbox chạy công cụ dòng lệnh.
 \item \textbf{Đánh giá RCA:} Chaos Mesh 2.8.9, dùng để tạo lỗi cho các bài của AIOpsLab (Mục \ref{sec:chaos-mesh}).
 \end{itemize}
-Ngoài cụm, GitHub lưu hai kho mã, GitHub Container Registry (GHCR) lưu image và máy chủ Rancher trong mạng LAN dùng để quản lý cụm. Dịch vụ bên ngoài chỉ gồm các API mô hình ngôn ngữ và Langfuse Cloud, được backend gọi qua HTTPS. Dịch vụ phân loại Prompt Guard 2 là một thành phần của K8s-Hub do nhóm tự vận hành. Từ ngày 13/12/2026, dịch vụ này chạy mô hình offline trên một server riêng của nhóm, ngoài máy chủ \texttt{lab1}, và backend gọi tới qua HTTP trong mạng Tailscale (Mục \ref{sec:pi-trang-thai}). Người quản trị truy cập các giao diện web từ máy trạm qua NodePort.
+Ngoài cụm, GitHub lưu hai kho mã, GitHub Container Registry (GHCR) lưu image và máy chủ Rancher trong mạng LAN dùng để quản lý cụm. Dịch vụ bên ngoài gồm API của các nhà cung cấp mô hình ngôn ngữ (Groq, Google Gemini, OpenRouter), Langfuse Cloud và các máy chủ MCP nếu được đăng ký, được backend gọi qua HTTPS. Dịch vụ phân loại Prompt Guard 2 là một thành phần của K8s-Hub do nhóm tự vận hành. Dịch vụ này chạy mô hình offline trên một server riêng của nhóm, ngoài máy chủ \texttt{lab1}, và backend gọi tới qua HTTP trong mạng Tailscale (Mục \ref{sec:pi-trang-thai}). Người quản trị truy cập các giao diện web từ máy trạm qua NodePort.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/25-infra-lab1.pdf}
@@ -71,7 +71,7 @@ Hình \ref{fig:26-cicd-overview} minh họa luồng từ commit tới ứng dụ
 \Needspace{9\baselineskip}
 Một lần triển khai gồm bảy bước sau:
 \begin{enumerate}
-\item Lập trình viên merge thay đổi vào nhánh \texttt{main}.
+\item Lập trình viên đưa thay đổi lên nhánh \texttt{main}.
 \item Jenkins phát hiện commit mới.
 \item Jenkins kiểm thử, build và đẩy hai image mang tag của commit lên GHCR.
 \item Jenkins commit tag mới vào kho GitOps.
@@ -190,7 +190,7 @@ Hubble & Quan sát luồng mạng do Cilium ghi nhận, phục vụ chẩn đoá
 \end{mapping}
 \end{minipage}\par\medskip
 
-Cụm không dùng Ingress hay LoadBalancer. Mỗi giao diện web được mở qua một NodePort cố định, được liệt kê trong Bảng \ref{tab:nodeports}. Máy trạm quản trị truy cập \texttt{lab1} qua Tailscale, một mạng riêng ảo dựa trên WireGuard \cite{tailscale}, với tên miền \nolinkurl{lab1.taild5cf9f.ts.net}. Lưu lượng giữa máy trạm và máy chủ đã được mã hóa trong mạng riêng ảo, nên các giao diện web chạy HTTP và các cổng này không được mở ra Internet.
+Cụm không dùng Ingress hay LoadBalancer. Mỗi giao diện web được mở qua một NodePort cố định, được liệt kê trong Bảng \ref{tab:nodeports}. Máy trạm quản trị truy cập \texttt{lab1} qua Tailscale, một mạng riêng ảo dựa trên WireGuard \cite{tailscale}, với tên miền \nolinkurl{lab1.taild5cf9f.ts.net}. Vì lưu lượng giữa máy trạm và máy chủ đã được mạng riêng ảo mã hóa, các giao diện web chỉ chạy HTTP. Các cổng này không được mở ra Internet.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các NodePort trên lab1}\label{tab:nodeports}
 \small
@@ -216,7 +216,7 @@ Chaos Dashboard & 32333 & Xem các thí nghiệm tạo lỗi của Chaos Mesh.\\
 \end{minipage}\par\medskip
 \section{Cài đặt các dịch vụ nền}
 \label{sec:dichvunen}
-Các dịch vụ nền được cài bằng Helm. Helm đóng gói các manifest Kubernetes thành chart có tham số, và mỗi lần cài tạo ra một release có lịch sử phiên bản \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Hai thành phần hạ tầng còn lại là CloudNativePG và Tempo, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, phần lớn hạ tầng được quản lý theo cùng cơ chế GitOps với ứng dụng. cert-manager \cite{certmanager} và operator ClickHouse trước đây cũng là Application của Argo CD, phục vụ bản Langfuse tự cài trên cụm. Sau khi hệ thống chuyển sang Langfuse Cloud, hai thành phần này cùng dữ liệu ClickHouse còn lại đã được gỡ khỏi cụm ngày 10/12/2026.
+Các dịch vụ nền được cài bằng Helm. Helm đóng gói các manifest Kubernetes thành chart có tham số, và mỗi lần cài tạo ra một release có lịch sử phiên bản \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Hai thành phần hạ tầng còn lại là CloudNativePG và Tempo, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, ngoài ứng dụng, chỉ CloudNativePG và Tempo được quản lý theo cơ chế GitOps, các thành phần còn lại được cài và nâng cấp trực tiếp bằng Helm. cert-manager \cite{certmanager} và operator ClickHouse trước đây cũng là Application của Argo CD, phục vụ bản Langfuse tự cài trên cụm. Sau khi hệ thống chuyển sang Langfuse Cloud, hai thành phần này cùng dữ liệu ClickHouse còn lại đã được gỡ khỏi cụm ngày 10/12/2026.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các Helm release trên lab1}\label{tab:helm-releases}
 \small
@@ -455,7 +455,7 @@ Detector traces của RCA sử dụng chính quan hệ này. Span cha ở một 
 \caption{Trace của một request hội thoại qua frontend và backend (ảnh chụp Grafana)}\label{fig:screen-grafana-trace}
 \end{figure}
 \subsection{Metrics của cụm và của ứng dụng}
-kube-prometheus-stack cài Prometheus Operator, Prometheus, Alertmanager, Grafana, node-exporter và kube-state-metrics \cite{kps}. Prometheus scrape mỗi 60 giây, giữ dữ liệu 30 ngày hoặc tối đa 90 GB, và chọn mọi ServiceMonitor, PodMonitor, PrometheusRule trong cụm. Bộ nhận remote-write được bật để nhận metrics từ Alloy. Truy vấn \texttt{up} cho thấy Prometheus đang thu thập từ các job \texttt{apiserver}, \texttt{kube-etcd}, \texttt{kube-scheduler}, \texttt{kube-controller-manager}, \texttt{coredns}, \texttt{kubelet}, \texttt{node-exporter}, \texttt{kube-state-metrics}, \texttt{loki/loki}, \texttt{tempo}, \texttt{beyla} và \texttt{k8s-hub-backend}. Bảng \ref{tab:observability} tổng hợp vai trò của các kho dữ liệu quan sát.
+kube-prometheus-stack cài Prometheus Operator, Prometheus, Alertmanager, Grafana, node-exporter và kube-state-metrics \cite{kps}. Chu kỳ scrape mặc định của Prometheus là 60 giây, riêng một số ServiceMonitor đặt chu kỳ ngắn hơn, như cAdvisor của kubelet 10 giây và backend K8s-Hub 30 giây. Prometheus giữ dữ liệu 30 ngày hoặc tối đa 90 GB, và chọn mọi ServiceMonitor, PodMonitor, PrometheusRule trong cụm. Bộ nhận remote-write được bật để nhận metrics từ Alloy. Truy vấn \texttt{up} cho thấy Prometheus đang thu thập từ các job \texttt{apiserver}, \texttt{kube-etcd}, \texttt{kube-scheduler}, \texttt{kube-controller-manager}, \texttt{coredns}, \texttt{kubelet}, \texttt{node-exporter}, \texttt{kube-state-metrics}, \texttt{loki/loki}, \texttt{tempo}, \texttt{beyla} và \texttt{k8s-hub-backend}. Bảng \ref{tab:observability} tổng hợp vai trò của các kho dữ liệu quan sát.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các kho dữ liệu quan sát trên lab1}\label{tab:observability}
 \begin{mapping}
@@ -474,7 +474,7 @@ Chart của ứng dụng khai báo một ServiceMonitor để Prometheus scrape 
 \caption{Prometheus scrape metrics của backend qua ServiceMonitor (ảnh chụp)}\label{fig:screen-prom-targets}
 \end{figure}
 \subsection{Kích hoạt RCA từ cảnh báo}
-Ngoài việc người dùng yêu cầu phân tích trong giao diện, RCA còn được kích hoạt tự động khi Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend. Cơ chế này được dựng trong namespace \texttt{rca-lab}, nơi bộ đánh giá \texttt{rca\_eval} của dự án tạo các lỗi có nhãn để đo độ chính xác của RCA. Bảng \ref{tab:rca-rules} liệt kê các luật cảnh báo trong PrometheusRule \texttt{rca-lab-fast}. Luật mặc định của kube-prometheus-stack chờ 15 phút trước khi cảnh báo. Các luật trong bảng kích hoạt sau 1 đến 2 phút để mỗi kịch bản đánh giá không kéo dài.
+Ngoài việc người dùng yêu cầu phân tích trong giao diện, RCA còn được kích hoạt tự động khi Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend. Cơ chế này được dựng và thử trong namespace \texttt{rca-lab}. Bảng \ref{tab:rca-rules} liệt kê các luật cảnh báo trong PrometheusRule \texttt{rca-lab-fast}. Luật mặc định của kube-prometheus-stack chờ 15 phút trước khi cảnh báo. Các luật trong bảng kích hoạt sau 1 đến 2 phút để lượt chẩn đoán bắt đầu sớm sau khi lỗi xuất hiện.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Luật cảnh báo kích hoạt RCA trong namespace rca-lab}\label{tab:rca-rules}
 \begin{bang}{Cảnh báo}{Điều kiện}
@@ -510,7 +510,7 @@ spec:
 \end{lstlisting}
 \subsection{Môi trường tạo lỗi bằng Chaos Mesh}
 \label{sec:chaos-mesh}
-Một phần các bài của bộ AIOpsLab dùng để đánh giá RCA (Mục \ref{sec:danhgia-rca}) tạo lỗi bằng Chaos Mesh, như làm Pod hỏng, dừng container, mất gói và trễ mạng. Vì vậy, nhóm cài Chaos Mesh 2.8.9 lên \texttt{lab1} bằng chart \texttt{chaos-mesh/chaos-mesh}, vào namespace \texttt{chaos-mesh} \cite{chaosmesh}. Chaos Mesh gồm ba thành phần. Thành phần thứ nhất là controller-manager, theo dõi các tài nguyên thí nghiệm như StressChaos, PodChaos, NetworkChaos và điều phối việc tạo lỗi. Thành phần thứ hai là chaos-daemon, chạy trên mỗi nút dưới dạng DaemonSet có đặc quyền và dùng socket của containerd để tìm container cần tạo lỗi. Thành phần thứ ba là Chaos Dashboard, giao diện web ở NodePort 32333. Đoạn mã \ref{lst:chaos-values} là các giá trị chính dùng khi cài và chú thích của namespace được phép tạo lỗi.
+Ba trong mười bài của bộ AIOpsLab dùng để đánh giá RCA (Mục \ref{sec:danhgia-rca}) tạo lỗi bằng Chaos Mesh, gồm làm Pod không phục vụ được và dừng container. Vì vậy, nhóm cài Chaos Mesh 2.8.9 lên \texttt{lab1} bằng chart \texttt{chaos-mesh/chaos-mesh}, vào namespace \texttt{chaos-mesh} \cite{chaosmesh}. Chaos Mesh gồm ba thành phần. Thành phần thứ nhất là controller-manager, theo dõi các tài nguyên thí nghiệm như StressChaos, PodChaos, NetworkChaos và điều phối việc tạo lỗi. Thành phần thứ hai là chaos-daemon, chạy trên mỗi nút dưới dạng DaemonSet có đặc quyền và dùng socket của containerd để tìm container cần tạo lỗi. Thành phần thứ ba là Chaos Dashboard, giao diện web ở NodePort 32333. Đoạn mã \ref{lst:chaos-values} là các giá trị chính dùng khi cài và chú thích của namespace được phép tạo lỗi.
 \begin{lstlisting}[language={},caption={Giá trị cài Chaos Mesh và namespace được phép tạo lỗi},label={lst:chaos-values}]
 controllerManager:
   replicaCount: 1
@@ -535,7 +535,7 @@ metadata:
 
 Chaos-daemon có quyền can thiệp vào mọi container trên nút. Vì vậy, Chaos Mesh được cài với tùy chọn \texttt{enableFilterNamespace}. Khi bật tùy chọn này, Chaos Mesh chỉ tạo lỗi trong các namespace có chú thích \texttt{chaos-mesh.org/inject=enabled}. Trên \texttt{lab1}, chỉ namespace của ứng dụng thử nghiệm (\texttt{test-hotel-reservation} hoặc \texttt{test-social-network}) được gắn chú thích này trong lúc chạy một bài, nên các thí nghiệm không thể tác động tới \texttt{k8s-hub}, \texttt{monitoring} hay các namespace khác. Controller chỉ chạy một bản sao vì cụm chỉ có một nút, còn máy chủ DNS của Chaos Mesh không được cài vì đánh giá không dùng lỗi DNS.
 
-Các ứng dụng bị tạo lỗi là HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}. AIOpsLab dựng ứng dụng trong namespace riêng ở đầu mỗi bài và xóa namespace khi bài kết thúc \cite{aiopslab}. Beyla tự thu metrics của các dịch vụ này như với các namespace khác, nên RCA có đủ dữ liệu mà không cần sửa ứng dụng. Chaos Mesh và các ứng dụng thử nghiệm chỉ phục vụ đánh giá và không thuộc hệ thống K8s-Hub, nên không có trong Hình \ref{fig:25-infra-lab1}. Quy trình và kết quả đánh giá được trình bày ở Mục \ref{sec:danhgia-rca}.
+Các ứng dụng bị tạo lỗi là HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}. AIOpsLab dựng ứng dụng trong namespace riêng ở đầu mỗi bài và xóa namespace khi bài kết thúc \cite{aiopslab}. Beyla tự gắn vào các dịch vụ này như với các namespace khác mà không cần sửa ứng dụng. Riêng HotelReservation, Beyla không đọc được request HTTP và gRPC, nên các bài trên ứng dụng này không có metrics HTTP và cạnh gọi giữa dịch vụ. Chaos Mesh được vẽ trong nhóm Đánh giá RCA của Hình \ref{fig:25-infra-lab1}. Các ứng dụng thử nghiệm chỉ tồn tại trong lúc chạy một bài và không thuộc hệ thống K8s-Hub, nên không có trong hình. Quy trình và kết quả đánh giá được trình bày ở Mục \ref{sec:danhgia-rca}.
 \subsection{Kết nối hệ thống quan sát với backend}
 Backend nhận địa chỉ các kho dữ liệu quan sát qua biến môi trường trong ConfigMap do Helm chart tạo. Mọi địa chỉ đều là tên DNS nội bộ, không đi qua NodePort. Bảng \ref{tab:obs-backend} đối chiếu từng nguồn với nhóm detector của RCA đã trình bày ở Chương \ref{chap:kythuat}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
