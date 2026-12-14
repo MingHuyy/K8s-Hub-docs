@@ -999,3 +999,15 @@ RÚT GỌN MỨC VỪA THEO VAI CỦA TỪNG CHƯƠNG (14/12/2026, khuya)
   sau đoạn văn về tag image để trang 116 không trống nửa dưới.
 - Biên dịch 156 trang (2 bìa, 16 La Mã, 137 nội dung, 1 trang trắng), 48 hình, 52 bảng, 15 đoạn mã, 1 thuật toán,
   56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ; mọi tham chiếu và trích dẫn hợp lệ.
+
+MỤC 4.10 VIẾT NGẮN, KHÔNG GHI NGÀY GIỜ (14/12/2026, khuya)
+- Người dùng yêu cầu Mục 4.10 ngắn gọn, không nêu ngày giờ, giữ các ảnh chụp. Bỏ Bảng các lần triển khai (8 build,
+  thời điểm đồng bộ), Bảng các giai đoạn của build số 19 (mốc giờ), Đoạn mã git log của kho GitOps, đoạn nguyên nhân
+  khởi chạy từng build và các con số theo khoảng thời gian (1.585 request trong 24 giờ, 886 request trong 7 ngày). Dữ
+  liệu gốc vẫn ở các mục trước của tệp này và trong CLAUDE.md (Lịch sử CI/CD thành công).
+- Giữ: tám phiên bản đã triển khai; build số 19 do Branch indexing; 599 test đạt; build và đẩy image chiếm phần lớn
+  thời gian; commit GitOps a5dcd84 do k8s-hub-ci tạo, Argo CD tự đồng bộ; cả chuỗi khoảng 20 phút không thao tác thủ
+  công; commit chỉ đổi cấu hình (Prompt Guard 2) cũng tự đồng bộ; Job PreSync rồi 11 tài nguyên; Recreate và
+  RollingUpdate; trạng thái sau triển khai; ba luồng Hubble. Năm ảnh giữ nguyên.
+- Câu ở Mục 4.8 bỏ phần trỏ tới đoạn mã git log. Biên dịch 154 trang (135 nội dung), 48 hình, 50 bảng, 14 đoạn mã;
+  không Overfull, 2 Underfull nhẹ.

@@ -98,8 +98,9 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   không ghi địa chỉ hay tên máy.
 - **14/12/2026**: phần văn bản **không dẫn mã commit và ngày** (ví dụ "commit b9d406d", "ngày 11/12/2026, từ 06:53
   đến 09:24"). Mục 3.11 bỏ tiểu mục "Điều chỉnh K8s-Hub trong quá trình chạy" (Bảng các lần sửa), Mục Kết quả viết
-  ngắn, chỉ nêu kết quả và giải thích vài điểm. Mã commit chỉ còn ở phần kết quả CI/CD của Chương 4 (bảng build, tag
-  image, git log, ảnh) và trong tài liệu tham khảo; nếu người dùng muốn bỏ cả ở đó thì hỏi lại.
+  ngắn, chỉ nêu kết quả và giải thích vài điểm. Mã commit chỉ còn ở phần kết quả CI/CD của Chương 4 (build số 19, tag
+  image, ảnh) và trong tài liệu tham khảo; nếu người dùng muốn bỏ cả ở đó thì hỏi lại. Từ khuya 14/12, **Mục 4.10
+  viết ngắn, không nêu ngày giờ**, giữ năm ảnh chụp; không còn bảng lịch sử build, bảng mốc giờ build 19, đoạn mã git log.
 - **14/12/2026 (đêm)**: văn phong theo **skill `van-phong-do-an`** (`.claude/skills/van-phong-do-an/`), đóng gói từ
   quyển mẫu; dùng skill này mỗi khi viết hoặc rà báo cáo. **Chương 4 giữ mọi đoạn mã cấu hình.** Chỉ mô tả thành phần
   đang có trên cụm, không kể thành phần đã gỡ.
@@ -367,10 +368,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 14/12/2026 (khuya): 156 trang (2 bìa, 16 La Mã, 137 nội dung, 1 trang trắng cuối), 48 hình, 52 bảng, 15 đoạn
-mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 3 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
+Cập nhật 14/12/2026 (khuya): 154 trang (2 bìa, 16 La Mã, 135 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
+mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–95, tệp
-`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–130, Kết luận 131–132, Tài liệu tham khảo 133–137. Các đoạn dưới đây là lịch sử của các bản trước.
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–128 (Mục 4.10 kết quả CI/CD 123–127), Kết luận 129–130, Tài liệu tham khảo 131–135. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -966,3 +967,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   Người dùng đồng ý: 6 chú thích đoạn mã bỏ ngoặc (Alloy, Beyla thành "Một phần cấu hình…", values lab1 thành "Phần không
   chứa bí mật của tệp giá trị môi trường lab1"), 2 chú thích bảng bỏ "(năm 2026)", "(11/12/2026)". Chú thích không còn
   ghi chú trong ngoặc, trừ "(Level 0)" và "(1NF)…(3NF)" như mẫu. Ngoặc trong văn xuôi (38 chỗ trỏ mục/chương) chưa sửa.
+- **14/12/2026 (khuya, sau nữa)**: Người dùng yêu cầu Mục 4.10 ngắn gọn, không nêu ngày giờ, giữ ảnh chụp. Viết lại
+  4.10 thành ba tiểu mục (Build và lịch sử triển khai, Đồng bộ trên cụm, Kiểm tra sau triển khai) quanh năm ảnh; bỏ
+  Bảng các lần triển khai, Bảng các giai đoạn build số 19, Đoạn mã git log GitOps. Biên dịch 154 trang, 50 bảng, 14 đoạn mã.
