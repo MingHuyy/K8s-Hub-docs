@@ -32,6 +32,13 @@ Biểu diễn trung gian & Thực thể, sự kiện kèm bằng chứng, quan h
 \end{mapping}
 \end{minipage}\par\medskip
 
+Hình \ref{fig:56-hd-pipeline-rca} mô tả luồng xử lý của pipeline phân tích nguyên nhân gốc, bao gồm các bước xác định phạm vi, chạy detector, xếp hạng dịch vụ bằng Multi-source BARO, dựng đồ thị nhân quả, xếp hạng nguyên nhân và lưu kết quả. Kết quả của pipeline là ba nguyên nhân đứng đầu, được lưu ngay khi lượt chẩn đoán hoàn tất. Mô hình ngôn ngữ chỉ chạy khi có yêu cầu báo cáo. Mô hình đọc lại ba nguyên nhân này để nhận định và chọn nguyên nhân gốc, nhưng không thay đổi thứ hạng. Khác với biểu đồ hoạt động ở Hình \ref{fig:39-hd-chan-doan} mô tả thao tác của người dùng, hình này mô tả các bước bên trong pipeline.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/56-hd-pipeline-rca.pdf}
+\caption{Biểu đồ hoạt động của pipeline phân tích nguyên nhân gốc}\label{fig:56-hd-pipeline-rca}
+\end{figure}
+
 Mỗi quan hệ trong đồ thị là một giả thuyết nhân quả phù hợp với luật và bằng chứng đã thu được, chưa phải kết luận chắc chắn. Nguyên nhân thật có thể không có trong đồ thị nếu chưa có bộ phát hiện (detector) nào nhận diện được nó, hoặc dữ liệu liên quan đã quá thời gian lưu trữ. Vì vậy, kết quả luôn đi kèm chuỗi bằng chứng và cảnh báo về mức độ bao phủ dữ liệu để kỹ sư tự đánh giá.
 
 \section{Điều phối trợ lý hội thoại}
@@ -303,7 +310,7 @@ AIOpsLab chạy trên máy phát triển trong một container Linux (Python 3.1
   \item Bước 2: gọi API của K8s-Hub để tạo một lượt chẩn đoán cho namespace của ứng dụng với cửa sổ 6 phút, có bước kiểm chứng và viết báo cáo bằng mô hình \texttt{openai/gpt-oss-120b} qua OpenRouter.
   \item Bước 3: nộp tên dịch vụ của nguyên nhân hạng 1. Nguyên nhân nằm trên Pod được quy về Deployment sở hữu Pod đó.
 \end{itemize}
-Tác nhân chỉ gọi API giống như giao diện web, nên hệ thống được đánh giá chính là bản K8s-Hub đang chạy trên \texttt{lab1} \cite{evalaiopslab}. Câu trả lời nộp cho AIOpsLab là kết quả của phần tất định. Dịch vụ của nguyên nhân gốc mà báo cáo của mô hình kết luận được chấm thêm bằng các hàm so khớp của AIOpsLab, theo cùng công thức với hàm chấm định vị.
+Tác nhân chỉ gọi API giống như giao diện web, nên hệ thống được đánh giá chính là bản K8s-Hub đang chạy trên \texttt{lab1} \cite{evalaiopslab}. Câu trả lời nộp cho AIOpsLab là dịch vụ của nguyên nhân hạng 1 do thuật toán xếp hạng, không phụ thuộc vào báo cáo của mô hình ngôn ngữ. Nguyên nhân gốc mà báo cáo chọn được chấm thêm bằng các hàm so khớp của AIOpsLab, theo cùng công thức với hàm chấm định vị, để xem phần bổ sung này có đúng hay không.
 \subsection{Thiết lập trên lab1}
 AIOpsLab được viết cho cụm do chính nó tạo, nên một số bước cài đặt được thay khi chạy. Mã nguồn của AIOpsLab không bị sửa. Các thay đổi gồm:
 \begin{itemize}
@@ -317,33 +324,65 @@ AIOpsLab được viết cho cụm do chính nó tạo, nên một số bước 
 \end{itemize}
 Trong thời gian đánh giá, Jenkins được tạm dừng để giải phóng tài nguyên. Trước mỗi bài, script chờ mức áp lực I/O của nút (trung bình 60 giây) xuống dưới 35\% và namespace của bài trước đã được xóa.
 \subsection{Kết quả}
-Mỗi bài được chạy một lần. Bảng \ref{tab:aiopslab-ket-qua} trình bày kết quả của từng bài. Cột Điểm là kết quả do hàm chấm của AIOpsLab ghi lại. Cột LLM chọn là hạng của nguyên nhân gốc mà mô hình kết luận trong báo cáo. Cột Điểm LLM là điểm của dịch vụ chứa nguyên nhân đó, tính bằng cùng công thức với hàm chấm định vị.
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Kết quả của K8s-Hub trên mười bài định vị lỗi}\label{tab:aiopslab-ket-qua}
-\small
-\begin{tabularx}{\textwidth}{@{}lY>{\raggedright\arraybackslash}p{0.2\textwidth}crcc@{}}
+Mỗi bài được chạy một lần. Kết quả gồm hai phần tách biệt. Phần chính là danh sách ba nguyên nhân đứng đầu do thuật toán xếp hạng, và câu trả lời nộp cho AIOpsLab là dịch vụ của nguyên nhân hạng 1. Phần bổ sung là báo cáo của mô hình ngôn ngữ. Mô hình chỉ đọc lại các nguyên nhân mà thuật toán đã chọn, đưa ra nhận định cho từng nguyên nhân và chọn một nguyên nhân làm nguyên nhân gốc. Báo cáo không thay đổi thứ hạng và không thay đổi câu trả lời đã nộp.
+
+\topic{Kết quả của thuật toán xếp hạng}
+Bảng \ref{tab:aiopslab-ket-qua} trình bày ba nguyên nhân đứng đầu của từng bài. Mỗi ô ghi loại sự kiện ở dòng trên, loại đối tượng và dịch vụ chứa sự kiện ở dòng dưới. Cột Điểm là kết quả do hàm chấm của AIOpsLab ghi lại cho câu trả lời đã nộp.
+{\small
+\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.235\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.225\textwidth}cr@{}}
+\caption{Ba nguyên nhân đứng đầu do thuật toán xếp hạng trên mười bài}\label{tab:aiopslab-ket-qua}\\
 \toprule
-\textbf{Bài} & \textbf{Nguyên nhân hạng 1} & \textbf{Câu trả lời} & \textbf{Điểm} & \textbf{TTL (s)} & \textbf{LLM chọn} & \textbf{Điểm LLM}\\
+\textbf{Bài} & \textbf{Hạng 1} & \textbf{Hạng 2} & \textbf{Hạng 3} & \textbf{Điểm} & \textbf{TTL (s)}\\
 \midrule
-B1 & \texttt{ServiceChange} trên Service & \texttt{user-service} & 100\% & 254 & hạng 1 & 100\%\\
-B2 & \texttt{ServiceChange} trên Service & \texttt{text-service} & 100\% & 137 & hạng 1 & 100\%\\
-B3 & \texttt{ServiceChange} trên Service & \path{post-storage-service} & 100\% & 177 & hạng 1 & 100\%\\
-B4 & \texttt{ScaleChange} trên Deployment & \texttt{user-service} & 100\% & 220 & hạng 1 & 100\%\\
-B5 & \texttt{Rollout} trên Deployment & \texttt{user-service} & 100\% & 144 & hạng 2 & 100\%\\
-B6 & \texttt{Rollout} trên Deployment & \texttt{geo} & 100\% & 234 & hạng 1 & 100\%\\
-B7 & \texttt{Rollout} trên Deployment & \texttt{profile} & 100\% & 271 & không chọn & 0\%\\
-B8 & \texttt{ContainerConfigError} trên Pod & \texttt{user} & 100\% & 168 & hạng 1 & 100\%\\
-B9 & \texttt{ContainerConfigError} trên Pod & \texttt{user} & 100\% & 159 & hạng 1 & 100\%\\
-B10 & \texttt{CrashLoop} trên Pod & \texttt{geo} & 100\% & 218 & hạng 1 & 100\%\\
+\endfirsthead
+\toprule
+\textbf{Bài} & \textbf{Hạng 1} & \textbf{Hạng 2} & \textbf{Hạng 3} & \textbf{Điểm} & \textbf{TTL (s)}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+B1 & \texttt{ServiceChange}\newline Service \path{user-service} & \texttt{MetricAnomaly}\newline Workload \path{url-shorten-service} & \texttt{MetricAnomaly}\newline Workload \path{user-memcached} & 100\% & 254\\
+B2 & \texttt{ServiceChange}\newline Service \path{text-service} & \texttt{MetricAnomaly}\newline Workload \path{compose-post-service} & \texttt{MetricAnomaly}\newline Workload \path{unique-id-service} & 100\% & 137\\
+B3 & \texttt{ServiceChange}\newline Service \path{post-storage-service} & \texttt{MetricAnomaly}\newline Workload \path{user-memcached} & \texttt{MetricAnomaly}\newline Workload \path{compose-post-service} & 100\% & 177\\
+B4 & \texttt{ScaleChange}\newline Workload \path{user-service} & \texttt{MetricAnomaly}\newline Workload \path{compose-post-service} & \texttt{MetricAnomaly}\newline Workload \path{user-mention-service} & 100\% & 220\\
+B5 & \texttt{Rollout}\newline Workload \path{user-service} & \texttt{Unschedulable}\newline Pod \path{user-service} & \texttt{ServiceNoEndpoints}\newline Service \path{user-service} & 100\% & 144\\
+B6 & \texttt{Rollout}\newline Workload \texttt{geo} & \texttt{RestartSpike}\newline Pod \texttt{geo} & -- & 100\% & 234\\
+B7 & \texttt{Rollout}\newline Workload \texttt{profile} & -- & -- & 100\% & 271\\
+B8 & \texttt{ContainerConfigError}\newline Pod \texttt{user} & \texttt{CrashLoop}\newline Pod \texttt{user} & \texttt{RestartSpike}\newline Pod \texttt{user} & 100\% & 168\\
+B9 & \texttt{ContainerConfigError}\newline Pod \texttt{user} & \texttt{CrashLoop}\newline Pod \texttt{user} & -- & 100\% & 159\\
+B10 & \texttt{CrashLoop}\newline Pod \texttt{geo} & \texttt{RestartSpike}\newline Pod \texttt{geo} & -- & 100\% & 218\\
+\end{longtable}}
+
+Ở cả mười bài, dịch vụ của nguyên nhân hạng 1 trùng với đáp án ở Bảng \ref{tab:aiopslab-bai}. Vì vậy, mọi câu trả lời đều đạt 100\% và được AIOpsLab tính là thành công. Loại sự kiện ở hạng 1 cũng khớp với cách lỗi được tạo. Ở ba bài đổi cổng đích, hạng 1 là sự kiện \texttt{ServiceChange} trên chính Service bị sửa, dù triệu chứng của B1 chỉ xuất hiện ở \texttt{nginx-thrift}, dịch vụ phía trước nhận yêu cầu. Ở B4 là sự kiện giảm số bản sao về 0, còn ở B5, B6 và B7 là sự kiện \texttt{Rollout} vì Deployment bị tạo lại hoặc đổi image. Ở ba bài dùng Chaos Mesh, hạng 1 là trạng thái lỗi của chính Pod bị tác động.
+
+Các nguyên nhân hạng 2 và hạng 3 có hai dạng. Ở B1 đến B4, đó là sự kiện \texttt{MetricAnomaly} của các dịch vụ khác. Đây là các dịch vụ mà Multi-source BARO thấy số liệu thay đổi nhưng không nút gốc nào của đồ thị giải thích được, nên luôn được xếp sau các nguyên nhân có trong đồ thị (Mục \ref{sec:baro}). Ở các bài còn lại, đó là các sự kiện khác trên cùng dịch vụ bị lỗi, như Pod không được xếp lịch và Service không còn endpoint ở B5, hay Pod khởi động lại nhiều lần ở B6, B8, B9 và B10. Bài B6, B7, B9 và B10 có ít hơn ba nguyên nhân vì đồ thị chỉ có một hoặc hai nút gốc.
+
+TTL của mười bài từ 137 đến 271 giây, trung bình 198 giây, trong đó có 120 giây chờ của tác nhân.
+
+\topic{Báo cáo của mô hình ngôn ngữ}
+Bảng \ref{tab:aiopslab-llm} trình bày phần bổ sung của báo cáo. Với mỗi nguyên nhân trong Bảng \ref{tab:aiopslab-ket-qua}, mô hình đưa ra một trong ba nhận định là xác nhận, bác bỏ hoặc chưa rõ, rồi chọn một nguyên nhân làm nguyên nhân gốc. Dịch vụ của nguyên nhân được chọn được chấm thêm bằng cùng công thức với hàm chấm định vị, chỉ để tham khảo.
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\captionof{table}{Nhận định của báo cáo do mô hình ngôn ngữ viết}\label{tab:aiopslab-llm}
+\small
+\begin{tabularx}{\textwidth}{@{}lYYYcc@{}}
+\toprule
+\textbf{Bài} & \textbf{Hạng 1} & \textbf{Hạng 2} & \textbf{Hạng 3} & \textbf{Nguyên nhân gốc} & \textbf{Điểm}\\
+\midrule
+B1 & xác nhận & bác bỏ & chưa rõ & hạng 1 & 100\%\\
+B2 & xác nhận & xác nhận & xác nhận & hạng 1 & 100\%\\
+B3 & xác nhận & chưa rõ & bác bỏ & hạng 1 & 100\%\\
+B4 & xác nhận & xác nhận & xác nhận & hạng 1 & 100\%\\
+B5 & chưa rõ & xác nhận & xác nhận & hạng 2 & 100\%\\
+B6 & xác nhận & xác nhận & -- & hạng 1 & 100\%\\
+B7 & chưa rõ & -- & -- & không chọn & 0\%\\
+B8 & xác nhận & xác nhận & xác nhận & hạng 1 & 100\%\\
+B9 & xác nhận & xác nhận & -- & hạng 1 & 100\%\\
+B10 & xác nhận & xác nhận & -- & hạng 1 & 100\%\\
 \bottomrule
 \end{tabularx}
 \normalsize
 \end{minipage}\par\medskip
 
-K8s-Hub trả lời đúng cả mười bài. Mọi bài đều đạt 100\% và được AIOpsLab tính là thành công. Loại sự kiện ở hạng 1 cũng khớp với cách lỗi được tạo. Ở ba bài đổi cổng đích, nguyên nhân hạng 1 là sự kiện \texttt{ServiceChange} trên chính Service bị sửa, dù triệu chứng của B1 chỉ xuất hiện ở \texttt{nginx-thrift}, dịch vụ phía trước nhận yêu cầu. Ở B4 là sự kiện giảm số bản sao về 0, còn ở B5, B6 và B7 là sự kiện \texttt{Rollout} vì Deployment bị tạo lại hoặc đổi image. Ở ba bài dùng Chaos Mesh, nguyên nhân hạng 1 là trạng thái lỗi của chính Pod bị tác động.
-
-Báo cáo của mô hình ngôn ngữ kết luận đúng dịch vụ ở 9/10 bài. Ở B5, mô hình chọn nguyên nhân hạng 2, nhưng nguyên nhân này cũng thuộc \texttt{user-service} nên điểm vẫn là 100\%. Ở B7, mô hình không chọn nguyên nhân gốc vì Pod mới của \texttt{profile} vẫn chạy và không khởi động lại, trong khi mô hình không đọc log của Pod này. Đây là lý do phần xếp hạng tất định được lưu và hiển thị riêng với báo cáo.
-
-TTL của mười bài từ 137 đến 271 giây, trung bình 198 giây, trong đó có 120 giây chờ của tác nhân. Bước viết báo cáo mất trung bình 33 giây.
+Báo cáo chọn đúng dịch vụ ở 9/10 bài. Ở B5, mô hình chọn nguyên nhân hạng 2 là Pod không được xếp lịch, nhưng nguyên nhân này cùng thuộc \texttt{user-service} nên vẫn đúng dịch vụ. Ở B7, mô hình đánh giá nguyên nhân duy nhất là chưa rõ và không chọn nguyên nhân gốc. Pod mới của \texttt{profile} vẫn chạy và không khởi động lại, trong khi mô hình không đọc log của Pod này. Câu trả lời đã nộp của B7 vẫn đúng vì nó là kết quả của thuật toán xếp hạng. Đây là lý do thứ hạng của thuật toán được lưu và hiển thị riêng với báo cáo. Bước viết báo cáo mất trung bình 33 giây.
 
 Đánh giá này còn một số giới hạn. Thứ nhất, số bài còn ít, mỗi bài chỉ chạy một lần và chỉ gồm nhiệm vụ định vị trên hai ứng dụng. Thứ hai, một số luật của K8s-Hub được bổ sung sau khi quan sát chính các bài này, nên kết quả trên các ứng dụng khác có thể thấp hơn. Thứ ba, các lỗi mạng của HotelReservation chưa được đánh giá vì Beyla không đọc được request của ứng dụng này. Cuối cùng, \texttt{lab1} là cụm một nút, nên các bài cần nhiều nút hoặc nhiều tài nguyên chưa được chạy.

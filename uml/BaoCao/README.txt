@@ -20,8 +20,8 @@ tools/build_vp_report.py
   Khai báo BC 14 (triển khai), BC 53 (ORM) và BC 54 (ERD). Sinh bao-cao-native.xml, diagram-index.json và
   diagram-list.txt.
 tools/build_vp_ch2.py
-  Khai báo BC 30–52 của Chương 2 theo kiểu hình của quyển mẫu và BC 55 (biểu đồ hoạt động của Mục 3.12, dùng
-  cùng lớp Act). Sinh bao-cao-ch2-native.xml.
+  Khai báo BC 30–52 của Chương 2 theo kiểu hình của quyển mẫu và BC 55, BC 56 (biểu đồ hoạt động của Mục 3.12 và
+  của pipeline RCA ở Mục 3.1, dùng cùng lớp Act). Sinh bao-cao-ch2-native.xml.
 tools/build_vp_ch4.py
   Khai báo BC 25–29 của Chương 4. Sinh bao-cao-ch4-native.xml.
 tools/reference-project.xml
@@ -51,7 +51,7 @@ PlantUML/
 ../_backup/
   Các bản K8s-Hub.vpp trước mỗi lần thêm sơ đồ hoặc dựng lại. Chỉ có trên máy, không commit.
 
-Chương 2 dùng BC 30–52, sơ đồ ORM BC 53, sơ đồ ERD BC 54 và sơ đồ triển khai BC 14. Chương 3 dùng BC 55.
+Chương 2 dùng BC 30–52, sơ đồ ORM BC 53, sơ đồ ERD BC 54 và sơ đồ triển khai BC 14. Chương 3 dùng BC 56 (Hình 3.1) và BC 55.
 Chương 4 dùng BC 25–29. Ngày 13/12/2026 BC 53, 54 thêm ba cột của migration d28a6c9e4102 (plan_digest,
 hai cột security_flags).
 BC 16–19, 23–24 (năm ERD theo nhóm bảng) đã bỏ ngày 11/12/2026, thay bằng BC 53 và BC 54 vẽ cả 19 bảng như
@@ -101,4 +101,5 @@ BC 52 - Package frontend
 BC 53 - Sơ đồ ORM
 BC 54 - Sơ đồ ERD
 BC 55 - HĐ Kiểm soát dữ liệu công cụ và đề xuất thay đổi
+BC 56 - HĐ Pipeline phân tích nguyên nhân gốc
 (UC: use case, HĐ: hoạt động, TT: tuần tự, TTh: trạng thái.)

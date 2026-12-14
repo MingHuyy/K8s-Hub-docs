@@ -100,6 +100,9 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   đến 09:24"). Mục 3.11 bỏ tiểu mục "Điều chỉnh K8s-Hub trong quá trình chạy" (Bảng các lần sửa), Mục Kết quả viết
   ngắn, chỉ nêu kết quả và giải thích vài điểm. Mã commit chỉ còn ở phần kết quả CI/CD của Chương 4 (bảng build, tag
   image, git log, ảnh) và trong tài liệu tham khảo; nếu người dùng muốn bỏ cả ở đó thì hỏi lại.
+- **14/12/2026 (tối)**: **kết quả của RCA là ba nguyên nhân đầu do thuật toán xếp hạng**; câu trả lời nộp AIOpsLab là
+  hạng 1. Báo cáo LLM chỉ là **phần bổ sung** (nhận định, chọn nguyên nhân gốc, không đổi thứ hạng) và được trình bày
+  tách riêng (Bảng 3.6 thuật toán, Bảng 3.7 LLM). Chương 3 có biểu đồ hoạt động của pipeline RCA (BC 56, Hình 3.1).
 
 ## Quy tắc thường trực
 
@@ -202,11 +205,11 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 
 ## Quy ước sơ đồ (Visual Paradigm)
 
-- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **56**. BC 01–13,
+- Sơ đồ là phần tử UML gốc trong `uml/K8s-Hub.vpp`, tên `BC NN - Tên`. Sơ đồ mới đánh số tiếp từ **57**. BC 01–13,
   15, 20–22 (Chương 2 cũ) đã bỏ ngày 09/12/2026, BC 16–19, 23, 24 (năm ERD theo nhóm bảng) bỏ ngày
   11/12/2026; số của chúng không dùng lại.
-- Cả 32 hình (BC 14, 25–55) đều vẽ trong VP theo cùng một cách (BC 55 của Mục 3.12 nằm trong `build_vp_ch2.py`, hàm
-  `bc55`, vì dùng lớp `Act` của biểu đồ hoạt động có làn):
+- Cả 33 hình (BC 14, 25–56) đều vẽ trong VP theo cùng một cách (BC 55 của Mục 3.12 và BC 56 pipeline RCA của Mục 3.1
+  nằm trong `build_vp_ch2.py`, hàm `bc55`, `bc56`, vì dùng lớp `Act` của biểu đồ hoạt động có làn):
   1. Khai báo hình, toạ độ, đường nối và vị trí nhãn bằng Python: BC 14, 53, 54 trong
      `uml/BaoCao/tools/build_vp_report.py`, BC 30–52 trong `build_vp_ch2.py`, BC 25–29 trong `build_vp_ch4.py`. Cả ba
      dùng `vpxml.py`. Chạy script để sinh `uml/BaoCao/bao-cao-native.xml` (kèm `diagram-index.json`,
@@ -356,11 +359,11 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 14/12/2026: 174 trang (2 bìa, 17 La Mã, 154 nội dung, 1 trang trắng cuối), 49 hình, 52 bảng, 17 đoạn mã, 1
-thuật toán, 56 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ (bảng yêu cầu phi chức năng Chương 2, đoạn sau
-triển khai ở 4.10.5). Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–106 (Mục 3.11 đánh giá trên AIOpsLab 89–92, Mục 3.12
-prompt injection 93–106, tệp `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 107–147, Kết luận 148–149, Tài liệu
-tham khảo 150–154. Các đoạn dưới đây là lịch sử của các bản trước.
+Cập nhật 14/12/2026 (tối): 176 trang (2 bìa, 17 La Mã, 156 nội dung, 1 trang trắng cuối), 50 hình, 53 bảng, 17 đoạn
+mã, 1 thuật toán, 56 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ (bảng yêu cầu phi chức năng Chương 2, đoạn sau
+triển khai ở 4.10.5). Mở đầu 1–3, Ch1 4–13, Ch2 14–74, Ch3 75–108 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá
+trên AIOpsLab 90–94, Mục 3.12 prompt injection 95–108, tệp `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 109–149,
+Kết luận 150–151, Tài liệu tham khảo 152–156. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -931,3 +934,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
     riêng hai hình (sao lưu `uml/_backup/K8s-Hub.20261214-142950-truoc-BC25-29-openrouter.vpp`).
   - Biên dịch 174 trang, 49 hình, 52 bảng, 56 tài liệu tham khảo, không Overfull. Đã báo người dùng hai lỗi có thể có
     trong mã K8s-Hub (xóa hội thoại có phiếu; bản sửa RCA tự chạy ở chế độ auto).
+- **14/12/2026 (tối)**: Người dùng: RCA ra ba hạng đầu, LLM chỉ bổ sung, cần trình bày lại; hỏi vì sao phần RCA không
+  có biểu đồ hoạt động. Đề xuất phương án, người dùng đồng ý.
+  - Mục 3.11.4 viết lại: Bảng 3.6 ba nguyên nhân đầu của thuật toán (từ `results/<mã bài>.json`), Bảng 3.7 nhận định
+    của báo cáo LLM; câu 3.11.2, kết luận Chương 3 và Kết luận nói rõ vai trò hai phần.
+  - BC 56 (Hình 3.1) biểu đồ hoạt động pipeline RCA, ba làn; `--rebuild --only 56`, sau đó nén chiều cao và nạp lại XML
+    Chương 2 để hình nằm cùng trang với đoạn văn.
+  - Biên dịch 176 trang, 50 hình, 53 bảng, không Overfull.

@@ -941,3 +941,20 @@ RÀ SOÁT TOÀN BỘ THEO BẢN ĐANG CHẠY VÀ BỎ DẪN COMMIT (14/12/2026)
 - Phát hiện trong mã K8s-Hub (không sửa, đã báo người dùng): trigger protect_approval_plan so cả thread_id, trong khi
   approvals.thread_id là ON DELETE SET NULL, nên xóa hội thoại đã có phiếu nhiều khả năng lỗi (chưa chạy thử); ở chế
   độ auto, bản sửa RCA do kỹ sư tự đề xuất có thể tự thực thi, trái với docstring của remediation.py.
+KẾT QUẢ RCA TÁCH THUẬT TOÁN VÀ LLM, THÊM BIỂU ĐỒ HOẠT ĐỘNG PIPELINE (14/12/2026, tối)
+- Người dùng: RCA ra ba nguyên nhân đầu, LLM chỉ bổ sung; trình bày lại cho dễ hiểu và vẽ biểu đồ hoạt động cho RCA.
+- Mục 3.11.4: Bảng 3.6 (tab:aiopslab-ket-qua) là ba nguyên nhân đầu của thuật toán cho từng bài, lấy từ trường
+  k8s_hub.hypotheses (rank, event_id "Loại:Kind/namespace/tên", service) của results/<mã bài>.json; Điểm và TTL từ
+  aiopslab_results. Bảng 3.7 (tab:aiopslab-llm) là nhận định của báo cáo: k8s_hub.verdicts, k8s_hub.root_cause_rank,
+  điểm llm_graded. B6, B9, B10 có hai nguyên nhân, B7 một nguyên nhân. MetricAnomaly ở hạng 2-3 của B1-B4 là dịch vụ
+  Multi-source BARO xếp hạng mà không nút gốc nào giải thích, luôn đứng sau nguyên nhân của đồ thị
+  (rca/baro.py, combine, bước 3). Câu 3.11.2 nói rõ câu trả lời nộp AIOpsLab là hạng 1 của thuật toán.
+- Kết luận Chương 3 và Kết luận: "thuật toán xếp hạng đặt đúng dịch vụ bị lỗi ở hạng 1 cả mười bài; báo cáo LLM là
+  phần bổ sung, chọn đúng dịch vụ ở chín bài".
+- Hình 3.1 = BC 56 "HĐ Pipeline phân tích nguyên nhân gốc" (build_vp_ch2.py, hàm bc56; ba làn Người dùng/Alertmanager,
+  Pipeline RCA, Mô hình ngôn ngữ). Các bước theo pipeline.py (execute_run: phạm vi, detector, BARO khi có namespace,
+  đồ thị, PageRank, combine top 3, lưu completed), report.py (report_job/write_report: tối đa 4 công cụ đọc, nhận định,
+  validator, auto_fix qua remediation.auto_pick). Đặt sau Bảng 3.1 ở Mục 3.1; BC 55 thành Hình 3.2, ảnh thẻ phê duyệt
+  thành Hình 3.3. Dựng bằng vp_ch4.py --rebuild --only 56 (sao lưu tự động), rồi nạp lại bao-cao-ch2-native.xml sau khi
+  nén chiều cao (sao lưu uml/_backup/K8s-Hub.*-truoc-BC56-gon.vpp).
+- Biên dịch 176 trang, 50 hình, 53 bảng, 17 đoạn mã, 56 tài liệu tham khảo, không Overfull.

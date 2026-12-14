@@ -1047,8 +1047,48 @@ def bc55():
     return a.finish()
 
 
+def bc56():
+    """The RCA pipeline of Chapter 3: the ranking is the result, the LLM report an optional extra step."""
+    a = Act("56-hd-pipeline-rca", "BC 56 - HĐ Pipeline phân tích nguyên nhân gốc",
+            [("Người dùng, Alertmanager", 160), ("Pipeline RCA", 330), ("Mô hình ngôn ngữ", 210)], 800)
+    E_ = a.edge
+    a.start("s", 0, 90, 42)
+    a.action("a1", 0, "Tạo lượt\nchẩn đoán", 90, 78)
+    a.action("a2", 1, "Xác định phạm vi\nvà topology", 335, 78)
+    a.action("a3", 1, "Chạy detector trên trạng thái,\nmetrics, log, trace, thay đổi", 335, 142)
+    a.action("a4", 1, "Multi-source BARO\nxếp hạng dịch vụ", 335, 206)
+    a.action("a5", 1, "Dựng đồ thị nhân quả\ntheo luật", 335, 270)
+    a.action("a6", 1, "Xếp hạng bằng\nPersonalized PageRank", 335, 334)
+    a.action("a7", 1, "Kết hợp với BARO,\ngiữ ba nguyên nhân đầu", 335, 398)
+    a.action("a8", 1, "Lưu kết quả xếp hạng,\nlượt hoàn tất", 335, 462)
+    a.decision("d1", 1, 335, 542, "Có yêu cầu\nbáo cáo AI?")
+    a.end("e1", 1, 225, 531)
+    a.action("a9", 2, "Kiểm chứng bằng tối đa\n4 lần gọi công cụ đọc", 605, 519)
+    a.action("a10", 2, "Nhận định từng nguyên\nnhân, chọn nguyên nhân gốc", 605, 590)
+    a.action("a11", 1, "Kiểm tra tham chiếu,\nlưu báo cáo", 335, 590)
+    a.decision("d2", 1, 335, 672, "Đủ điều kiện\ntự đề xuất?", qbox=(228, 684))
+    a.end("e2", 1, 430, 661)
+    a.action("a12", 1, "Tạo phiếu chờ duyệt\ncho bản sửa", 335, 718)
+    a.end("e3", 1, 335, 780)
+    D1, D2 = dia(335, 542), dia(335, 672)
+    a.flow("s", "a1", [(90, 62), E_("a1", "t")])
+    a.flow("a1", "a2", [E_("a1", "r", 101), E_("a2", "l", 101)])
+    for x, y in (("a2", "a3"), ("a3", "a4"), ("a4", "a5"), ("a5", "a6"), ("a6", "a7"), ("a7", "a8")):
+        a.flow(x, y, [E_(x, "b"), E_(y, "t")])
+    a.flow("a8", "d1", [E_("a8", "b"), D1["t"]])
+    a.flow("d1", "a9", [D1["r"], E_("a9", "l", 542)], "Có", (360, 524))
+    a.flow("d1", "e1", [D1["l"], (236, 542)], "Không", (252, 524))
+    a.flow("a9", "a10", [E_("a9", "b"), E_("a10", "t")])
+    a.flow("a10", "a11", [E_("a10", "l", 613), E_("a11", "r", 613)])
+    a.flow("a11", "d2", [E_("a11", "b"), D2["t"]])
+    a.flow("d2", "a12", [D2["b"], E_("a12", "t")], "Có", (341, 690))
+    a.flow("d2", "e2", [D2["r"], (419, 672)], "Không", (352, 654))
+    a.flow("a12", "e3", [E_("a12", "b"), (335, 780)])
+    return a.finish()
+
+
 BUILDERS = [bc30, bc31, bc32, bc33, bc34, bc35, bc36, bc37, bc38, bc39, bc40, bc41, bc42, bc43, bc44, bc45, bc46,
-            bc47, bc48, bc49, bc50, bc51, bc52, bc55]
+            bc47, bc48, bc49, bc50, bc51, bc52, bc55, bc56]
 
 if __name__ == "__main__":
     built = [fn() for fn in BUILDERS]
