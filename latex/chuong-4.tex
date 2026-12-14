@@ -216,7 +216,7 @@ Chaos Dashboard & 32333 & Xem các thí nghiệm tạo lỗi của Chaos Mesh.\\
 \end{minipage}\par\medskip
 \section{Cài đặt các dịch vụ nền}
 \label{sec:dichvunen}
-Các dịch vụ nền được cài bằng Helm. Helm đóng gói các manifest Kubernetes thành chart có tham số, và mỗi lần cài tạo ra một release có lịch sử phiên bản \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Hai thành phần hạ tầng còn lại là CloudNativePG và Tempo, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, ngoài ứng dụng, chỉ CloudNativePG và Tempo được quản lý theo cơ chế GitOps, các thành phần còn lại được cài và nâng cấp trực tiếp bằng Helm.
+Các dịch vụ nền được cài bằng Helm \cite{helm}. Các thành phần được quản lý trực tiếp bằng Helm được liệt kê trong Bảng \ref{tab:helm-releases}. Hai thành phần hạ tầng còn lại là CloudNativePG và Tempo, được khai báo thành Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}. Như vậy, ngoài ứng dụng, chỉ CloudNativePG và Tempo được quản lý theo cơ chế GitOps, các thành phần còn lại được cài và nâng cấp trực tiếp bằng Helm.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các Helm release trên lab1}\label{tab:helm-releases}
 \small
@@ -266,7 +266,7 @@ spec:
     storageClass: local-path
 \end{lstlisting}
 \subsection{Argo CD}
-Argo CD là công cụ triển khai liên tục theo mô hình GitOps cho Kubernetes. Công cụ này so sánh trạng thái khai báo trong Git với trạng thái thực tế của cụm và đồng bộ khi có sai khác \cite{argocd}. Argo CD v3.5.3 được cài bằng chart \texttt{argo/argo-cd} vào namespace \texttt{argocd} với tệp giá trị ở Đoạn mã \ref{lst:argocd-values}. Máy chủ Argo CD chạy chế độ \texttt{server.insecure}, phục vụ HTTP qua NodePort 30080 vì lưu lượng đã được mạng riêng ảo mã hóa. Dex bị tắt do hệ thống chỉ dùng tài khoản quản trị cục bộ. Mức requests được đặt thấp cho phù hợp với cụm một nút, còn liveness probe của repo-server được nới thời gian chờ và số lần thử so với mặc định.
+Argo CD v3.5.3 \cite{argocd} được cài bằng chart \texttt{argo/argo-cd} vào namespace \texttt{argocd} với tệp giá trị ở Đoạn mã \ref{lst:argocd-values}. Máy chủ Argo CD chạy chế độ \texttt{server.insecure}, phục vụ HTTP qua NodePort 30080 vì lưu lượng đã được mạng riêng ảo mã hóa. Dex bị tắt do hệ thống chỉ dùng tài khoản quản trị cục bộ. Mức requests được đặt thấp cho phù hợp với cụm một nút, còn liveness probe của repo-server được nới thời gian chờ và số lần thử so với mặc định.
 \begin{lstlisting}[language={},caption={Giá trị Helm khi cài Argo CD},label={lst:argocd-values}]
 # helm upgrade --install argocd argo/argo-cd -n argocd \
 #   --create-namespace -f argocd-values.yaml
@@ -295,7 +295,7 @@ redis:
     requests: { cpu: 20m, memory: 64Mi }
 \end{lstlisting}
 \subsection{Jenkins}
-Jenkins là máy chủ tự động hóa mã nguồn mở, cho phép khai báo pipeline bằng mã trong tệp \texttt{Jenkinsfile} đặt cùng kho mã \cite{jenkinspipeline}. Jenkins 2.568.3 được cài bằng chart \texttt{jenkins/jenkins} vào namespace \texttt{jenkins} với tệp giá trị ở Đoạn mã \ref{lst:jenkins-values}. Controller đặt \texttt{numExecutors: 0}, nghĩa là controller không tự chạy build. Mỗi build chạy trong một agent Pod riêng, do plugin Kubernetes tạo khi build bắt đầu và xóa khi build kết thúc \cite{jenkinsk8s}. Cách này giữ cho controller nhẹ và để Kubernetes cấp phát tài nguyên cho build. Thư mục \texttt{JENKINS\_HOME} nằm trên PVC 20 GiB, nên cấu hình job và lịch sử build được giữ lại khi Pod khởi động lại.
+Jenkins 2.568.3 \cite{jenkinspipeline} được cài bằng chart \texttt{jenkins/jenkins} vào namespace \texttt{jenkins} với tệp giá trị ở Đoạn mã \ref{lst:jenkins-values}. Controller đặt \texttt{numExecutors: 0}, nghĩa là controller không tự chạy build. Mỗi build chạy trong một agent Pod riêng, do plugin Kubernetes tạo khi build bắt đầu và xóa khi build kết thúc \cite{jenkinsk8s}. Cách này giữ cho controller nhẹ và để Kubernetes cấp phát tài nguyên cho build. Thư mục \texttt{JENKINS\_HOME} nằm trên PVC 20 GiB, nên cấu hình job và lịch sử build được giữ lại khi Pod khởi động lại.
 \begin{lstlisting}[language={},caption={Giá trị Helm khi cài Jenkins},label={lst:jenkins-values}]
 # helm upgrade --install jenkins jenkins/jenkins -n jenkins \
 #   --create-namespace -f jenkins-values.yaml
@@ -378,14 +378,9 @@ loki.write "default" {
 }
 \end{lstlisting}
 
-Alloy có giao diện web hiển thị pipeline đang chạy. Hình \ref{fig:screen-alloy} là ảnh chụp giao diện này trên \texttt{lab1}. Hai nhánh dưới là luồng log và luồng sự kiện cùng đi vào \texttt{loki.write}, hai nhánh trên là luồng của Beyla. Truy vấn danh sách nhãn trên Loki cho thấy dữ liệu đã có đủ các nhãn \texttt{app}, \texttt{container}, \texttt{namespace}, \texttt{pod}, cùng hai giá trị \texttt{job} là \texttt{kubernetes-events} và \texttt{loki.source.kubernetes.pods}.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/screens/alloy-graph.png}
-\caption{Pipeline thu thập của Alloy trên lab1 (ảnh chụp giao diện Alloy)}\label{fig:screen-alloy}
-\end{figure}
+Truy vấn danh sách nhãn trên Loki cho thấy dữ liệu đã có đủ các nhãn \texttt{app}, \texttt{container}, \texttt{namespace}, \texttt{pod}, cùng hai giá trị \texttt{job} là \texttt{kubernetes-events} và \texttt{loki.source.kubernetes.pods}.
 
-Logs trong Loki được xem trên Grafana bằng chức năng Explore. Hình \ref{fig:screen-grafana-logs} là logs của container \texttt{backend}, truy vấn bằng LogQL theo hai nhãn \texttt{namespace} và \texttt{container}. Backend ghi log dạng JSON nên biểu thức \texttt{json} tách được từng trường, còn \texttt{line\_format} chỉ giữ tên logger và thông điệp. Bảy dòng trong hình là log khởi động của Pod backend bản \texttt{b9d406d} lúc 21:19 ngày 06/12/2026. Các dòng này cho thấy ứng dụng chạy ở môi trường \texttt{prod}, kết nối PostgreSQL 18.4, bật Langfuse rồi lắng nghe ở cổng 8000. Dòng nhãn chung phía trên cho thấy các nhãn \texttt{container}, \texttt{namespace}, \texttt{pod} do Alloy gắn cho mỗi dòng log.
+Logs trong Loki được xem trên Grafana bằng chức năng Explore. Hình \ref{fig:screen-grafana-logs} là logs của container \texttt{backend}, truy vấn bằng LogQL theo hai nhãn \texttt{namespace} và \texttt{container}. Backend ghi log dạng JSON nên biểu thức \texttt{json} tách được từng trường, còn \texttt{line\_format} chỉ giữ tên logger và thông điệp. Bảy dòng trong hình là log khởi động của Pod backend. Các dòng này cho thấy ứng dụng chạy ở môi trường \texttt{prod}, kết nối PostgreSQL 18.4, bật Langfuse rồi lắng nghe ở cổng 8000. Dòng nhãn chung phía trên cho thấy các nhãn \texttt{container}, \texttt{namespace}, \texttt{pod} do Alloy gắn cho mỗi dòng log.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-loki-backend.png}
@@ -468,12 +463,7 @@ Grafana 13.2.2 & Giao diện cho người vận hành, gồm dashboard và chứ
 \end{mapping}
 \end{minipage}\par\medskip
 
-Chart của ứng dụng khai báo một ServiceMonitor để Prometheus scrape endpoint \texttt{/metrics} của backend. Hình \ref{fig:screen-prom-targets} là ảnh chụp trang Target health của Prometheus. Target \nolinkurl{serviceMonitor/k8s-hub/k8s-hub-backend/0} ở trạng thái UP, với thời gian scrape 19 ms.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/screens/prom-targets.png}
-\caption{Prometheus scrape metrics của backend qua ServiceMonitor (ảnh chụp)}\label{fig:screen-prom-targets}
-\end{figure}
+Chart của ứng dụng khai báo một ServiceMonitor để Prometheus scrape endpoint \texttt{/metrics} của backend. Trên trang Target health của Prometheus, target \nolinkurl{serviceMonitor/k8s-hub/k8s-hub-backend/0} ở trạng thái UP.
 \subsection{Kích hoạt RCA từ cảnh báo}
 Ngoài việc người dùng yêu cầu phân tích trong giao diện, RCA còn được kích hoạt tự động khi Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend. Cơ chế này được dựng và thử trong namespace \texttt{rca-lab}. Bảng \ref{tab:rca-rules} liệt kê các luật cảnh báo trong PrometheusRule \texttt{rca-lab-fast}. Luật mặc định của kube-prometheus-stack chờ 15 phút trước khi cảnh báo. Các luật trong bảng kích hoạt sau 1 đến 2 phút để lượt chẩn đoán bắt đầu sớm sau khi lỗi xuất hiện.
 \par\medskip\noindent\begin{minipage}{\linewidth}

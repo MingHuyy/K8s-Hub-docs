@@ -300,21 +300,7 @@ Argo CD đồng bộ & 23:40:26 & 1 phút 49 s & Do chính sách tự đồng b�
 \normalsize
 \end{minipage}\par\medskip
 
-Từ lúc build bắt đầu đến khi Argo CD báo đồng bộ xong mất khoảng 20 phút, không có thao tác thủ công nào. Argo CD phát hiện commit GitOps mới sau khoảng một phút rưỡi kể từ khi Jenkins đẩy commit. Giai đoạn build và đẩy image chiếm khoảng 72\% thời gian build, do kaniko build trong Pod có giới hạn tài nguyên, trên một nút đang chạy toàn bộ dịch vụ. Kiểm thử chiếm khoảng 3,5 phút. Đoạn mã \ref{lst:jenkins-log} trích các dòng chính trong log của build.
-\begin{lstlisting}[language={},caption={Trích log build số 19 của job k8shub/main},label={lst:jenkins-log}]
-Obtained Jenkinsfile from 731696c89e963875df50d61fd5eadfe5d8b3fab0
-Created Pod: kubernetes jenkins/k8shub-main-19-7w4nj-lmg3r-zb786
-Checking out Revision 731696c89e963875df50d61fd5eadfe5d8b3fab0 (main)
-Commit message: "Chat: tool cards say show/hide like the block around them"
-All checks passed!                                  # ruff
-599 passed, 2 warnings in 15.59s                    # pytest
-INFO[0578] Pushing image to ghcr.io/hoango277/k8s-hub-frontend:731696c
-INFO[0585] Pushed ghcr.io/hoango277/k8s-hub-frontend@sha256:6e4fc2883550...
-INFO[0670] Pushing image to ghcr.io/hoango277/k8s-hub-backend:731696c
-INFO[0718] Pushed ghcr.io/hoango277/k8s-hub-backend@sha256:74ceae84de2d...
-Pushed 731696c to the GitOps repo - Argo CD (application k8s-hub) will sync it.
-Finished: SUCCESS
-\end{lstlisting}
+Từ lúc build bắt đầu đến khi Argo CD báo đồng bộ xong mất khoảng 20 phút, không có thao tác thủ công nào. Argo CD phát hiện commit GitOps mới sau khoảng một phút rưỡi kể từ khi Jenkins đẩy commit. Giai đoạn build và đẩy image chiếm khoảng 72\% thời gian build, do kaniko build trong Pod có giới hạn tài nguyên, trên một nút đang chạy toàn bộ dịch vụ. Kiểm thử chiếm khoảng 3,5 phút. Log của build ghi lại đủ các bước trên, gồm 599 test đạt trong khoảng 15,6 giây, hai image được đẩy lên GHCR và commit tag mới được đẩy lên kho GitOps.
 
 Hình \ref{fig:screen-jenkins} là stage view của job \texttt{k8shub/main}, hàng trên cùng là build số 19. Mỗi ô là thời lượng Jenkins đo cho một stage, nên lệch vài giây so với Bảng \ref{tab:build19}, vốn lấy hiệu giữa các mốc bắt đầu liên tiếp. Stage \texttt{Test} chứa hai nhánh song song \texttt{Backend} (3 phút 21 giây) và \texttt{Frontend} (2 phút 1 giây). Stage build và đẩy image mất 12 phút 12 giây. Ba hàng bên dưới là các build số 16 đến 18. Build số 17 và số 18 cùng chạy commit \texttt{9386fd6}, kiểm thử đạt và đẩy image lên GHCR, nhưng không tạo commit GitOps mới vì tệp \texttt{values.yaml} đã mang tag này từ commit \texttt{c573644} trước đó.
 \begin{figure}[htbp]
@@ -361,20 +347,7 @@ Hình \ref{fig:screen-argocd} là trang của Application \texttt{k8s-hub} trên
 \caption{Cây tài nguyên của Application k8s-hub trên Argo CD (ảnh chụp)}\label{fig:screen-argocd}
 \end{figure}
 \subsection{Kiểm tra sau triển khai}
-Đoạn mã \ref{lst:after-deploy} là trạng thái các Application và Pod của ứng dụng sau triển khai. Mọi Application trên cụm đều ở trạng thái \texttt{Synced} và \texttt{Healthy}. Hai Pod của ứng dụng chạy image \texttt{731696c} và chưa khởi động lại lần nào.
-\begin{lstlisting}[language={},caption={Trạng thái sau triển khai (11/12/2026)},label={lst:after-deploy}]
-$ kubectl -n argocd get applications
-NAME              SYNC STATUS   HEALTH STATUS
-cnpg              Synced        Healthy
-k8s-hub           Synced        Healthy
-k8s-hub-sandbox   Synced        Healthy
-tempo             Synced        Healthy
-
-$ kubectl -n k8s-hub get pods
-NAME                                READY   STATUS    RESTARTS   AGE
-k8s-hub-backend-6cddd4c49c-4xztc    1/1     Running   0          103s
-k8s-hub-frontend-6f59c8f4b5-gkfqg   1/1     Running   0          2m1s
-\end{lstlisting}
+Sau triển khai, cả bốn Application trên cụm là \texttt{cnpg}, \texttt{k8s-hub}, \texttt{k8s-hub-sandbox} và \texttt{tempo} đều ở trạng thái \texttt{Synced} và \texttt{Healthy}. Hai Pod của ứng dụng chạy image \texttt{731696c}, ở trạng thái \texttt{Running} và chưa khởi động lại lần nào.
 
 Ở tầng ứng dụng, trang \texttt{/login} trả mã 200 và endpoint \texttt{/api/backend/health} trả \texttt{\{"status":"ok"\}}. Prometheus ghi nhận \texttt{up\{namespace="k8s-hub"\}=1} và khoảng 1.585 request API tới backend trong 24 giờ, theo metric \texttt{http\_requests\_total} của chính backend. Metric này không tính request probe và lượt scrape \texttt{/metrics}. Giao diện đăng nhập, truy cập qua \texttt{lab1:30800}, được trình bày ở Hình \ref{fig:screen-login} của Mục \ref{sec:giaodien}.
 

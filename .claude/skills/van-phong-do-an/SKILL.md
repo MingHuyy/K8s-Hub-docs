@@ -1,0 +1,95 @@
+---
+name: van-phong-do-an
+description: Văn phong, cách viết và cách trình bày của quyển đồ án mẫu PTIT (trong `Đồ án final KHÔNG CHỈNH SỬA !/`), đóng gói để viết và rà soát báo cáo đồ án K8s-Hub (`latex/*.tex`). Dùng skill này mỗi khi viết mới, viết lại, rút gọn hay rà soát bất kỳ đoạn văn, mục, bảng, chú thích hình nào của báo cáo; khi người dùng nói "văn phong", "câu chữ AI", "viết như mẫu", "rút gọn", "rà lại cách viết"; và trước khi sửa nội dung kỹ thuật trong các tệp chương, kể cả khi người dùng không nhắc tới văn phong.
+---
+
+# Văn phong đồ án theo quyển mẫu
+
+Quyển mẫu là đồ án PTIT về gợi ý việc làm (lớp `IPLeiriaThesis`). Báo cáo K8s-Hub phải **đọc như cùng một người viết với
+quyển mẫu**: câu tiếng Việt tự nhiên, khách quan, nói ở mức chức năng, ít chi tiết cài đặt trong văn xuôi, không kể quá
+trình làm. Skill này tóm các đặc điểm đo được trên quyển mẫu và các quyết định riêng của người dùng cho K8s-Hub.
+
+Quyển mẫu **chỉ đọc**: không sửa, không đổi tên. Được dùng lại tiêu đề mục và các công thức ngắn (khoảng 8 tiếng trở
+xuống); không chép cả câu hay đoạn dài của mẫu.
+
+## Khi viết hoặc rà một đoạn, làm theo thứ tự này
+
+1. **Xác định loại nội dung**: chương văn xuôi (Mở đầu, Ch1 tổng quan, Ch3 kỹ thuật, Ch4 hệ thống, Kết luận) hay chương
+   phân tích thiết kế (Ch2). Đọc tệp tham chiếu tương ứng:
+   - `references/chuong-van-xuoi.md`: cấu trúc, công thức, mức chi tiết, cách trình bày kết quả cho các chương văn xuôi.
+   - `references/chuong-phan-tich-thiet-ke.md`: khuôn của use case, biểu đồ, lớp, hợp đồng, cơ sở dữ liệu, giao diện.
+   - `references/vi-du-viet-lai.md`: các cặp "trước → sau" để hiệu chỉnh giọng văn.
+2. **Giữ dữ kiện, đổi cách nói.** Mọi con số, tên, phiên bản, kết quả phải giữ đúng như bản đang có và như bằng chứng
+   (`latex/DOI-CHIEU.txt`, mã nguồn). Không thêm dữ kiện mới khi viết lại. Bớt chi tiết thì được; đổi dữ kiện thì không.
+3. **Áp các quy tắc chung** ở mục dưới, rồi chạy danh sách kiểm tra ở cuối tệp này.
+
+## Quy tắc chung (đo trên quyển mẫu)
+
+**Câu và đoạn**
+- Câu dài vừa phải, trung bình khoảng 25–28 tiếng. Câu dài do liệt kê, không do mệnh đề lồng nhau. Không chia câu vụn.
+- Đoạn ngắn: thường 2–3 câu. Đoạn một câu dùng để dẫn bảng hoặc hình.
+- Chủ ngữ chủ đạo là "Hệ thống", tên thành phần, "Biểu đồ", "Lớp X", "Phần này". Bị động với "được" dùng nhiều và tự
+  nhiên ("được lưu dưới dạng…", "được cấu hình qua…").
+- Người viết tự gọi là "nhóm" (ít dùng). Không dùng "chúng em", "em", "chúng tôi".
+- Từ nối hay dùng: "Tuy nhiên", "Điều này…", "đồng thời", "từ đó", "Cụ thể,", "Tương tự,", bộ "Thứ nhất… Thứ hai…
+  Cuối cùng", bộ "Đầu tiên… Tiếp theo… Sau đó… Cuối cùng". Ý hệ quả nối bằng động từ "cho phép", "đảm bảo", "giúp",
+  hoặc mệnh đề mục đích "nhằm…", ", giúp…".
+- "Nhờ đó", "Nhờ vậy" rất hiếm: tối đa một lần trong vài trang. "Bên cạnh đó", "Ngoài ra" dùng ít.
+
+**Dấu câu**
+- Không nối các vế bằng chuỗi dấu chấm phẩy hay dấu hai chấm trong văn xuôi. Ngoại lệ có trong mẫu: liệt kê mục tiêu,
+  phạm vi, nội dung ở Mở đầu ("Cụ thể: …; …; …").
+- Dấu hai chấm chỉ để dẫn liệt kê hoặc công thức ("bao gồm:", "như sau:"). Gạch ngang "--" chỉ cho đồng vị ngữ ngắn.
+- Không câu hỏi tu từ, không dấu chấm than, không in đậm để nhấn mạnh giữa câu.
+
+**Giọng văn**
+- Khách quan, khiêm tốn, nói thẳng. Hạn chế viết bằng "chưa…", "còn hạn chế". Không tính từ phóng đại ("vượt trội",
+  "liền mạch", "toàn diện", "mạnh mẽ", "thông minh"), không cấu trúc ba vế đối xứng cho kêu, không câu rào đón
+  ("có lẽ", "phần nào", "trong một số trường hợp nhất định").
+- Không từ lạ hoặc hoa mỹ ("gom", "khép lại", "trái tim của hệ thống", "đóng vai trò then chốt").
+
+**Mức chi tiết trong văn xuôi**
+- Có: tên module, tên lớp, tên bảng và cột, tên mô hình, giá trị cấu hình quan trọng, số liệu kết quả.
+- Không: tên hàm, tên tệp mã, tên biến môi trường cụ thể (viết chung "biến môi trường", "cấu hình"), lệnh shell, mã
+  HTTP, endpoint, danh sách từng hằng số. Các chi tiết này nếu cần thì đặt trong bảng, đoạn mã hoặc bảng đặc tả.
+- Thuật ngữ: tiếng Việt trước, tiếng Anh trong ngoặc ở lần đầu ("khởi động nguội (cold start)"); viết tắt kèm tên đầy
+  đủ lần đầu. Từ mượn quen thuộc để nguyên, không in nghiêng (embedding, framework, pipeline, dashboard). In nghiêng
+  cho tên mô hình, tên sách, khái niệm lần đầu. Tên định danh kỹ thuật trong `\texttt{}`.
+- Số: dấu phẩy thập phân (0,95), dấu chấm hàng nghìn (1.585); số đếm nhỏ của bước, thành phần viết bằng chữ ("ba tầng").
+
+**Không kể quá trình**
+- Không kể thử–sai, lỗi đã gặp, phiên bản trung gian, việc đã gỡ khỏi hệ thống. Chỉ mô tả cái đang có và kết quả.
+- Không ghi ngày giờ chạy, mã commit trong văn xuôi (quyết định của người dùng 14/12/2026).
+
+## Quyết định riêng của người dùng cho K8s-Hub (ưu tiên hơn mẫu khi khác nhau)
+
+- **Chỉ viết điều có bằng chứng**; phân biệt rõ "thiết kế", "đã kiểm cục bộ", "đã chạy trên lab1".
+- **Mã commit và ngày** chỉ còn ở phần kết quả CI/CD của Chương 4 (bảng build, tag image, `git log`, ảnh) và trong tài
+  liệu tham khảo. Văn xuôi các chương khác không có.
+- **Chỉ mô tả thành phần đang có trên cụm**, không kể thành phần đã gỡ.
+- **Chương 4 giữ các đoạn mã cấu hình** (yêu cầu của người dùng), dù quyển mẫu rất ít đoạn mã. Chương 4 được ghi địa chỉ
+  thật (IP LAN, Tailscale, NodePort, URL Jenkins/Rancher); không bao giờ ghi bí mật, token, mật khẩu, địa chỉ hay tên
+  server Prompt Guard.
+- **RCA**: kết quả chính là ba nguyên nhân đầu do thuật toán xếp hạng; báo cáo LLM là phần bổ sung, trình bày tách riêng.
+- **Prompt Guard 2** là thành phần của K8s-Hub chạy trên "server riêng của nhóm" (không viết "máy riêng", không gọi là
+  dịch vụ bên ngoài).
+- Khi CI/CD chỉ trình bày luồng thành công.
+- Trùng chuỗi ngắn với mẫu được phép; điều bắt buộc là văn phong giống mẫu.
+- Kết luận chương: 2–3 đoạn ngắn, nêu đã trình bày gì và kết quả chính bằng lời, không nhắc lại bảng số chi tiết.
+
+## LaTeX khi sửa
+
+- Không xóa `\label` đang được `\ref` ở nơi khác; không xóa `\cite` duy nhất của một tài liệu (chuyển nó sang câu còn
+  giữ lại). Giữ nguyên bảng dữ liệu, hình, đoạn mã trừ khi nhiệm vụ cho phép bỏ.
+- Câu dẫn đoạn mã gọi số hiệu ("Đoạn mã \ref{…} là…"), không kết bằng dấu hai chấm (đoạn mã là float).
+- Tệp `.tex` dùng LF. Sửa bằng công cụ Edit hoặc script Python ghi ra tệp; heredoc của Bash làm hỏng dấu `\`.
+
+## Danh sách kiểm tra trước khi xong
+
+- [ ] Không còn chuỗi vế nối bằng `;` hoặc `:` trong văn xuôi (trừ liệt kê ở Mở đầu).
+- [ ] Không có "nhờ đó/nhờ vậy" dày đặc, không tính từ phóng đại, không câu rào đón, không câu hỏi tu từ.
+- [ ] Không tên hàm, tên tệp mã, tên biến môi trường, mã HTTP trong văn xuôi của Ch1–Ch3 và phần mô tả của Ch2.
+- [ ] Không mã commit, không ngày chạy ngoài phần kết quả CI/CD của Ch4.
+- [ ] Không kể thử–sai, thành phần đã gỡ, phiên bản trung gian.
+- [ ] Mỗi hình, bảng được dẫn bằng một câu theo công thức của mẫu; mô tả biểu đồ đúng độ dài của mẫu.
+- [ ] Dữ kiện, con số, tên giữ nguyên; mọi `\ref`, `\cite` còn hợp lệ; biên dịch không có Overfull mới.
