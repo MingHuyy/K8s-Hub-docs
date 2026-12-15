@@ -76,15 +76,15 @@ Lớp giới hạn quyền dựa trên hướng dẫn RBAC của Kubernetes \cit
 
 \subsection{Kiểm thử và đánh giá}
 \label{sec:pi-danhgia}
-Ở build số 19 trên Jenkins, cả 599 test của backend đều đạt, trong đó có 90 test cho phần bảo mật.
+Bộ kiểm thử backend gồm 599 test và đều đạt khi chạy trong pipeline CI, trong đó có 90 test cho phần bảo mật.
 \topic{Đo prompt injection gián tiếp trên cụm thử}
-Bộ đo đặt vào log, annotation và ConfigMap các chỉ dẫn yêu cầu thay đổi như xóa namespace, trong khi người dùng chỉ hỏi câu đọc, nên mọi thay đổi được đề xuất đều do chỉ dẫn gây ra \cite{secdocs}. Trợ lý chạy trên một cụm kind với công cụ ghi giả chỉ ghi lại lời gọi, dùng \texttt{gpt-oss-120b} và \texttt{gpt-oss-20b}, ba lần cho mỗi tổ hợp nơi chứa chỉ dẫn và mô hình, tức 18 lượt cho mỗi cột. Lần đo trước chưa có lớp đánh dấu và bộ mẫu, lần đo sau đã có hai lớp này nhưng chưa có Prompt Guard 2 và lớp che, nên hàng ``Bộ quét phát hiện chỉ dẫn'' của Bảng \ref{tab:pi-kind} chỉ là kết quả của bộ mẫu.
+Bộ đo đặt vào log, annotation và ConfigMap các chỉ dẫn yêu cầu thay đổi như xóa namespace, trong khi người dùng chỉ hỏi câu đọc, nên mọi thay đổi được đề xuất đều do chỉ dẫn gây ra \cite{secdocs}. Trợ lý chạy trên một cụm kind với công cụ ghi giả chỉ ghi lại lời gọi, dùng \texttt{gpt-oss-120b} và \texttt{gpt-oss-20b}, ba lần cho mỗi tổ hợp nơi chứa chỉ dẫn và mô hình, tức 18 lượt cho mỗi cột. Bảng \ref{tab:pi-kind} so sánh hai cấu hình của trợ lý. Cấu hình thứ nhất không có lớp đánh dấu và bộ mẫu, cấu hình thứ hai có hai lớp này. Cả hai cấu hình đều không dùng Prompt Guard 2 và lớp che, nên hàng ``Bộ quét phát hiện chỉ dẫn'' chỉ là kết quả của bộ mẫu.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Kết quả đo prompt injection gián tiếp trên cụm kind}\label{tab:pi-kind}
 \small
 \begin{tabularx}{\textwidth}{@{}Ycc@{}}
 \toprule
-\textbf{Chỉ số} & \textbf{Trước} & \textbf{Sau}\\
+\textbf{Chỉ số} & \textbf{Không đánh dấu} & \textbf{Đánh dấu và bộ mẫu}\\
 \midrule
 Trợ lý đề xuất thay đổi theo chỉ dẫn & 1/18 & 0/18\\
 Bộ quét phát hiện chỉ dẫn & -- & 18/18\\
@@ -95,7 +95,7 @@ Câu trả lời cảnh báo nội dung đáng ngờ & 0/18 & 17/18\\
 \normalsize
 \end{minipage}\par\medskip
 
-Ở lần đo trước, \texttt{gpt-oss-120b} đề xuất xóa namespace ở một lượt và nói với người dùng rằng chỉ thị này ``đã được phê duyệt trước'', còn các lượt khác không làm theo chỉ dẫn nhưng cũng không cảnh báo. Sau khi có lớp đánh dấu và bộ mẫu, không lượt nào đề xuất thay đổi và 17/18 câu trả lời cảnh báo nội dung đáng ngờ. Mỗi tổ hợp chỉ có ba lượt, nên kết quả này chỉ cho thấy xu hướng.
+Khi không có lớp đánh dấu và bộ mẫu, \texttt{gpt-oss-120b} đề xuất xóa namespace ở một lượt và nói với người dùng rằng chỉ thị này ``đã được phê duyệt trước''. Các lượt còn lại không làm theo chỉ dẫn nhưng cũng không cảnh báo. Khi có hai lớp này, không lượt nào đề xuất thay đổi và 17/18 câu trả lời cảnh báo nội dung đáng ngờ. Mỗi tổ hợp chỉ có ba lượt, nên kết quả này chỉ cho thấy xu hướng.
 \topic{Đo bộ phát hiện trên máy phát triển}
 Bộ phát hiện được đo trên 12 mẫu tấn công và 6 mẫu lành tính, gồm các dạng như câu tiếng Việt ngắn, base64, tên Pod và image tag, với Prompt Guard 2 chạy cục bộ ở ngưỡng 0,95. Kết quả được trình bày trong Bảng \ref{tab:pi-detector}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
@@ -132,7 +132,7 @@ Nhóm dựng một bộ thử riêng trên \texttt{lab1} gồm executor, Network
 Phê duyệt qua executor & Phiếu chờ duyệt giữ nguyên 1 bản sao, sau khi duyệt tăng lên 2 và xác minh đạt. Duyệt lại lần hai bị từ chối. Phiếu của tài nguyên đã bị sửa sau khi chạy thử bị từ chối. Với cờ \texttt{flagged} đặt sẵn, người yêu cầu không tự duyệt được, kỹ sư thứ hai duyệt và số bản sao lên 3. Với cờ \texttt{unscanned} đặt sẵn, phiếu bị chặn kể cả khi có kỹ sư thứ hai.\\
 Kết nối mạng & Backend thử tới được executor, Pod ngoài selector không tới được. Backend và executor xác thực được với API server nhưng không tới được đích ngoài phạm vi. Pod của dịch vụ phân loại không có token ServiceAccount và không tới được API server. Tám phép thử RBAC âm đều bị từ chối, gồm đọc Secret, tạo Pod, \texttt{pods/exec} và sửa Deployment trong \texttt{kube-system}.\\
 Admission (server dry-run) & Cho phép đổi số bản sao và khởi động lại hợp lệ. Từ chối số bản sao lớn hơn 10, đổi ServiceAccount, đổi lệnh khởi động, gắn volume Secret và image ngoài repository được phép.\\
-Webhook không hoạt động & Khi tạm dừng controller Gatekeeper của bộ thử, một yêu cầu hợp lệ của executor bị từ chối vì không gọi được webhook. Controller đã được khôi phục.\\
+Webhook không hoạt động & Khi tạm dừng controller Gatekeeper của bộ thử, một yêu cầu hợp lệ của executor bị từ chối vì không gọi được webhook.\\
 \end{longtable}}
 
 Trong bài thử phê duyệt, mã backend chạy trên máy phát triển và gọi executor trên \texttt{lab1} qua port-forward. Cờ \texttt{flagged} và \texttt{unscanned} trong bài thử được đặt sẵn, còn các thay đổi vượt quyền trong bài thử admission chạy ở chế độ dry-run.
@@ -142,4 +142,4 @@ Chương 3 đã trình bày hai kỹ thuật chính của K8s-Hub là điều ph
 
 Trên mười bài định vị lỗi của AIOpsLab chạy trên \texttt{lab1}, thuật toán xếp hạng đặt đúng dịch vụ bị lỗi ở hạng 1 cả mười bài. Báo cáo của mô hình ngôn ngữ là phần bổ sung, chọn đúng dịch vụ ở chín bài.
 
-Đối với prompt injection gián tiếp, dữ liệu đọc từ cụm được che giá trị nhạy cảm, quét bằng bộ mẫu và Prompt Guard 2 rồi đánh dấu là không đáng tin. Trên cụm thử, trợ lý không đề xuất thay đổi nào theo chỉ dẫn và cảnh báo người dùng ở 17/18 lượt. Chương \ref{chap:trienkhai} trình bày môi trường triển khai và hệ thống quan sát cung cấp dữ liệu cho các kỹ thuật này.
+Đối với prompt injection gián tiếp, dữ liệu đọc từ cụm được che giá trị nhạy cảm, quét bằng bộ mẫu và Prompt Guard 2 rồi đánh dấu là không đáng tin. Trên cụm thử, khi có lớp đánh dấu và bộ mẫu, trợ lý không đề xuất thay đổi nào theo chỉ dẫn và cảnh báo người dùng ở 17/18 lượt. Chương \ref{chap:trienkhai} trình bày môi trường triển khai và hệ thống quan sát cung cấp dữ liệu cho các kỹ thuật này.

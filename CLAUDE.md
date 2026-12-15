@@ -390,10 +390,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 15/12/2026: 149 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 131 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
+Cập nhật 15/12/2026 (tối): 150 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 132 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
 mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–69, Ch3 70–93
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 83–85, Mục 3.12 prompt injection 86–93, tệp
-`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 94–125 (Mục 4.10 kết quả CI/CD 121–125, không còn Mục 4.11 hạn chế), Kết luận 126–127, Tài liệu tham khảo 128–131. Các đoạn dưới đây là lịch sử của các bản trước.
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 94–126 (Hình Hubble ở Mục 4.2.3, Mục 4.10 kết quả CI/CD 122–126, không còn Mục 4.11 hạn chế), Kết luận 127–128, Tài liệu tham khảo 129–132. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -1051,3 +1051,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   4 mục tài liệu tham khảo (promptguard revision, aiopslabcode, secdocs, code). Chữ "commit" chỉ còn là thuật ngữ quy trình.
 - **15/12/2026 (sau nữa)**: Người dùng báo Chương 4 bị lệch (đoạn mã trôi xa khỏi tiểu mục). Đặt cố định mọi khối của Chương 3
   và 4 (`[H]`, đoạn mã `float=false` trong minipage), bỏ các `\keepfloatsflowing`. Biên dịch 149 trang (từ 144) vì có khoảng trống.
+- **15/12/2026 (tối, An)**: Bỏ siêu dữ liệu quy trình và sửa chỗ nói quá dữ liệu. Mục 3.12.5: bỏ "build số 19", hai lần đo
+  gọi theo cấu hình (cột Bảng 3.10 "Không đánh dấu" / "Đánh dấu và bộ mẫu", bỏ "lần đo trước/sau"), bỏ "Controller đã được
+  khôi phục". Kết luận Chương 3: kết quả 17/18 gắn với cấu hình có lớp đánh dấu và bộ mẫu (lần đo không có Prompt Guard 2).
+  Mục 4.10: bỏ "tám phiên bản" (GitOps có 9 commit của k8s-hub-ci, #17, #18 không đẩy tag mới, nên không chốt được con số),
+  bỏ số build ở văn bản và 3 chú thích hình, bỏ ví dụ Prompt Guard ở câu đồng bộ cấu hình. Hình Hubble (chụp 08/12) chuyển
+  từ Mục 4.10.3 sang Mục 4.2.3, sau Bảng các thành phần hệ thống. Kết luận chương 4 và Kết luận chung bỏ "tám phiên bản".
+  [secdocs] bỏ "ở nhánh huylm". Biên dịch 150 trang (Hình Hubble chiếm gần trọn trang 100), không Overfull.

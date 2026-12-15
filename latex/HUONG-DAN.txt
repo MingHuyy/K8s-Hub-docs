@@ -7,7 +7,7 @@ theo văn phong quyển mẫu tối 09/12/2026, RCA ba tầng ngày 10/12/2026, 
 trên bộ bài AIOpsLab ngày 11/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
-14/12/2026 và có 149 trang, đủ các phần như quyển mẫu:
+14/12/2026 và có 150 trang, đủ các phần như quyển mẫu:
 - bìa (bia.tex), không in số trang, không có trang trắng sau bìa;
 - 16 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), phân chia công
   việc (phan-cong.tex, một trang), nhận xét của giảng

@@ -193,6 +193,13 @@ Hubble & Quan sát luồng mạng do Cilium ghi nhận, phục vụ chẩn đoá
 \end{mapping}
 \end{minipage}\par\medskip
 
+Hình \ref{fig:screen-hubble} minh họa các luồng mạng của namespace \texttt{k8s-hub} do Hubble ghi nhận, khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/screens/hubble.png}
+\caption{Luồng mạng của namespace k8s-hub ghi nhận bởi Hubble}\label{fig:screen-hubble}
+\end{figure}
+
 Các giao diện web được mở qua NodePort như Bảng \ref{tab:nodeports}, máy trạm quản trị truy cập \texttt{lab1} qua mạng Tailscale \cite{tailscale}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các NodePort trên lab1}\label{tab:nodeports}

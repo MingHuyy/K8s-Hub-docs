@@ -252,27 +252,27 @@ Hình \ref{fig:28-sequence-deploy} mô tả luồng tương tác từ khi lập 
 
 \section{Kết quả vận hành luồng CI/CD}
 \label{sec:ketqua}
-Luồng CI/CD đã triển khai thành công tám phiên bản của K8s-Hub lên \texttt{lab1}. Phần này trình bày kết quả của lần triển khai gần nhất là build số 19.
+Phần này trình bày kết quả của một lần triển khai phiên bản mới của K8s-Hub lên \texttt{lab1} qua luồng CI/CD.
 \subsection{Build và lịch sử triển khai}
-Build số 19 được Jenkins tự khởi chạy khi quét nhánh \texttt{main} và phát hiện commit mới. Hình \ref{fig:screen-jenkins} minh họa stage view của job \texttt{k8shub/main}. Cả 599 test của backend đều đạt, còn stage build và đẩy image chiếm phần lớn thời gian.
+Jenkins tự khởi chạy pipeline khi phát hiện commit mới trên nhánh \texttt{main}. Hình \ref{fig:screen-jenkins} minh họa stage view của job \texttt{k8shub/main}. Cả 599 test của backend đều đạt, còn stage build và đẩy image chiếm phần lớn thời gian.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/jenkins-stage-view.png}
-\caption{Stage view của các build số 16 đến 19 trên Jenkins}\label{fig:screen-jenkins}
+\caption{Stage view của job k8shub/main trên Jenkins}\label{fig:screen-jenkins}
 \end{figure}
 
-Sau khi đẩy image lên GHCR, Jenkins ghi giá trị \texttt{image.tag} mới vào kho GitOps. Hình \ref{fig:screen-argocd-history} minh họa lần đồng bộ tương ứng trong lịch sử của Application, do chính sách tự đồng bộ của Argo CD khởi chạy. Cả chuỗi từ lúc build bắt đầu đến khi đồng bộ xong mất khoảng 20 phút và không có thao tác thủ công. Các thay đổi chỉ về cấu hình, như việc thêm cấu hình Prompt Guard 2, cũng được Argo CD tự đồng bộ và làm Deployment tạo Pod backend mới với cùng image.
+Sau khi đẩy image lên GHCR, Jenkins ghi giá trị \texttt{image.tag} mới vào kho GitOps. Hình \ref{fig:screen-argocd-history} minh họa lần đồng bộ tương ứng trong lịch sử của Application, do chính sách tự đồng bộ của Argo CD khởi chạy. Cả chuỗi từ lúc build bắt đầu đến khi đồng bộ xong mất khoảng 20 phút và không có thao tác thủ công. Thay đổi chỉ về cấu hình trong kho GitOps cũng được Argo CD tự đồng bộ, khi đó Deployment tạo Pod backend mới với cùng image.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/screens/argocd-history.png}
-\caption{Lần đồng bộ của build số 19 trong lịch sử của Application k8s-hub trên Argo CD}\label{fig:screen-argocd-history}
+\caption{Lần đồng bộ tự động trong lịch sử của Application k8s-hub trên Argo CD}\label{fig:screen-argocd-history}
 \end{figure}
 \subsection{Đồng bộ trên cụm}
 Khi đồng bộ, Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên của chart được đồng bộ. Hình \ref{fig:screen-grafana-events} minh họa sự kiện Kubernetes của lần triển khai mà Alloy lưu trong Loki. Trình tự các sự kiện khớp với Hình \ref{fig:28-sequence-deploy}, trong đó backend dừng Pod cũ rồi mới tạo Pod mới, còn frontend chỉ xóa Pod cũ khi Pod mới đã sẵn sàng.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-loki-events.png}
-\caption{Sự kiện Kubernetes của lần triển khai build số 19, truy vấn từ Loki}\label{fig:screen-grafana-events}
+\caption{Sự kiện Kubernetes của lần triển khai, truy vấn từ Loki}\label{fig:screen-grafana-events}
 \end{figure}
 
 Hình \ref{fig:screen-argocd} minh họa Application \texttt{k8s-hub} sau lần đồng bộ này, ở trạng thái \texttt{Synced} và \texttt{Healthy}.
@@ -284,14 +284,7 @@ Hình \ref{fig:screen-argocd} minh họa Application \texttt{k8s-hub} sau lần 
 \subsection{Kiểm tra sau triển khai}
 Sau triển khai, hai Pod của ứng dụng chạy image mới và chưa khởi động lại lần nào. Trang \texttt{/login} trả mã 200, endpoint health của backend trả trạng thái \texttt{ok} và Prometheus ghi nhận backend đang hoạt động.
 
-Hình \ref{fig:screen-hubble} minh họa các luồng mạng của namespace \texttt{k8s-hub} do Hubble ghi nhận, khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/screens/hubble.png}
-\caption{Luồng mạng của namespace k8s-hub ghi nhận bởi Hubble}\label{fig:screen-hubble}
-\end{figure}
-
 \section{Kết luận chương}
 Chương 4 đã trình bày môi trường chạy thật của K8s-Hub trên máy chủ \texttt{lab1}, gồm cụm Kubernetes dựng bằng kubeadm với Cilium và các dịch vụ nền cho cụm một nút. Alloy, Beyla, Loki, Tempo và Prometheus cung cấp log, sự kiện, trace và metrics cho trợ lý và RCA, còn Alertmanager kích hoạt RCA từ cảnh báo.
 
-Về CI/CD, Jenkins kiểm thử, build image và ghi tag vào kho GitOps, còn Argo CD là thành phần duy nhất cập nhật tài nguyên của ứng dụng trên cụm. Chuỗi này đã triển khai thành công tám phiên bản, mỗi lần đều truy được từ commit mã nguồn tới sự kiện trên cụm.
+Về CI/CD, Jenkins kiểm thử, build image và ghi tag vào kho GitOps, còn Argo CD là thành phần duy nhất cập nhật tài nguyên của ứng dụng trên cụm. Mỗi lần triển khai qua Jenkins đều truy được từ commit mã nguồn tới sự kiện trên cụm.

@@ -1114,3 +1114,12 @@ BỎ MỌI MÃ COMMIT (15/12/2026)
 - Người dùng: "chương 4 đang bị lệch" (Mục 4.3.2, 4.3.3 chỉ còn câu dẫn, Đoạn mã 4.5, 4.6 in ở trang sau, sau cả đề mục
   4.4). Mọi hình, bảng float, thuật toán của Ch3, Ch4 đặt [H]; 14 đoạn mã Ch4 dùng float=false trong minipage; bỏ 5
   \keepfloatsflowing. Kiểm theo trang: mỗi khối nằm trong đúng tiểu mục của nó. Biên dịch 149 trang, không Overfull.
+
+
+SỬA SIÊU DỮ LIỆU QUY TRÌNH VÀ CHỖ NÓI QUÁ (15/12/2026, tối)
+- "tám phiên bản" bỏ: git log --author=k8s-hub-ci trong K8s-Hub-Gitops có 9 commit "ci: deploy k8s-hub <app> to lab1"
+  (0d9f08a, 8d08305, d4919eb, b9d406d, 33573ed, 620bb5d, 42d2e3e, 3f58ec7, 731696c); build #17, #18 không đẩy tag mới.
+  Văn bản chỉ còn kết quả của một lần triển khai (599 test đạt, khoảng 20 phút, Synced/Healthy).
+- Kết luận Chương 3: số 0/18 và 17/18 lấy từ lần đo có lớp đánh dấu và bộ mẫu, chưa có Prompt Guard 2 và lớp che (xem
+  Mục 3.12.5), nên câu kết luận gắn kết quả với cấu hình đó.
+- Hình Hubble: luồng sống ngày 08/12, không thuộc lần triển khai ở Mục 4.10; chuyển sang Mục 4.2.3.

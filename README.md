@@ -5,7 +5,7 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 
 ## Mở nhanh
 
-- [Báo cáo PDF](latex/main.pdf): 149 trang, đủ các phần như quyển mẫu: bìa; 16 trang đánh số La Mã
+- [Báo cáo PDF](latex/main.pdf): 150 trang, đủ các phần như quyển mẫu: bìa; 16 trang đánh số La Mã
   (lời cảm ơn, phân chia công việc, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
   biểu, danh mục từ viết tắt); 131 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
   khảo) và một trang trắng cuối quyển; 47 hình, 49 bảng, 14 đoạn mã, 1 thuật toán, 55 tài liệu tham khảo. Bìa theo mẫu của Học
