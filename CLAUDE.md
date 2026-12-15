@@ -1032,3 +1032,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   hiệu của sơ đồ ORM ở Mục 2.7.1. Vẫn 151 trang.
 - **15/12/2026 (sau nữa)**: Bỏ các câu nêu điểm yếu chưa khắc phục trong thân bài (Mục 2.5.1, 2.9.1, 3.1, 3.11.4, 3.12,
   4.4, Mở đầu) và cả Mục 4.11; Kết luận giữ phần hạn chế. Biên dịch 150 trang, 49 bảng.
+- **15/12/2026 (sau nữa)**: Ý "một số luật nhân quả được bổ sung sau khi quan sát chính các bài AIOpsLab" chuyển vào phần hạn
+  chế ở Kết luận (ý đầu), theo đồng ý của người dùng.
