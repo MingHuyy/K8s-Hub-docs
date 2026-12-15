@@ -52,7 +52,7 @@ Phát triển ứng dụng web với sáu nhóm chức năng cho ba vai trò ng�
 Hệ thống sử dụng mô hình ngôn ngữ của các nhà cung cấp Groq, Google Gemini và OpenRouter thông qua API, cùng dịch vụ phân loại Prompt Guard 2 chạy trên server riêng của nhóm để phát hiện prompt injection. Frontend được xây dựng bằng Next.js, backend bằng FastAPI và LangGraph, dữ liệu được lưu trong PostgreSQL. Hệ thống tích hợp với Kubernetes API, Prometheus, Loki, Tempo, Alertmanager và Langfuse, được triển khai trên cụm Kubernetes thật tại máy chủ \texttt{lab1} với quy trình CI/CD dùng Jenkins và Argo CD.
 
 \topic{Giới hạn}
-Hệ thống làm việc với một cụm Kubernetes tại một thời điểm. Môi trường triển khai là một cụm một nút, chưa có môi trường staging, và backend chạy một bản sao.
+Hệ thống làm việc với một cụm Kubernetes tại một thời điểm. Môi trường triển khai là một cụm Kubernetes một nút.
 
 Phân tích nguyên nhân gốc được đánh giá trên mười bài định vị lỗi của bộ AIOpsLab với hai ứng dụng mẫu. Đề tài không huấn luyện hay tinh chỉnh mô hình nào, mà dùng mô hình ngôn ngữ của các nhà cung cấp qua API và mô hình Prompt Guard 2 có sẵn của Meta.
 

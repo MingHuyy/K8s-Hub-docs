@@ -93,7 +93,7 @@ Phần này trình bày cách bố trí các thành phần của K8s-Hub trên h
 \subsection{Sơ đồ triển khai}
 Các thành phần chính của K8s-Hub chạy trên một cụm Kubernetes, còn backend gọi tới một số dịch vụ bên ngoài cụm. Hệ thống có ít thành phần nên việc triển khai và cập nhật trên một cụm nhỏ được giữ ở mức đơn giản.
 
-Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm, trong đó backend chỉ chạy một bản sao (Mục \ref{sec:thietke}). Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ, còn Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend.
+Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ, còn Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend.
 
 Dịch vụ phân loại Prompt Guard 2 là thành phần của hệ thống dùng để quét kết quả công cụ, chạy mô hình offline trên một server riêng của nhóm. Cụm đích là cụm Kubernetes mà hệ thống đọc dữ liệu và thực hiện thay đổi, trên \texttt{lab1} cũng chính là cụm đang chạy K8s-Hub. Cách dựng các thành phần này trên \texttt{lab1} được trình bày ở Chương \ref{chap:trienkhai}.
 

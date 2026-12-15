@@ -1058,3 +1058,12 @@ BỎ CÂU NÓI VỀ CHÍNH BÁO CÁO (15/12/2026)
   "tới khi hoàn thành báo cáo"; cite secdocs đặt cuối câu kết quả), Mục 4.7 (đoạn mã lược bỏ…), Mục 4.10 (kiểm chứng
   bằng dữ liệu…, bản đồ chỉ dựng lúc chụp), Mục 4.4 ("trong 7 ngày dữ liệu được kiểm tra"), Ch1 câu dẫn bảng công nghệ.
 
+BỎ CÁC CÂU NÊU ĐIỂM YẾU CHƯA KHẮC PHỤC TRONG THÂN BÀI (15/12/2026)
+- Người dùng: "mấy cái tương tự như này lược đi đừng nói vào, đừng nói điểm yếu chưa khắc phục vào". Bỏ: Mục 2.5.1 đoạn
+  backend một bản sao, cần hàng đợi; Mục 2.9.1 "backend chỉ chạy một bản sao"; Mục 3.1 câu nguyên nhân thật có thể không
+  có trong đồ thị; Mục 3.11.4 đoạn bốn giới hạn của đánh giá; Mục 3.12 câu "chưa bật trên lab1", "cấu hình hiện tại của
+  lab1", "vẫn bỏ sót…", "không đại diện cho log thật", đoạn GitOps tắt siết quyền và chart chưa gộp, đoạn hạn chế cuối
+  3.12.6 (tên mục bỏ "và hạn chế"); Mục 4.4 Tempo không có span CLIENT, Beyla không đọc được HotelReservation; Mục 4.11
+  Hạn chế và hướng phát triển (Bảng 4.17); Mở đầu "chưa có staging, backend một bản sao". Kết luận vẫn giữ phần hạn
+  chế và hướng phát triển (ref tới 4.11 bỏ; cite certmanager chuyển sang ý hoàn thiện hạ tầng).
+- Biên dịch 150 trang (132 nội dung), 48 hình, 49 bảng, 14 đoạn mã; không Overfull.

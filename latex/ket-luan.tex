@@ -34,7 +34,7 @@
   \item Dịch vụ phân loại Prompt Guard 2 của hệ thống chạy trên server riêng của nhóm và nối với \texttt{lab1} qua Tailscale, chưa chạy trong cụm. Chế độ siết quyền và các hàng rào executor, Gatekeeper, NetworkPolicy chưa được bật cho ứng dụng chính. Bộ phát hiện còn bỏ sót một số cách diễn đạt, nhất là câu tiếng Việt ngắn.
   \item Backend chưa ghi span cho các lời gọi đi ra, nên trace của ứng dụng dừng ở backend và chưa cho thấy các phụ thuộc phía sau backend.
   \item Hệ thống làm việc với một cụm tại một thời điểm. Backend chạy một bản sao nên có một khoảng ngắn không phục vụ mỗi lần triển khai.
-  \item Môi trường triển khai là cụm một nút truy cập qua NodePort, chưa có Ingress, TLS và môi trường staging. Một số Secret vẫn được tạo thủ công (Mục \ref{sec:hanche-trienkhai}).
+  \item Môi trường triển khai là cụm một nút truy cập qua NodePort, chưa có Ingress, TLS và môi trường staging. Một số Secret vẫn được tạo thủ công.
 \end{itemize}
 
 \section*{Hướng phát triển}
@@ -47,5 +47,5 @@ Hướng phát triển tiếp theo của hệ thống bao gồm:
   \item Bổ sung instrumentation OpenTelemetry cho backend và gửi span tới Tempo để ghi lại truy vấn PostgreSQL và lời gọi tới mô hình ngôn ngữ.
   \item Hỗ trợ quản lý nhiều cụm, cho phép chọn cụm theo hội thoại hoặc theo lượt chẩn đoán.
   \item Tách phân tích nguyên nhân gốc và bộ quét khỏi tiến trình API sang hàng đợi tác vụ để backend chạy được nhiều bản sao.
-  \item Hoàn thiện hạ tầng theo Bảng \ref{tab:hanche}: thêm nút cho cụm, dùng Ingress hoặc Gateway API với TLS, thêm môi trường staging, quản lý Secret bằng Sealed Secrets hoặc External Secrets Operator và thay kaniko bằng công cụ build còn được duy trì.
+  \item Hoàn thiện hạ tầng: thêm nút cho cụm, dùng Ingress hoặc Gateway API với chứng chỉ TLS do cert-manager \cite{certmanager} cấp, thêm môi trường staging, quản lý Secret bằng Sealed Secrets hoặc External Secrets Operator và thay kaniko bằng công cụ build còn được duy trì.
 \end{itemize}

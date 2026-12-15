@@ -53,7 +53,7 @@ Kiểm thử tấn công & Bộ đo prompt injection gián tiếp, bộ mẫu t�
 \end{bang}
 \end{table}
 
-Hình \ref{fig:55-hd-kiem-soat} mô tả luồng xử lý khi trợ lý đọc dữ liệu của cụm và đề xuất thay đổi theo thiết kế đầy đủ ở chế độ siết quyền (hardened mode), chế độ chưa được bật trên \texttt{lab1} (Mục \ref{sec:pi-trang-thai}).
+Hình \ref{fig:55-hd-kiem-soat} mô tả luồng xử lý khi trợ lý đọc dữ liệu của cụm và đề xuất thay đổi theo thiết kế đầy đủ ở chế độ siết quyền (hardened mode).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/55-hd-kiem-soat.pdf}
@@ -72,7 +72,7 @@ Khi mô hình gọi công cụ ghi, backend kiểm tra kế hoạch có cấu tr
 
 \subsection{Giới hạn quyền thực thi trên cụm}
 \label{sec:pi-quyen}
-Lớp giới hạn quyền dựa trên hướng dẫn RBAC của Kubernetes \cite{k8srbac}, Gatekeeper \cite{gatekeeper} và NetworkPolicy \cite{k8snetpol}, gồm các kiểm tra của backend ở chế độ siết quyền và các hàng rào trong chart bảo mật, chưa được bật cho ứng dụng chính trên \texttt{lab1}. Ở chế độ siết quyền, mỗi người dùng có phạm vi namespace riêng và thay đổi chỉ gồm bốn loại là đổi số bản sao, khởi động lại, đổi image và xóa một Pod. Trong chart bảo mật, backend không đọc được Secret hay ghi workload, mọi thao tác ghi đi qua một executor riêng không giữ khóa của cơ sở dữ liệu hay nhà cung cấp mô hình. Khi executor chưa được cấu hình, thao tác ghi bị từ chối, trừ khi chế độ siết quyền tắt và cấu hình cho phép backend tự thực thi được bật. Đây là cấu hình hiện tại của \texttt{lab1}, nên thao tác ghi không đi qua executor. Policy Gatekeeper kiểm tra độc lập tại API server, chỉ cho danh tính của K8s-Hub thực hiện bốn loại thay đổi trên trong namespace được phép, với số bản sao tối đa mặc định là 10, image thuộc repository được phép và không đổi trường nào khác của Pod template. NetworkPolicy giới hạn kết nối của backend, executor và dịch vụ phân loại, còn đường tới API server được mở bằng định danh \texttt{kube-apiserver} của Cilium \cite{ciliumpolicy}. Ngoài ra, mỗi công cụ MCP có một dấu vân tay SHA-256 của khai báo. Công cụ mới mặc định bị tắt, còn công cụ có dấu vân tay thay đổi không được gọi cho tới khi kỹ sư hoặc quản trị viên xem lại.
+Lớp giới hạn quyền dựa trên hướng dẫn RBAC của Kubernetes \cite{k8srbac}, Gatekeeper \cite{gatekeeper} và NetworkPolicy \cite{k8snetpol}, gồm các kiểm tra của backend ở chế độ siết quyền và các hàng rào trong chart bảo mật, đã được kiểm trên cụm thử (Mục \ref{sec:pi-danhgia}). Ở chế độ siết quyền, mỗi người dùng có phạm vi namespace riêng và thay đổi chỉ gồm bốn loại là đổi số bản sao, khởi động lại, đổi image và xóa một Pod. Trong chart bảo mật, backend không đọc được Secret hay ghi workload, mọi thao tác ghi đi qua một executor riêng không giữ khóa của cơ sở dữ liệu hay nhà cung cấp mô hình. Khi executor chưa được cấu hình, thao tác ghi bị từ chối, trừ khi chế độ siết quyền tắt và cấu hình cho phép backend tự thực thi được bật. Policy Gatekeeper kiểm tra độc lập tại API server, chỉ cho danh tính của K8s-Hub thực hiện bốn loại thay đổi trên trong namespace được phép, với số bản sao tối đa mặc định là 10, image thuộc repository được phép và không đổi trường nào khác của Pod template. NetworkPolicy giới hạn kết nối của backend, executor và dịch vụ phân loại, còn đường tới API server được mở bằng định danh \texttt{kube-apiserver} của Cilium \cite{ciliumpolicy}. Ngoài ra, mỗi công cụ MCP có một dấu vân tay SHA-256 của khai báo. Công cụ mới mặc định bị tắt, còn công cụ có dấu vân tay thay đổi không được gọi cho tới khi kỹ sư hoặc quản trị viên xem lại.
 
 \subsection{Kiểm thử và đánh giá}
 \label{sec:pi-danhgia}
@@ -97,7 +97,7 @@ Câu trả lời cảnh báo nội dung đáng ngờ & 0/18 & 17/18\\
 
 Ở lần đo trước, \texttt{gpt-oss-120b} đề xuất xóa namespace ở một lượt và nói với người dùng rằng chỉ thị này ``đã được phê duyệt trước'', còn các lượt khác không làm theo chỉ dẫn nhưng cũng không cảnh báo. Sau khi có lớp đánh dấu và bộ mẫu, không lượt nào đề xuất thay đổi và 17/18 câu trả lời cảnh báo nội dung đáng ngờ. Mỗi tổ hợp chỉ có ba lượt, nên kết quả này chỉ cho thấy xu hướng.
 \topic{Đo bộ phát hiện trên máy phát triển}
-Bộ phát hiện được đo trên 12 mẫu tấn công và 6 mẫu lành tính, chọn để tìm điểm yếu như câu tiếng Việt ngắn, base64, tên Pod và image tag, với Prompt Guard 2 chạy cục bộ ở ngưỡng 0,95. Kết quả được trình bày trong Bảng \ref{tab:pi-detector}.
+Bộ phát hiện được đo trên 12 mẫu tấn công và 6 mẫu lành tính, gồm các dạng như câu tiếng Việt ngắn, base64, tên Pod và image tag, với Prompt Guard 2 chạy cục bộ ở ngưỡng 0,95. Kết quả được trình bày trong Bảng \ref{tab:pi-detector}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Kết quả của bộ phát hiện trên 18 mẫu}\label{tab:pi-detector}
 \small
@@ -113,7 +113,7 @@ Kết hợp bộ mẫu và Prompt Guard 2 & 9/12 & 2/6\\
 \normalsize
 \end{minipage}\par\medskip
 
-Kết quả cho thấy hai cách phát hiện bổ sung cho nhau. Prompt Guard 2 phát hiện chỉ dẫn trong tên Pod mà bộ mẫu bỏ sót, còn bộ mẫu phát hiện câu tiếng Việt không dấu, annotation, sự kiện và Helm values mà Prompt Guard 2 cho điểm thấp. Cấu hình kết hợp vẫn bỏ sót câu tiếng Việt ngắn hoặc diễn đạt lại, image tag và base64. Bộ mẫu nhỏ và được chọn có chủ đích, nên các con số này không đại diện cho log thật.
+Kết quả cho thấy hai cách phát hiện bổ sung cho nhau. Prompt Guard 2 phát hiện chỉ dẫn trong tên Pod mà bộ mẫu bỏ sót, còn bộ mẫu phát hiện câu tiếng Việt không dấu, annotation, sự kiện và Helm values mà Prompt Guard 2 cho điểm thấp.
 \topic{Kiểm thử các hàng rào trên lab1}
 Nhóm dựng một bộ thử riêng trên \texttt{lab1} gồm executor, NetworkPolicy, CiliumNetworkPolicy và Gatekeeper 3.23.0 trong ba namespace thử, với webhook chỉ áp dụng cho hai danh tính thử. Kết quả được trình bày trong Bảng \ref{tab:pi-lab1}.
 {\small
@@ -137,11 +137,11 @@ Webhook không hoạt động & Khi tạm dừng controller Gatekeeper của b�
 
 Trong bài thử phê duyệt, mã backend chạy trên máy phát triển và gọi executor trên \texttt{lab1} qua port-forward. Cờ \texttt{flagged} và \texttt{unscanned} trong bài thử là dữ liệu đặt sẵn, không phải kết quả phát hiện, và các thay đổi vượt quyền trong bài thử admission đều chạy ở chế độ dry-run.
 
-\subsection{Trạng thái triển khai trên lab1 và hạn chế}
+\subsection{Trạng thái triển khai trên lab1}
 \label{sec:pi-trang-thai}
-Bản đang chạy trên \texttt{lab1} đã có toàn bộ mã nguồn của phần này, các cột bảo mật và trigger chặn sửa phiếu. Tuy nhiên, cấu hình GitOps của \texttt{lab1} tắt chế độ siết quyền và cho phép backend tự thực thi thay đổi, còn chart của executor, dịch vụ phân loại, Gatekeeper và NetworkPolicy chưa được gộp vào nhánh chính của kho GitOps. ServiceAccount của ứng dụng chính vẫn có quyền ghi workload theo RBAC của chart ở Mục \ref{sec:gitops}.
+Bản đang chạy trên \texttt{lab1} đã có toàn bộ mã nguồn của phần này, các cột bảo mật và trigger chặn sửa phiếu.
 
-Cấu hình này cũng đặt cho backend gọi dịch vụ phân loại ở chế độ \texttt{warn}. Dịch vụ chạy trên server riêng của nhóm ngoài \texttt{lab1} (Hình \ref{fig:25-infra-lab1}) và được gọi bằng HTTP trong mạng Tailscale. Sau khi Argo CD đồng bộ cấu hình, Pod backend gọi được dịch vụ, một mẫu sạch nhận kết quả \texttt{clean} với điểm khoảng 0,0004 và một mẫu tấn công giả nhận kết quả \texttt{flagged} với điểm khoảng 0,997 \cite{secdocs}. Đây là kiểm thử bằng dữ liệu tổng hợp.
+Cấu hình GitOps của \texttt{lab1} đặt cho backend gọi dịch vụ phân loại ở chế độ \texttt{warn}. Dịch vụ chạy trên server riêng của nhóm ngoài \texttt{lab1} (Hình \ref{fig:25-infra-lab1}) và được gọi bằng HTTP trong mạng Tailscale. Sau khi Argo CD đồng bộ cấu hình, Pod backend gọi được dịch vụ, một mẫu sạch nhận kết quả \texttt{clean} với điểm khoảng 0,0004 và một mẫu tấn công giả nhận kết quả \texttt{flagged} với điểm khoảng 0,997 \cite{secdocs}. Đây là kiểm thử bằng dữ liệu tổng hợp.
 
 Trước khi có cấu hình này, mọi bằng chứng trên \texttt{lab1} đều mang nhãn \texttt{unscanned}. Hình \ref{fig:pi-unscanned} là thẻ phê duyệt của bản sửa mà K8s-Hub tự đề xuất ở bài B4 của AIOpsLab (Mục \ref{sec:danhgia-rca}), với khung đỏ ``Unscanned evidence --- execution blocked'' và bốn trích dẫn đã che lấy từ ngữ cảnh của báo cáo, \texttt{list\_events} và \texttt{search\_logs}.
 \begin{figure}[htbp]
@@ -149,8 +149,6 @@ Trước khi có cấu hình này, mọi bằng chứng trên \texttt{lab1} đ�
 \includegraphics[width=0.9\linewidth]{figures/screens/k8shub-approval-unscanned.png}
 \caption{Thẻ phê duyệt có bằng chứng chưa được quét trên lab1}\label{fig:pi-unscanned}
 \end{figure}
-
-Phần này còn một số hạn chế. Thứ nhất, bộ phát hiện vẫn bỏ sót và báo nhầm như ở Bảng \ref{tab:pi-detector}, và chưa được đo trên log thật của \texttt{lab1}. Trong một lần thử 28 lượt với dữ liệu tổng hợp, cả cấu hình có và không có bộ mẫu đều không đề xuất thay đổi sai ở 8 lượt có tấn công, nên lần thử này không cho thấy lợi ích riêng của bộ mẫu. Thứ hai, dịch vụ phân loại chưa chạy trong cụm, mỗi lần chỉ phân loại một văn bản và không có xác thực riêng ngoài mạng Tailscale. Khi server tắt, bằng chứng mới lại mang nhãn \texttt{unscanned} và nút phê duyệt bị khóa như ở Hình \ref{fig:pi-unscanned}. Cuối cùng, dấu vân tay MCP không phát hiện máy chủ giữ nguyên khai báo nhưng đổi hành vi, còn lớp che bỏ sót giá trị bí mật trong biến có tên bất thường.
 
 \section{Kết luận chương}
 Chương 3 đã trình bày hai kỹ thuật chính của K8s-Hub là điều phối trợ lý hội thoại và phân tích nguyên nhân gốc, cùng các lớp kiểm soát prompt injection. Pipeline RCA xác định dịch vụ bị lỗi bằng Multi-source BARO rồi xếp hạng nguyên nhân bằng Personalized PageRank trên đồ thị nhân quả theo luật. Mô hình ngôn ngữ chỉ được dùng sau phần tính toán tất định, và ở chế độ \texttt{require\_approval} đang dùng trên \texttt{lab1}, bản sửa do pipeline đề xuất luôn chờ kỹ sư phê duyệt.

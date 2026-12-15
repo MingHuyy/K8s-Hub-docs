@@ -436,7 +436,7 @@ Hình \ref{fig:screen-prom-beyla} minh họa tốc độ request HTTP của hai 
 
 Hình \ref{fig:screen-grafana-trace} minh họa trace của một request gửi tin nhắn hội thoại, gồm span \texttt{SERVER} của frontend, span \texttt{CLIENT} của frontend chuyển request sang backend và span \texttt{SERVER} của backend xử lý trong 2,6 giây. Như vậy, dù đã tắt lan truyền ngữ cảnh ở tầng mạng, lời gọi từ frontend sang backend vẫn nằm trong cùng một trace với quan hệ cha--con.
 
-Detector traces của RCA dùng quan hệ này để tạo cạnh ``gọi'' giữa hai workload. Tempo không ghi nhận span \texttt{CLIENT} nào của backend, nên trace dừng ở backend và chưa có truy vấn PostgreSQL hay lời gọi tới mô hình ngôn ngữ.
+Detector traces của RCA dùng quan hệ này để tạo cạnh ``gọi'' giữa hai workload.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-tempo-trace.png}
@@ -518,7 +518,7 @@ metadata:
 
 Thành phần chaos-daemon can thiệp được vào mọi container trên nút, nên tùy chọn \texttt{enableFilterNamespace} được bật để chỉ cho phép tạo lỗi trong các namespace có chú thích \texttt{chaos-mesh.org/inject=enabled}. Chỉ namespace của ứng dụng thử nghiệm (\texttt{test-hotel-reservation} hoặc \texttt{test-social-network}) được gắn chú thích này trong lúc chạy một bài, nên thí nghiệm không thể tác động tới \texttt{k8s-hub}, \texttt{monitoring} hay các namespace khác.
 
-Các ứng dụng bị tạo lỗi là HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}, được AIOpsLab dựng trong namespace riêng ở đầu mỗi bài và xóa khi bài kết thúc \cite{aiopslab}. Beyla tự gắn vào các dịch vụ này, riêng với HotelReservation thì Beyla không đọc được request HTTP và gRPC, nên các bài trên ứng dụng này không có metrics HTTP và cạnh gọi giữa dịch vụ. Các ứng dụng thử nghiệm không thuộc K8s-Hub nên không có trong Hình \ref{fig:25-infra-lab1}.
+Các ứng dụng bị tạo lỗi là HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}, được AIOpsLab dựng trong namespace riêng ở đầu mỗi bài và xóa khi bài kết thúc \cite{aiopslab}. Beyla tự gắn vào các dịch vụ này. Các ứng dụng thử nghiệm không thuộc K8s-Hub nên không có trong Hình \ref{fig:25-infra-lab1}.
 \subsection{Kết nối hệ thống quan sát với backend}
 Backend nhận địa chỉ các kho dữ liệu quan sát qua biến môi trường trong ConfigMap do Helm chart tạo, đều là tên DNS nội bộ. Bảng \ref{tab:obs-backend} đối chiếu từng nguồn với nơi sử dụng trong backend.
 \par\medskip\noindent\begin{minipage}{\linewidth}

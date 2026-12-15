@@ -17,8 +17,6 @@ Từ các yêu cầu đã phân tích, K8s-Hub được thiết kế theo mô h�
 
 Kiến trúc này phù hợp vì các nghiệp vụ của hệ thống liên quan chặt chẽ với nhau. Chẩn đoán có thể tạo phiếu đề xuất, hội thoại có thể mở chẩn đoán và đọc kết quả, còn kết quả phê duyệt được ghi ngược vào hội thoại. Khi các mô-đun chạy trong cùng một tiến trình và dùng chung cơ sở dữ liệu, các thao tác này chỉ là lời gọi hàm và giao dịch cục bộ, không cần giao tiếp giữa các dịch vụ hay xử lý nhất quán dữ liệu phân tán.
 
-Tuy nhiên, các tác vụ nền như phân tích nguyên nhân gốc, lưu câu trả lời sau khi luồng đóng và bộ quét định kỳ đều chạy trong tiến trình backend, nên backend chỉ chạy một bản sao với chiến lược \texttt{Recreate} (Chương \ref{chap:trienkhai}). Để chạy được nhiều bản sao, các tác vụ này cần được chuyển sang một hàng đợi dùng chung.
-
 \subsection{Phân tầng hệ thống}
 Hệ thống được tổ chức thành các tầng với trách nhiệm riêng biệt. Tầng trên gọi tầng dưới, còn tầng dưới không phụ thuộc vào tầng trên, giúp việc thay đổi một tầng ít ảnh hưởng tới các tầng khác.
 

@@ -41,7 +41,7 @@ Hình \ref{fig:56-hd-pipeline-rca} mô tả luồng xử lý bên trong pipeline
 \caption{Biểu đồ hoạt động của pipeline phân tích nguyên nhân gốc}\label{fig:56-hd-pipeline-rca}
 \end{figure}
 
-Mỗi cạnh trong đồ thị chỉ là một giả thuyết nhân quả phù hợp với luật và bằng chứng. Nguyên nhân thật có thể không có trong đồ thị nếu chưa có bộ phát hiện (detector) nào nhận diện được nó hoặc dữ liệu đã quá thời gian lưu trữ, nên kết quả luôn kèm chuỗi bằng chứng và cảnh báo về mức bao phủ dữ liệu để kỹ sư tự đánh giá.
+Mỗi cạnh trong đồ thị chỉ là một giả thuyết nhân quả phù hợp với luật và bằng chứng, nên kết quả luôn kèm chuỗi bằng chứng và cảnh báo về mức bao phủ dữ liệu để kỹ sư tự đánh giá.
 
 \section{Điều phối trợ lý hội thoại}
 Trợ lý hội thoại là một đồ thị LangGraph gồm hai nút \texttt{assistant} và \texttt{tools}, dùng chung danh sách thông điệp của lượt hội thoại \cite{langgraph}. Các bước của một lượt hỏi đáp đã được trình bày ở Mục \ref{sec:thietke}. Lượt hội thoại kết thúc khi phản hồi của mô hình không còn yêu cầu gọi công cụ.
@@ -365,5 +365,3 @@ B10 & xác nhận & xác nhận & -- & hạng 1 & 100\%\\
 \end{minipage}\par\medskip
 
 Báo cáo chọn đúng dịch vụ ở 9/10 bài. Ở B5, mô hình chọn nguyên nhân hạng 2 là Pod không được xếp lịch, nhưng nguyên nhân này cùng thuộc \texttt{user-service} nên vẫn đúng dịch vụ. Ở B7, mô hình đánh giá nguyên nhân duy nhất là chưa rõ và không chọn nguyên nhân gốc. Pod mới của \texttt{profile} vẫn chạy và không khởi động lại, trong khi mô hình không đọc log của Pod này. Câu trả lời đã nộp của B7 vẫn đúng vì đó là kết quả của thuật toán xếp hạng. Bước viết báo cáo mất trung bình 33 giây.
-
-Đánh giá này có bốn giới hạn. Thứ nhất, số bài còn ít, mỗi bài chỉ chạy một lần và chỉ gồm nhiệm vụ định vị trên hai ứng dụng. Thứ hai, một số luật của K8s-Hub được bổ sung sau khi quan sát chính các bài này, nên kết quả trên các ứng dụng khác có thể thấp hơn. Thứ ba, các lỗi mạng của HotelReservation chưa được đánh giá. Cuối cùng, \texttt{lab1} là cụm một nút, nên các bài cần nhiều nút hoặc nhiều tài nguyên chưa được chạy.
