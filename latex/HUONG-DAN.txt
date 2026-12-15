@@ -8,8 +8,9 @@ trên bộ bài AIOpsLab ngày 11/12/2026)
 
 Mở main.pdf để review. Bản hiện tại được biên dịch bằng Tectonic 0.17.0 ngày
 14/12/2026 và có 152 trang, đủ các phần như quyển mẫu:
-- bìa (bia.tex) và một trang trắng, không in số trang;
-- 16 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), nhận xét của giảng
+- bìa (bia.tex), không in số trang, không có trang trắng sau bìa;
+- 17 trang đầu đánh số La Mã: lời cảm ơn (loi-cam-on.tex), phân công công
+  việc (phan-cong.tex, một trang), nhận xét của giảng
   viên hướng dẫn và giảng viên phản biện (nhan-xet.tex), mục lục, danh sách
   hình vẽ, danh sách bảng biểu, danh mục từ viết tắt (tu-viet-tat.tex);
 - 133 trang nội dung đánh số Ả Rập;

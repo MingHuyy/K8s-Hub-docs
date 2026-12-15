@@ -102,14 +102,15 @@
 % Image that may not exist yet (screenshots to be added): draws a placeholder box instead.
 \newcommand{\chenhinh}[2][width=\linewidth,height=0.8\textheight,keepaspectratio]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][4.5cm][c]{0.9\linewidth}{\centering\small Hình đang được bổ sung\\\texttt{\detokenize{#2}}}}}}
 \begin{document}
-% Cover as in the reference thesis (PTIT template), then a blank page; no page number is printed.
-% Alph numbering keeps their PDF anchors apart from the roman and arabic pages.
+% Cover as in the reference thesis (PTIT template); no page number is printed. Alph numbering keeps its
+% PDF anchor apart from the roman and arabic pages.
 \pagenumbering{Alph}
 \input{bia}
-% Front matter as in the reference thesis, roman page numbers: acknowledgements, the supervisor's and the
-% reviewer's comment pages, contents, lists of figures and tables, list of abbreviations.
+% Front matter as in the reference thesis, roman page numbers: acknowledgements, division of work, the
+% supervisor's and the reviewer's comment pages, contents, lists of figures and tables, abbreviations.
 \pagenumbering{roman}
 \input{loi-cam-on}
+\input{phan-cong}
 \input{nhan-xet}
 \tableofcontents
 \listoffigures

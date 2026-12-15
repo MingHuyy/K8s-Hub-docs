@@ -1026,3 +1026,17 @@ BỎ RANCHER KHỎI BÁO CÁO (14/12/2026, khuya)
 - main.tex: lệnh \keepfloatsflowing bỏ \FloatBarrier của đúng một \section; dùng trước Mục 4.2 và 4.7. Hình 4.3
   đặt [tbp]. Ba trang không còn trống nửa dưới. Biên dịch 152 trang (133 nội dung), 48 hình, 50 bảng, 14 đoạn mã,
   55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ.
+
+TRANG PHÂN CÔNG CÔNG VIỆC, BỎ TRANG TRẮNG SAU BÌA (15/12/2026)
+- Người dùng yêu cầu bỏ trang trắng ở trang 2 (sau bìa) và thêm một trang phân công công việc sau lời cảm ơn, theo
+  khung người dùng đưa: An làm luồng chat ở backend (lịch sử, system prompt, mô tả công cụ; Groq, Gemini, OpenRouter;
+  LangChain, LangGraph; tích hợp Skills, MCP; SSE, PostgreSQL, Langfuse), Huy viết tool MCP, skill, prompt injection,
+  Hòa làm RCA, hạ tầng, DevOps/CI/CD, Docker, Helm. Người dùng cho tóm tắt phần của An và sửa phần Hòa, Huy theo
+  dự án thực tế.
+- Đối chiếu lịch sử commit của K8s-Hub (chỉ đọc): MingHuyy có các commit bộ phát hiện prompt injection và bộ đo,
+  mở rộng cho tiếng Việt và bằng chứng RCA, che bí mật trong kết quả công cụ và câu trả lời, executor riêng và lớp
+  kiểm soát, tích hợp Prompt Guard 2 cục bộ, biên bản kiểm thử; tài liệu kết nối Prompt Guard trên máy của Huy qua
+  Tailscale. Andvd22 có commit nhà cung cấp OpenRouter. Phần lớn commit RCA, deploy/, Jenkinsfile, kho GitOps của
+  hoango277 (Hòa). Ba kỹ năng có sẵn: diagnose-crashloop, investigate-slow-requests, namespace-health-check.
+- Tệp phan-cong.tex: \chapter* như lời cảm ơn (trang ii, có bookmark, không vào mục lục), bảng lưới hai cột, mỗi
+  thành viên năm ý. Biên dịch 152 trang (1 bìa, 17 La Mã, 133 nội dung, 1 trang trắng cuối); không Overfull.

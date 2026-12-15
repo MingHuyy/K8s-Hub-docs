@@ -171,9 +171,12 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - Đề mục nhỏ không đánh số viết bằng `\topic{…}`.
 - Phần đầu và cách trình bày theo quyển mẫu:
   - bìa `bia.tex` (khung `figures/cover/khung-bia.pdf`, logo, chữ đặt bằng TikZ overlay theo toạ độ của
-    `Matter/00-Cover.tex` mẫu) rồi một trang trắng; hai trang này đánh số Alph và không in số;
+    `Matter/00-Cover.tex` mẫu), đánh số Alph và không in số; **không có trang trắng sau bìa** (người dùng bỏ 15/12/2026);
   - lời cảm ơn `loi-cam-on.tex` (`\chapter*`, trang i, có bookmark, không vào mục lục), nguyên văn của mẫu theo yêu
     cầu người dùng (chỉ đổi tên thầy, năm, tên sinh viên); đoạn không thụt đầu dòng, cách nhau 1em, khối cuối căn phải;
+  - phân công công việc `phan-cong.tex` (`\chapter*`, trang ii, có bookmark, không vào mục lục, đúng một trang): bảng
+    lưới Thành viên / Công việc, mỗi người năm ý; khung do người dùng đưa ngày 15/12/2026 (An: luồng chat backend; Huy:
+    công cụ MCP, kỹ năng, prompt injection; Hòa: RCA, hạ tầng, CI/CD, Docker, Helm), đối chiếu với lịch sử commit;
   - hai trang nhận xét `nhan-xet.tex` (giảng viên hướng dẫn, phản biện: 21 dòng chấm và khối ký tên), không vào mục lục;
   - mục lục, danh sách hình vẽ và danh sách bảng biểu, đánh số trang La Mã;
   - danh mục từ viết tắt `tu-viet-tat.tex` (longtable không chú thích, có trong mục lục); thêm từ viết tắt mới vào
@@ -374,7 +377,7 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 14/12/2026 (khuya): 152 trang (2 bìa, 16 La Mã, 133 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
+Cập nhật 15/12/2026: 152 trang (1 bìa, 17 La Mã gồm trang phân công công việc, 133 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
 mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–95, tệp
 `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–127 (Mục 4.10 kết quả CI/CD 122–126), Kết luận 128–129, Tài liệu tham khảo 130–133. Các đoạn dưới đây là lịch sử của các bản trước.
@@ -981,3 +984,7 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   rancher-webhook của Bảng Helm release, hai câu Mục 4.1, tài liệu `rancher`; BC 25 bỏ Rancher agent, máy chủ Rancher
   (`--rebuild --only 25`). lab1 vẫn còn các namespace và CRD của Rancher (chỉ đọc, đã báo). Thêm `\keepfloatsflowing`
   vào `main.tex` cho ba trang trống mới. Biên dịch 152 trang, 55 tài liệu tham khảo.
+- **15/12/2026**: Người dùng yêu cầu bỏ trang trắng sau bìa và thêm một trang phân công công việc sau lời cảm ơn (khung
+  của người dùng, cho tự sửa theo dự án thực tế). Bỏ trang trắng trong `bia.tex`; thêm `phan-cong.tex` (bảng lưới,
+  mỗi người năm ý, đối chiếu lịch sử commit K8s-Hub: MingHuyy phần bảo mật, Andvd22 OpenRouter, hoango277 RCA và
+  triển khai). Biên dịch vẫn 152 trang; không Overfull, 2 Underfull nhẹ.

@@ -1,0 +1,54 @@
+% FILE: phan-cong.tex
+% PROJECT: K8s-Hub thesis
+% VERSION: 20261215.001
+% CREATED: 20261215
+% AUTHOR: K8s-Hub project team; edited with Claude
+% PURPOSE: Division of work among the three students, one page right after the acknowledgements
+%   (roman page number, bookmark, not in the table of contents, like the acknowledgements).
+% REQUIRES: main.tex (titlesec chapter format, fancyhdr plain style, hyperref, enumitem, tabularx).
+% KNOWN WARNINGS: Written from the outline the user gave on 15/12/2026 (An: chat flow; Huy: MCP tools,
+%   skills, prompt injection; Hòa: RCA, infrastructure, CI/CD, Docker, Helm), checked against the commit
+%   history of K8s-Hub (MingHuyy: injection guard, redaction, executor, Prompt Guard 2; Andvd22:
+%   OpenRouter provider) and against Chapters 2-4.
+\chapter*{Phân công công việc}
+\markboth{\textit{Phân công công việc}}{\textit{Phân công công việc}}
+\pdfbookmark[0]{Phân công công việc}{phancong}
+\thispagestyle{plain}
+Đồ án được thực hiện bởi nhóm ba sinh viên. Bảng dưới đây trình bày phần việc chính của từng thành viên.
+
+\medskip
+{\small
+\setlist[itemize]{nosep,leftmargin=1.1em,before=\vspace{-0.5\baselineskip},after=\vspace{-\baselineskip}}
+\noindent\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Thành viên} & \textbf{Công việc}\\
+\hline
+\textbf{Ngô Xuân Hòa}\newline B22DCCN326 &
+\begin{itemize}
+\item Thiết kế và cài đặt mô-đun phân tích nguyên nhân gốc, gồm bộ phát hiện bất thường, đồ thị nhân quả theo luật, xếp hạng bằng Personalized PageRank và Multi-source BARO.
+\item Xây dựng phần báo cáo bằng mô hình ngôn ngữ và đề xuất bản sửa sau chẩn đoán, đánh giá RCA trên bộ bài AIOpsLab với Chaos Mesh.
+\item Dựng cụm Kubernetes trên \texttt{lab1} bằng kubeadm cùng Cilium, PostgreSQL và hệ thống quan sát Prometheus, Loki, Tempo, Alloy, Beyla.
+\item Đóng gói image Docker cho backend và frontend, viết Helm chart và kho GitOps của ứng dụng.
+\item Xây dựng quy trình CI/CD với pipeline Jenkins và triển khai liên tục bằng Argo CD.
+\end{itemize}\\
+\hline
+\textbf{Lô Minh Huy}\newline B22DCCN383 &
+\begin{itemize}
+\item Viết các kỹ năng điều tra cho trợ lý như \texttt{diagnose-crashloop}, \texttt{investigate-slow-requests} và \texttt{namespace-health-check}, gồm hướng dẫn, tài liệu tham chiếu và script.
+\item Xây dựng các công cụ dòng lệnh tùy chỉnh và kết nối máy chủ MCP để mở rộng bộ công cụ của trợ lý.
+\item Xây dựng lớp giảm thiểu prompt injection gồm bộ phát hiện theo mẫu, dịch vụ phân loại Prompt Guard 2 và cờ rủi ro trên phiếu phê duyệt.
+\item Che giá trị nhạy cảm trong kết quả công cụ và câu trả lời, giới hạn quyền thực thi bằng executor riêng, chính sách Gatekeeper và NetworkPolicy.
+\item Viết bộ kiểm thử bảo mật, chạy dịch vụ Prompt Guard 2 trên server riêng của nhóm và kết nối với \texttt{lab1} qua Tailscale.
+\end{itemize}\\
+\hline
+\textbf{Đỗ Văn An}\newline B22DCCN002 &
+\begin{itemize}
+\item Xây dựng luồng hội thoại ở backend, ghép lịch sử hội thoại với system prompt và mô tả công cụ cho mỗi lượt hỏi.
+\item Kết nối mô hình qua Groq, Google Gemini và OpenRouter theo nhà cung cấp và mô hình người dùng chọn.
+\item Khai báo công cụ bằng LangChain và điều phối vòng gọi công cụ bằng LangGraph, trong đó kết quả công cụ được trả lại cho mô hình để quyết định bước tiếp theo.
+\item Tích hợp kỹ năng và máy chủ MCP vào trợ lý, chẳng hạn nạp kỹ năng \texttt{diagnose-crashloop} khi Pod khởi động lại liên tục.
+\item Truyền tiến độ gọi công cụ và câu trả lời về giao diện bằng SSE, lưu hội thoại vào PostgreSQL và theo dõi thời gian, token, chi phí qua Langfuse.
+\end{itemize}\\
+\hline
+\end{tabularx}
+\par}
