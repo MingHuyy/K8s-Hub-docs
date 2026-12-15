@@ -114,7 +114,7 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   "vừa" (Ch1, Ch3, Ch4); mức "mạnh" (Ch2 thiết kế và giao diện, Mở đầu, Kết luận) chưa được yêu cầu.
 - **14/12/2026 (khuya)**: người dùng **bỏ Rancher**; báo cáo không nhắc Rancher ở bất cứ đâu (Mục 4.3.4, bảng Helm,
   Mục 4.1, BC 25, tài liệu tham khảo). Tài liệu Local Path Provisioner (tác giả Rancher) vẫn giữ vì local-path đang dùng.
-- **15/12/2026**: AIOpsLab gọi là **"bộ dữ liệu"**, không gọi "bộ bài" (người dùng: "ghi là bộ data"). Từng bài riêng lẻ
+- **15/12/2026**: AIOpsLab gọi là **"bộ data"** (đúng chữ người dùng chọn, không dùng "bộ bài" hay "bộ dữ liệu"). Từng bài riêng lẻ
   (B1–B10, "mười bài định vị lỗi") vẫn gọi là bài.
 
 ## Quy tắc thường trực
@@ -1010,3 +1010,4 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   thử, đóng gói và triển khai ứng dụng" (không ghi "agile" vì báo cáo không trình bày Agile).
 - **15/12/2026 (cuối, sau nữa)**: Đổi 9 chỗ "bộ bài" thành "bộ dữ liệu" (Mở đầu, Ch1, Ch3 gồm tên Mục 3.11 và 3.11.1, tài
   liệu tham khảo `evalaiopslab`). Vẫn 152 trang.
+- **15/12/2026 (cuối, sau nữa)**: Người dùng chọn đúng chữ "bộ data": đổi 9 chỗ "bộ dữ liệu" vừa sửa thành "bộ data".
