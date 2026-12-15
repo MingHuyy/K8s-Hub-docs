@@ -1050,3 +1050,11 @@ DỌN TỪ VIẾT TẮT, NGÀY TRONG BẢNG 4.3, ẢNH KHÔNG DÙNG (15/12/2026)
   PEM, VPN, VXLAN; VPN chỉ còn trong chú thích của một đoạn mã); Bảng 4.3 bỏ "ngày 22/09/2026" (mốc dựng cụm vẫn ghi
   trong CLAUDE.md, Dữ kiện lab1); xóa ảnh không dùng figures/screens/alloy-graph.png, prom-targets.png.
 - Biên dịch 151 trang (1 bìa, 16 La Mã, 133 nội dung, 1 trang trắng cuối); không Overfull.
+
+BỎ CÂU NÓI VỀ CHÍNH BÁO CÁO (15/12/2026)
+- Người dùng: "mấy cái như này đừng đưa vào báo cáo, nó đang hơi AI quá", "chỉ trình bày những gì làm thôi". Bỏ: đầu
+  Ch4 (nguồn số liệu, giờ UTC+7, không đưa mật khẩu), đầu Ch2 (đối chiếu mã nguồn; cite code chuyển sang Mục Lựa chọn
+  kiến trúc), Mục 3.12.5 (trình bày theo nơi chạy, lệnh và kết quả gốc lưu trong kho), Mục 3.12.6 ("theo biên bản",
+  "tới khi hoàn thành báo cáo"; cite secdocs đặt cuối câu kết quả), Mục 4.7 (đoạn mã lược bỏ…), Mục 4.10 (kiểm chứng
+  bằng dữ liệu…, bản đồ chỉ dựng lúc chụp), Mục 4.4 ("trong 7 ngày dữ liệu được kiểm tra"), Ch1 câu dẫn bảng công nghệ.
+

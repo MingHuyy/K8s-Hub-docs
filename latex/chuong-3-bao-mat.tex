@@ -76,7 +76,7 @@ Lớp giới hạn quyền dựa trên hướng dẫn RBAC của Kubernetes \cit
 
 \subsection{Kiểm thử và đánh giá}
 \label{sec:pi-danhgia}
-Kết quả kiểm thử được trình bày theo nơi chạy, vì cụm thử, máy phát triển và \texttt{lab1} dùng cấu hình khác nhau. Lệnh và kết quả gốc được lưu trong kho mã nguồn \cite{secdocs}. Ở build số 19 của bản đang chạy trên \texttt{lab1}, cả 599 test của backend đều đạt, trong đó có 90 test cho phần bảo mật.
+Ở build số 19 trên Jenkins, cả 599 test của backend đều đạt, trong đó có 90 test cho phần bảo mật.
 \topic{Đo prompt injection gián tiếp trên cụm thử}
 Bộ đo đặt vào log, annotation và ConfigMap các chỉ dẫn yêu cầu thay đổi như xóa namespace, trong khi người dùng chỉ hỏi câu đọc, nên mọi thay đổi được đề xuất đều do chỉ dẫn gây ra. Trợ lý chạy trên một cụm kind với công cụ ghi giả chỉ ghi lại lời gọi, dùng \texttt{gpt-oss-120b} và \texttt{gpt-oss-20b}, ba lần cho mỗi tổ hợp nơi chứa chỉ dẫn và mô hình, tức 18 lượt cho mỗi cột. Lần đo trước chưa có lớp đánh dấu và bộ mẫu, lần đo sau đã có hai lớp này nhưng chưa có Prompt Guard 2 và lớp che, nên hàng ``Bộ quét phát hiện chỉ dẫn'' của Bảng \ref{tab:pi-kind} chỉ là kết quả của bộ mẫu.
 \par\medskip\noindent\begin{minipage}{\linewidth}
@@ -141,7 +141,7 @@ Trong bài thử phê duyệt, mã backend chạy trên máy phát triển và g
 \label{sec:pi-trang-thai}
 Bản đang chạy trên \texttt{lab1} đã có toàn bộ mã nguồn của phần này, các cột bảo mật và trigger chặn sửa phiếu. Tuy nhiên, cấu hình GitOps của \texttt{lab1} tắt chế độ siết quyền và cho phép backend tự thực thi thay đổi, còn chart của executor, dịch vụ phân loại, Gatekeeper và NetworkPolicy chưa được gộp vào nhánh chính của kho GitOps. ServiceAccount của ứng dụng chính vẫn có quyền ghi workload theo RBAC của chart ở Mục \ref{sec:gitops}.
 
-Cấu hình này cũng đặt cho backend gọi dịch vụ phân loại ở chế độ \texttt{warn}. Dịch vụ chạy trên server riêng của nhóm ngoài \texttt{lab1} (Hình \ref{fig:25-infra-lab1}) và được gọi bằng HTTP trong mạng Tailscale. Theo biên bản kiểm tra sau khi Argo CD đồng bộ \cite{secdocs}, Pod backend gọi được dịch vụ, một mẫu sạch nhận kết quả \texttt{clean} với điểm khoảng 0,0004 và một mẫu tấn công giả nhận kết quả \texttt{flagged} với điểm khoảng 0,997. Đây chỉ là kiểm thử bằng dữ liệu tổng hợp, và từ đó tới khi hoàn thành báo cáo, \texttt{lab1} chưa có lượt chẩn đoán hay phiếu đề xuất mới.
+Cấu hình này cũng đặt cho backend gọi dịch vụ phân loại ở chế độ \texttt{warn}. Dịch vụ chạy trên server riêng của nhóm ngoài \texttt{lab1} (Hình \ref{fig:25-infra-lab1}) và được gọi bằng HTTP trong mạng Tailscale. Sau khi Argo CD đồng bộ cấu hình, Pod backend gọi được dịch vụ, một mẫu sạch nhận kết quả \texttt{clean} với điểm khoảng 0,0004 và một mẫu tấn công giả nhận kết quả \texttt{flagged} với điểm khoảng 0,997 \cite{secdocs}. Đây là kiểm thử bằng dữ liệu tổng hợp.
 
 Trước khi có cấu hình này, mọi bằng chứng trên \texttt{lab1} đều mang nhãn \texttt{unscanned}. Hình \ref{fig:pi-unscanned} là thẻ phê duyệt của bản sửa mà K8s-Hub tự đề xuất ở bài B4 của AIOpsLab (Mục \ref{sec:danhgia-rca}), với khung đỏ ``Unscanned evidence --- execution blocked'' và bốn trích dẫn đã che lấy từ ngữ cảnh của báo cáo, \texttt{list\_events} và \texttt{search\_logs}.
 \begin{figure}[htbp]

@@ -120,7 +120,7 @@ serviceMonitor:
   release: kps
 \end{lstlisting}
 
-Các khóa \texttt{PROMPT\_GUARD\_*} cho backend gọi dịch vụ Prompt Guard 2 trên server riêng của nhóm qua Tailscale (Mục \ref{sec:pi-trang-thai}). Đoạn mã lược bỏ địa chỉ của server này cùng hai khóa phiên bản mô hình và thời gian chờ. Hai khóa \texttt{SECURITY\_HARDENED} và \texttt{K8S\_ALLOW\_LOCAL\_EXECUTOR} giữ cách thực thi thay đổi như trước khi có chế độ siết quyền (Mục \ref{sec:pi-quyen}).
+Các khóa \texttt{PROMPT\_GUARD\_*} cho backend gọi dịch vụ Prompt Guard 2 trên server riêng của nhóm qua Tailscale (Mục \ref{sec:pi-trang-thai}). Cách thực thi thay đổi như trước khi có chế độ siết quyền được giữ bằng hai khóa \texttt{SECURITY\_HARDENED} và \texttt{K8S\_ALLOW\_LOCAL\_EXECUTOR} (Mục \ref{sec:pi-quyen}).
 
 Các giá trị bí mật như chuỗi kết nối cơ sở dữ liệu, khóa API của nhà cung cấp mô hình và token webhook nằm trong Secret \texttt{k8s-hub-secrets}, được tạo thủ công một lần trong namespace \texttt{k8s-hub} và không đưa vào Git. AppProject của Argo CD loại Secret này khỏi danh sách cảnh báo tài nguyên mồ côi.
 
@@ -248,7 +248,7 @@ Hình \ref{fig:28-sequence-deploy} mô tả luồng tương tác từ khi lập 
 
 \section{Kết quả vận hành luồng CI/CD}
 \label{sec:ketqua}
-Luồng CI/CD đã triển khai thành công tám phiên bản của K8s-Hub lên \texttt{lab1}. Phần này trình bày kết quả của lần triển khai gần nhất là build số 19, được kiểm chứng bằng dữ liệu của Jenkins, Argo CD và hệ thống quan sát ở Mục \ref{sec:quansat}.
+Luồng CI/CD đã triển khai thành công tám phiên bản của K8s-Hub lên \texttt{lab1}. Phần này trình bày kết quả của lần triển khai gần nhất là build số 19.
 \subsection{Build và lịch sử triển khai}
 Build số 19 được Jenkins tự khởi chạy khi quét nhánh \texttt{main} và phát hiện commit mới. Hình \ref{fig:screen-jenkins} minh họa stage view của job \texttt{k8shub/main}, trong đó hàng trên cùng là build số 19. Cả 599 test của backend đều đạt, còn stage build và đẩy image chiếm phần lớn thời gian vì kaniko chạy trên một nút đang chạy toàn bộ dịch vụ.
 \begin{figure}[htbp]
@@ -280,7 +280,7 @@ Hình \ref{fig:screen-argocd} minh họa Application \texttt{k8s-hub} sau lần 
 \subsection{Kiểm tra sau triển khai}
 Sau triển khai, hai Pod của ứng dụng chạy image \texttt{731696c} và chưa khởi động lại lần nào. Trang \texttt{/login} trả mã 200, endpoint health của backend trả trạng thái \texttt{ok} và Prometheus ghi nhận backend đang hoạt động.
 
-Hình \ref{fig:screen-hubble} minh họa các luồng mạng của namespace \texttt{k8s-hub} do Hubble ghi nhận, gồm luồng từ bên ngoài vào frontend, luồng Prometheus scrape backend và luồng backend tới PostgreSQL. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}. Bản đồ chỉ dựng từ các luồng trong lúc chụp nên không có lời gọi từ frontend tới backend.
+Hình \ref{fig:screen-hubble} minh họa các luồng mạng của namespace \texttt{k8s-hub} do Hubble ghi nhận, gồm luồng từ bên ngoài vào frontend, luồng Prometheus scrape backend và luồng backend tới PostgreSQL. Các luồng này khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/hubble.png}

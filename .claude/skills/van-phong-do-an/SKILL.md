@@ -74,6 +74,12 @@ chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
 **Không kể quá trình**
 - Không kể thử–sai, lỗi đã gặp, phiên bản trung gian, việc đã gỡ khỏi hệ thống. Chỉ mô tả cái đang có và kết quả.
 - Không ghi ngày giờ chạy, mã commit trong văn xuôi (quyết định của người dùng 14/12/2026).
+- **Không viết câu nói về chính báo cáo** (người dùng 15/12/2026: "chỉ trình bày những gì làm thôi", câu kiểu này "hơi AI").
+  Ví dụ phải bỏ: "Số liệu trong chương được đọc trực tiếp trên cụm…", "Thời gian ghi theo giờ Việt Nam (UTC+7)…",
+  "Mật khẩu, token… không được đưa vào báo cáo", "…được đối chiếu với mã nguồn của phiên bản đang chạy", "Lệnh và kết
+  quả gốc được lưu trong kho mã nguồn", "Đoạn mã lược bỏ…", "…tới khi hoàn thành báo cáo", "Theo biên bản…",
+  "Bản đồ chỉ dựng từ các luồng trong lúc chụp…". Nguồn đặt vào `\cite{}` cuối câu dữ kiện, không thành câu riêng.
+- Chú thích hình, bảng, đoạn mã không có ghi chú trong ngoặc như "(ảnh chụp)", "(trích)", "(lược bớt)", "(năm 2026)".
 
 ## Quyết định riêng của người dùng cho K8s-Hub (ưu tiên hơn mẫu khi khác nhau)
 
@@ -105,5 +111,6 @@ chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
 - [ ] Không tên hàm, tên tệp mã, tên biến môi trường, mã HTTP trong văn xuôi của Ch1–Ch3 và phần mô tả của Ch2.
 - [ ] Không mã commit, không ngày chạy ngoài phần kết quả CI/CD của Ch4.
 - [ ] Không kể thử–sai, thành phần đã gỡ, phiên bản trung gian.
+- [ ] Không câu nói về chính báo cáo (nguồn số liệu, múi giờ, phần đã lược, "khi hoàn thành báo cáo"); chú thích không ngoặc.
 - [ ] Mỗi hình, bảng được dẫn bằng một câu theo công thức của mẫu; mô tả biểu đồ đúng độ dài của mẫu.
 - [ ] Dữ kiện, con số, tên giữ nguyên; mọi `\ref`, `\cite` còn hợp lệ; biên dịch không có Overfull mới.

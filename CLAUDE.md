@@ -114,6 +114,9 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   "vừa" (Ch1, Ch3, Ch4); mức "mạnh" (Ch2 thiết kế và giao diện, Mở đầu, Kết luận) chưa được yêu cầu.
 - **14/12/2026 (khuya)**: người dùng **bỏ Rancher**; báo cáo không nhắc Rancher ở bất cứ đâu (Mục 4.3.4, bảng Helm,
   Mục 4.1, BC 25, tài liệu tham khảo). Tài liệu Local Path Provisioner (tác giả Rancher) vẫn giữ vì local-path đang dùng.
+- **15/12/2026**: **chỉ trình bày những gì đã làm**; không viết câu nói về chính báo cáo (nguồn số liệu, múi giờ UTC+7,
+  "không đưa mật khẩu vào báo cáo", "đối chiếu với mã nguồn", "đoạn mã lược bỏ…", "tới khi hoàn thành báo cáo").
+  Người dùng thấy các câu này "hơi AI". Quy tắc đã thêm vào skill `van-phong-do-an`.
 - **15/12/2026**: AIOpsLab gọi là **"bộ dữ liệu"**, không gọi "bộ bài" (người dùng: "ghi là bộ data"). Từng bài riêng lẻ
   (B1–B10, "mười bài định vị lỗi") vẫn gọi là bài.
 
@@ -1014,3 +1017,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **15/12/2026 (rà soát cuối)**: Xóa 8 từ viết tắt không còn dùng, bỏ ngày dựng cụm ở Bảng 4.3, xóa hai ảnh không dùng
   (`alloy-graph.png`, `prom-targets.png`). Biên dịch 151 trang. Còn chờ người dùng: Hình 2.28 có phiếu cert-manager,
   câu "kiểm tra hoàn tác" ở Kết luận chưa có trong thân bài, "trợ lý"/"AI Agent", 37 chỗ trỏ mục trong ngoặc.
+- **15/12/2026 (rà soát cuối, sau)**: Bỏ 9 câu nói về chính báo cáo (đầu Ch4 ba câu, đầu Ch2, Mục 3.12.5, 3.12.6, 4.7,
+  4.10 hai chỗ, Ch1 câu dẫn bảng công nghệ); `\cite{code}` chuyển sang câu đầu Mục Lựa chọn kiến trúc. Vẫn 151 trang.

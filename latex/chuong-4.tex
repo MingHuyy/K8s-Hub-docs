@@ -19,8 +19,6 @@
 \label{chap:trienkhai}
 Chương này trình bày việc xây dựng môi trường triển khai K8s-Hub trên máy chủ \texttt{lab1} và quy trình tích hợp, triển khai liên tục theo mô hình GitOps. Nội dung gồm mô hình triển khai, việc dựng cụm và các dịch vụ nền, hệ thống quan sát, chuỗi CI/CD với Jenkins và Argo CD cùng kết quả chạy thực tế.
 
-Số liệu trong chương được đọc trực tiếp trên cụm, ứng với bản đang chạy do build Jenkins số 19 triển khai. Thời gian ghi theo giờ Việt Nam (UTC+7) nếu không ghi chú khác. Mật khẩu, token và khóa bí mật không được đưa vào báo cáo.
-
 \section{Mô hình triển khai tổng thể}
 \label{sec:muctieu-trienkhai}
 Môi trường triển khai phải cung cấp một cụm thật cho trợ lý và đủ dữ liệu quan sát cho RCA, đồng thời tự động hóa và truy vết được mỗi lần triển khai. Bảng \ref{tab:muctieu} trình bày các mục tiêu cụ thể và cách môi trường đáp ứng.
@@ -438,7 +436,7 @@ Hình \ref{fig:screen-prom-beyla} minh họa tốc độ request HTTP của hai 
 
 Hình \ref{fig:screen-grafana-trace} minh họa trace của một request gửi tin nhắn hội thoại, gồm span \texttt{SERVER} của frontend, span \texttt{CLIENT} của frontend chuyển request sang backend và span \texttt{SERVER} của backend xử lý trong 2,6 giây. Như vậy, dù đã tắt lan truyền ngữ cảnh ở tầng mạng, lời gọi từ frontend sang backend vẫn nằm trong cùng một trace với quan hệ cha--con.
 
-Detector traces của RCA dùng quan hệ này để tạo cạnh ``gọi'' giữa hai workload. Trong 7 ngày dữ liệu được kiểm tra, Tempo không ghi nhận span \texttt{CLIENT} nào của backend, nên trace dừng ở backend và chưa có truy vấn PostgreSQL hay lời gọi tới mô hình ngôn ngữ.
+Detector traces của RCA dùng quan hệ này để tạo cạnh ``gọi'' giữa hai workload. Tempo không ghi nhận span \texttt{CLIENT} nào của backend, nên trace dừng ở backend và chưa có truy vấn PostgreSQL hay lời gọi tới mô hình ngôn ngữ.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-tempo-trace.png}
