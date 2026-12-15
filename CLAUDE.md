@@ -210,8 +210,7 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     không kết thúc bằng dấu hai chấm.
   - **Chương 3 và Chương 4 đặt cố định mọi khối** (người dùng 15/12/2026: văn xuôi ngắn làm đoạn mã, bảng, hình trôi xa
     khỏi tiểu mục, "chương 4 đang bị lệch"): hình, bảng float và thuật toán dùng `[H]`; đoạn mã dùng `float=false` và
-    được bọc trong `\par\medskip
-oindentegin{minipage}{\linewidth}…\end{minipage}\par\medskip` để không bị
+    được bọc trong `\par\medskip\noindent\begin{minipage}{\linewidth}…\end{minipage}\par\medskip` để không bị
     cắt qua hai trang. `float=H` cho `lstlisting` gây lỗi biên dịch. Đổi lại có khoảng trống khi khối cao không vừa.
 - `main.tex` đặt `\FloatBarrier` trước mọi `\section`; `\keepfloatsflowing` (bỏ barrier của một `\section`) vẫn có trong
   `main.tex` nhưng không còn dùng, vì Chương 3, 4 đã đặt cố định các khối.
