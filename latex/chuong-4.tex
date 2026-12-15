@@ -21,10 +21,10 @@ Chương này trình bày việc xây dựng môi trường triển khai K8s-Hub
 
 \section{Mô hình triển khai tổng thể}
 \label{sec:muctieu-trienkhai}
-Bảng \ref{tab:muctieu} trình bày các mục tiêu của môi trường triển khai và giải pháp tương ứng.
+Bảng \ref{tab:muctieu} trình bày các mục tiêu của môi trường triển khai và cách thực hiện.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Mục tiêu của môi trường triển khai}\label{tab:muctieu}
-\begin{bang}{Mục tiêu}{Giải pháp}
+\begin{bang}{Mục tiêu}{Cách thực hiện}
 Môi trường chạy thật & Cụm Kubernetes một nút trên máy vật lý \texttt{lab1}, có PostgreSQL, Prometheus, Loki, Tempo, Alloy và namespace sandbox cho công cụ của agent.\\
 Dữ liệu cho RCA & Logs của mọi Pod, sự kiện Kubernetes, traces và metrics HTTP được thu thập tự động và lưu đủ lâu để điều tra sự cố đã qua.\\
 Tự động hóa & Mỗi commit trên nhánh \texttt{main} được kiểm thử, đóng gói thành image và triển khai mà không cần thao tác thủ công trên cụm.\\
