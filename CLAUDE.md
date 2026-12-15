@@ -174,7 +174,7 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     `Matter/00-Cover.tex` mẫu), đánh số Alph và không in số; **không có trang trắng sau bìa** (người dùng bỏ 15/12/2026);
   - lời cảm ơn `loi-cam-on.tex` (`\chapter*`, trang i, có bookmark, không vào mục lục), nguyên văn của mẫu theo yêu
     cầu người dùng (chỉ đổi tên thầy, năm, tên sinh viên); đoạn không thụt đầu dòng, cách nhau 1em, khối cuối căn phải;
-  - phân công công việc `phan-cong.tex` (`\chapter*`, trang ii, có bookmark, không vào mục lục, đúng một trang): bảng
+  - phân chia công việc `phan-cong.tex` (`\chapter*` "Phân chia công việc", trang ii, có bookmark, không vào mục lục, đúng một trang): bảng
     lưới Thành viên / Công việc, mỗi người năm ý; khung do người dùng đưa ngày 15/12/2026 (An: luồng chat backend; Huy:
     công cụ MCP, kỹ năng, prompt injection; Hòa: RCA, hạ tầng, CI/CD, Docker, Helm), đối chiếu với lịch sử commit;
     giao diện chia đều theo mảng (Hòa: chẩn đoán, cấu hình, người dùng; Huy: kỹ năng, công cụ, MCP, phê duyệt; An:
@@ -379,7 +379,7 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 15/12/2026: 152 trang (1 bìa, 17 La Mã gồm trang phân công công việc, 133 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
+Cập nhật 15/12/2026: 152 trang (1 bìa, 17 La Mã gồm trang phân chia công việc, 133 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
 mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–95, tệp
 `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–127 (Mục 4.10 kết quả CI/CD 122–126), Kết luận 128–129, Tài liệu tham khảo 130–133. Các đoạn dưới đây là lịch sử của các bản trước.
@@ -994,3 +994,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   theo mảng của mình (trang thật trong `frontend/src/app`), gộp bớt ý cũ để bảng vẫn vừa một trang. Vẫn 152 trang.
 - **15/12/2026 (sau nữa)**: Trang phân công bỏ câu dẫn trước bảng; kỹ năng và công cụ ghi chung chung (không nêu tên kỹ
   năng, công cụ cụ thể) theo yêu cầu người dùng.
+- **15/12/2026 (cuối)**: Trang đổi tên thành "Phân chia công việc". Mỗi ý viết dạng "làm gì để làm gì", không nêu nơi chạy,
+  cách kết nối hay danh sách công nghệ (ví dụ "Chạy Prompt Guard 2 self-host để phân loại chỉ dẫn đáng ngờ trong kết quả
+  công cụ"); bỏ ý bộ kiểm thử bảo mật. Vẫn một trang, 152 trang.

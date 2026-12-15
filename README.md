@@ -6,7 +6,7 @@ Repo này chỉ chứa tài liệu và công cụ hỗ trợ dựng sơ đồ, k
 ## Mở nhanh
 
 - [Báo cáo PDF](latex/main.pdf): 152 trang, đủ các phần như quyển mẫu: bìa; 17 trang đánh số La Mã
-  (lời cảm ơn, phân công công việc, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
+  (lời cảm ơn, phân chia công việc, hai trang nhận xét của giảng viên hướng dẫn và phản biện, mục lục, danh sách hình vẽ, danh sách bảng
   biểu, danh mục từ viết tắt); 133 trang nội dung (mở đầu, bốn chương, kết luận và hướng phát triển, tài liệu tham
   khảo) và một trang trắng cuối quyển; 48 hình, 50 bảng, 14 đoạn mã, 1 thuật toán, 55 tài liệu tham khảo. Bìa theo mẫu của Học
   viện như quyển mẫu. Biên dịch bằng Tectonic 0.17.0 ngày 14/12/2026. Ngày 14/12/2026 cả báo cáo được rà lại

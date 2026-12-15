@@ -1,7 +1,7 @@
 % FILE: phan-cong.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261215.002 (user interface split evenly: RCA, settings, users / skills, tools, approvals /
-%   chat, login, register, account)
+% VERSION: 20261215.003 (title 'Phân chia công việc'; each task written as 'what, to do what',
+%   without tool names, hosts or technology lists, at the user's request)
 % CREATED: 20261215
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Division of work among the three students, one page right after the acknowledgements
@@ -11,9 +11,9 @@
 %   skills, prompt injection; Hòa: RCA, infrastructure, CI/CD, Docker, Helm), checked against the commit
 %   history of K8s-Hub (MingHuyy: injection guard, redaction, executor, Prompt Guard 2; Andvd22:
 %   OpenRouter provider) and against Chapters 2-4.
-\chapter*{Phân công công việc}
-\markboth{\textit{Phân công công việc}}{\textit{Phân công công việc}}
-\pdfbookmark[0]{Phân công công việc}{phancong}
+\chapter*{Phân chia công việc}
+\markboth{\textit{Phân chia công việc}}{\textit{Phân chia công việc}}
+\pdfbookmark[0]{Phân chia công việc}{phancong}
 \thispagestyle{plain}
 {\small
 \setlist[itemize]{nosep,leftmargin=1.1em,before=\vspace{-0.5\baselineskip},after=\vspace{-\baselineskip}}
@@ -23,29 +23,29 @@
 \hline
 \textbf{Ngô Xuân Hòa}\newline B22DCCN326 &
 \begin{itemize}
-\item Thiết kế và cài đặt mô-đun phân tích nguyên nhân gốc gồm đồ thị nhân quả theo luật, Personalized PageRank và Multi-source BARO, cùng báo cáo bằng mô hình ngôn ngữ và đề xuất bản sửa.
-\item Đánh giá RCA trên bộ bài AIOpsLab với Chaos Mesh.
-\item Dựng cụm Kubernetes trên \texttt{lab1} bằng kubeadm, PostgreSQL và hệ thống quan sát Prometheus, Loki, Tempo, Alloy, Beyla.
-\item Đóng gói image Docker, viết Helm chart, kho GitOps và quy trình CI/CD với Jenkins và Argo CD.
-\item Xây dựng giao diện trang chẩn đoán với đồ thị nhân quả và báo cáo, trang cấu hình hệ thống và trang quản lý người dùng.
+\item Xây dựng mô-đun phân tích nguyên nhân gốc để xếp hạng các nguyên nhân có khả năng nhất và đề xuất bản sửa.
+\item Đánh giá RCA trên bộ bài AIOpsLab để kiểm chứng độ chính xác của thuật toán.
+\item Dựng cụm Kubernetes và hệ thống quan sát để chạy ứng dụng và cung cấp dữ liệu cho trợ lý, RCA.
+\item Đóng gói ứng dụng và xây dựng quy trình CI/CD để tự động kiểm thử và triển khai.
+\item Xây dựng giao diện trang chẩn đoán, trang cấu hình hệ thống và trang quản lý người dùng.
 \end{itemize}\\
 \hline
 \textbf{Lô Minh Huy}\newline B22DCCN383 &
 \begin{itemize}
-\item Viết các kỹ năng điều tra và công cụ MCP cho trợ lý.
-\item Xây dựng lớp giảm thiểu prompt injection gồm bộ phát hiện theo mẫu, dịch vụ phân loại Prompt Guard 2 và cờ rủi ro trên phiếu phê duyệt.
-\item Che giá trị nhạy cảm trong kết quả công cụ và câu trả lời, giới hạn quyền thực thi bằng executor riêng, Gatekeeper và NetworkPolicy.
-\item Viết bộ kiểm thử bảo mật, chạy Prompt Guard 2 trên server riêng của nhóm và kết nối với \texttt{lab1} qua Tailscale.
-\item Xây dựng giao diện thư viện kỹ năng, công cụ và máy chủ MCP, cùng trang phê duyệt với phần chênh lệch và cờ rủi ro.
+\item Viết các kỹ năng và công cụ MCP để mở rộng khả năng điều tra của trợ lý.
+\item Xây dựng lớp phát hiện prompt injection để gắn cờ rủi ro cho dữ liệu đáng ngờ.
+\item Chạy Prompt Guard 2 self-host để phân loại chỉ dẫn đáng ngờ trong kết quả công cụ.
+\item Che giá trị nhạy cảm và giới hạn quyền thực thi để giảm thiệt hại khi trợ lý bị lợi dụng.
+\item Xây dựng giao diện thư viện kỹ năng, công cụ và trang phê duyệt.
 \end{itemize}\\
 \hline
 \textbf{Đỗ Văn An}\newline B22DCCN002 &
 \begin{itemize}
-\item Xây dựng luồng hội thoại ở backend, ghép lịch sử hội thoại với system prompt và mô tả công cụ cho mỗi lượt hỏi.
-\item Kết nối mô hình qua Groq, Google Gemini và OpenRouter, khai báo công cụ bằng LangChain và điều phối vòng gọi công cụ bằng LangGraph.
-\item Tích hợp kỹ năng và máy chủ MCP vào trợ lý.
-\item Truyền tiến độ và câu trả lời bằng SSE, lưu hội thoại vào PostgreSQL và theo dõi thời gian, token, chi phí qua Langfuse.
-\item Xây dựng giao diện trang hội thoại gồm chọn mô hình và tiến độ gọi công cụ, cùng các trang đăng nhập, đăng ký và tài khoản.
+\item Xây dựng luồng hội thoại và vòng gọi công cụ để trợ lý tự thu thập dữ liệu trước khi trả lời.
+\item Kết nối nhiều nhà cung cấp mô hình ngôn ngữ để người dùng chọn mô hình cho từng lượt hỏi.
+\item Tích hợp kỹ năng và máy chủ MCP để trợ lý dùng được hướng dẫn và công cụ bên ngoài.
+\item Truyền câu trả lời theo thời gian thực, lưu hội thoại và theo dõi chi phí gọi mô hình.
+\item Xây dựng giao diện trang hội thoại và các trang đăng nhập, đăng ký, tài khoản.
 \end{itemize}\\
 \hline
 \end{tabularx}
