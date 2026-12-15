@@ -27,7 +27,7 @@ Trong môi trường công nghiệp, Groot sử dụng đồ thị sự kiện k
 \addcontentsline{toc}{section}{Lý do chọn đề tài}
 Trong thực tế, để điều tra một sự cố trên Kubernetes, người vận hành thường phải dùng nhiều công cụ như \texttt{kubectl} để xem tài nguyên và sự kiện, giao diện giám sát để xem metrics, công cụ tìm kiếm log và trace. Mỗi công cụ có ngôn ngữ truy vấn riêng, còn việc liên kết các bằng chứng theo thời gian và theo quan hệ giữa các tài nguyên vẫn do con người thực hiện.
 
-Các công cụ phân tích từng đối tượng có thể chỉ ra Pod đang lỗi, nhưng khó nhận ra nguyên nhân là một thay đổi đã xảy ra trước đó, chẳng hạn một lần sửa ConfigMap hay một lần giảm số bản sao về không. Ở các bài sửa cổng đích của Service trong bộ data AIOpsLab (Mục \ref{sec:danhgia-rca}), mọi Pod vẫn chạy bình thường, còn lỗi chỉ xuất hiện ở dịch vụ gọi tới Service đó.
+Các công cụ phân tích từng đối tượng có thể chỉ ra Pod đang lỗi, nhưng khó nhận ra nguyên nhân là một thay đổi đã xảy ra trước đó, chẳng hạn một lần sửa ConfigMap hay một lần giảm số bản sao về không. Ở các bài sửa cổng đích của Service trong bộ dữ liệu AIOpsLab (Mục \ref{sec:danhgia-rca}), mọi Pod vẫn chạy bình thường, còn lỗi chỉ xuất hiện ở dịch vụ gọi tới Service đó.
 
 Từ góc độ người vận hành, trợ lý dùng mô hình ngôn ngữ lớn có thể giúp việc tra cứu nhanh hơn, nhưng câu trả lời phải dựa trên dữ liệu thật của cụm và cho người vận hành thấy dữ liệu đó. Kết luận về nguyên nhân sự cố cũng cần có chuỗi bằng chứng để kiểm chứng, thay vì chỉ là suy đoán của mô hình.
 
@@ -66,7 +66,7 @@ Phân tích nguyên nhân gốc được đánh giá trên mười bài định 
 
 \textbf{Xây dựng hệ thống:} phát triển trợ lý hội thoại, dịch vụ phê duyệt và hoàn tác, mô-đun phân tích nguyên nhân gốc, thư viện kỹ năng và công cụ, các lớp kiểm soát prompt injection và giao diện web.
 
-\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD, sau đó triển khai hệ thống trên cụm thật. Phân tích nguyên nhân gốc được đánh giá trên bộ data định vị lỗi có sẵn đáp án và hàm chấm của AIOpsLab. Nhóm cũng đo khả năng chống prompt injection gián tiếp, kiểm thử các hàng rào thực thi và chạy kiểm thử tự động trong pipeline CI.
+\textbf{Triển khai và đánh giá:} dựng cụm Kubernetes, hệ thống quan sát và chuỗi CI/CD, sau đó triển khai hệ thống trên cụm thật. Phân tích nguyên nhân gốc được đánh giá trên bộ dữ liệu định vị lỗi có sẵn đáp án và hàm chấm của AIOpsLab. Nhóm cũng đo khả năng chống prompt injection gián tiếp, kiểm thử các hàng rào thực thi và chạy kiểm thử tự động trong pipeline CI.
 
 \section*{Cấu trúc báo cáo}
 \addcontentsline{toc}{section}{Cấu trúc báo cáo}
