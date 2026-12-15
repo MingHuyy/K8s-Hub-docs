@@ -1019,3 +1019,8 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   câu "kiểm tra hoàn tác" ở Kết luận chưa có trong thân bài, "trợ lý"/"AI Agent", 37 chỗ trỏ mục trong ngoặc.
 - **15/12/2026 (rà soát cuối, sau)**: Bỏ 9 câu nói về chính báo cáo (đầu Ch4 ba câu, đầu Ch2, Mục 3.12.5, 3.12.6, 4.7,
   4.10 hai chỗ, Ch1 câu dẫn bảng công nghệ); `\cite{code}` chuyển sang câu đầu Mục Lựa chọn kiến trúc. Vẫn 151 trang.
+- **15/12/2026 (sửa mã, người dùng cho phép "ok làm luôn")**: Sửa hai lỗi trong K8s-Hub trên nhánh
+  `fix/approval-delete-and-rca-auto` (commit `26d2b59`, đã push, **chưa merge**, chưa triển khai): migration `e4f7a2b9c1d3`
+  cho trigger `protect_approval_plan` nhận `thread_id`/`requested_by` về NULL (xóa hội thoại có phiếu không còn lỗi, đã
+  tái hiện và kiểm trên PostgreSQL 18 trong Docker); `allow_auto_execute=False` cho fix RCA và hoàn tác (không tự chạy ở
+  `auto`). 607 test đạt. Báo cáo chưa cần sửa vì lab1 vẫn chạy `731696c` ở `require_approval`.
