@@ -1004,3 +1004,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **15/12/2026 (cuối, sau nữa)**: Trang phân chia công việc dùng "AI Agent" thay cho "trợ lý" (5 chỗ). Phần còn lại của báo cáo
   vẫn dùng "trợ lý" (53 chỗ), chưa đổi.
 - **15/12/2026 (cuối, sau nữa)**: Ý CI/CD của Hòa thành "Đóng gói ứng dụng và triển khai hệ thống theo quy trình DevOps".
+- **15/12/2026 (cuối, sau nữa)**: Ý DevOps của Hòa thành "Xây dựng quy trình DevOps với CI/CD theo mô hình GitOps, tự động kiểm
+  thử, đóng gói và triển khai ứng dụng" (không ghi "agile" vì báo cáo không trình bày Agile).
