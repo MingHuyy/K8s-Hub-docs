@@ -177,6 +177,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - phân công công việc `phan-cong.tex` (`\chapter*`, trang ii, có bookmark, không vào mục lục, đúng một trang): bảng
     lưới Thành viên / Công việc, mỗi người năm ý; khung do người dùng đưa ngày 15/12/2026 (An: luồng chat backend; Huy:
     công cụ MCP, kỹ năng, prompt injection; Hòa: RCA, hạ tầng, CI/CD, Docker, Helm), đối chiếu với lịch sử commit;
+    giao diện chia đều theo mảng (Hòa: chẩn đoán, cấu hình, người dùng; Huy: kỹ năng, công cụ, MCP, phê duyệt; An:
+    hội thoại, đăng nhập, đăng ký, tài khoản);
   - hai trang nhận xét `nhan-xet.tex` (giảng viên hướng dẫn, phản biện: 21 dòng chấm và khối ký tên), không vào mục lục;
   - mục lục, danh sách hình vẽ và danh sách bảng biểu, đánh số trang La Mã;
   - danh mục từ viết tắt `tu-viet-tat.tex` (longtable không chú thích, có trong mục lục); thêm từ viết tắt mới vào
@@ -988,3 +990,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   của người dùng, cho tự sửa theo dự án thực tế). Bỏ trang trắng trong `bia.tex`; thêm `phan-cong.tex` (bảng lưới,
   mỗi người năm ý, đối chiếu lịch sử commit K8s-Hub: MingHuyy phần bảo mật, Andvd22 OpenRouter, hoango277 RCA và
   triển khai). Biên dịch vẫn 152 trang; không Overfull, 2 Underfull nhẹ.
+- **15/12/2026 (sau)**: Người dùng yêu cầu ghi cả phần giao diện, chia đều cho ba người. Mỗi người thêm một ý giao diện
+  theo mảng của mình (trang thật trong `frontend/src/app`), gộp bớt ý cũ để bảng vẫn vừa một trang. Vẫn 152 trang.

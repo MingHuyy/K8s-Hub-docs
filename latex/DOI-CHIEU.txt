@@ -1040,3 +1040,7 @@ TRANG PHÂN CÔNG CÔNG VIỆC, BỎ TRANG TRẮNG SAU BÌA (15/12/2026)
   hoango277 (Hòa). Ba kỹ năng có sẵn: diagnose-crashloop, investigate-slow-requests, namespace-health-check.
 - Tệp phan-cong.tex: \chapter* như lời cảm ơn (trang ii, có bookmark, không vào mục lục), bảng lưới hai cột, mỗi
   thành viên năm ý. Biên dịch 152 trang (1 bìa, 17 La Mã, 133 nội dung, 1 trang trắng cuối); không Overfull.
+- Bổ sung (15/12/2026): người dùng yêu cầu ghi phần giao diện, chia đều cho ba người. Theo các trang trong
+  frontend/src/app: Hòa trang chẩn đoán (rca, rca/[runId]), cấu hình hệ thống (settings), người dùng (users); Huy thư
+  viện kỹ năng, công cụ, máy chủ MCP (skills, skills/[name]) và trang phê duyệt (approvals); An trang hội thoại (chat)
+  và đăng nhập, đăng ký, tài khoản (login, register, account).
