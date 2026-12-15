@@ -1003,3 +1003,4 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **15/12/2026 (cuối, sau nữa)**: Ý của An bỏ phần "theo dõi chi phí gọi mô hình", còn "Truyền câu trả lời theo thời gian thực và lưu hội thoại".
 - **15/12/2026 (cuối, sau nữa)**: Trang phân chia công việc dùng "AI Agent" thay cho "trợ lý" (5 chỗ). Phần còn lại của báo cáo
   vẫn dùng "trợ lý" (53 chỗ), chưa đổi.
+- **15/12/2026 (cuối, sau nữa)**: Ý CI/CD của Hòa thành "Đóng gói ứng dụng và triển khai hệ thống theo quy trình DevOps".
