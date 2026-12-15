@@ -68,7 +68,7 @@ Backend so điểm phân loại với ngưỡng 0,95, và tùy chế độ, dữ
 
 Khi mô hình gọi công cụ ghi, backend kiểm tra kế hoạch có cấu trúc, chạy thử phía máy chủ (dry-run) và lưu phiếu kèm câu hỏi gốc, cờ rủi ro của phiên và mã băm SHA-256 của kế hoạch. Sau khi phiếu được tạo, trigger của PostgreSQL không cho sửa kế hoạch, mã băm, mức nguy hiểm, cờ rủi ro và các cột liên quan. Thẻ phê duyệt đặt câu hỏi gốc cạnh thay đổi được đề xuất để người duyệt so sánh. Phiếu có cờ hiện cảnh báo và không bao giờ được tự thực thi, kể cả ở chế độ \texttt{auto}.
 
-Ở chế độ siết quyền, khi kỹ sư bấm phê duyệt, backend kiểm tra lại rằng thay đổi thuộc phạm vi namespace của người duyệt, mã băm và cờ còn giữ nguyên, còn UID và \texttt{resourceVersion} của tài nguyên trùng với lúc chạy thử. Thao tác rủi ro và phiếu có cờ phải do một kỹ sư khác người yêu cầu phê duyệt, còn phiếu \texttt{unscanned} bị chặn. Ở chế độ thường, như trên \texttt{lab1}, phần lớn các bước này không có ở backend, còn việc yêu cầu người duyệt khác và khóa phiếu \texttt{unscanned} chỉ do giao diện thực hiện.
+Ở chế độ siết quyền, khi kỹ sư bấm phê duyệt, backend kiểm tra lại rằng thay đổi thuộc phạm vi namespace của người duyệt, mã băm và cờ còn giữ nguyên, còn UID và \texttt{resourceVersion} của tài nguyên trùng với lúc chạy thử. Thao tác rủi ro và phiếu có cờ phải do một kỹ sư khác người yêu cầu phê duyệt, còn phiếu \texttt{unscanned} bị chặn.
 
 \subsection{Giới hạn quyền thực thi trên cụm}
 \label{sec:pi-quyen}
@@ -135,20 +135,13 @@ Admission (server dry-run) & Cho phép đổi số bản sao và khởi động 
 Webhook không hoạt động & Khi tạm dừng controller Gatekeeper của bộ thử, một yêu cầu hợp lệ của executor bị từ chối vì không gọi được webhook. Controller đã được khôi phục.\\
 \end{longtable}}
 
-Trong bài thử phê duyệt, mã backend chạy trên máy phát triển và gọi executor trên \texttt{lab1} qua port-forward. Cờ \texttt{flagged} và \texttt{unscanned} trong bài thử là dữ liệu đặt sẵn, không phải kết quả phát hiện, và các thay đổi vượt quyền trong bài thử admission đều chạy ở chế độ dry-run.
+Trong bài thử phê duyệt, mã backend chạy trên máy phát triển và gọi executor trên \texttt{lab1} qua port-forward. Cờ \texttt{flagged} và \texttt{unscanned} trong bài thử được đặt sẵn, còn các thay đổi vượt quyền trong bài thử admission chạy ở chế độ dry-run.
 
 \subsection{Trạng thái triển khai trên lab1}
 \label{sec:pi-trang-thai}
 Bản đang chạy trên \texttt{lab1} đã có toàn bộ mã nguồn của phần này, các cột bảo mật và trigger chặn sửa phiếu.
 
 Cấu hình GitOps của \texttt{lab1} đặt cho backend gọi dịch vụ phân loại ở chế độ \texttt{warn}. Dịch vụ chạy trên server riêng của nhóm ngoài \texttt{lab1} (Hình \ref{fig:25-infra-lab1}) và được gọi bằng HTTP trong mạng Tailscale. Sau khi Argo CD đồng bộ cấu hình, Pod backend gọi được dịch vụ, một mẫu sạch nhận kết quả \texttt{clean} với điểm khoảng 0,0004 và một mẫu tấn công giả nhận kết quả \texttt{flagged} với điểm khoảng 0,997 \cite{secdocs}. Đây là kiểm thử bằng dữ liệu tổng hợp.
-
-Trước khi có cấu hình này, mọi bằng chứng trên \texttt{lab1} đều mang nhãn \texttt{unscanned}. Hình \ref{fig:pi-unscanned} là thẻ phê duyệt của bản sửa mà K8s-Hub tự đề xuất ở bài B4 của AIOpsLab (Mục \ref{sec:danhgia-rca}), với khung đỏ ``Unscanned evidence --- execution blocked'' và bốn trích dẫn đã che lấy từ ngữ cảnh của báo cáo, \texttt{list\_events} và \texttt{search\_logs}.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\linewidth]{figures/screens/k8shub-approval-unscanned.png}
-\caption{Thẻ phê duyệt có bằng chứng chưa được quét trên lab1}\label{fig:pi-unscanned}
-\end{figure}
 
 \section{Kết luận chương}
 Chương 3 đã trình bày hai kỹ thuật chính của K8s-Hub là điều phối trợ lý hội thoại và phân tích nguyên nhân gốc, cùng các lớp kiểm soát prompt injection. Pipeline RCA xác định dịch vụ bị lỗi bằng Multi-source BARO rồi xếp hạng nguyên nhân bằng Personalized PageRank trên đồ thị nhân quả theo luật. Mô hình ngôn ngữ chỉ được dùng sau phần tính toán tất định, và ở chế độ \texttt{require\_approval} đang dùng trên \texttt{lab1}, bản sửa do pipeline đề xuất luôn chờ kỹ sư phê duyệt.

@@ -388,10 +388,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 15/12/2026: 150 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 132 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
-mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
-(Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–95, tệp
-`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–126 (Mục 4.10 kết quả CI/CD 122–126, không còn Mục 4.11 hạn chế), Kết luận 127–128, Tài liệu tham khảo 129–132. Các đoạn dưới đây là lịch sử của các bản trước.
+Cập nhật 15/12/2026: 149 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 131 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
+mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–94
+(Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–94, tệp
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 95–125 (Mục 4.10 kết quả CI/CD 121–125, không còn Mục 4.11 hạn chế), Kết luận 126–127, Tài liệu tham khảo 128–131. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -1034,3 +1034,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   4.4, Mở đầu) và cả Mục 4.11; Kết luận giữ phần hạn chế. Biên dịch 150 trang, 49 bảng.
 - **15/12/2026 (sau nữa)**: Ý "một số luật nhân quả được bổ sung sau khi quan sát chính các bài AIOpsLab" chuyển vào phần hạn
   chế ở Kết luận (ý đầu), theo đồng ý của người dùng.
+- **15/12/2026 (sau nữa)**: Bỏ Hình 3.3 (thẻ phê duyệt unscanned) và đoạn kể trạng thái trước khi có Prompt Guard; bỏ câu
+  "chế độ thường trên lab1 chỉ giao diện chặn". Không trình bày ảnh hay đoạn kể trạng thái lỗi, bị chặn trước đây. 149 trang, 47 hình.

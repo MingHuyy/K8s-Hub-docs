@@ -1067,3 +1067,9 @@ BỎ CÁC CÂU NÊU ĐIỂM YẾU CHƯA KHẮC PHỤC TRONG THÂN BÀI (15/12/20
   Hạn chế và hướng phát triển (Bảng 4.17); Mở đầu "chưa có staging, backend một bản sao". Kết luận vẫn giữ phần hạn
   chế và hướng phát triển (ref tới 4.11 bỏ; cite certmanager chuyển sang ý hoàn thiện hạ tầng).
 - Biên dịch 150 trang (132 nội dung), 48 hình, 49 bảng, 14 đoạn mã; không Overfull.
+
+BỎ HÌNH THẺ PHÊ DUYỆT UNSCANNED (15/12/2026)
+- Người dùng: bỏ Hình 3.3 (thẻ phê duyệt bài B4 có khung "Unscanned evidence — execution blocked") cùng đoạn "Trước khi có
+  cấu hình này…"; xóa figures/screens/k8shub-approval-unscanned.png. Cùng kiểu: bỏ câu "Ở chế độ thường, như trên lab1…
+  chỉ do giao diện thực hiện" (3.12.3); câu về cờ đặt sẵn trong bài thử viết lại thành mô tả cách làm (3.12.5).
+- Biên dịch 149 trang (131 nội dung), 47 hình, 49 bảng, 14 đoạn mã; không Overfull.
