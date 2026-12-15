@@ -1001,3 +1001,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   Guard 2 self-host, nhiều nhà cung cấp mô hình); các ý khác viết thành câu kể ngắn.
 - **15/12/2026 (cuối, sau nữa)**: Bỏ ý "Đánh giá RCA trên bộ bài AIOpsLab" khỏi phần của Hòa trên trang phân chia công việc.
 - **15/12/2026 (cuối, sau nữa)**: Ý của An bỏ phần "theo dõi chi phí gọi mô hình", còn "Truyền câu trả lời theo thời gian thực và lưu hội thoại".
+- **15/12/2026 (cuối, sau nữa)**: Trang phân chia công việc dùng "AI Agent" thay cho "trợ lý" (5 chỗ). Phần còn lại của báo cáo
+  vẫn dùng "trợ lý" (53 chỗ), chưa đổi.
