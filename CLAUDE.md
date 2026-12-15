@@ -114,6 +114,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   "vừa" (Ch1, Ch3, Ch4); mức "mạnh" (Ch2 thiết kế và giao diện, Mở đầu, Kết luận) chưa được yêu cầu.
 - **14/12/2026 (khuya)**: người dùng **bỏ Rancher**; báo cáo không nhắc Rancher ở bất cứ đâu (Mục 4.3.4, bảng Helm,
   Mục 4.1, BC 25, tài liệu tham khảo). Tài liệu Local Path Provisioner (tác giả Rancher) vẫn giữ vì local-path đang dùng.
+- **15/12/2026**: **không giải thích định nghĩa loại biểu đồ, ký hiệu UML** (người đọc đã biết); mỗi mục biểu đồ chỉ mở
+  bằng câu "Phần này trình bày…".
 - **15/12/2026**: **chỉ trình bày những gì đã làm**; không viết câu nói về chính báo cáo (nguồn số liệu, múi giờ UTC+7,
   "không đưa mật khẩu vào báo cáo", "đối chiếu với mã nguồn", "đoạn mã lược bỏ…", "tới khi hoàn thành báo cáo").
   Người dùng thấy các câu này "hơi AI". Quy tắc đã thêm vào skill `van-phong-do-an`.
@@ -1024,3 +1026,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   cho trigger `protect_approval_plan` nhận `thread_id`/`requested_by` về NULL (xóa hội thoại có phiếu không còn lỗi, đã
   tái hiện và kiểm trên PostgreSQL 18 trong Docker); `allow_auto_execute=False` cho fix RCA và hoàn tác (không tự chạy ở
   `auto`). 607 test đạt. Báo cáo chưa cần sửa vì lab1 vẫn chạy `731696c` ở `require_approval`.
+- **15/12/2026 (sau)**: Bỏ định nghĩa biểu đồ hoạt động, tuần tự, trạng thái ở Mục 2.2.2, 2.4.1, 2.4.2 và phần giải thích ký
+  hiệu của sơ đồ ORM ở Mục 2.7.1. Vẫn 151 trang.

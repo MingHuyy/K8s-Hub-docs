@@ -79,6 +79,9 @@ chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
   "Mật khẩu, token… không được đưa vào báo cáo", "…được đối chiếu với mã nguồn của phiên bản đang chạy", "Lệnh và kết
   quả gốc được lưu trong kho mã nguồn", "Đoạn mã lược bỏ…", "…tới khi hoàn thành báo cáo", "Theo biên bản…",
   "Bản đồ chỉ dựng từ các luồng trong lúc chụp…". Nguồn đặt vào `\cite{}` cuối câu dữ kiện, không thành câu riêng.
+- **Không định nghĩa loại biểu đồ hay giải thích ký hiệu UML** (người dùng 15/12/2026: người đọc đã biết). Không viết
+  "Biểu đồ tuần tự (sequence diagram) thể hiện…", "các khối alt, opt, loop biểu diễn…", "chia thành các làn…", "hình
+  thoi đặc". Mở mục bằng một câu "Phần này trình bày biểu đồ … cho …" rồi vào từng biểu đồ.
 - Chú thích hình, bảng, đoạn mã không có ghi chú trong ngoặc như "(ảnh chụp)", "(trích)", "(lược bớt)", "(năm 2026)".
 
 ## Quyết định riêng của người dùng cho K8s-Hub (ưu tiên hơn mẫu khi khác nhau)

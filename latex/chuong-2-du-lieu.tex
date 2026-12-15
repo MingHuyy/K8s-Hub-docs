@@ -16,7 +16,7 @@
 
 \subsection{Lược đồ cơ sở dữ liệu}
 
-Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL gồm 19 bảng, mỗi bảng được ánh xạ thành một lớp SQLAlchemy và lược đồ được quản lý bằng migration Alembic. Sơ đồ ORM ở Hình \ref{fig:53-orm} thể hiện 19 lớp này, trong đó mỗi khóa ngoại là một liên kết có tên vai và bội số ở hai đầu, còn quan hệ hợp thành (hình thoi đặc) dùng cho bản ghi con bị xóa cùng bản ghi cha như tin nhắn của hội thoại hay nguyên nhân của lượt chẩn đoán.
+Cơ sở dữ liệu của hệ thống được xây dựng trên PostgreSQL gồm 19 bảng, mỗi bảng được ánh xạ thành một lớp SQLAlchemy và lược đồ được quản lý bằng migration Alembic. Sơ đồ ORM ở Hình \ref{fig:53-orm} thể hiện 19 lớp này và quan hệ giữa chúng, trong đó bản ghi con như tin nhắn của hội thoại hay nguyên nhân của lượt chẩn đoán bị xóa cùng bản ghi cha.
 
 \begin{figure}[p]
 \centering
