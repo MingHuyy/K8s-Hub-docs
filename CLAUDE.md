@@ -381,7 +381,7 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 15/12/2026: 152 trang (1 bìa, 17 La Mã gồm trang phân chia công việc, 133 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
+Cập nhật 15/12/2026: 151 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 133 nội dung, 1 trang trắng cuối), 48 hình, 50 bảng, 14 đoạn
 mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–95
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–95, tệp
 `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 96–127 (Mục 4.10 kết quả CI/CD 122–126), Kết luận 128–129, Tài liệu tham khảo 130–133. Các đoạn dưới đây là lịch sử của các bản trước.
@@ -1011,3 +1011,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **15/12/2026 (cuối, sau nữa)**: Đổi 9 chỗ "bộ bài" thành "bộ dữ liệu" (Mở đầu, Ch1, Ch3 gồm tên Mục 3.11 và 3.11.1, tài
   liệu tham khảo `evalaiopslab`). Vẫn 152 trang.
 - **15/12/2026 (cuối, sau nữa)**: Người dùng đồng ý dùng "bộ dữ liệu"; hoàn tác commit đổi sang "bộ data".
+- **15/12/2026 (rà soát cuối)**: Xóa 8 từ viết tắt không còn dùng, bỏ ngày dựng cụm ở Bảng 4.3, xóa hai ảnh không dùng
+  (`alloy-graph.png`, `prom-targets.png`). Biên dịch 151 trang. Còn chờ người dùng: Hình 2.28 có phiếu cert-manager,
+  câu "kiểm tra hoàn tác" ở Kết luận chưa có trong thân bài, "trợ lý"/"AI Agent", 37 chỗ trỏ mục trong ngoặc.

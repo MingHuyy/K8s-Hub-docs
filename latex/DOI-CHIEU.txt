@@ -1044,3 +1044,9 @@ TRANG PHÂN CÔNG CÔNG VIỆC, BỎ TRANG TRẮNG SAU BÌA (15/12/2026)
   frontend/src/app: Hòa trang chẩn đoán (rca, rca/[runId]), cấu hình hệ thống (settings), người dùng (users); Huy thư
   viện kỹ năng, công cụ, máy chủ MCP (skills, skills/[name]) và trang phê duyệt (approvals); An trang hội thoại (chat)
   và đăng nhập, đăng ký, tài khoản (login, register, account).
+
+DỌN TỪ VIẾT TẮT, NGÀY TRONG BẢNG 4.3, ẢNH KHÔNG DÙNG (15/12/2026)
+- Theo rà soát cuối và đồng ý của người dùng: xóa 8 từ viết tắt không còn dùng trong văn bản (CA, CIDR, HDD, OOM, OPA,
+  PEM, VPN, VXLAN; VPN chỉ còn trong chú thích của một đoạn mã); Bảng 4.3 bỏ "ngày 22/09/2026" (mốc dựng cụm vẫn ghi
+  trong CLAUDE.md, Dữ kiện lab1); xóa ảnh không dùng figures/screens/alloy-graph.png, prom-targets.png.
+- Biên dịch 151 trang (1 bìa, 16 La Mã, 133 nội dung, 1 trang trắng cuối); không Overfull.
