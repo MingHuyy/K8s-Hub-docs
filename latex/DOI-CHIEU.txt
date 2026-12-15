@@ -1077,3 +1077,9 @@ BỎ HÌNH THẺ PHÊ DUYỆT UNSCANNED (15/12/2026)
   Tailscale, mẫu sạch 0,0004 và mẫu tấn công 0,997). Ref sec:pi-trang-thai ở Mục 4.1, 4.7 đổi sang sec:pi-prompt-guard;
   cite secdocs đặt ở câu đầu phần đo prompt injection (3.12.5).
 
+MỤC 4.2 VIẾT NGẮN (15/12/2026)
+- Người dùng: "phần này viết ngắn gọn thôi". Văn xuôi Mục 4.2 còn câu dẫn cho bảng và đoạn mã; bỏ lý do tắt swap,
+  giải thích eBPF, lý do ghi địa chỉ API server, trạng thái Ready, "được chép từ lab1", phần nói về Ingress/HTTP. Giữ
+  Bảng 4.3–4.5, Đoạn mã 4.1–4.3, cite kubeadm, k8sruntime, cilium, hubble, localpath, tailscale. \keepfloatsflowing trước
+  Mục 4.4. Biên dịch 149 trang, không Overfull.
+

@@ -82,9 +82,9 @@ Hai phần của luồng được trình bày ở Mục \ref{sec:jenkins} và M�
 \keepfloatsflowing
 \section{Dựng cụm Kubernetes bằng kubeadm}
 \label{sec:kubeadm}
-Cụm được dựng bằng kubeadm, công cụ chính thức để khởi tạo cụm Kubernetes theo các bước chuẩn \cite{kubeadm}. Khác với các bản phân phối đóng gói sẵn, kubeadm cho phép nhóm tự chọn plugin mạng và kiểm soát từng thành phần của cụm.
+Cụm được dựng bằng kubeadm, công cụ chính thức để khởi tạo cụm Kubernetes \cite{kubeadm}.
 \subsection{Máy chủ và chuẩn bị nút}
-Cụm chạy trên một máy để bàn với cấu hình như Bảng \ref{tab:lab1-host}. Cụm một nút không có tính sẵn sàng cao nhưng đủ tài nguyên để chạy toàn bộ dịch vụ.
+Cụm chạy trên một máy để bàn với cấu hình như Bảng \ref{tab:lab1-host}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Cấu hình máy chủ lab1}\label{tab:lab1-host}
 \begin{spec}
@@ -99,7 +99,7 @@ Kubernetes & v1.37.0, dựng bằng kubeadm.
 \end{spec}
 \end{minipage}\par\medskip
 
-Trước khi khởi tạo, nút được chuẩn bị theo yêu cầu của kubeadm. Swap được tắt vì kubelet mặc định không chạy khi swap đang bật. Hai module kernel được nạp khi khởi động, cùng các tham số sysctl cho phép chuyển tiếp gói tin và cho phép iptables xử lý lưu lượng qua bridge. Cả containerd và kubelet dùng cgroup driver \texttt{systemd} theo khuyến nghị cho hệ thống khởi động bằng systemd \cite{k8sruntime}, còn ba gói của Kubernetes được giữ phiên bản. Đoạn mã \ref{lst:node-prep} là các tệp cấu hình này, được chép từ \texttt{lab1}.
+Trước khi khởi tạo, nút được tắt swap, nạp module kernel và đặt các tham số sysctl theo yêu cầu của kubeadm. Containerd và kubelet dùng cgroup driver \texttt{systemd} \cite{k8sruntime}. Đoạn mã \ref{lst:node-prep} là các tệp cấu hình này.
 \begin{lstlisting}[language={},caption={Cấu hình chuẩn bị nút trên lab1},label={lst:node-prep}]
 # /etc/modules-load.d/k8s.conf
 overlay
@@ -124,7 +124,7 @@ kubectl
 kubelet
 \end{lstlisting}
 \subsection{Khởi tạo control plane và mạng Pod}
-Control plane được khởi tạo bằng \texttt{kubeadm init}. Đoạn mã \ref{lst:kubeadm} là cấu hình khởi tạo mà kubeadm lưu trong ConfigMap \texttt{kubeadm-config}. Cơ sở dữ liệu etcd chạy dạng static Pod trên chính nút, còn danh sách \texttt{certSANs} thêm tên và địa chỉ Tailscale vào chứng chỉ của API server để \texttt{kubectl} trên máy trạm kết nối được qua các tên này.
+Control plane được khởi tạo bằng \texttt{kubeadm init} với cấu hình ở Đoạn mã \ref{lst:kubeadm}, trong đó \texttt{certSANs} thêm tên và địa chỉ Tailscale vào chứng chỉ của API server.
 \begin{lstlisting}[language={},caption={ClusterConfiguration của cụm lab1},label={lst:kubeadm}]
 apiVersion: kubeadm.k8s.io/v1beta4
 kind: ClusterConfiguration
@@ -149,9 +149,9 @@ apiServer:
     - lab1.taild5cf9f.ts.net
 \end{lstlisting}
 
-Vì cụm chỉ có một nút, taint \nolinkurl{node-role.kubernetes.io/control-plane:NoSchedule} mặc định của nút control plane được gỡ để nút nhận workload. Sau khi khởi tạo, nút ở trạng thái \texttt{Ready}.
+Taint mặc định của nút control plane được gỡ để nút duy nhất nhận workload.
 
-Plugin mạng (CNI) là Cilium 1.20.1, cài bằng Helm. Cilium dùng eBPF để định tuyến Pod, cân bằng tải Service và áp dụng chính sách mạng, đồng thời thay thế hoàn toàn kube-proxy \cite{cilium}. Vì vậy, địa chỉ API server được chỉ định trực tiếp trong cấu hình, do trước khi Cilium chạy chưa có Service nào được định tuyến. Hubble được bật để quan sát luồng mạng giữa các Pod \cite{hubble}. Đoạn mã \ref{lst:cilium} là các giá trị được đặt khi cài.
+Plugin mạng (CNI) là Cilium 1.20.1, thay thế hoàn toàn kube-proxy \cite{cilium} và bật Hubble để quan sát luồng mạng \cite{hubble}. Đoạn mã \ref{lst:cilium} là các giá trị được đặt khi cài.
 \begin{lstlisting}[language={},caption={Giá trị Helm khi cài Cilium},label={lst:cilium}]
 cluster:
   name: kubernetes
@@ -178,7 +178,7 @@ hubble:
       nodePort: 31235
 \end{lstlisting}
 \subsection{Lưu trữ, thành phần hệ thống và truy cập}
-Bảng \ref{tab:cluster-addons} tổng hợp các thành phần hệ thống được cài sau khi mạng Pod hoạt động. Lưu trữ dùng local-path-provisioner, mỗi PersistentVolume là một thư mục trên ổ đĩa của nút \cite{localpath}, phù hợp với cụm một nút.
+Bảng \ref{tab:cluster-addons} tổng hợp các thành phần hệ thống của cụm, trong đó lưu trữ dùng local-path-provisioner \cite{localpath}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các thành phần hệ thống của cụm}\label{tab:cluster-addons}
 \begin{mapping}
@@ -189,7 +189,7 @@ Hubble & Quan sát luồng mạng do Cilium ghi nhận, phục vụ chẩn đoá
 \end{mapping}
 \end{minipage}\par\medskip
 
-Cụm không dùng Ingress hay LoadBalancer, mỗi giao diện web được mở qua một NodePort cố định như Bảng \ref{tab:nodeports}. Máy trạm quản trị truy cập \texttt{lab1} qua Tailscale, một mạng riêng ảo dựa trên WireGuard \cite{tailscale}. Lưu lượng đã được mã hóa trong mạng này nên các giao diện web chỉ chạy HTTP và không cổng nào được mở ra Internet.
+Các giao diện web được mở qua NodePort như Bảng \ref{tab:nodeports}, máy trạm quản trị truy cập \texttt{lab1} qua mạng Tailscale \cite{tailscale}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các NodePort trên lab1}\label{tab:nodeports}
 \small
@@ -318,6 +318,7 @@ agent:
 
 Job Multibranch Pipeline \texttt{k8shub} trỏ tới kho \nolinkurl{github.com/hoango277/K8s-Hub} và đọc \texttt{Jenkinsfile} ở gốc kho. Credential \texttt{k8shub-cicd} dạng tên người dùng và token dùng để đẩy image lên GHCR và commit lên kho GitOps, token chỉ nằm trong kho credential của Jenkins.
 
+\keepfloatsflowing
 \section{Hệ thống quan sát phục vụ agent và RCA}
 \label{sec:quansat}
 Các detector của RCA (Chương \ref{chap:kythuat}) và công cụ truy vấn của trợ lý đều dựa trên metrics, log, trace và sự kiện Kubernetes mà cụm thu thập. Bảng \ref{tab:obs-yeucau} trình bày năm yêu cầu dữ liệu và thành phần đáp ứng trên \texttt{lab1}.

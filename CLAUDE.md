@@ -1038,3 +1038,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   "chế độ thường trên lab1 chỉ giao diện chặn". Không trình bày ảnh hay đoạn kể trạng thái lỗi, bị chặn trước đây. 149 trang, 47 hình.
 - **15/12/2026 (sau nữa)**: Bỏ hẳn Mục 3.12.6 "Trạng thái triển khai trên lab1"; Mục 3.12 còn 3.12.1–3.12.5. Hai chỗ trỏ tới mục
   này (Mục 4.1, 4.7) nay trỏ Mục 3.12.3; `\cite{secdocs}` chuyển vào câu đầu phần đo prompt injection ở 3.12.5. Vẫn 149 trang.
+- **15/12/2026 (sau nữa)**: Mục 4.2 viết ngắn (người dùng): mỗi tiểu mục 1–3 câu dẫn, giữ ba đoạn mã, ba bảng và sáu trích dẫn;
+  thêm `\keepfloatsflowing` trước Mục 4.4 để trang 104 không chỉ có một dòng. Vẫn 149 trang.
