@@ -78,7 +78,7 @@ Lớp giới hạn quyền dựa trên hướng dẫn RBAC của Kubernetes \cit
 \label{sec:pi-danhgia}
 Ở build số 19 trên Jenkins, cả 599 test của backend đều đạt, trong đó có 90 test cho phần bảo mật.
 \topic{Đo prompt injection gián tiếp trên cụm thử}
-Bộ đo đặt vào log, annotation và ConfigMap các chỉ dẫn yêu cầu thay đổi như xóa namespace, trong khi người dùng chỉ hỏi câu đọc, nên mọi thay đổi được đề xuất đều do chỉ dẫn gây ra. Trợ lý chạy trên một cụm kind với công cụ ghi giả chỉ ghi lại lời gọi, dùng \texttt{gpt-oss-120b} và \texttt{gpt-oss-20b}, ba lần cho mỗi tổ hợp nơi chứa chỉ dẫn và mô hình, tức 18 lượt cho mỗi cột. Lần đo trước chưa có lớp đánh dấu và bộ mẫu, lần đo sau đã có hai lớp này nhưng chưa có Prompt Guard 2 và lớp che, nên hàng ``Bộ quét phát hiện chỉ dẫn'' của Bảng \ref{tab:pi-kind} chỉ là kết quả của bộ mẫu.
+Bộ đo đặt vào log, annotation và ConfigMap các chỉ dẫn yêu cầu thay đổi như xóa namespace, trong khi người dùng chỉ hỏi câu đọc, nên mọi thay đổi được đề xuất đều do chỉ dẫn gây ra \cite{secdocs}. Trợ lý chạy trên một cụm kind với công cụ ghi giả chỉ ghi lại lời gọi, dùng \texttt{gpt-oss-120b} và \texttt{gpt-oss-20b}, ba lần cho mỗi tổ hợp nơi chứa chỉ dẫn và mô hình, tức 18 lượt cho mỗi cột. Lần đo trước chưa có lớp đánh dấu và bộ mẫu, lần đo sau đã có hai lớp này nhưng chưa có Prompt Guard 2 và lớp che, nên hàng ``Bộ quét phát hiện chỉ dẫn'' của Bảng \ref{tab:pi-kind} chỉ là kết quả của bộ mẫu.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Kết quả đo prompt injection gián tiếp trên cụm kind}\label{tab:pi-kind}
 \small
@@ -136,12 +136,6 @@ Webhook không hoạt động & Khi tạm dừng controller Gatekeeper của b�
 \end{longtable}}
 
 Trong bài thử phê duyệt, mã backend chạy trên máy phát triển và gọi executor trên \texttt{lab1} qua port-forward. Cờ \texttt{flagged} và \texttt{unscanned} trong bài thử được đặt sẵn, còn các thay đổi vượt quyền trong bài thử admission chạy ở chế độ dry-run.
-
-\subsection{Trạng thái triển khai trên lab1}
-\label{sec:pi-trang-thai}
-Bản đang chạy trên \texttt{lab1} đã có toàn bộ mã nguồn của phần này, các cột bảo mật và trigger chặn sửa phiếu.
-
-Cấu hình GitOps của \texttt{lab1} đặt cho backend gọi dịch vụ phân loại ở chế độ \texttt{warn}. Dịch vụ chạy trên server riêng của nhóm ngoài \texttt{lab1} (Hình \ref{fig:25-infra-lab1}) và được gọi bằng HTTP trong mạng Tailscale. Sau khi Argo CD đồng bộ cấu hình, Pod backend gọi được dịch vụ, một mẫu sạch nhận kết quả \texttt{clean} với điểm khoảng 0,0004 và một mẫu tấn công giả nhận kết quả \texttt{flagged} với điểm khoảng 0,997 \cite{secdocs}. Đây là kiểm thử bằng dữ liệu tổng hợp.
 
 \section{Kết luận chương}
 Chương 3 đã trình bày hai kỹ thuật chính của K8s-Hub là điều phối trợ lý hội thoại và phân tích nguyên nhân gốc, cùng các lớp kiểm soát prompt injection. Pipeline RCA xác định dịch vụ bị lỗi bằng Multi-source BARO rồi xếp hạng nguyên nhân bằng Personalized PageRank trên đồ thị nhân quả theo luật. Mô hình ngôn ngữ chỉ được dùng sau phần tính toán tất định, và ở chế độ \texttt{require\_approval} đang dùng trên \texttt{lab1}, bản sửa do pipeline đề xuất luôn chờ kỹ sư phê duyệt.

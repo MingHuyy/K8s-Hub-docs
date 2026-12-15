@@ -41,7 +41,7 @@ Hình \ref{fig:25-infra-lab1} minh họa hạ tầng triển khai trên \texttt{
 \item \textbf{Ứng dụng K8s-Hub:} frontend, backend, sandbox.
 \item \textbf{Đánh giá RCA:} Chaos Mesh 2.8.9 (Mục \ref{sec:chaos-mesh}).
 \end{itemize}
-Ngoài cụm, GitHub lưu hai kho mã và GitHub Container Registry (GHCR) lưu image. Dịch vụ bên ngoài gồm API của các nhà cung cấp mô hình ngôn ngữ (Groq, Google Gemini, OpenRouter), Langfuse Cloud và các máy chủ MCP đã đăng ký. Prompt Guard 2 là thành phần của K8s-Hub, chạy trên server riêng của nhóm ngoài \texttt{lab1} và được backend gọi qua mạng Tailscale (Mục \ref{sec:pi-trang-thai}).
+Ngoài cụm, GitHub lưu hai kho mã và GitHub Container Registry (GHCR) lưu image. Dịch vụ bên ngoài gồm API của các nhà cung cấp mô hình ngôn ngữ (Groq, Google Gemini, OpenRouter), Langfuse Cloud và các máy chủ MCP đã đăng ký. Prompt Guard 2 là thành phần của K8s-Hub, chạy trên server riêng của nhóm ngoài \texttt{lab1} và được backend gọi qua mạng Tailscale (Mục \ref{sec:pi-prompt-guard}).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/25-infra-lab1.pdf}

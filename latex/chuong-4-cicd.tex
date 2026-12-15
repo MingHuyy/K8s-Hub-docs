@@ -120,7 +120,7 @@ serviceMonitor:
   release: kps
 \end{lstlisting}
 
-Các khóa \texttt{PROMPT\_GUARD\_*} cho backend gọi dịch vụ Prompt Guard 2 trên server riêng của nhóm qua Tailscale (Mục \ref{sec:pi-trang-thai}). Cách thực thi thay đổi như trước khi có chế độ siết quyền được giữ bằng hai khóa \texttt{SECURITY\_HARDENED} và \texttt{K8S\_ALLOW\_LOCAL\_EXECUTOR} (Mục \ref{sec:pi-quyen}).
+Các khóa \texttt{PROMPT\_GUARD\_*} cho backend gọi dịch vụ Prompt Guard 2 trên server riêng của nhóm qua Tailscale (Mục \ref{sec:pi-prompt-guard}). Cách thực thi thay đổi như trước khi có chế độ siết quyền được giữ bằng hai khóa \texttt{SECURITY\_HARDENED} và \texttt{K8S\_ALLOW\_LOCAL\_EXECUTOR} (Mục \ref{sec:pi-quyen}).
 
 Các giá trị bí mật như chuỗi kết nối cơ sở dữ liệu, khóa API của nhà cung cấp mô hình và token webhook nằm trong Secret \texttt{k8s-hub-secrets}, được tạo thủ công một lần trong namespace \texttt{k8s-hub} và không đưa vào Git. AppProject của Argo CD loại Secret này khỏi danh sách cảnh báo tài nguyên mồ côi.
 

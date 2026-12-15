@@ -1036,3 +1036,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   chế ở Kết luận (ý đầu), theo đồng ý của người dùng.
 - **15/12/2026 (sau nữa)**: Bỏ Hình 3.3 (thẻ phê duyệt unscanned) và đoạn kể trạng thái trước khi có Prompt Guard; bỏ câu
   "chế độ thường trên lab1 chỉ giao diện chặn". Không trình bày ảnh hay đoạn kể trạng thái lỗi, bị chặn trước đây. 149 trang, 47 hình.
+- **15/12/2026 (sau nữa)**: Bỏ hẳn Mục 3.12.6 "Trạng thái triển khai trên lab1"; Mục 3.12 còn 3.12.1–3.12.5. Hai chỗ trỏ tới mục
+  này (Mục 4.1, 4.7) nay trỏ Mục 3.12.3; `\cite{secdocs}` chuyển vào câu đầu phần đo prompt injection ở 3.12.5. Vẫn 149 trang.
