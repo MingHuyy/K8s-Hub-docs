@@ -298,14 +298,8 @@ B9 & \path{pod_kill_hotel_res-localization-1} & Như B8 (AIOpsLab dùng cùng h�
 B10 & \path{container_kill-localization} & Chaos Mesh dừng container \texttt{hotel-reserv-geo} trong 200 giây. & \texttt{geo}\\
 \end{longtable}}
 
-\subsection{Cách K8s-Hub tham gia}
-AIOpsLab chạy trên máy phát triển trong một container Linux (Python 3.11, kubectl v1.37.0, Helm v3.19.0) và kết nối tới \texttt{lab1} bằng kubeconfig. Tác nhân là một lớp Python theo giao diện của AIOpsLab, không dùng mô hình ngôn ngữ để tự điều tra mà thực hiện ba bước.
-
-Đầu tiên, tác nhân chờ 120 giây sau khi lỗi được tạo để lỗi kịp tác động lên ứng dụng. Tiếp theo, tác nhân gọi API của K8s-Hub để tạo một lượt chẩn đoán cho namespace của ứng dụng với cửa sổ 6 phút, có bước kiểm chứng và viết báo cáo bằng mô hình \texttt{openai/gpt-oss-120b} qua OpenRouter. Cuối cùng, tác nhân nộp tên dịch vụ của nguyên nhân hạng 1 do thuật toán xếp hạng, không phụ thuộc vào báo cáo của mô hình ngôn ngữ. Nguyên nhân nằm trên Pod được quy về Deployment sở hữu Pod đó. Tác nhân chỉ gọi API giống như giao diện web, nên hệ thống được đánh giá chính là bản K8s-Hub đang chạy trên \texttt{lab1} \cite{evalaiopslab}.
-\subsection{Thiết lập trên lab1}
-AIOpsLab được viết cho cụm do chính nó tạo, nên khi chạy trên \texttt{lab1}, nhóm không cài OpenEBS và Prometheus riêng của AIOpsLab, đồng thời dùng Chaos Mesh 2.8.9 đã cài sẵn (Mục \ref{sec:chaos-mesh}) thay cho bản 2.6.2. Script sinh tải wrk2 của AIOpsLab chạy liên tục với 10 yêu cầu mỗi giây từ 4 phút trước khi tạo lỗi. Mỗi Pod HotelReservation yêu cầu 50m CPU thay vì 100m, thời gian chờ ứng dụng sẵn sàng tăng từ 300 lên 900 giây và kho DeathStarBench chỉ được clone nông. Trong thời gian đánh giá, Jenkins được tạm dừng. Trước mỗi bài, script chờ tới khi mức áp lực I/O của nút (trung bình 60 giây) xuống dưới 35\% và namespace của bài trước đã được xóa.
 \subsection{Kết quả}
-Mỗi bài được chạy một lần, và kết quả gồm hai phần tách biệt. Phần chính là ba nguyên nhân đứng đầu do thuật toán xếp hạng, còn phần bổ sung là báo cáo của mô hình ngôn ngữ, không thay đổi thứ hạng hay câu trả lời đã nộp.
+Mỗi bài được chạy một lần, và kết quả gồm hai phần tách biệt. Phần chính là ba nguyên nhân đứng đầu do thuật toán xếp hạng, trong đó dịch vụ của nguyên nhân hạng 1 là câu trả lời nộp cho hàm chấm của AIOpsLab \cite{evalaiopslab}. Phần bổ sung là báo cáo của mô hình ngôn ngữ, không thay đổi thứ hạng hay câu trả lời đã nộp.
 
 \topic{Kết quả của thuật toán xếp hạng}
 Bảng \ref{tab:aiopslab-ket-qua} trình bày ba nguyên nhân đứng đầu của từng bài. Mỗi ô ghi loại sự kiện ở dòng trên, loại đối tượng và dịch vụ chứa sự kiện ở dòng dưới. Cột Điểm là kết quả do hàm chấm của AIOpsLab ghi lại cho câu trả lời đã nộp.

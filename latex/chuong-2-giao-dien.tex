@@ -12,26 +12,18 @@
 \label{sec:giaodien}
 
 \subsection{Phân tích đối tượng người dùng}
-Hệ thống hướng đến ba nhóm người dùng chính. Nhóm thứ nhất là người dùng thông thường, chủ yếu là lập trình viên cần tra cứu nhanh tình trạng ứng dụng trên cụm. Nhóm thứ hai là kỹ sư vận hành xử lý sự cố và quyết định các thay đổi trên cụm, còn nhóm thứ ba là quản trị viên phụ trách tài khoản và cấu hình.
-
-Cả ba nhóm đều quen với Kubernetes nhưng cần kiểm tra được dữ liệu mà trợ lý dựa vào trước khi tin vào câu trả lời hoặc cho phép thay đổi cụm. Vì vậy, giao diện luôn hiển thị các công cụ đã gọi, kết quả chạy thử và bằng chứng bên cạnh kết luận của trợ lý.
+Hệ thống hướng đến ba nhóm người dùng là người dùng thông thường, kỹ sư vận hành và quản trị viên. Giao diện luôn hiển thị các công cụ đã gọi, kết quả chạy thử và bằng chứng bên cạnh kết luận của trợ lý.
 
 \subsection{Cơ sở thiết kế}
-Giao diện được xây dựng theo bộ quy chuẩn giao diện chung của dự án, quy định hệ màu, phông chữ, các thành phần dùng chung như nút, huy hiệu trạng thái, hộp thoại và các yêu cầu về khả năng truy cập, nhằm đảm bảo các trang có cách trình bày và thao tác thống nhất. Các trang được phát triển bằng Next.js với các thành phần cơ sở dựng trên Radix UI, và toàn bộ nhãn trên giao diện dùng tiếng Anh.
+Giao diện được xây dựng bằng Next.js với các thành phần cơ sở dựng trên Radix UI, theo bộ quy chuẩn giao diện chung của dự án.
 
 \subsection{Nguyên tắc thiết kế}
-Giao diện của K8s-Hub được thiết kế theo ba nguyên tắc.
-
-Thứ nhất là nguyên tắc dùng màu theo ý nghĩa. Màu cam là màu nhấn duy nhất, dùng cho nút hành động chính, mục đang được chọn và các kết luận quan trọng. Màu xanh ô liu biểu thị trạng thái thành công, màu vàng mù tạt biểu thị trạng thái cần chú ý như đang chờ quyết định, còn màu đỏ thẫm dành cho lỗi và thao tác nguy hiểm. Phần lớn giao diện dùng màu trung tính, chữ gần đen trên nền gần trắng để có độ tương phản cao.
-
-Thứ hai là nguyên tắc thống nhất về bố cục và điều hướng. Mọi trang dùng chung thanh điều hướng dọc bên trái, chia thành nhóm chức năng vận hành và nhóm quản trị. Các mục quản trị chỉ hiển thị với quản trị viên, còn các nút phê duyệt chỉ hiển thị với kỹ sư và quản trị viên. Mỗi trang mở đầu bằng tiêu đề, một câu mô tả chức năng của trang và nút hành động chính ở góc phải.
-
-Cuối cùng là nguyên tắc rõ ràng về trạng thái và an toàn khi thao tác. Mỗi vùng hiển thị dữ liệu đều có trạng thái đang tải, lỗi, trống và có dữ liệu, trong đó danh sách trống được hiển thị kèm lời giải thích. Các thao tác khó hoàn tác như xóa hội thoại hay từ chối phiếu đề xuất phải qua hộp thoại xác nhận, và sau mỗi thao tác giao diện đều thông báo kết quả cho người dùng.
+Giao diện của K8s-Hub được thiết kế theo ba nguyên tắc. Thứ nhất, màu được dùng theo ý nghĩa, trong đó màu cam là màu nhấn duy nhất cho nút chính và kết luận quan trọng. Thứ hai, mọi trang dùng chung thanh điều hướng bên trái và chỉ hiển thị chức năng mà vai trò hiện tại được dùng. Cuối cùng, mỗi vùng dữ liệu có đủ trạng thái đang tải, lỗi, trống và có dữ liệu, còn thao tác khó hoàn tác phải qua hộp thoại xác nhận.
 
 \subsection{Thiết kế giao diện}
 
 \subsubsection{Trang đăng nhập}
-Giao diện đăng nhập cho phép người dùng nhập email, mật khẩu hoặc chuyển sang trang đăng ký tài khoản. Sau khi đăng nhập thành công, người dùng được chuyển tới trang hội thoại hoặc trang đã định mở trước đó, còn khi phiên đăng nhập hết hạn, hệ thống tự chuyển người dùng về trang này.
+Giao diện đăng nhập cho phép người dùng đăng nhập bằng email và mật khẩu hoặc chuyển sang trang đăng ký.
 
 \begin{figure}[H]
 \centering
@@ -40,7 +32,7 @@ Giao diện đăng nhập cho phép người dùng nhập email, mật khẩu ho
 \end{figure}
 
 \subsubsection{Trang hội thoại}
-Giao diện hội thoại hiển thị câu trả lời của trợ lý kèm khối công cụ đã gọi, cùng thẻ phê duyệt và kết quả chạy thử khi trợ lý đề xuất thay đổi trên cụm. Người dùng có thể mở khối công cụ để xem tham số và kết quả của từng công cụ, và chọn nhà cung cấp, mô hình ngôn ngữ trước khi gửi câu hỏi. Danh sách hội thoại nằm ở cột bên trái, nội dung trao đổi ở cột bên phải và ô nhập câu hỏi ở phía dưới.
+Giao diện hội thoại hiển thị câu trả lời của trợ lý kèm các công cụ đã gọi và thẻ phê duyệt khi trợ lý đề xuất thay đổi.
 
 \begin{figure}[H]
 \centering
@@ -49,7 +41,7 @@ Giao diện hội thoại hiển thị câu trả lời của trợ lý kèm kh�
 \end{figure}
 
 \subsubsection{Trang phê duyệt}
-Giao diện phê duyệt hiển thị danh sách phiếu đề xuất thay đổi, mỗi phiếu là một thẻ gồm đối tượng bị tác động, người yêu cầu, kết quả chạy thử và phần chênh lệch cấu hình. Danh sách có bộ lọc theo trạng thái như đang chờ, đã thực thi, thất bại, bị từ chối và hết hạn, còn kỹ sư có thể phê duyệt, từ chối hoặc tạo đề xuất hoàn tác ngay trên thẻ tùy theo trạng thái của phiếu.
+Giao diện phê duyệt hiển thị các phiếu đề xuất thay đổi kèm kết quả chạy thử và phần chênh lệch cấu hình.
 
 \begin{figure}[H]
 \centering
@@ -58,9 +50,7 @@ Giao diện phê duyệt hiển thị danh sách phiếu đề xuất thay đổ
 \end{figure}
 
 \subsubsection{Trang chi tiết chẩn đoán}
-Giao diện chi tiết chẩn đoán hiển thị kết quả của một lượt phân tích nguyên nhân gốc, gồm danh sách nguyên nhân được xếp hạng kèm các bước xử lý tiếp theo, kỹ năng gợi ý và bằng chứng, đồ thị nhân quả và bản tóm tắt do AI viết. Các nút ở đầu trang cho phép mở hội thoại để hỏi tiếp về lượt chẩn đoán hoặc chạy lại phân tích. Bản tóm tắt nằm ở đầu trang, danh sách nguyên nhân ở bên dưới và đồ thị nhân quả ở bên cạnh danh sách.
-
-Trong đồ thị nhân quả, mỗi tài nguyên như Deployment, Pod hay Service là một hộp chứa các sự kiện xảy ra trên tài nguyên đó, mũi tên nối sự kiện nguyên nhân với sự kiện hệ quả, còn đường mảnh giữa các hộp cho biết quan hệ như Deployment sở hữu Pod hay Service chọn workload. Hình \ref{fig:screen-rca} là lượt chẩn đoán của bài B9 ở Mục \ref{sec:danhgia-rca}, khi Chaos Mesh làm Pod của dịch vụ \texttt{user} không phục vụ được. Nguyên nhân hạng 1 là cấu hình container không hợp lệ trên Pod \texttt{user-68bf55465c-bd5qv}. Trong đồ thị, hộp của Pod nằm trên cùng với hai sự kiện, bên dưới là hộp Service \texttt{user} với sự kiện không còn endpoint sẵn sàng và hộp Deployment \texttt{user} với sự kiện thiếu bản sao sẵn sàng, còn mũi tên tô nổi nối nguyên nhân hạng 1 với sự kiện thiếu bản sao của Deployment.
+Giao diện chi tiết chẩn đoán hiển thị danh sách nguyên nhân được xếp hạng, đồ thị nhân quả và bản tóm tắt do AI viết. Hình \ref{fig:screen-rca} là lượt chẩn đoán của bài B9 ở Mục \ref{sec:danhgia-rca}.
 
 \begin{figure}[H]
 \centering
@@ -69,7 +59,7 @@ Trong đồ thị nhân quả, mỗi tài nguyên như Deployment, Pod hay Servi
 \end{figure}
 
 \subsubsection{Trang chi tiết kỹ năng}
-Giao diện chi tiết kỹ năng hiển thị danh sách tệp, nội dung tệp đang chọn, kết quả và lịch sử các lần chạy của kỹ năng. Trang có công tắc bật, tắt kỹ năng, và khi chọn một tệp script, biểu mẫu chạy script hiện ra để kỹ sư nhập tham số và chạy thử. Danh sách tệp nằm ở cột bên trái, nội dung tệp ở cột bên phải.
+Giao diện chi tiết kỹ năng hiển thị danh sách tệp, nội dung tệp và lịch sử các lần chạy của kỹ năng.
 
 \begin{figure}[H]
 \centering
@@ -78,7 +68,7 @@ Giao diện chi tiết kỹ năng hiển thị danh sách tệp, nội dung tệ
 \end{figure}
 
 \subsubsection{Trang cấu hình hệ thống}
-Giao diện cấu hình dành cho quản trị viên, được chia thành các mục mô hình AI, khóa API, quyền truy cập cụm, kết nối, lịch sử thay đổi và nâng cao. Hình \ref{fig:screen-settings} là mục kết nối, hiển thị trạng thái, phiên bản và độ trễ của các dịch vụ được kiểm tra gồm cơ sở dữ liệu, Langfuse, Prometheus, Loki và Tempo.
+Giao diện cấu hình dành cho quản trị viên, gồm các mục mô hình AI, khóa API, quyền truy cập cụm, kết nối, lịch sử thay đổi và nâng cao.
 
 \begin{figure}[H]
 \centering

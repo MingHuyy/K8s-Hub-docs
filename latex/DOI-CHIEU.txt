@@ -1093,3 +1093,11 @@ RÚT GỌN VĂN XUÔI CHƯƠNG 4 (15/12/2026)
   credential không in ra log build; Chaos Mesh trong kết luận chương.
 - Bảng 4.7 (tab:obs-yeucau) và 4.12 (tab:images) thành float; \keepfloatsflowing trước Mục 4.8 và 4.10. Biên dịch 147
   trang (129 nội dung), 47 hình, 49 bảng, 14 đoạn mã; không Overfull.
+
+RÚT GỌN MÔ TẢ GIAO DIỆN, BỎ MỤC 3.11.2 VÀ 3.11.3 (15/12/2026)
+- Mục 2.8: mỗi trang giao diện còn một câu (trang chẩn đoán thêm câu nêu bài B9); bỏ phần mô tả đồ thị nhân quả của Hình
+  2.29; 2.8.1–2.8.3 mỗi mục một đoạn ngắn.
+- Bỏ Mục 3.11.2 (Cách K8s-Hub tham gia: runner Docker, tác nhân ba bước, chờ 120 giây, cửa sổ 6 phút, gpt-oss-120b,
+  nộp hạng 1) và 3.11.3 (Thiết lập trên lab1: các sai khác cài đặt so với AIOpsLab gốc). Đoạn đầu Mục Kết quả nêu
+  "dịch vụ của nguyên nhân hạng 1 là câu trả lời nộp cho hàm chấm" và mang cite evalaiopslab.
+- Biên dịch 145 trang (127 nội dung); không Overfull.
