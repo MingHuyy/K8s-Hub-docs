@@ -388,10 +388,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 15/12/2026: 149 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 131 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
+Cập nhật 15/12/2026: 147 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 129 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
 mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–71, Ch3 72–94
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 84–88, Mục 3.12 prompt injection 88–94, tệp
-`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 95–125 (Mục 4.10 kết quả CI/CD 121–125, không còn Mục 4.11 hạn chế), Kết luận 126–127, Tài liệu tham khảo 128–131. Các đoạn dưới đây là lịch sử của các bản trước.
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 95–123 (Mục 4.10 kết quả CI/CD 119–123, không còn Mục 4.11 hạn chế), Kết luận 124–125, Tài liệu tham khảo 126–129. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -1040,3 +1040,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   này (Mục 4.1, 4.7) nay trỏ Mục 3.12.3; `\cite{secdocs}` chuyển vào câu đầu phần đo prompt injection ở 3.12.5. Vẫn 149 trang.
 - **15/12/2026 (sau nữa)**: Mục 4.2 viết ngắn (người dùng): mỗi tiểu mục 1–3 câu dẫn, giữ ba đoạn mã, ba bảng và sáu trích dẫn;
   thêm `\keepfloatsflowing` trước Mục 4.4 để trang 104 không chỉ có một dòng. Vẫn 149 trang.
+- **15/12/2026 (sau nữa)**: Rút văn xuôi cả Chương 4 theo mẫu Mục 4.2 (chuong-4 2.253 → 1.259, chuong-4-cicd 1.697 → 1.065
+  tiếng); Bảng 4.7, 4.12 thành float, `\keepfloatsflowing` trước Mục 4.8, 4.10. Biên dịch 147 trang.

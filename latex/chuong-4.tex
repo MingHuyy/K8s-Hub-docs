@@ -1,6 +1,6 @@
 % FILE: chuong-4.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261214.002 (shortened prose: no repeat of Ch2 physical architecture or of listing/table values)
+% VERSION: 20261215.001 (prose cut to one lead-in per table/listing/figure plus facts not shown in it)
 % CREATED: 20261207
 % AUTHOR: K8s-Hub project team; edited with Claude
 % PURPOSE: Chapter 4, part 1: deployment model, kubeadm cluster on lab1 and every namespace on it,
@@ -21,7 +21,7 @@ Chương này trình bày việc xây dựng môi trường triển khai K8s-Hub
 
 \section{Mô hình triển khai tổng thể}
 \label{sec:muctieu-trienkhai}
-Môi trường triển khai phải cung cấp một cụm thật cho trợ lý và đủ dữ liệu quan sát cho RCA, đồng thời tự động hóa và truy vết được mỗi lần triển khai. Bảng \ref{tab:muctieu} trình bày các mục tiêu cụ thể và cách môi trường đáp ứng.
+Bảng \ref{tab:muctieu} trình bày các mục tiêu của môi trường triển khai và cách đáp ứng.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Mục tiêu của môi trường triển khai}\label{tab:muctieu}
 \begin{bang}{Mục tiêu}{Cách đáp ứng}
@@ -33,7 +33,7 @@ Tách quyền & Jenkins chỉ ghi vào registry và kho GitOps, không có quy�
 \end{bang}
 \end{minipage}\par\medskip
 
-Hình \ref{fig:25-infra-lab1} minh họa hạ tầng triển khai trên \texttt{lab1} ở mức nút, cụ thể hóa sơ đồ triển khai ở Mục \ref{sec:kientrucvatly}. Các thành phần trong cụm được chia thành năm nhóm:
+Hình \ref{fig:25-infra-lab1} minh họa hạ tầng triển khai trên \texttt{lab1}, cụ thể hóa sơ đồ ở Mục \ref{sec:kientrucvatly}. Các thành phần trong cụm được chia thành năm nhóm:
 \begin{itemize}
 \item \textbf{Nền tảng cụm:} control plane, Cilium, CoreDNS, metrics-server và local-path-provisioner.
 \item \textbf{Dữ liệu và quan sát:} PostgreSQL (CloudNativePG), Prometheus, Alertmanager, Grafana, Loki, Tempo, Alloy, Beyla.
@@ -41,7 +41,7 @@ Hình \ref{fig:25-infra-lab1} minh họa hạ tầng triển khai trên \texttt{
 \item \textbf{Ứng dụng K8s-Hub:} frontend, backend, sandbox.
 \item \textbf{Đánh giá RCA:} Chaos Mesh 2.8.9 (Mục \ref{sec:chaos-mesh}).
 \end{itemize}
-Ngoài cụm, GitHub lưu hai kho mã và GitHub Container Registry (GHCR) lưu image. Dịch vụ bên ngoài gồm API của các nhà cung cấp mô hình ngôn ngữ (Groq, Google Gemini, OpenRouter), Langfuse Cloud và các máy chủ MCP đã đăng ký. Prompt Guard 2 là thành phần của K8s-Hub, chạy trên server riêng của nhóm ngoài \texttt{lab1} và được backend gọi qua mạng Tailscale (Mục \ref{sec:pi-prompt-guard}).
+Prompt Guard 2 là thành phần của K8s-Hub nhưng chạy ngoài cụm, trên server riêng của nhóm (Mục \ref{sec:pi-prompt-guard}).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/25-infra-lab1.pdf}
@@ -59,7 +59,7 @@ Kéo tự động & Argo CD chạy trong cụm và tự đọc kho GitOps. Jenki
 \end{bang}
 \end{minipage}\par\medskip
 
-Hình \ref{fig:26-cicd-overview} minh họa luồng từ commit tới ứng dụng đang chạy. Phần CI (Jenkins, GHCR) và phần CD (Argo CD) chỉ nối với nhau qua commit đổi giá trị \texttt{image.tag} trong kho GitOps, nên Jenkins không cần quyền truy cập cụm.
+Hình \ref{fig:26-cicd-overview} minh họa luồng từ commit tới ứng dụng đang chạy.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/26-cicd-overview.pdf}
@@ -71,13 +71,12 @@ Một lần triển khai gồm bảy bước sau:
 \begin{enumerate}
 \item Lập trình viên đưa thay đổi lên nhánh \texttt{main}.
 \item Jenkins phát hiện commit mới.
-\item Jenkins kiểm thử, build và đẩy hai image lên GHCR.
+\item Jenkins kiểm thử, build và đẩy hai image lên GitHub Container Registry (GHCR).
 \item Jenkins commit tag mới vào kho GitOps.
 \item Argo CD phát hiện revision mới.
 \item Argo CD chạy Job migration rồi đồng bộ chart.
 \item kubelet kéo image mới và khởi động Pod.
 \end{enumerate}
-Hai phần của luồng được trình bày ở Mục \ref{sec:jenkins} và Mục \ref{sec:argocd}.
 
 \keepfloatsflowing
 \section{Dựng cụm Kubernetes bằng kubeadm}
@@ -215,7 +214,7 @@ Chaos Dashboard & 32333 & Xem các thí nghiệm tạo lỗi của Chaos Mesh.\\
 \end{minipage}\par\medskip
 \section{Cài đặt các dịch vụ nền}
 \label{sec:dichvunen}
-Các dịch vụ nền được cài bằng Helm \cite{helm}. Bảng \ref{tab:helm-releases} trình bày các Helm release được cài trực tiếp trên \texttt{lab1}. Ngoài ứng dụng, chỉ hai thành phần hạ tầng CloudNativePG và Tempo được quản lý theo GitOps, dưới dạng Application của Argo CD với các tùy chọn \texttt{prune}, \texttt{selfHeal} và \texttt{ServerSideApply}.
+Bảng \ref{tab:helm-releases} trình bày các Helm release được cài trực tiếp trên \texttt{lab1} \cite{helm}. Ngoài ứng dụng, CloudNativePG và Tempo được quản lý theo GitOps dưới dạng Application của Argo CD.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các Helm release trên lab1}\label{tab:helm-releases}
 \small
@@ -237,7 +236,7 @@ k8shub-security-test & k8s-hub-policy-test & gatekeeper 3.23.0 & 3.23.0 (bộ th
 \normalsize
 \end{minipage}\par\medskip
 \subsection{Cơ sở dữ liệu PostgreSQL}
-PostgreSQL được quản lý bởi CloudNativePG (CNPG), một operator cho phép khai báo cụm cơ sở dữ liệu bằng tài nguyên \texttt{Cluster} và tự tạo Pod, PVC, Service và Secret tương ứng \cite{cnpg}. Đoạn mã \ref{lst:cnpg} là khai báo cụm \texttt{pg} trong namespace \texttt{database}. Backend kết nối qua Service nội bộ do CNPG tạo, còn Service NodePort \texttt{pg-nodeport} chỉ phục vụ máy phát triển. Dữ liệu nằm ngoài release của ứng dụng nên việc triển khai lại ứng dụng không ảnh hưởng tới dữ liệu.
+Đoạn mã \ref{lst:cnpg} là khai báo cụm PostgreSQL \texttt{pg} cho operator CloudNativePG (CNPG) \cite{cnpg}. CNPG tự tạo Pod, PVC, Service và Secret của cụm, trong đó backend kết nối qua Service nội bộ.
 \begin{lstlisting}[language={},caption={Khai báo cụm PostgreSQL bằng CloudNativePG},label={lst:cnpg}]
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
@@ -262,7 +261,7 @@ spec:
     storageClass: local-path
 \end{lstlisting}
 \subsection{Argo CD}
-Đoạn mã \ref{lst:argocd-values} là tệp giá trị khi cài Argo CD v3.5.3 \cite{argocd} vào namespace \texttt{argocd}. Máy chủ Argo CD phục vụ HTTP như các giao diện web khác, Dex bị tắt vì hệ thống chỉ dùng tài khoản quản trị cục bộ, còn mức requests được đặt thấp cho cụm một nút.
+Đoạn mã \ref{lst:argocd-values} là tệp giá trị khi cài Argo CD \cite{argocd}.
 \begin{lstlisting}[language={},caption={Giá trị Helm khi cài Argo CD},label={lst:argocd-values}]
 # helm upgrade --install argocd argo/argo-cd -n argocd \
 #   --create-namespace -f argocd-values.yaml
@@ -291,7 +290,7 @@ redis:
     requests: { cpu: 20m, memory: 64Mi }
 \end{lstlisting}
 \subsection{Jenkins}
-Đoạn mã \ref{lst:jenkins-values} là tệp giá trị khi cài Jenkins 2.568.3 \cite{jenkinspipeline} vào namespace \texttt{jenkins}. Controller không có executor, mỗi build chạy trong một agent Pod riêng do plugin Kubernetes tạo khi build bắt đầu và xóa khi build kết thúc \cite{jenkinsk8s}. Thư mục \texttt{JENKINS\_HOME} nằm trên PVC nên cấu hình job và lịch sử build được giữ lại khi Pod khởi động lại.
+Đoạn mã \ref{lst:jenkins-values} là tệp giá trị khi cài Jenkins \cite{jenkinspipeline}, trong đó mỗi build chạy trong agent Pod do plugin Kubernetes tạo \cite{jenkinsk8s}.
 \begin{lstlisting}[language={},caption={Giá trị Helm khi cài Jenkins},label={lst:jenkins-values}]
 # helm upgrade --install jenkins jenkins/jenkins -n jenkins \
 #   --create-namespace -f jenkins-values.yaml
@@ -316,14 +315,14 @@ agent:
     limits: { cpu: "2", memory: 2Gi }
 \end{lstlisting}
 
-Job Multibranch Pipeline \texttt{k8shub} trỏ tới kho \nolinkurl{github.com/hoango277/K8s-Hub} và đọc \texttt{Jenkinsfile} ở gốc kho. Credential \texttt{k8shub-cicd} dạng tên người dùng và token dùng để đẩy image lên GHCR và commit lên kho GitOps, token chỉ nằm trong kho credential của Jenkins.
+Job \texttt{k8shub} đọc \texttt{Jenkinsfile} của kho \nolinkurl{github.com/hoango277/K8s-Hub} và dùng credential \texttt{k8shub-cicd} để đẩy image lên GHCR, commit lên kho GitOps.
 
 \keepfloatsflowing
 \section{Hệ thống quan sát phục vụ agent và RCA}
 \label{sec:quansat}
-Các detector của RCA (Chương \ref{chap:kythuat}) và công cụ truy vấn của trợ lý đều dựa trên metrics, log, trace và sự kiện Kubernetes mà cụm thu thập. Bảng \ref{tab:obs-yeucau} trình bày năm yêu cầu dữ liệu và thành phần đáp ứng trên \texttt{lab1}.
-\par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Yêu cầu dữ liệu của RCA và thành phần đáp ứng}\label{tab:obs-yeucau}
+Bảng \ref{tab:obs-yeucau} trình bày các yêu cầu dữ liệu của RCA (Chương \ref{chap:kythuat}) và thành phần đáp ứng trên \texttt{lab1}.
+\begin{table}[htbp]
+\caption{Yêu cầu dữ liệu của RCA và thành phần đáp ứng}\label{tab:obs-yeucau}
 \begin{bang}{Yêu cầu dữ liệu}{Thành phần đáp ứng}
 Logs của mọi Pod, có nhãn namespace, Pod, container & Alloy đọc log qua Kubernetes API và đẩy vào Loki \cite{loki}.\\
 Sự kiện Kubernetes giữ lâu hơn 1 giờ & Alloy theo dõi đối tượng Event và lưu vào Loki với nhãn \texttt{job=kubernetes-events}.\\
@@ -331,18 +330,16 @@ Traces và metrics HTTP, không sửa mã ứng dụng & Beyla trong Alloy dùng
 Metrics của nút, đối tượng và ứng dụng & kube-prometheus-stack với node-exporter, kube-state-metrics, kubelet và ServiceMonitor của backend \cite{kps}.\\
 Tự động kích hoạt RCA khi có sự cố & PrometheusRule và AlertmanagerConfig gửi cảnh báo tới webhook của backend \cite{alertmanager}.
 \end{bang}
-\end{minipage}\par\medskip
+\end{table}
 
-Hình \ref{fig:29-telemetry-flow} minh họa luồng dữ liệu quan sát từ nguồn tới nơi sử dụng. Grafana Alloy chạy dạng DaemonSet để thu thập log, sự kiện và dữ liệu eBPF \cite{alloy}. Backend truy vấn ba kho Loki, Tempo và Prometheus bằng LogQL, TraceQL và PromQL, đồng thời đọc trực tiếp Kubernetes API để lấy trạng thái tài nguyên.
+Hình \ref{fig:29-telemetry-flow} minh họa luồng dữ liệu quan sát từ nguồn tới backend, trong đó Grafana Alloy \cite{alloy} thu thập log, sự kiện và dữ liệu eBPF.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{figures/29-telemetry-flow.pdf}
 \caption{Luồng dữ liệu quan sát phục vụ agent và RCA}\label{fig:29-telemetry-flow}
 \end{figure}
 \subsection{Thu thập logs và sự kiện Kubernetes bằng Alloy}
-Đoạn mã \ref{lst:alloy-logs} là phần cấu hình Alloy cho logs, trích từ ConfigMap \texttt{alloy}. Log của mọi Pod được gắn các nhãn \texttt{namespace}, \texttt{pod}, \texttt{container} và \texttt{app}, là các nhãn mà detector logs của RCA dùng để lọc theo phạm vi điều tra. Truy vấn danh sách nhãn trên Loki cho thấy dữ liệu có đủ bốn nhãn này, cùng hai giá trị \texttt{job} là \texttt{kubernetes-events} và \texttt{loki.source.kubernetes.pods}.
-
-API server chỉ giữ đối tượng Event khoảng 1 giờ, nên một lượt RCA chạy muộn hơn sẽ mất các sự kiện như \texttt{BackOff}, \texttt{FailedScheduling} hay \texttt{Killing}. Vì vậy, Alloy theo dõi Event của toàn cụm và ghi vào Loki. Loki giữ dữ liệu 168 giờ nên khoảng thời gian điều tra được mở rộng tới 7 ngày. Mục \ref{sec:ketqua} dùng chính dữ liệu này để dựng lại diễn biến của một lần triển khai.
+Đoạn mã \ref{lst:alloy-logs} là phần cấu hình Alloy cho logs và sự kiện Kubernetes. Sự kiện Kubernetes được giữ trong Loki 168 giờ, thay vì khoảng 1 giờ trên API server.
 \begin{lstlisting}[language={},caption={Một phần cấu hình Alloy cho logs và sự kiện Kubernetes},label={lst:alloy-logs}]
 // Logs of every pod -> Loki
 discovery.kubernetes "pods" {
@@ -373,16 +370,14 @@ loki.write "default" {
 }
 \end{lstlisting}
 
-Hình \ref{fig:screen-grafana-logs} minh họa logs khởi động của container \texttt{backend} trên Grafana Explore, truy vấn bằng LogQL theo hai nhãn \texttt{namespace} và \texttt{container}. Backend ghi log dạng JSON nên truy vấn tách được từng trường và chỉ hiển thị tên logger cùng thông điệp. Các dòng log cho thấy ứng dụng chạy ở môi trường \texttt{prod}, kết nối PostgreSQL 18.4, bật Langfuse rồi lắng nghe ở cổng 8000.
+Hình \ref{fig:screen-grafana-logs} minh họa logs khởi động của container \texttt{backend} trên Grafana Explore, truy vấn bằng LogQL theo nhãn.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-loki-backend.png}
 \caption{Logs khởi động của backend truy vấn theo nhãn trên Loki}\label{fig:screen-grafana-logs}
 \end{figure}
 \subsection{Traces và metrics HTTP bằng Beyla}
-Beyla dùng eBPF để quan sát lời gọi HTTP, gRPC và SQL của các tiến trình và sinh span, metrics theo chuẩn OpenTelemetry mà không cần sửa mã ứng dụng \cite{beyla}. Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy.
-
-Beyla bỏ qua các namespace hệ thống và giám sát để không tự đo lưu lượng gửi tới các kho dữ liệu. Trace được lấy mẫu 20\% rồi gửi sang Tempo. Metrics được Alloy scrape từ Beyla mỗi 10 giây, ngắn hơn mặc định 60 giây của Alloy, giúp metrics HTTP có đủ điểm dữ liệu cho các lỗi ngắn trong đánh giá RCA (Mục \ref{sec:danhgia-rca}). Lan truyền ngữ cảnh ở tầng mạng được tắt vì xung đột với chương trình TC của Cilium.
+Đoạn mã \ref{lst:alloy-beyla} là phần cấu hình Beyla trong Alloy. Metrics của Beyla được Alloy scrape mỗi 10 giây thay cho mặc định 60 giây.
 \begin{lstlisting}[language={},caption={Một phần cấu hình Beyla trong Alloy},label={lst:alloy-beyla}]
 beyla.ebpf "default" {
   attributes {
@@ -428,23 +423,21 @@ prometheus.scrape "beyla" {
 //   endpoint = "tempo.tempo.svc.cluster.local:4317"
 \end{lstlisting}
 
-Hình \ref{fig:screen-prom-beyla} minh họa tốc độ request HTTP của hai dịch vụ K8s-Hub trong 24 giờ theo metric \nolinkurl{http_server_request_duration_seconds_count} của Beyla. Backend nhận đều khoảng 0,18 request mỗi giây, chủ yếu từ probe của kubelet và lượt scrape của Prometheus, còn frontend nhận khoảng 0,1 request mỗi giây. Detector metrics của RCA dùng nhóm metric này để phát hiện tỷ lệ lỗi 5xx và độ trễ p95 tăng đột biến.
+Hình \ref{fig:screen-prom-beyla} minh họa tốc độ request HTTP của hai dịch vụ K8s-Hub trong 24 giờ theo metrics của Beyla.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-beyla-http.png}
 \caption{Metrics HTTP do Beyla sinh cho namespace k8s-hub}\label{fig:screen-prom-beyla}
 \end{figure}
 
-Hình \ref{fig:screen-grafana-trace} minh họa trace của một request gửi tin nhắn hội thoại, gồm span \texttt{SERVER} của frontend, span \texttt{CLIENT} của frontend chuyển request sang backend và span \texttt{SERVER} của backend xử lý trong 2,6 giây. Như vậy, dù đã tắt lan truyền ngữ cảnh ở tầng mạng, lời gọi từ frontend sang backend vẫn nằm trong cùng một trace với quan hệ cha--con.
-
-Detector traces của RCA dùng quan hệ này để tạo cạnh ``gọi'' giữa hai workload.
+Hình \ref{fig:screen-grafana-trace} minh họa trace của một request gửi tin nhắn hội thoại qua frontend và backend. Dù lan truyền ngữ cảnh ở tầng mạng đã tắt, lời gọi từ frontend sang backend vẫn nằm trong cùng một trace với quan hệ cha--con.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-tempo-trace.png}
 \caption{Trace của một request hội thoại qua frontend và backend}\label{fig:screen-grafana-trace}
 \end{figure}
 \subsection{Metrics của cụm và của ứng dụng}
-kube-prometheus-stack cài Prometheus Operator, Prometheus, Alertmanager, Grafana, node-exporter và kube-state-metrics \cite{kps}. Chu kỳ scrape mặc định của Prometheus là 60 giây, riêng cAdvisor của kubelet là 10 giây và backend K8s-Hub là 30 giây. Prometheus giữ dữ liệu 30 ngày hoặc tối đa 90 GB và bật bộ nhận remote-write để nhận metrics từ Alloy. Truy vấn \texttt{up} cho thấy Prometheus đang thu thập từ các thành phần control plane, CoreDNS, kubelet, node-exporter, kube-state-metrics, Loki, Tempo, Beyla và backend K8s-Hub. Bảng \ref{tab:observability} tổng hợp vai trò của các kho dữ liệu quan sát.
+Bảng \ref{tab:observability} tổng hợp vai trò của các kho dữ liệu quan sát. Prometheus của kube-prometheus-stack \cite{kps} có chu kỳ scrape mặc định 60 giây, riêng cAdvisor của kubelet là 10 giây và backend K8s-Hub là 30 giây.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các kho dữ liệu quan sát trên lab1}\label{tab:observability}
 \begin{mapping}
@@ -455,10 +448,8 @@ Alertmanager v0.34.0 & Nhóm cảnh báo và gửi tới webhook RCA của backe
 Grafana 13.2.2 & Giao diện cho người vận hành, gồm dashboard và chức năng Explore để truy vấn trực tiếp, với bốn nguồn dữ liệu Prometheus, Loki, Tempo và Alertmanager.
 \end{mapping}
 \end{minipage}\par\medskip
-
-Backend được scrape qua ServiceMonitor do chart của ứng dụng khai báo, target \nolinkurl{serviceMonitor/k8s-hub/k8s-hub-backend/0} ở trạng thái UP trên Prometheus.
 \subsection{Kích hoạt RCA từ cảnh báo}
-RCA còn được kích hoạt tự động khi Alertmanager gửi cảnh báo tới webhook của backend, cơ chế được dựng và thử trong namespace \texttt{rca-lab}. Bảng \ref{tab:rca-rules} trình bày các luật cảnh báo trong PrometheusRule \texttt{rca-lab-fast}, kích hoạt sau 1 đến 2 phút thay vì 15 phút như luật mặc định của kube-prometheus-stack.
+Bảng \ref{tab:rca-rules} trình bày các luật cảnh báo kích hoạt RCA tự động trong PrometheusRule \texttt{rca-lab-fast}.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Luật cảnh báo kích hoạt RCA trong namespace rca-lab}\label{tab:rca-rules}
 \begin{bang}{Cảnh báo}{Điều kiện}
@@ -468,7 +459,7 @@ RCA còn được kích hoạt tự động khi Alertmanager gửi cảnh báo t
 \end{bang}
 \end{minipage}\par\medskip
 
-Đoạn mã \ref{lst:amconfig} là AlertmanagerConfig định tuyến các cảnh báo này. Prometheus Operator chỉ áp dụng tuyến cho cảnh báo có nhãn \texttt{namespace=rca-lab}, còn backend bỏ qua cảnh báo đã được chẩn đoán trong 1 giờ gần nhất để không chạy RCA lặp lại cho cùng một sự cố.
+Đoạn mã \ref{lst:amconfig} là AlertmanagerConfig gửi các cảnh báo này tới webhook RCA của backend. Prometheus Operator chỉ áp dụng tuyến cho cảnh báo có nhãn \texttt{namespace=rca-lab}, còn backend bỏ qua cảnh báo đã được chẩn đoán trong 1 giờ gần nhất.
 \begin{lstlisting}[language={},caption={AlertmanagerConfig gửi cảnh báo tới webhook RCA},label={lst:amconfig}]
 apiVersion: monitoring.coreos.com/v1alpha1
 kind: AlertmanagerConfig
@@ -494,7 +485,7 @@ spec:
 \end{lstlisting}
 \subsection{Môi trường tạo lỗi bằng Chaos Mesh}
 \label{sec:chaos-mesh}
-Ba trong mười bài của bộ AIOpsLab dùng để đánh giá RCA (Mục \ref{sec:danhgia-rca}) tạo lỗi bằng Chaos Mesh, nên Chaos Mesh 2.8.9 được cài vào namespace \texttt{chaos-mesh} \cite{chaosmesh}. Chaos Mesh gồm controller-manager điều phối các thí nghiệm, chaos-daemon chạy có đặc quyền trên mỗi nút để tạo lỗi trong container và giao diện Chaos Dashboard. Đoạn mã \ref{lst:chaos-values} là các giá trị chính khi cài và chú thích của namespace được phép tạo lỗi.
+Đoạn mã \ref{lst:chaos-values} là các giá trị cài Chaos Mesh \cite{chaosmesh}, công cụ tạo lỗi cho ba trong mười bài của bộ dữ liệu AIOpsLab (Mục \ref{sec:danhgia-rca}).
 \begin{lstlisting}[language={},caption={Giá trị cài Chaos Mesh và namespace được phép tạo lỗi},label={lst:chaos-values}]
 controllerManager:
   replicaCount: 1
@@ -517,11 +508,9 @@ metadata:
     chaos-mesh.org/inject: enabled
 \end{lstlisting}
 
-Thành phần chaos-daemon can thiệp được vào mọi container trên nút, nên tùy chọn \texttt{enableFilterNamespace} được bật để chỉ cho phép tạo lỗi trong các namespace có chú thích \texttt{chaos-mesh.org/inject=enabled}. Chỉ namespace của ứng dụng thử nghiệm (\texttt{test-hotel-reservation} hoặc \texttt{test-social-network}) được gắn chú thích này trong lúc chạy một bài, nên thí nghiệm không thể tác động tới \texttt{k8s-hub}, \texttt{monitoring} hay các namespace khác.
-
-Các ứng dụng bị tạo lỗi là HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench}, được AIOpsLab dựng trong namespace riêng ở đầu mỗi bài và xóa khi bài kết thúc \cite{aiopslab}. Beyla tự gắn vào các dịch vụ này. Các ứng dụng thử nghiệm không thuộc K8s-Hub nên không có trong Hình \ref{fig:25-infra-lab1}.
+Tùy chọn \texttt{enableFilterNamespace} chỉ cho phép tạo lỗi trong các namespace có chú thích \texttt{chaos-mesh.org/inject=enabled}, và chỉ namespace của ứng dụng thử nghiệm được gắn chú thích này trong lúc chạy một bài. Các ứng dụng thử nghiệm là HotelReservation và SocialNetwork của DeathStarBench \cite{deathstarbench}, được AIOpsLab dựng trong namespace riêng ở đầu mỗi bài và xóa khi bài kết thúc \cite{aiopslab}.
 \subsection{Kết nối hệ thống quan sát với backend}
-Backend nhận địa chỉ các kho dữ liệu quan sát qua biến môi trường trong ConfigMap do Helm chart tạo, đều là tên DNS nội bộ. Bảng \ref{tab:obs-backend} đối chiếu từng nguồn với nơi sử dụng trong backend.
+Bảng \ref{tab:obs-backend} đối chiếu từng nguồn dữ liệu của backend với nơi sử dụng.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Nguồn dữ liệu của backend trên lab1}\label{tab:obs-backend}
 \begin{bang}{Cấu hình}{Nguồn và nơi sử dụng}
@@ -535,7 +524,7 @@ Webhook \texttt{/api/v1/rca/alerts} & Nhận cảnh báo từ Alertmanager để
 
 \section{Các lựa chọn kỹ thuật khi dựng môi trường}
 \label{sec:quyetdinh}
-Các lựa chọn kỹ thuật khi dựng môi trường xuất phát từ giới hạn của một máy chủ và nhu cầu dữ liệu của RCA. Bảng \ref{tab:quyetdinh} tổng hợp các lựa chọn chính cùng lý do.
+Bảng \ref{tab:quyetdinh} tổng hợp các lựa chọn kỹ thuật chính khi dựng môi trường cùng lý do.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Các lựa chọn kỹ thuật khi dựng môi trường}\label{tab:quyetdinh}
 \begin{bang}{Lựa chọn}{Lý do}

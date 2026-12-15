@@ -1083,3 +1083,13 @@ MỤC 4.2 VIẾT NGẮN (15/12/2026)
   Bảng 4.3–4.5, Đoạn mã 4.1–4.3, cite kubeadm, k8sruntime, cilium, hubble, localpath, tailscale. \keepfloatsflowing trước
   Mục 4.4. Biên dịch 149 trang, không Overfull.
 
+RÚT GỌN VĂN XUÔI CHƯƠNG 4 (15/12/2026)
+- Người dùng: "chương 4 này rút gọn phần văn xuôi đi". Hai agent rút theo mẫu Mục 4.2 (mỗi bảng, đoạn mã, hình một câu
+  dẫn, thêm dữ kiện chưa có trong đó): chuong-4.tex 2.253 → 1.259 tiếng (4.4: 1.165 → 498), chuong-4-cicd.tex 1.697 →
+  1.065. Giữ mọi đoạn mã, bảng, hình, nhãn, trích dẫn; Mục 4.10 giữ "tám phiên bản", "build số 19", "khoảng 20 phút".
+- Dữ kiện chỉ có trong văn xuôi đã bỏ (theo báo cáo của agent): Prometheus giữ 90 GB; luật mặc định của
+  kube-prometheus-stack kích hoạt sau 15 phút; Argo CD chỉ dùng tài khoản admin cục bộ; phần lớn request backend là probe
+  và scrape; các máy chủ MCP; địa chỉ backend qua ConfigMap; agent Pod và Job migration không gắn token ServiceAccount;
+  credential không in ra log build; Chaos Mesh trong kết luận chương.
+- Bảng 4.7 (tab:obs-yeucau) và 4.12 (tab:images) thành float; \keepfloatsflowing trước Mục 4.8 và 4.10. Biên dịch 147
+  trang (129 nội dung), 47 hình, 49 bảng, 14 đoạn mã; không Overfull.
