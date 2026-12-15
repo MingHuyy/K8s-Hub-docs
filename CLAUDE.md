@@ -999,3 +999,4 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   công cụ"); bỏ ý bộ kiểm thử bảo mật. Vẫn một trang, 152 trang.
 - **15/12/2026 (cuối, sau)**: Trang phân chia công việc chỉ giữ "để…" ở ba ý cần nêu mục đích (hệ thống quan sát, Prompt
   Guard 2 self-host, nhiều nhà cung cấp mô hình); các ý khác viết thành câu kể ngắn.
+- **15/12/2026 (cuối, sau nữa)**: Bỏ ý "Đánh giá RCA trên bộ bài AIOpsLab" khỏi phần của Hòa trên trang phân chia công việc.
