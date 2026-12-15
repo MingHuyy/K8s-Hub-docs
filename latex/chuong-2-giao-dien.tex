@@ -78,9 +78,8 @@ Giao diện cấu hình dành cho quản trị viên, gồm các mục mô hình
 
 \section{Kiến trúc vật lý}
 \label{sec:kientrucvatly}
-Phần này trình bày cách bố trí các thành phần của K8s-Hub trên hạ tầng thật, gồm sơ đồ triển khai và luồng giao tiếp giữa các thành phần.
+Phần này trình bày cách bố trí các thành phần của K8s-Hub trên hạ tầng thật.
 
-\subsection{Sơ đồ triển khai}
 Các thành phần chính của K8s-Hub chạy trên một cụm Kubernetes, còn backend gọi tới một số dịch vụ bên ngoài cụm. Hệ thống có ít thành phần nên việc triển khai và cập nhật trên một cụm nhỏ được giữ ở mức đơn giản.
 
 Hình \ref{fig:14-deployment} thể hiện sơ đồ triển khai của hệ thống. Frontend Next.js và backend FastAPI chạy thành hai Pod riêng trên cụm. Cơ sở dữ liệu PostgreSQL do CloudNativePG quản lý, lưu toàn bộ dữ liệu nghiệp vụ, còn Pod sandbox là thành phần tùy chọn, dùng để chạy script của kỹ năng và lệnh của công cụ tùy chỉnh tách biệt với backend.
@@ -92,17 +91,6 @@ Dịch vụ phân loại Prompt Guard 2 là thành phần của hệ thống dù
 \includegraphics[width=\linewidth]{figures/14-deployment.pdf}
 \caption{Sơ đồ triển khai hệ thống}\label{fig:14-deployment}
 \end{figure}
-
-\subsection{Luồng giao tiếp giữa các thành phần}
-Người dùng truy cập hệ thống bằng trình duyệt qua giao thức HTTP tới cổng NodePort 30800 của Service frontend. Frontend chuyển các yêu cầu API và luồng SSE tới Service ClusterIP của backend ở cổng 8000 qua một route proxy, nên backend không cần mở cổng ra ngoài cụm. Các API được bảo vệ yêu cầu token JWT hợp lệ trong header \texttt{Authorization}.
-
-Backend kết nối tới cơ sở dữ liệu PostgreSQL trong namespace \texttt{database} ở cổng 5432. Với cụm Kubernetes, backend dùng ServiceAccount của mình để đọc tài nguyên, chạy thử, thực hiện các thay đổi đã được duyệt và chạy lệnh trong Pod sandbox.
-
-Để thu thập bằng chứng cho trợ lý và phân tích nguyên nhân gốc, backend gọi Prometheus, Loki và Tempo qua địa chỉ dịch vụ nội bộ của cụm. Các dịch vụ bên ngoài gồm nhà cung cấp mô hình ngôn ngữ, các máy chủ MCP đã đăng ký và Langfuse Cloud được gọi qua HTTPS.
-
-Với dịch vụ Prompt Guard 2 của hệ thống, backend gửi kết quả công cụ đã che giá trị nhạy cảm qua HTTP trong mạng Tailscale và nhận lại điểm phân loại. Dịch vụ này không có quyền truy cập cụm hay cơ sở dữ liệu (Mục \ref{sec:pi-prompt-guard}).
-
-Cuối cùng, Alertmanager gửi cảnh báo tới webhook \texttt{/api/v1/rca/alerts} của backend kèm bearer token để hệ thống tự động mở lượt chẩn đoán khi có sự cố.
 
 \section{Kết luận}
 \label{sec:ketluan-ch2}

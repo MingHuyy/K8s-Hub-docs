@@ -1101,3 +1101,5 @@ RÚT GỌN MÔ TẢ GIAO DIỆN, BỎ MỤC 3.11.2 VÀ 3.11.3 (15/12/2026)
   nộp hạng 1) và 3.11.3 (Thiết lập trên lab1: các sai khác cài đặt so với AIOpsLab gốc). Đoạn đầu Mục Kết quả nêu
   "dịch vụ của nguyên nhân hạng 1 là câu trả lời nộp cho hàm chấm" và mang cite evalaiopslab.
 - Biên dịch 145 trang (127 nội dung); không Overfull.
+- Bổ sung (15/12/2026): xóa Mục 2.9.2 Luồng giao tiếp giữa các thành phần (theo yêu cầu người dùng); Mục 2.9 còn đoạn mô tả và
+  Hình 2.33 sơ đồ triển khai, bỏ đề mục con 2.9.1 vì chỉ còn một mục. Biên dịch 144 trang.
