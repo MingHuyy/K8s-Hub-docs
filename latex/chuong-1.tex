@@ -81,7 +81,7 @@ Các nguyên nhân ứng viên trên đồ thị được xếp hạng bằng th
 Đồ thị sự kiện chỉ tìm được nguyên nhân khi có luật phù hợp và bất thường đã được phát hiện. Multi-source BARO bổ sung cho hạn chế này bằng cách xác định dịch vụ bị lỗi từ metrics và log mà không cần luật \cite{baro,rcaeval}. Phương pháp dùng phát hiện điểm thay đổi Bayes trực tuyến để tìm thời điểm bất thường bắt đầu, rồi xếp hạng dịch vụ theo mức lệch so với giai đoạn bình thường \cite{bocpd}.
 
 K8s-Hub kết hợp hai phương pháp này, trong đó BARO cho biết dịch vụ nào bị lỗi còn đồ thị sự kiện giải thích chuyện gì đã xảy ra trên dịch vụ đó. Kết quả chính là ba nguyên nhân đầu do thuật toán xếp hạng, còn báo cáo do mô hình ngôn ngữ viết là phần bổ sung (Chương \ref{chap:kythuat}).
-\topic{Bộ bài đánh giá}
+\topic{Bộ dữ liệu đánh giá}
 Để kiểm chứng một phương pháp phân tích nguyên nhân gốc, cần các sự cố đã biết trước nguyên nhân. AIOpsLab, khung đánh giá do Microsoft Research và các cộng sự công bố tại hội nghị MLSys 2025 \cite{aiopslab}, dựng các ứng dụng microservice mẫu như HotelReservation và SocialNetwork của bộ DeathStarBench \cite{deathstarbench} lên cụm Kubernetes, tạo lỗi theo kịch bản có sẵn, một phần bằng Chaos Mesh do CNCF quản lý \cite{chaosmesh,cncfchaos}, rồi chấm câu trả lời bằng hàm chấm đi kèm. K8s-Hub được đánh giá trên các bài định vị lỗi của AIOpsLab (Mục \ref{sec:danhgia-rca}).
 
 \section{DevOps, tích hợp và triển khai liên tục theo GitOps}
@@ -111,7 +111,7 @@ Xếp hạng dịch vụ & fse-baro 0.2.2, RCAEval 1.12.3 & Mã của tác giả
 Phát hiện prompt injection & Llama Prompt Guard 2 86M, Transformers 4.57, PyTorch 2.15 (CPU) & Dịch vụ phân loại do nhóm tự chạy, quét kết quả công cụ trước khi gửi cho mô hình.\\
 Quan sát & Prometheus, Loki, Tempo, Alloy với Beyla; Langfuse Cloud (SDK Python 4.15) & Nguồn bằng chứng cho RCA; dấu vết hoạt động LLM.\\
 Triển khai & Docker image, Helm, Jenkins, Argo CD, Kubernetes v1.37 & Đóng gói, CI/CD và môi trường chạy.\\
-Đánh giá RCA & AIOpsLab, Chaos Mesh 2.8.9 & Bộ bài định vị lỗi có sẵn đáp án và hàm chấm.\\
+Đánh giá RCA & AIOpsLab, Chaos Mesh 2.8.9 & Bộ dữ liệu định vị lỗi có sẵn đáp án và hàm chấm.\\
 \bottomrule
 \end{tabularx}
 \normalsize

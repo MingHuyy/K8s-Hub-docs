@@ -59,7 +59,7 @@ BARO là phương pháp phân tích nguyên nhân gốc cho hệ thống microse
 Groot là phương pháp phân tích nguyên nhân gốc do eBay phát triển \cite{groot}. Groot biểu diễn các bất thường, thay đổi và cảnh báo thành sự kiện, rồi nối các cặp sự kiện có thể có quan hệ nhân quả bằng luật viết từ kiến thức của kỹ sư vận hành. Trên 952 sự cố thu thập tại eBay, nguyên nhân thật nằm trong ba kết quả đầu của Groot ở 95\% số sự cố. K8s-Hub dùng cùng cách biểu diễn cho dữ liệu Kubernetes với 35 loại sự kiện và 137 luật. Do bài báo không công bố tập luật của eBay, nhóm tự xây dựng tập luật dựa trên hành vi mà tài liệu chính thức của Kubernetes mô tả \cite{k8s} và cách Groot nối sự kiện giữa các dịch vụ gọi nhau.
 \topic{Xếp hạng bằng Personalized PageRank}
 PageRank xếp hạng các nút của đồ thị theo xác suất một bước đi ngẫu nhiên dừng ở nút đó \cite{pagerank}. Personalized PageRank cho bước đi nhảy về một tập nút quan tâm, nên điểm của mỗi nút phản ánh mức liên quan của nó tới tập đó \cite{haveliwala,jehwidom}. Trong phân tích nguyên nhân gốc, tập này là các triệu chứng và bước đi di chuyển từ hệ quả về nguyên nhân, nên điểm dồn về các nguyên nhân giải thích được nhiều triệu chứng. Kỹ thuật này đã được dùng trong MonitorRank trên đồ thị gọi giữa các dịch vụ \cite{monitorrank}, MicroRCA trên đồ thị lan truyền bất thường giữa dịch vụ và máy chủ \cite{microrca} và GrootRank của Groot. K8s-Hub dùng cùng hệ số damping 0,85 và tối đa 100 vòng lặp như GrootRank (Mục \ref{sec:ppr}).
-\topic{Bộ bài đánh giá}
+\topic{Bộ dữ liệu đánh giá}
 AIOpsLab là khung đánh giá do Microsoft Research và các cộng sự công bố tại hội nghị MLSys 2025 \cite{aiopslab}. Khung này dựng các ứng dụng mẫu như HotelReservation, SocialNetwork của bộ DeathStarBench \cite{deathstarbench} hay Astronomy Shop lên một cụm Kubernetes, tạo lỗi theo kịch bản có sẵn, sinh tải và chấm câu trả lời bằng hàm chấm đi kèm. Bài báo dùng các bài này để chấm cả tác nhân dựa trên mô hình ngôn ngữ lẫn thuật toán AIOps không dùng mô hình ngôn ngữ.
 
 Một phần lỗi của các bài ở Mục \ref{sec:aiopslab-bai} được tạo bằng Chaos Mesh, nền tảng chaos engineering cho phép khai báo lỗi như làm Pod hỏng, mất gói hay trễ mạng bằng tài nguyên Kubernetes \cite{chaosmesh}. Dự án được CNCF nhận năm 2020 và ở mức Incubating từ tháng 2/2022 \cite{cncfchaos}.
@@ -256,10 +256,10 @@ Giống nút đề xuất thủ công, hệ thống chạy thử phía máy ch�
 
 Kết quả của bước này được lưu trong trường \texttt{auto\_fix} của báo cáo với một trong ba trạng thái là đã đề xuất (kèm mã Approval), bỏ qua (kèm lý do) hoặc thất bại (kèm lỗi). Mỗi lượt chẩn đoán chỉ được tự đề xuất một lần, và lỗi ở bước này không ảnh hưởng tới báo cáo đã tạo.
 
-\section{Đánh giá trên bộ bài AIOpsLab}
+\section{Đánh giá trên bộ dữ liệu AIOpsLab}
 \label{sec:danhgia-rca}
-Phần này trình bày kết quả đánh giá mô-đun phân tích nguyên nhân gốc trên bộ bài của AIOpsLab \cite{aiopslab}. Đề bài, cách tạo lỗi, đáp án và hàm chấm đều lấy nguyên từ mã nguồn của AIOpsLab \cite{aiopslabcode}. Nhóm chỉ viết phần kết nối để K8s-Hub trả lời các bài này và thay một số bước cài đặt cho phù hợp với \texttt{lab1}.
-\subsection{Bộ bài và cách chấm}
+Phần này trình bày kết quả đánh giá mô-đun phân tích nguyên nhân gốc trên bộ dữ liệu của AIOpsLab \cite{aiopslab}. Đề bài, cách tạo lỗi, đáp án và hàm chấm đều lấy nguyên từ mã nguồn của AIOpsLab \cite{aiopslabcode}. Nhóm chỉ viết phần kết nối để K8s-Hub trả lời các bài này và thay một số bước cài đặt cho phù hợp với \texttt{lab1}.
+\subsection{Bộ dữ liệu và cách chấm}
 \label{sec:aiopslab-bai}
 Như đã giới thiệu ở Mục \ref{sec:co-so-rca}, mỗi bài của AIOpsLab gồm một ứng dụng, một lỗi được tạo theo kịch bản cố định và một trong bốn nhiệm vụ là phát hiện, định vị, phân tích nguyên nhân và khắc phục. K8s-Hub được đánh giá ở nhiệm vụ định vị, vì đầu ra của mô-đun RCA là danh sách nguyên nhân gắn với đối tượng Kubernetes. Ở nhiệm vụ này, tác nhân trả lời bằng danh sách tên dịch vụ chứa nguyên nhân gốc.
 
