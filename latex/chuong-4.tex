@@ -21,10 +21,10 @@ Chương này trình bày việc xây dựng môi trường triển khai K8s-Hub
 
 \section{Mô hình triển khai tổng thể}
 \label{sec:muctieu-trienkhai}
-Bảng \ref{tab:muctieu} trình bày các mục tiêu của môi trường triển khai và cách đáp ứng.
+Bảng \ref{tab:muctieu} trình bày các mục tiêu của môi trường triển khai và giải pháp tương ứng.
 \par\medskip\noindent\begin{minipage}{\linewidth}
 \captionof{table}{Mục tiêu của môi trường triển khai}\label{tab:muctieu}
-\begin{bang}{Mục tiêu}{Cách đáp ứng}
+\begin{bang}{Mục tiêu}{Giải pháp}
 Môi trường chạy thật & Cụm Kubernetes một nút trên máy vật lý \texttt{lab1}, có PostgreSQL, Prometheus, Loki, Tempo, Alloy và namespace sandbox cho công cụ của agent.\\
 Dữ liệu cho RCA & Logs của mọi Pod, sự kiện Kubernetes, traces và metrics HTTP được thu thập tự động và lưu đủ lâu để điều tra sự cố đã qua.\\
 Tự động hóa & Mỗi commit trên nhánh \texttt{main} được kiểm thử, đóng gói thành image và triển khai mà không cần thao tác thủ công trên cụm.\\
@@ -48,10 +48,10 @@ Prompt Guard 2 là thành phần của K8s-Hub nhưng chạy ngoài cụm, trên
 \caption{Hạ tầng triển khai K8s-Hub trên máy chủ lab1}\label{fig:25-infra-lab1}
 \end{figure}
 
-Bảng \ref{tab:gitops-nguyentac} đối chiếu bốn nguyên tắc GitOps của OpenGitOps \cite{opengitops} (Mục \ref{sec:devops}) với cách hiện thực trong K8s-Hub.
+Bảng \ref{tab:gitops-nguyentac} đối chiếu bốn nguyên tắc GitOps của OpenGitOps \cite{opengitops} (Mục \ref{sec:devops}) với cách áp dụng trong K8s-Hub.
 \par\medskip\noindent\begin{minipage}{\linewidth}
-\captionof{table}{Hiện thực các nguyên tắc GitOps trong K8s-Hub}\label{tab:gitops-nguyentac}
-\begin{bang}{Nguyên tắc}{Hiện thực}
+\captionof{table}{Áp dụng các nguyên tắc GitOps trong K8s-Hub}\label{tab:gitops-nguyentac}
+\begin{bang}{Nguyên tắc}{Áp dụng}
 Khai báo & Trạng thái mong muốn là Helm chart \texttt{k8s-hub} cùng tệp giá trị của môi trường \texttt{lab1} trong kho \texttt{K8s-Hub-Gitops}.\\
 Phiên bản hóa, bất biến & Git lưu toàn bộ lịch sử thay đổi. Image được gắn tag bằng 7 ký tự đầu của mã commit, không dùng tag \texttt{latest}.\\
 Kéo tự động & Argo CD chạy trong cụm và tự đọc kho GitOps. Jenkins không chạy \texttt{kubectl} hay \texttt{helm} lên cụm.\\
