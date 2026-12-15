@@ -1109,3 +1109,8 @@ BỎ MỌI MÃ COMMIT (15/12/2026)
   4.10 (câu và chú thích Hình 4.10, 4.11 nay ghi "build số 19"), tag trong đoạn mã giá trị lab1 thành "<image-tag>",
   commit/revision trong tài liệu promptguard (a8ded8e), aiopslabcode (576c3f0, 8038be6), secdocs (731696c, ba15a63),
   code (731696c). Kiểm trên PDF: không còn chuỗi hex dạng mã commit. Ảnh chụp Argo CD, Jenkins, Loki vẫn hiện mã trong ảnh.
+
+ĐẶT CỐ ĐỊNH KHỐI Ở CHƯƠNG 3, 4 (15/12/2026)
+- Người dùng: "chương 4 đang bị lệch" (Mục 4.3.2, 4.3.3 chỉ còn câu dẫn, Đoạn mã 4.5, 4.6 in ở trang sau, sau cả đề mục
+  4.4). Mọi hình, bảng float, thuật toán của Ch3, Ch4 đặt [H]; 14 đoạn mã Ch4 dùng float=false trong minipage; bỏ 5
+  \keepfloatsflowing. Kiểm theo trang: mỗi khối nằm trong đúng tiểu mục của nó. Biên dịch 149 trang, không Overfull.

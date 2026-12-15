@@ -208,10 +208,13 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - Đoạn mã là float `htbp` (`floatplacement=htbp,float=htbp,float=true` trong style; chỉ `float=tbp` thì bị đặt
     lại ở mỗi đoạn). Vì đoạn mã có thể trôi sang trang sau, câu dẫn phải gọi số hiệu ("Đoạn mã \ref{…} là …"),
     không kết thúc bằng dấu hai chấm.
-- `main.tex` đặt `\FloatBarrier` trước mọi `\section`. Khi một hình hay đoạn mã cao còn chờ mà cuối trang không đủ
-  chỗ, trang bị ngắt sớm và trống nửa dưới. Viết `\keepfloatsflowing` ngay trước `\section` đó để float trôi sang
-  đầu trang sau trong mục mới (đang dùng trước Mục 4.2 và 4.7). Hình nằm ngay trước một `\section` mà đặt `h` cũng
-  có thể đẩy cả mục sang trang sau; khi đó đặt `[tbp]` (Hình 4.3).
+  - **Chương 3 và Chương 4 đặt cố định mọi khối** (người dùng 15/12/2026: văn xuôi ngắn làm đoạn mã, bảng, hình trôi xa
+    khỏi tiểu mục, "chương 4 đang bị lệch"): hình, bảng float và thuật toán dùng `[H]`; đoạn mã dùng `float=false` và
+    được bọc trong `\par\medskip
+oindentegin{minipage}{\linewidth}…\end{minipage}\par\medskip` để không bị
+    cắt qua hai trang. `float=H` cho `lstlisting` gây lỗi biên dịch. Đổi lại có khoảng trống khi khối cao không vừa.
+- `main.tex` đặt `\FloatBarrier` trước mọi `\section`; `\keepfloatsflowing` (bỏ barrier của một `\section`) vẫn có trong
+  `main.tex` nhưng không còn dùng, vì Chương 3, 4 đã đặt cố định các khối.
 - URL chỉ ngắt sau `/`, `.`, `_`, `-` (`\UrlBigBreaks` đã bỏ `:`). Danh mục tài liệu tham khảo căn trái.
 - **Chương 2 theo khung quyển mẫu** (từ chiều 09/12/2026), bốn tệp `chuong-2.tex` (phân tích),
   `chuong-2-thiet-ke.tex`, `chuong-2-du-lieu.tex`, `chuong-2-giao-dien.tex`:
@@ -388,10 +391,10 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 15/12/2026: 144 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 126 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
-mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–70, Ch3 71–92
-(Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 83–86, Mục 3.12 prompt injection 86–92, tệp
-`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 93–121 (Mục 4.10 kết quả CI/CD 117–121, không còn Mục 4.11 hạn chế), Kết luận 122–123, Tài liệu tham khảo 124–127. Các đoạn dưới đây là lịch sử của các bản trước.
+Cập nhật 15/12/2026: 149 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 131 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
+mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–69, Ch3 70–93
+(Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 83–85, Mục 3.12 prompt injection 86–93, tệp
+`chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 94–125 (Mục 4.10 kết quả CI/CD 121–125, không còn Mục 4.11 hạn chế), Kết luận 126–127, Tài liệu tham khảo 128–131. Các đoạn dưới đây là lịch sử của các bản trước.
 
 Bản biên dịch tối 09/12/2026 (Tectonic 0.17.0, đủ các phần như quyển mẫu, toàn bộ văn bản theo văn phong quyển mẫu)
 có 148 trang: bìa và một trang trắng (Alph, không in số), 15 trang La Mã i–xv (lời cảm ơn, hai trang nhận xét, mục
@@ -1047,3 +1050,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **15/12/2026 (sau nữa)**: Xóa Mục 2.9.2 Luồng giao tiếp; Mục 2.9 Kiến trúc vật lý không còn mục con. 144 trang.
 - **15/12/2026 (sau nữa)**: Bỏ mọi mã commit: Mục 4.10 (3 câu, 2 chú thích hình), đoạn mã giá trị lab1 (`tag: "<image-tag>"`),
   4 mục tài liệu tham khảo (promptguard revision, aiopslabcode, secdocs, code). Chữ "commit" chỉ còn là thuật ngữ quy trình.
+- **15/12/2026 (sau nữa)**: Người dùng báo Chương 4 bị lệch (đoạn mã trôi xa khỏi tiểu mục). Đặt cố định mọi khối của Chương 3
+  và 4 (`[H]`, đoạn mã `float=false` trong minipage), bỏ các `\keepfloatsflowing`. Biên dịch 149 trang (từ 144) vì có khoảng trống.

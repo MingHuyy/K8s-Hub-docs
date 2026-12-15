@@ -35,7 +35,7 @@ Biểu diễn trung gian & Thực thể, sự kiện kèm bằng chứng, quan h
 \end{minipage}\par\medskip
 
 Hình \ref{fig:56-hd-pipeline-rca} mô tả luồng xử lý bên trong pipeline phân tích nguyên nhân gốc, từ bước xác định phạm vi tới bước lưu kết quả. Khác với Hình \ref{fig:39-hd-chan-doan} mô tả thao tác của người dùng, hình này chỉ gồm các bước của hệ thống. Kết quả của pipeline là ba nguyên nhân đứng đầu, được lưu ngay khi lượt chẩn đoán hoàn tất. Mô hình ngôn ngữ chỉ chạy khi có yêu cầu báo cáo, đọc lại ba nguyên nhân này để nhận định và chọn nguyên nhân gốc, nhưng không thay đổi thứ hạng.
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{figures/56-hd-pipeline-rca.pdf}
 \caption{Biểu đồ hoạt động của pipeline phân tích nguyên nhân gốc}\label{fig:56-hd-pipeline-rca}
@@ -190,7 +190,7 @@ Tiếp theo là các nguyên nhân gốc còn lại của đồ thị, tức nh�
 Thứ tự này xuất phát từ cách chấm dựa trên IQR, vốn cho điểm rất cao với những chuỗi gần như không đổi trong giai đoạn bình thường, như bộ nhớ của một dịch vụ đang rảnh, nên có thể đẩy nguyên nhân có bằng chứng Kubernetes ra khỏi ba kết quả đầu. Vì vậy, BARO chỉ chọn tập dịch vụ cần xem xét và bổ sung nguyên nhân khi đồ thị không có, còn thứ tự giữa các nguyên nhân do đồ thị quyết định.
 \topic{Tóm tắt thuật toán}
 Thuật toán \ref{alg:rca} tóm tắt toàn bộ quá trình phân tích. Các dòng 1--7 thu thập sự kiện, chạy Multi-source BARO và chọn triệu chứng làm điểm xuất phát, các dòng 8--18 dựng đồ thị theo Mục \ref{sec:do-thi-nhan-qua}, các dòng 19--20 xếp hạng theo Mục \ref{sec:ppr}, còn các dòng 21--24 ghép kết quả của hai tầng. Mọi bước đều tất định, nên với cùng dữ liệu và cùng hệ số học, thuật toán luôn cho cùng một kết quả.
-\begin{algorithm}[htbp]
+\begin{algorithm}[H]
 \caption{Phân tích nguyên nhân gốc của K8s-Hub}\label{alg:rca}
 \small
 \begin{algorithmic}[1]

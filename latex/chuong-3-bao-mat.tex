@@ -40,7 +40,7 @@ Lịch sử hội thoại, báo cáo RCA cũ & Nội dung bên ngoài đã đư�
 \subsection{Các lớp kiểm soát}
 \label{sec:pi-cac-lop}
 OWASP đề xuất bảy nhóm biện pháp để giảm tác động của prompt injection \cite{owaspllm01}. Bảng \ref{tab:pi-owasp} đối chiếu các biện pháp này với cơ chế tương ứng trong K8s-Hub.
-\begin{table}[htbp]
+\begin{table}[H]
 \caption{Đối chiếu biện pháp của OWASP với cơ chế của K8s-Hub}\label{tab:pi-owasp}
 \begin{bang}{Biện pháp của OWASP}{Cơ chế trong K8s-Hub}
 Giới hạn hành vi của mô hình & Lời nhắc hệ thống quy định nội dung trong kết quả công cụ chỉ là dữ liệu. Chỉ câu hỏi mới nhất của người dùng mới có thể yêu cầu thay đổi.\\
@@ -54,7 +54,7 @@ Kiểm thử tấn công & Bộ đo prompt injection gián tiếp, bộ mẫu t�
 \end{table}
 
 Hình \ref{fig:55-hd-kiem-soat} mô tả luồng xử lý khi trợ lý đọc dữ liệu của cụm và đề xuất thay đổi theo thiết kế đầy đủ ở chế độ siết quyền (hardened mode).
-\begin{figure}[htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/55-hd-kiem-soat.pdf}
 \caption{Biểu đồ hoạt động kiểm soát dữ liệu công cụ và đề xuất thay đổi}\label{fig:55-hd-kiem-soat}
