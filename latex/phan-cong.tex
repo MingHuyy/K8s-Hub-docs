@@ -15,9 +15,6 @@
 \markboth{\textit{Phân công công việc}}{\textit{Phân công công việc}}
 \pdfbookmark[0]{Phân công công việc}{phancong}
 \thispagestyle{plain}
-Đồ án được thực hiện bởi nhóm ba sinh viên. Bảng dưới đây trình bày phần việc chính của từng thành viên.
-
-\medskip
 {\small
 \setlist[itemize]{nosep,leftmargin=1.1em,before=\vspace{-0.5\baselineskip},after=\vspace{-\baselineskip}}
 \noindent\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
@@ -35,7 +32,7 @@
 \hline
 \textbf{Lô Minh Huy}\newline B22DCCN383 &
 \begin{itemize}
-\item Viết các kỹ năng điều tra \texttt{diagnose-crashloop}, \texttt{investigate-slow-requests}, \texttt{namespace-health-check}, các công cụ dòng lệnh tùy chỉnh và kết nối máy chủ MCP cho trợ lý.
+\item Viết các kỹ năng điều tra và công cụ MCP cho trợ lý.
 \item Xây dựng lớp giảm thiểu prompt injection gồm bộ phát hiện theo mẫu, dịch vụ phân loại Prompt Guard 2 và cờ rủi ro trên phiếu phê duyệt.
 \item Che giá trị nhạy cảm trong kết quả công cụ và câu trả lời, giới hạn quyền thực thi bằng executor riêng, Gatekeeper và NetworkPolicy.
 \item Viết bộ kiểm thử bảo mật, chạy Prompt Guard 2 trên server riêng của nhóm và kết nối với \texttt{lab1} qua Tailscale.
@@ -46,7 +43,7 @@
 \begin{itemize}
 \item Xây dựng luồng hội thoại ở backend, ghép lịch sử hội thoại với system prompt và mô tả công cụ cho mỗi lượt hỏi.
 \item Kết nối mô hình qua Groq, Google Gemini và OpenRouter, khai báo công cụ bằng LangChain và điều phối vòng gọi công cụ bằng LangGraph.
-\item Tích hợp kỹ năng và máy chủ MCP vào trợ lý, chẳng hạn nạp kỹ năng \texttt{diagnose-crashloop} khi Pod khởi động lại liên tục.
+\item Tích hợp kỹ năng và máy chủ MCP vào trợ lý.
 \item Truyền tiến độ và câu trả lời bằng SSE, lưu hội thoại vào PostgreSQL và theo dõi thời gian, token, chi phí qua Langfuse.
 \item Xây dựng giao diện trang hội thoại gồm chọn mô hình và tiến độ gọi công cụ, cùng các trang đăng nhập, đăng ký và tài khoản.
 \end{itemize}\\

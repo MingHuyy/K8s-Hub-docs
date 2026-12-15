@@ -992,3 +992,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   triển khai). Biên dịch vẫn 152 trang; không Overfull, 2 Underfull nhẹ.
 - **15/12/2026 (sau)**: Người dùng yêu cầu ghi cả phần giao diện, chia đều cho ba người. Mỗi người thêm một ý giao diện
   theo mảng của mình (trang thật trong `frontend/src/app`), gộp bớt ý cũ để bảng vẫn vừa một trang. Vẫn 152 trang.
+- **15/12/2026 (sau nữa)**: Trang phân công bỏ câu dẫn trước bảng; kỹ năng và công cụ ghi chung chung (không nêu tên kỹ
+  năng, công cụ cụ thể) theo yêu cầu người dùng.
