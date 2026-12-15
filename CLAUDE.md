@@ -997,3 +997,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **15/12/2026 (cuối)**: Trang đổi tên thành "Phân chia công việc". Mỗi ý viết dạng "làm gì để làm gì", không nêu nơi chạy,
   cách kết nối hay danh sách công nghệ (ví dụ "Chạy Prompt Guard 2 self-host để phân loại chỉ dẫn đáng ngờ trong kết quả
   công cụ"); bỏ ý bộ kiểm thử bảo mật. Vẫn một trang, 152 trang.
+- **15/12/2026 (cuối, sau)**: Trang phân chia công việc chỉ giữ "để…" ở ba ý cần nêu mục đích (hệ thống quan sát, Prompt
+  Guard 2 self-host, nhiều nhà cung cấp mô hình); các ý khác viết thành câu kể ngắn.
