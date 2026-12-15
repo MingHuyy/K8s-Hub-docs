@@ -98,8 +98,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   không ghi địa chỉ hay tên máy.
 - **14/12/2026**: phần văn bản **không dẫn mã commit và ngày** (ví dụ "commit b9d406d", "ngày 11/12/2026, từ 06:53
   đến 09:24"). Mục 3.11 bỏ tiểu mục "Điều chỉnh K8s-Hub trong quá trình chạy" (Bảng các lần sửa), Mục Kết quả viết
-  ngắn, chỉ nêu kết quả và giải thích vài điểm. Mã commit chỉ còn ở phần kết quả CI/CD của Chương 4 (build số 19, tag
-  image, ảnh) và trong tài liệu tham khảo; nếu người dùng muốn bỏ cả ở đó thì hỏi lại. Từ khuya 14/12, **Mục 4.10
+  ngắn, chỉ nêu kết quả và giải thích vài điểm. **Từ 15/12/2026 không còn mã commit ở bất cứ đâu** trong báo cáo, kể cả Mục 4.10,
+  đoạn mã giá trị lab1 và tài liệu tham khảo (người dùng yêu cầu); chỉ còn trong ảnh chụp. Từ khuya 14/12, **Mục 4.10
   viết ngắn, không nêu ngày giờ**, giữ năm ảnh chụp; không còn bảng lịch sử build, bảng mốc giờ build 19, đoạn mã git log.
 - **14/12/2026 (đêm)**: văn phong theo **skill `van-phong-do-an`** (`.claude/skills/van-phong-do-an/`), đóng gói từ
   quyển mẫu; dùng skill này mỗi khi viết hoặc rà báo cáo. **Chương 4 giữ mọi đoạn mã cấu hình.** Chỉ mô tả thành phần
@@ -1045,3 +1045,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **15/12/2026 (sau nữa)**: Mô tả giao diện ở Mục 2.8 rút còn một câu mỗi trang; bỏ Mục 3.11.2 và 3.11.3 (Mục 3.11 còn Bộ dữ liệu
   và cách chấm, Kết quả). Biên dịch 145 trang.
 - **15/12/2026 (sau nữa)**: Xóa Mục 2.9.2 Luồng giao tiếp; Mục 2.9 Kiến trúc vật lý không còn mục con. 144 trang.
+- **15/12/2026 (sau nữa)**: Bỏ mọi mã commit: Mục 4.10 (3 câu, 2 chú thích hình), đoạn mã giá trị lab1 (`tag: "<image-tag>"`),
+  4 mục tài liệu tham khảo (promptguard revision, aiopslabcode, secdocs, code). Chữ "commit" chỉ còn là thuật ngữ quy trình.

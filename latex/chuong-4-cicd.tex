@@ -92,7 +92,7 @@ Pod backend mang annotation \texttt{checksum/settings} là mã băm của toàn 
 \begin{lstlisting}[language={},caption={Phần không chứa bí mật của tệp giá trị môi trường lab1},label={lst:values-lab1}]
 image:
   repository: ghcr.io/hoango277
-  tag: "731696c"           # written by Jenkins on every build of main
+  tag: "<image-tag>"       # written by Jenkins on every build of main
 frontend:
   nodePort: 30800
 backend:
@@ -256,18 +256,18 @@ Build số 19 được Jenkins tự khởi chạy khi quét nhánh \texttt{main}
 \caption{Stage view của các build số 16 đến 19 trên Jenkins}\label{fig:screen-jenkins}
 \end{figure}
 
-Sau khi đẩy image lên GHCR, Jenkins tạo commit \texttt{a5dcd84} đổi giá trị \texttt{image.tag} trong kho GitOps. Hình \ref{fig:screen-argocd-history} minh họa lần đồng bộ revision này trong lịch sử của Application, do chính sách tự đồng bộ của Argo CD khởi chạy. Cả chuỗi từ lúc build bắt đầu đến khi đồng bộ xong mất khoảng 20 phút và không có thao tác thủ công. Các commit chỉ đổi cấu hình, như commit thêm cấu hình Prompt Guard 2, cũng được Argo CD tự đồng bộ và làm Deployment tạo Pod backend mới với cùng image.
+Sau khi đẩy image lên GHCR, Jenkins ghi giá trị \texttt{image.tag} mới vào kho GitOps. Hình \ref{fig:screen-argocd-history} minh họa lần đồng bộ tương ứng trong lịch sử của Application, do chính sách tự đồng bộ của Argo CD khởi chạy. Cả chuỗi từ lúc build bắt đầu đến khi đồng bộ xong mất khoảng 20 phút và không có thao tác thủ công. Các thay đổi chỉ về cấu hình, như việc thêm cấu hình Prompt Guard 2, cũng được Argo CD tự đồng bộ và làm Deployment tạo Pod backend mới với cùng image.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.8\linewidth]{figures/screens/argocd-history.png}
-\caption{Lần đồng bộ revision a5dcd84 trong lịch sử của Application k8s-hub trên Argo CD}\label{fig:screen-argocd-history}
+\caption{Lần đồng bộ của build số 19 trong lịch sử của Application k8s-hub trên Argo CD}\label{fig:screen-argocd-history}
 \end{figure}
 \subsection{Đồng bộ trên cụm}
-Khi đồng bộ revision \texttt{a5dcd84}, Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên của chart được đồng bộ. Hình \ref{fig:screen-grafana-events} minh họa sự kiện Kubernetes của lần triển khai mà Alloy lưu trong Loki. Trình tự các sự kiện khớp với Hình \ref{fig:28-sequence-deploy}, trong đó backend dừng Pod cũ rồi mới tạo Pod mới, còn frontend chỉ xóa Pod cũ khi Pod mới đã sẵn sàng.
+Khi đồng bộ, Job PreSync \texttt{k8s-hub-migrate} hoàn tất trước, sau đó 11 tài nguyên của chart được đồng bộ. Hình \ref{fig:screen-grafana-events} minh họa sự kiện Kubernetes của lần triển khai mà Alloy lưu trong Loki. Trình tự các sự kiện khớp với Hình \ref{fig:28-sequence-deploy}, trong đó backend dừng Pod cũ rồi mới tạo Pod mới, còn frontend chỉ xóa Pod cũ khi Pod mới đã sẵn sàng.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/screens/grafana-loki-events.png}
-\caption{Sự kiện Kubernetes của lần triển khai 731696c, truy vấn từ Loki}\label{fig:screen-grafana-events}
+\caption{Sự kiện Kubernetes của lần triển khai build số 19, truy vấn từ Loki}\label{fig:screen-grafana-events}
 \end{figure}
 
 Hình \ref{fig:screen-argocd} minh họa Application \texttt{k8s-hub} sau lần đồng bộ này, ở trạng thái \texttt{Synced} và \texttt{Healthy}.
@@ -277,7 +277,7 @@ Hình \ref{fig:screen-argocd} minh họa Application \texttt{k8s-hub} sau lần 
 \caption{Cây tài nguyên của Application k8s-hub trên Argo CD}\label{fig:screen-argocd}
 \end{figure}
 \subsection{Kiểm tra sau triển khai}
-Sau triển khai, hai Pod của ứng dụng chạy image \texttt{731696c} và chưa khởi động lại lần nào. Trang \texttt{/login} trả mã 200, endpoint health của backend trả trạng thái \texttt{ok} và Prometheus ghi nhận backend đang hoạt động.
+Sau triển khai, hai Pod của ứng dụng chạy image mới và chưa khởi động lại lần nào. Trang \texttt{/login} trả mã 200, endpoint health của backend trả trạng thái \texttt{ok} và Prometheus ghi nhận backend đang hoạt động.
 
 Hình \ref{fig:screen-hubble} minh họa các luồng mạng của namespace \texttt{k8s-hub} do Hubble ghi nhận, khớp với kiến trúc ở Hình \ref{fig:25-infra-lab1}.
 \begin{figure}[htbp]

@@ -91,8 +91,8 @@ chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
 ## Quyết định riêng của người dùng cho K8s-Hub (ưu tiên hơn mẫu khi khác nhau)
 
 - **Chỉ viết điều có bằng chứng**; phân biệt rõ "thiết kế", "đã kiểm cục bộ", "đã chạy trên lab1".
-- **Mã commit và ngày** chỉ còn ở phần kết quả CI/CD của Chương 4 (bảng build, tag image, `git log`, ảnh) và trong tài
-  liệu tham khảo. Văn xuôi các chương khác không có.
+- **Không có mã commit ở bất cứ đâu** (người dùng 15/12/2026): văn xuôi, chú thích, bảng, đoạn mã (tag ghi `<image-tag>`) và
+  tài liệu tham khảo đều không ghi mã commit hay revision. Chữ "commit" chỉ dùng như thuật ngữ quy trình GitOps. Không ghi ngày chạy.
 - **Chỉ mô tả thành phần đang có trên cụm**, không kể thành phần đã gỡ.
 - **Chương 4 giữ các đoạn mã cấu hình** (yêu cầu của người dùng), dù quyển mẫu rất ít đoạn mã. Chương 4 được ghi địa chỉ
   thật (IP LAN, Tailscale, NodePort, URL Jenkins/Rancher); không bao giờ ghi bí mật, token, mật khẩu, địa chỉ hay tên
@@ -116,7 +116,7 @@ chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
 - [ ] Không còn chuỗi vế nối bằng `;` hoặc `:` trong văn xuôi (trừ liệt kê ở Mở đầu).
 - [ ] Không có "nhờ đó/nhờ vậy" dày đặc, không tính từ phóng đại, không câu rào đón, không câu hỏi tu từ.
 - [ ] Không tên hàm, tên tệp mã, tên biến môi trường, mã HTTP trong văn xuôi của Ch1–Ch3 và phần mô tả của Ch2.
-- [ ] Không mã commit, không ngày chạy ngoài phần kết quả CI/CD của Ch4.
+- [ ] Không mã commit (kể cả tài liệu tham khảo, chú thích, đoạn mã), không ngày chạy.
 - [ ] Không kể thử–sai, thành phần đã gỡ, phiên bản trung gian.
 - [ ] Không câu nói về chính báo cáo (nguồn số liệu, múi giờ, phần đã lược, "khi hoàn thành báo cáo"); chú thích không ngoặc.
 - [ ] Mỗi hình, bảng được dẫn bằng một câu theo công thức của mẫu; mô tả biểu đồ đúng độ dài của mẫu.
