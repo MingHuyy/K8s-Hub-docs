@@ -195,7 +195,7 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     đây khi văn bản dùng thêm;
   - `mo-dau.tex` và `ket-luan.tex` là `\chapter*` có `\addcontentsline` và `\markboth` như mẫu, mục con là
     `\section*` có trong mục lục; không đặt hình hay bảng có số trong hai phần này (số sẽ thành 0.x);
-  - trang trắng cuối `bia-sau.tex`;
+  - **không có trang trắng cuối** (`bia-sau.tex` đã xóa 16/12/2026, người dùng: "thừa 1 trang trắng cuối cùng");
   - tiêu đề chương "CHƯƠNG N: TÊN" in hoa;
   - đầu trang ghi "N. Tên chương" in nghiêng ở trái, số trang ở phải, có đường kẻ mảnh; trang mở chương chỉ có
     số trang ở chân;
@@ -391,7 +391,7 @@ Máy cũ `d:/do-an/` (07/12/2026) không có `tectonic`, `xelatex` hay PlantUML;
 
 ## Hiện trạng báo cáo
 
-Cập nhật 15/12/2026 (tối): 150 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 132 nội dung, 1 trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
+Cập nhật 16/12/2026: 149 trang (1 bìa, 16 La Mã gồm trang phân chia công việc, 132 nội dung, không trang trắng cuối), 47 hình, 49 bảng, 14 đoạn
 mã, 1 thuật toán, 55 tài liệu tham khảo; không Overfull, 2 Underfull nhẹ. Mở đầu 1–3, Ch1 4–10, Ch2 11–69, Ch3 70–93
 (Hình 3.1 pipeline RCA ở Mục 3.1, Mục 3.11 đánh giá trên AIOpsLab 83–85, Mục 3.12 prompt injection 86–93, tệp
 `chuong-3-bao-mat.tex` gồm cả kết luận chương), Ch4 94–126 (Hình Hubble ở Mục 4.2.3, Mục 4.10 kết quả CI/CD 122–126, không còn Mục 4.11 hạn chế), Kết luận 127–128, Tài liệu tham khảo 129–132. Các đoạn dưới đây là lịch sử của các bản trước.
@@ -1062,3 +1062,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **16/12/2026**: Bảng mục tiêu Mục 4.1 đổi cột thành "Cách thực hiện"; bảng nguyên tắc GitOps đổi "Hiện thực" thành "Áp
   dụng". Xóa danh sách hạn chế ở Kết luận (6 ý, kể cả ý luật RCA bổ sung sau khi quan sát AIOpsLab) theo yêu cầu người
   dùng; skill `van-phong-do-an` ghi quy tắc mới. Vẫn 150 trang, Kết luận 127–128, không Overfull.
+- **16/12/2026 (sau)**: Người dùng thấy thừa trang trắng cuối: bỏ `\input{bia-sau}` và xóa `bia-sau.tex`. 149 trang, hết ở
+  trang tài liệu tham khảo 132.
