@@ -115,7 +115,8 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
 - **14/12/2026 (khuya)**: người dùng **bỏ Rancher**; báo cáo không nhắc Rancher ở bất cứ đâu (Mục 4.3.4, bảng Helm,
   Mục 4.1, BC 25, tài liệu tham khảo). Tài liệu Local Path Provisioner (tác giả Rancher) vẫn giữ vì local-path đang dùng.
 - **15/12/2026**: **không nêu điểm yếu chưa khắc phục trong thân bài** (người dùng); hạn chế chỉ còn ở phần Kết luận.
-  Mục 4.11 Hạn chế đã bỏ.
+  Mục 4.11 Hạn chế đã bỏ. **Từ 16/12/2026 Kết luận cũng không còn danh sách hạn chế** (người dùng xóa); phần Kết luận chỉ
+  có kết quả và Hướng phát triển.
 - **15/12/2026**: **không giải thích định nghĩa loại biểu đồ, ký hiệu UML** (người đọc đã biết); mỗi mục biểu đồ chỉ mở
   bằng câu "Phần này trình bày…".
 - **15/12/2026**: **chỉ trình bày những gì đã làm**; không viết câu nói về chính báo cáo (nguồn số liệu, múi giờ UTC+7,
@@ -1058,3 +1059,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   bỏ số build ở văn bản và 3 chú thích hình, bỏ ví dụ Prompt Guard ở câu đồng bộ cấu hình. Hình Hubble (chụp 08/12) chuyển
   từ Mục 4.10.3 sang Mục 4.2.3, sau Bảng các thành phần hệ thống. Kết luận chương 4 và Kết luận chung bỏ "tám phiên bản".
   [secdocs] bỏ "ở nhánh huylm". Biên dịch 150 trang (Hình Hubble chiếm gần trọn trang 100), không Overfull.
+- **16/12/2026**: Bảng mục tiêu Mục 4.1 đổi cột thành "Cách thực hiện"; bảng nguyên tắc GitOps đổi "Hiện thực" thành "Áp
+  dụng". Xóa danh sách hạn chế ở Kết luận (6 ý, kể cả ý luật RCA bổ sung sau khi quan sát AIOpsLab) theo yêu cầu người
+  dùng; skill `van-phong-do-an` ghi quy tắc mới. Vẫn 150 trang, Kết luận 127–128, không Overfull.

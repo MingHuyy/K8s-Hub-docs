@@ -35,7 +35,7 @@ chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
 | Ch2 Phân tích thiết kế | hệ thống làm gì, được thiết kế ra sao (yêu cầu, use case, lớp, kiến trúc, dữ liệu, giao diện) | giải thích kỹ thuật, thuật toán |
 | Ch3 Kỹ thuật | các kỹ thuật hoạt động thế nào (điều phối trợ lý, RCA, kiểm soát prompt injection) và đánh giá | kể lại kiến trúc, luồng tích hợp đã có ở Ch2 |
 | Ch4 Hệ thống | môi trường, triển khai, CI/CD, kết quả chạy thật | giải thích lại thiết kế, câu lặp lại nội dung đoạn mã và bảng |
-| Kết luận | kết quả, hạn chế, hướng phát triển, ngắn | số liệu chi tiết |
+| Kết luận | kết quả, hướng phát triển, ngắn (không có danh sách hạn chế, người dùng 16/12/2026) | số liệu chi tiết |
 
 ## Quy tắc chung (đo trên quyển mẫu)
 
@@ -81,7 +81,8 @@ chương khác chỉ nhắc một câu và dẫn `\ref`, không kể lại.
   "Bản đồ chỉ dựng từ các luồng trong lúc chụp…". Nguồn đặt vào `\cite{}` cuối câu dữ kiện, không thành câu riêng.
 - **Không nêu điểm yếu chưa khắc phục trong thân bài** (người dùng 15/12/2026). Không viết "backend chỉ chạy một bản sao…
   cần chuyển sang hàng đợi", "chưa được bật trên lab1", "vẫn bỏ sót…", đoạn "Đánh giá này có bốn giới hạn" hay mục
-  "Hạn chế" trong chương. Hạn chế chỉ nêu ở phần Kết luận. Vẫn không được viết sai: điều chưa chạy trên lab1 thì không
+  "Hạn chế" trong chương. Từ 16/12/2026 Kết luận cũng không có danh sách hạn chế (người dùng xóa); việc chưa làm chỉ
+  xuất hiện gián tiếp qua Hướng phát triển. Vẫn không được viết sai: điều chưa chạy trên lab1 thì không
   nói là đang chạy, mà nói nơi đã chạy (ví dụ "đã được kiểm trên cụm thử").
 - **Không định nghĩa loại biểu đồ hay giải thích ký hiệu UML** (người dùng 15/12/2026: người đọc đã biết). Không viết
   "Biểu đồ tuần tự (sequence diagram) thể hiện…", "các khối alt, opt, loop biểu diễn…", "chia thành các làn…", "hình
