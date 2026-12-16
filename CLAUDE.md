@@ -200,10 +200,9 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
   - đầu trang ghi "N. Tên chương" in nghiêng ở trái, số trang ở phải, có đường kẻ mảnh; trang mở chương chỉ có
     số trang ở chân;
   - chú thích hình và bảng: nhãn in đậm, chữ in nghiêng.
-- Hình: tệp `figures/NN-ten.pdf`, `\label{fig:NN-ten}`, dẫn bằng `Hình \ref{fig:NN-ten}`. Hình rộng dùng
-  `sidewaysfigure` kèm `\landscapefloatpage` (hiện không hình nào dùng: từ 09/12 Hình 2.21 đặt đứng).
-- Hình chưa có tệp (sơ đồ chưa render, ảnh chụp chưa có) chèn bằng macro `\chenhinh` trong `main.tex`. Macro
-  này hiện khung giữ chỗ để bản thảo vẫn biên dịch được. Từ 09/12/2026 không hình nào còn dùng macro này.
+- Hình: tệp `figures/NN-ten.pdf`, `\label{fig:NN-ten}`, dẫn bằng `Hình \ref{fig:NN-ten}`. Hình rộng xoay bằng
+  `\rotatebox` (gói `graphicx`). Ngày 16/12/2026 đã bỏ khỏi `main.tex` các macro không còn dùng: `\landscapefloatpage`
+  (cùng gói `rotating`), `\chenhinh` (khung giữ chỗ cho hình chưa có), `\src`, `\nextpage`, `\keepfloatsflowing`.
 - Trích mã dùng `lstlisting` (style chung khai báo trong `main.tex`, tên "Đoạn mã"). Trong đoạn mã chỉ dùng
   ký tự ASCII; mỗi đoạn khoảng 25 dòng trở xuống.
   - Đoạn mã là float `htbp` (`floatplacement=htbp,float=htbp,float=true` trong style; chỉ `float=tbp` thì bị đặt
@@ -213,8 +212,11 @@ demo, kiểm thử) · kết luận. Ở phần kết luận, quyển mẫu tự
     khỏi tiểu mục, "chương 4 đang bị lệch"): hình, bảng float và thuật toán dùng `[H]`; đoạn mã dùng `float=false` và
     được bọc trong `\par\medskip\noindent\begin{minipage}{\linewidth}…\end{minipage}\par\medskip` để không bị
     cắt qua hai trang. `float=H` cho `lstlisting` gây lỗi biên dịch. Đổi lại có khoảng trống khi khối cao không vừa.
-- `main.tex` đặt `\FloatBarrier` trước mọi `\section`; `\keepfloatsflowing` (bỏ barrier của một `\section`) vẫn có trong
-  `main.tex` nhưng không còn dùng, vì Chương 3, 4 đã đặt cố định các khối.
+- `main.tex` đặt `\FloatBarrier` trước mọi `\section`.
+- **Bản nộp** (16/12/2026): `d:/a/New folder/K8s-Hub-bao-cao.zip` gồm PDF đặt tên theo đề tài và thư mục `latex/` chỉ có
+  18 tệp `.tex` và 49 hình dùng thật (bỏ SVG, `DOI-CHIEU.txt`, `HUONG-DAN.txt`, `schema-reference.json`, tệp build).
+  Trong zip, khối chú thích đầu mỗi tệp `.tex` (FILE/VERSION/AUTHOR…) được bỏ; trong repo vẫn giữ. Trước khi zip, biên
+  dịch thử từ chính bản trong zip và so chữ từng trang với `main.pdf`.
 - URL chỉ ngắt sau `/`, `.`, `_`, `-` (`\UrlBigBreaks` đã bỏ `:`). Danh mục tài liệu tham khảo căn trái.
 - **Chương 2 theo khung quyển mẫu** (từ chiều 09/12/2026), bốn tệp `chuong-2.tex` (phân tích),
   `chuong-2-thiet-ke.tex`, `chuong-2-du-lieu.tex`, `chuong-2-giao-dien.tex`:
@@ -1064,3 +1066,5 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   dùng; skill `van-phong-do-an` ghi quy tắc mới. Vẫn 150 trang, Kết luận 127–128, không Overfull.
 - **16/12/2026 (sau)**: Người dùng thấy thừa trang trắng cuối: bỏ `\input{bia-sau}` và xóa `bia-sau.tex`. 149 trang, hết ở
   trang tài liệu tham khảo 132.
+- **16/12/2026 (bản nộp)**: Tạo `K8s-Hub-bao-cao.zip` (xem quy ước "Bản nộp"). Bỏ 5 macro không dùng và gói `rotating` khỏi
+  `main.tex`; bản biên dịch không đổi chữ trang nào.

@@ -1,6 +1,6 @@
 % FILE: main.tex
 % PROJECT: K8s-Hub thesis
-% VERSION: 20261213.001 (chuong-3-bao-mat: prompt injection section and the Chapter 3 conclusion)
+% VERSION: 20261216.001 (unused macros removed: \keepfloatsflowing, \chenhinh, \landscapefloatpage, \src, \nextpage)
 % CREATED: 20261202
 % AUTHOR: K8s-Hub project team; edited with Codex and Claude
 % PURPOSE: Thesis content and verified system diagrams.
@@ -16,11 +16,8 @@
 \usepackage{microtype,booktabs,array,tabularx,longtable,enumitem}
 \usepackage{amsmath,amssymb}
 \usepackage{fancyhdr,titlesec,etoolbox} % Running headers, section hierarchy, patches of the list headings.
-\usepackage{graphicx,rotating} % Vector diagrams; landscape views for wide ERDs.
+\usepackage{graphicx} % Vector diagrams; wide diagrams are turned with \rotatebox.
 \usepackage{tikz} % Cover page: frame, logo and text placed on the page as in the reference thesis.
-% XeLaTeX/Tectonic: turn the actual wide-float page in the PDF viewer.
-% Keep the float placement unchanged so later pages do not move.
-\newcommand{\landscapefloatpage}{\special{pdf:put @thispage << /Rotate 90 >>}}
 \usepackage{placeins,caption,needspace} % Keep diagrams with their sections and number tables.
 \usepackage{float} % [H]: Chapter 2 places figures where they are written, as the reference thesis does.
 % Pseudo-code of the RCA algorithm in Chapter 3 ("Thuật toán 3.1", numbered per chapter).
@@ -40,12 +37,8 @@
 % Captions as in the reference thesis: bold label, italic text.
 \captionsetup{font=small,labelfont=bf,textfont=it}\captionsetup[table]{skip=5pt,hypcap=false}
 
-% Floats of a section are output before the next \section starts. \keepfloatsflowing, written just
-% before one \section, lets the pending floats move on into that section instead: used where a tall
-% float that no longer fits would otherwise end the page early and leave half of it empty.
-\newif\ifsecbarrier \secbarriertrue
-\AddToHook{cmd/section/before}{\ifsecbarrier\FloatBarrier\fi\global\secbarriertrue}
-\newcommand{\keepfloatsflowing}{\global\secbarrierfalse}
+% Floats of a section are output before the next \section starts.
+\AddToHook{cmd/section/before}{\FloatBarrier}
 \renewcommand{\floatpagefraction}{0.65}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\textfraction}{0.08}
@@ -90,17 +83,12 @@
 \titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
 \titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
 \newcommand{\topic}[1]{\par\Needspace{5\baselineskip}\medskip\noindent\textbf{#1}\par}
-\newcommand{\src}[1]{}
-
-\newcommand{\nextpage}{\par}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newenvironment{mapping}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.29\textwidth}Y@{}}\toprule\textbf{Thành phần}&\textbf{Trách nhiệm và ràng buộc}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
 \newenvironment{spec}{\par\noindent\small\tabularx{\textwidth}{@{}p{0.22\textwidth}Y@{}}\toprule\textbf{Thuộc tính}&\textbf{Nội dung đặc tả}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
 % Two-column table with custom headers: \begin{bang}{left header}{right header} ... \end{bang}.
 % Both columns are ragged right: short left-column phrases stretch badly when justified.
 \newenvironment{bang}[2]{\par\noindent\small\tabularx{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}Y@{}}\toprule\textbf{#1}&\textbf{#2}\\\midrule}{\\\bottomrule\endtabularx\normalsize}
-% Image that may not exist yet (screenshots to be added): draws a placeholder box instead.
-\newcommand{\chenhinh}[2][width=\linewidth,height=0.8\textheight,keepaspectratio]{\IfFileExists{#2}{\includegraphics[#1]{#2}}{\fbox{\parbox[c][4.5cm][c]{0.9\linewidth}{\centering\small Hình đang được bổ sung\\\texttt{\detokenize{#2}}}}}}
 \begin{document}
 % Cover as in the reference thesis (PTIT template); no page number is printed. Alph numbering keeps its
 % PDF anchor apart from the roman and arabic pages.
