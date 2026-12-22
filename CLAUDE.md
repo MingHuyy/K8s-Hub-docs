@@ -1076,3 +1076,9 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   namespace `test-social-network`, secret `mongodb-tls`, release Helm `social-network`; dừng ở bước chờ, chưa tạo tải.
   PSI I/O lên 75%, etcd báo lỗi readyz. Đã báo người dùng, không tự gỡ. **Bài học:** chạy thử script có lệnh ghi thì
   đặt `KUBECONFIG` trỏ tệp không tồn tại và kiểm `command -v kubectl` trước; đường dẫn trong `PATH` dùng dạng `/c/...`.
+- **22/12/2026 (Tempo, người dùng: "fix luôn đi")**: `tempo-0` CrashLoopBackOff từ khoảng 19/12 (845 lần khởi động lại):
+  Tempo 3.0.3 panic `nil pointer dereference` khi dồn 4 khối trace level 0 ghi lúc 16:12–16:15 UTC ngày 19/12, việc dồn
+  được giao lại sau mỗi lần khởi động. RCA vẫn chạy nhưng ghi cảnh báo `Traces unavailable (Tempo)`. Đã xóa PVC
+  `storage-tempo-0` (PV cũ `pvc-c8ae3239…` bị xóa theo) và pod `tempo-0` lúc 16:31 UTC; StatefulSet tạo PVC mới, pod 1/1,
+  `/ready` trả "ready", Argo CD Synced Healthy, Alloy gửi lại span từ 16:33 UTC, tìm TraceQL `{}` ra trace mới. Mất trace cũ
+  trước 19/12. Tempo 3 trả 0 kết quả khi tìm không kèm `q`.
