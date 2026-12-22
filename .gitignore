@@ -33,3 +33,6 @@ __pycache__/
 
 # Local copies of K8s-Hub.vpp taken before VP imports (the committed history already has them)
 uml/_backup/
+
+# Demo AIOpsLab: chart SocialNetwork tải về khi chạy demo/dung-socialnetwork.sh
+danh-gia-aiopslab/demo/socialNetwork/

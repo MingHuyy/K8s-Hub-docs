@@ -1068,3 +1068,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   trang tài liệu tham khảo 132.
 - **16/12/2026 (bản nộp)**: Tạo `K8s-Hub-bao-cao.zip` (xem quy ước "Bản nộp"). Bỏ 5 macro không dùng và gói `rotating` khỏi
   `main.tex`; bản biên dịch không đổi chữ trang nào.
+- **22/12/2026 (demo)**: Thêm `danh-gia-aiopslab/demo/dung-socialnetwork.sh` (dựng SocialNetwork 27 Deployment của
+  aiopslab-applications `8038be6`, tải wrk2 10 req/s) và `tiem-loi.sh` (PodChaos pod-failure/pod-kill/container-kill nhãn
+  `app: <dịch vụ>`, hoặc scale0 như bài `scale_pod_zero`). **Sự cố:** khi chạy thử script với kubectl/helm giả, thư mục giả
+  nằm ở đường dẫn `C:/...` nên dấu `:` làm hỏng `PATH`, script gọi kubectl/helm thật và đã tạo trên lab1 (16:11 UTC)
+  namespace `test-social-network`, secret `mongodb-tls`, release Helm `social-network`; dừng ở bước chờ, chưa tạo tải.
+  PSI I/O lên 75%, etcd báo lỗi readyz. Đã báo người dùng, không tự gỡ. **Bài học:** chạy thử script có lệnh ghi thì
+  đặt `KUBECONFIG` trỏ tệp không tồn tại và kiểm `command -v kubectl` trước; đường dẫn trong `PATH` dùng dạng `/c/...`.
