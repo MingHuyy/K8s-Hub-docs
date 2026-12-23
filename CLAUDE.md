@@ -1085,3 +1085,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
 - **23/12/2026 (tải demo, người dùng: "chạy tải luôn cho t đi")**: tạo ConfigMap `wrk2-payload-script` và Job `demo-load`
   trong `default` lúc 01:32 UTC (chỉ bước 4 của `dung-socialnetwork.sh`, không `helm upgrade`), tải hết lúc khoảng 03:32 UTC.
   Trace `POST …/post/compose` của `nginx-thrift` có trong Tempo. PSI I/O avg60 lên khoảng 45–52% rồi đứng, readyz ok.
+- **23/12/2026 (chuẩn bị quay demo RCA, người dùng yêu cầu từng bước)**: tạo lại Job `demo-load` lúc 10:35 và 10:43
+  (chạy tới khoảng 12:43); scale `user-service` (`test-social-network`) về 0 lúc 10:41 rồi về 1 lúc 10:43. Sau loạt thao
+  tác đó I/O lên 91%, `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` khởi động lại; 10:50 đã ổn (I/O 50%).
+  Tránh scale và tạo lại tải liên tiếp.
+- **Chaos Mesh đang TẮT từ 10:48 23/12/2026** (người dùng: "tắt tạm chaomesh đi"). Bật lại:
+  `kubectl scale deployment chaos-controller-manager chaos-dashboard --replicas=1 -n chaos-mesh` và
+  `kubectl patch daemonset chaos-daemon -n chaos-mesh --type merge -p '{"spec":{"template":{"spec":{"nodeSelector":{"chaos-mesh-off":null}}}}}'`.
