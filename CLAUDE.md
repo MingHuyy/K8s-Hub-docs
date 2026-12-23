@@ -1082,3 +1082,6 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   `storage-tempo-0` (PV cũ `pvc-c8ae3239…` bị xóa theo) và pod `tempo-0` lúc 16:31 UTC; StatefulSet tạo PVC mới, pod 1/1,
   `/ready` trả "ready", Argo CD Synced Healthy, Alloy gửi lại span từ 16:33 UTC, tìm TraceQL `{}` ra trace mới. Mất trace cũ
   trước 19/12. Tempo 3 trả 0 kết quả khi tìm không kèm `q`.
+- **23/12/2026 (tải demo, người dùng: "chạy tải luôn cho t đi")**: tạo ConfigMap `wrk2-payload-script` và Job `demo-load`
+  trong `default` lúc 01:32 UTC (chỉ bước 4 của `dung-socialnetwork.sh`, không `helm upgrade`), tải hết lúc khoảng 03:32 UTC.
+  Trace `POST …/post/compose` của `nginx-thrift` có trong Tempo. PSI I/O avg60 lên khoảng 45–52% rồi đứng, readyz ok.
