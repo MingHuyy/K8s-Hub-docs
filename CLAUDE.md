@@ -1089,6 +1089,10 @@ ConfigMap, ClusterRole, 2 ClusterRoleBinding, 2 Service, 2 Deployment, ServiceMo
   (chạy tới khoảng 12:43); scale `user-service` (`test-social-network`) về 0 lúc 10:41 rồi về 1 lúc 10:43. Sau loạt thao
   tác đó I/O lên 91%, `kube-apiserver`, `kube-controller-manager`, `kube-scheduler` khởi động lại; 10:50 đã ổn (I/O 50%).
   Tránh scale và tạo lại tải liên tiếp.
+- **24/12/2026 (chạy một ca RCA thật, người dùng: "chạy cho t 1 case thật", "ok, chạy xong thì báo t")**: tạo lại Job
+  `demo-load` lúc 08:37 (tự hết khoảng 09:22) và 11:10; scale `user-service` (`test-social-network`) về 0 lúc 11:27:15, về 1
+  lúc 11:33; xóa Job lúc 11:33. 27/27 Deployment sẵn sàng. Lần chẩn đoán `7164b9b9-4b16-4426-8a65-2075673cfb1b` chạy từ
+  backend trên máy dev (nhánh `refactor/rca-shorter`), lưu trong CSDL lab1.
 - **Chaos Mesh đang TẮT từ 10:48 23/12/2026** (người dùng: "tắt tạm chaomesh đi"). Bật lại:
   `kubectl scale deployment chaos-controller-manager chaos-dashboard --replicas=1 -n chaos-mesh` và
   `kubectl patch daemonset chaos-daemon -n chaos-mesh --type merge -p '{"spec":{"template":{"spec":{"nodeSelector":{"chaos-mesh-off":null}}}}}'`.
